@@ -1,0 +1,7 @@
+gene,locus,eqtl_PP_H4,eqtl_top_p,protein_measured,pqtl_p_beta,pqtl_significant,pqtl_PP_H4,epitope_flag
+SORT1,SORT1_1p13,1.0,3.25351e-54,True,0.0336,True,0.021,False
+CELSR2,SORT1_1p13,1.0,1.86913e-37,False,,False,,
+PSRC1,SORT1_1p13,1.0,7.7667e-37,False,,False,,
+HMGCR,HMGCR_5q13,0.06,0.013254,True,0.674,False,0.013,False
+TM6SF2,TM6SF2_19p13,0.251,0.000147783,False,,False,,
+SUGP1,TM6SF2_19p13,,,False,,False,,

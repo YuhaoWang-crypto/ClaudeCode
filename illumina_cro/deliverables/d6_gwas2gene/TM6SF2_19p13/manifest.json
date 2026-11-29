@@ -3,7 +3,7 @@
   "report_id": "G2G-RUO-TM6SF2_19p13-20261129",
   "pipeline_version": "gwas2gene-ruo/0.1.0",
   "schema_version": "target-evidence/1.0",
-  "generated": "2026-11-29 18:51",
+  "generated": "2026-11-29 20:51",
   "intended_use": "RESEARCH_USE_ONLY",
   "nominated_gene": "TM6SF2",
   "verdict": "证据不足（该组织无 QTL 信号）",
@@ -32,13 +32,13 @@
   "files": [
     {
       "name": "report.html",
-      "bytes": 17831,
-      "sha256": "d5d344f4264cf2b74502f144162e2ecf22966a10bf070198dc4d70bc6da465fc"
+      "bytes": 20452,
+      "sha256": "12e42d4c9faa0c86a79468321ffd1e23b7dd2d1029c278ee4d80b41097308478"
     },
     {
       "name": "report.json",
-      "bytes": 7154,
-      "sha256": "802a1cce1e171fdc987eb04cbef3655c7fc5270aac7e462846a0d07cd8833922"
+      "bytes": 8496,
+      "sha256": "01cd018a7815a465abeb785a580d12b8c739ec9edd487579b7a2ec8c0585bbff"
     },
     {
       "name": "coloc_all_genes.csv",
@@ -63,7 +63,7 @@
     {
       "name": "manifest.json",
       "bytes": 2230,
-      "sha256": "19ee2e38931296251365e887fd29562ee9dca54986f262bc695976413d717257"
+      "sha256": "5e6a926a723cd3fbd2ea01a032c7009c215ed15aaa06e7560b67310572fb0aed"
     },
     {
       "name": "client_projection.csv",

@@ -173,6 +173,29 @@ EUR 人群的预测表达偏移。单 SNP cis-TWAS-lite，不等于完整 PrediX
 
 
 <section>
+<h2><span class="n">0B</span>附录 B · 蛋白层（pQTL）与表位假象筛查</h2>
+<p class="note">平台：Sun 2018 INTERVAL 血浆 SomaScan（适配体平台，n=3301）。
+蛋白层回答两个问题：遗传信号是否传导到蛋白；以及这个蛋白信号是不是检测平台的假象。</p>
+
+<div class="scroll"><table><thead><tr><th>基因</th><th>eQTL PP.H4</th><th>蛋白是否被检测</th>
+<th>pQTL 置换 p</th><th>pQTL 显著性</th><th>pQTL PP.H4</th><th>表位风险</th>
+</tr></thead><tbody><tr class="hit"><td class="g">TM6SF2 ← 送检基因</td><td class="num">0.251</td><td><b>平台未检测</b></td><td class="num">—</td><td>不显著</td><td class="num">—</td><td>—</td></tr><tr class=""><td class="g">SUGP1</td><td class="num">—</td><td><b>平台未检测</b></td><td class="num">—</td><td>不显著</td><td class="num">—</td><td>—</td></tr></tbody></table></div>
+<p class="note"><b>「平台未检测」是独立于「测了没信号」的第三种答案。</b>
+本次 6 个候选基因中只有 2 个蛋白在该平台上有探针
+（未检测：CELSR2、PSRC1、SUGP1、TM6SF2）。
+把「未检测」当成阴性，是蛋白层最容易犯的错误。</p>
+<div class="callout"><b>跨层共定位的一个系统性陷阱：</b>SORT1 蛋白层置换检验显著，但其主变异 rs1219989550 是 <b>indel</b>，而 LDL GWAS 汇总统计中不含该位点，等位基因对齐后被丢弃——因此蛋白层的那个信号在跨层共定位中<b>根本没有被评估</b>。与 GWAS 共有的 SNV 子集里最强 pQTL p 仅 9.8e-04，于是 PP.H4 只有 0.021。实际项目中跨数据源共定位前必须先做变异表示归一化，否则会把「两侧变异集不一致」误读为「分子层不支持」。</div>
+<div class="callout"><b>表位假象筛查：</b>对有显著 cis-pQTL 的蛋白，枚举基因体内 MAF≥1% 的常见变异、
+用 VEP 取 MANE 转录本后果、再算与 pQTL 主变异的 EUR LD；r²≥0.8 即提示该「蛋白水平变化」
+可能是探针结合受损造成的假象，而非真实丰度改变。
+本次筛查器已在阳性对照 TM6SF2 rs58542926 (p.Glu167Lys) 上
+成功检出（ENSP00000374014.2:p.Glu167Lys），
+因此本位点「未触发」为真实阴性，不是注释失效的空结果。</div>
+<p class="note"><b>本层最大缺口：</b>只拿到适配体（SomaScan）单平台。
+表位假象的确认需要抗体平台（UKB-PPP Olink）与质谱的交叉验证，这两者属受控访问资源，
+本环境无法获取——所以上表只给风险提示，不给假象判定。</p>
+</section>
+<section>
 <h2><span class="n">07</span>数据与参数快照</h2>
 <div class="scroll"><table><thead><tr><th>资源</th><th>版本 / 参数</th><th>用途</th>
 </tr></thead><tbody><tr><td>GWAS 汇总统计</td><td class="mono">GCST90239658（GLGC 2021 LDL-C，EUR N=1.32M）</td><td class="why">结局性状</td></tr><tr><td>eQTL 汇总统计</td><td class="mono">eQTL Catalogue QTD000266（GTEx v8 liver, n=208）</td><td class="why">暴露/分子表型</td></tr><tr><td>LD 参照面板</td><td class="mono">1000G 高覆盖 EUR, n=633</td><td class="why">SuSiE 精细定位的相关矩阵</td></tr><tr><td>基因注释</td><td class="mono">Ensembl / eQTL Catalogue gene_id + median_tpm</td><td class="why">窗口内基因枚举与表达量</td></tr><tr><td>coloc 先验</td><td class="mono">p1=p2=1e-4, p12=1e-5, W=0.15²</td><td class="why">Wakefield ABF 参数</td></tr></tbody></table></div>

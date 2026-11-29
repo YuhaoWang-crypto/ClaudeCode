@@ -113,6 +113,20 @@ of the HMGCR deliverable.
 python3 -m illumina_cro.d6b_sqtl
 ```
 
+`d6c_pqtl.py` adds the protein layer (Sun 2018 INTERVAL SomaScan, n=3301) and the
+epitope-artefact screen. Three results shape how the layer is reported: only 2 of 6 candidate
+genes have a probe at all, so "not measured" is kept as a third state distinct from "measured
+and null"; SORT1's permutation-significant pQTL lead is an indel absent from the LDL GWAS, so it
+is dropped at harmonisation and its protein signal is never actually evaluated by the
+cross-layer coloc (PP.H4 0.021) — variant-representation normalisation has to come first; and the
+PAV screen, which returns "no common PAV" for both measured genes, carries a positive control
+(TM6SF2 rs58542926 p.Glu167Lys) proving the screen still detects a known PAV. Only an aptamer
+platform is openly accessible, so the antibody cross-platform check remains a stated gap.
+
+```bash
+python3 -m illumina_cro.d6c_pqtl
+```
+
 Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
 Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
 validation metrics, deliverables, limitations, and per-claim honesty labels

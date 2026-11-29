@@ -1,0 +1,123 @@
+{
+  "title": "D6c · 接入蛋白（pQTL）层与「表位假象」筛查",
+  "business_line": "D6 靶点因果证据包的第三个分子层 + IVD/CDx 生物标志物排雷",
+  "client_sample": "D6 三个位点的 6 个候选基因（SORT1 / CELSR2 / PSRC1 / HMGCR / TM6SF2 / SUGP1）",
+  "inputs": "公开血浆蛋白组 cis-pQTL 汇总统计 + LDL GWAS + 1000G EUR 单倍型",
+  "pretrained_assets": [
+    "Sun 2018 INTERVAL 血浆 SomaScan（适配体平台，n=3301）（eQTL Catalogue QTD000584）",
+    "GLGC 2021 LDL-C GWAS 全汇总统计（GCST90239658）",
+    "1000G 高覆盖 EUR 面板（n=633）用于 PAV–pQTL 主变异的 LD 计算",
+    "Ensembl VEP：基因体内常见变异的蛋白改变后果注释"
+  ],
+  "methods": [
+    "先判定「该蛋白是否在平台检测列表中」，把「未检测」与「检测后不显著」分开报告",
+    "对已检测蛋白做 coloc.abf（LDL GWAS × cis-pQTL）",
+    "表位假象筛查：枚举基因体内 MAF≥1% 的常见变异 → VEP 注释蛋白改变后果 → 计算与 cis-pQTL 主变异的 EUR LD，r²≥0.8 标记为表位干扰风险",
+    "汇总 eQTL（D6）/ sQTL（D6b）/ pQTL（本模块）三层一致性表"
+  ],
+  "key_results": [
+    "6 个候选基因中 2 个的蛋白在该平台被检测（未检测：CELSR2、PSRC1、SUGP1、TM6SF2）—— 「平台没测」是独立于「测了没信号」的第三种答案，必须分开报告",
+    "SORT1：肝脏表达层 PP.H4=1.0，但血浆蛋白层 PP.H4=0.021 —— 蛋白层并不佐证该靶点。原因有三，都已查明：(1) 置换检验显著的 pQTL 主变异 rs1219989550 是 indel（C>CA，p=1.8e-05），LDL GWAS 中不存在该位点，等位基因对齐后被丢弃，跨层共定位无法评估它；(2) 与 GWAS 共有的 SNV 子集中最强 pQTL p 仅 9.8e-04；(3) 血浆 sortilin 水平与肝脏 SORT1 表达是两个不同的量，机制发生在肝脏",
+    "HMGCR：蛋白在该血浆平台已被检测，cis-pQTL 置换 p=0.674（不显著）。需注意 HMGCR 是内质网膜蛋白，血浆适配体平台对其的生物学意义本身存疑，此处阴性不应作为 HMGCR 靶点证据的否定",
+    "表位假象筛查：SORT1 基因体常见变异 290 个、蛋白改变变异 0 个、与 pQTL 主变异最大 r²=None（未触发）；HMGCR 基因体常见变异 72 个、蛋白改变变异 0 个、与 pQTL 主变异最大 r²=None（未触发）",
+    "筛查器自检：在阳性对照 TM6SF2 上成功检出已知蛋白改变变异 rs58542926（ENSP00000374014.2:p.Glu167Lys），因此 SORT1/HMGCR 的「无常见 PAV」为真实阴性，不是注释失效导致的空结果",
+    "跨平台（抗体 vs 适配体）一致性未能完成：UKB-PPP Olink 为受控访问资源，本环境只拿到适配体单平台，这是本层目前最大的缺口"
+  ],
+  "validation": {
+    "platform": "Sun 2018 INTERVAL 血浆 SomaScan（适配体平台，n=3301）",
+    "genes_tested": 6,
+    "proteins_measured": 2,
+    "proteins_not_on_panel": [
+      "CELSR2",
+      "PSRC1",
+      "SUGP1",
+      "TM6SF2"
+    ],
+    "pqtl_significant": [
+      "SORT1"
+    ],
+    "coloc_runs": 2,
+    "SORT1": {
+      "eqtl_PP_H4": 1.0,
+      "pqtl_p_beta": 0.0336,
+      "pqtl_PP_H4": 0.021,
+      "permuted_lead_rsid": "rs1219989550",
+      "permuted_lead_type": "indel",
+      "permuted_lead_in_coloc": false,
+      "best_shared_snv_p": 0.000983218
+    },
+    "HMGCR": {
+      "eqtl_PP_H4": 0.06,
+      "protein_measured": true,
+      "pqtl_p_beta": 0.674,
+      "pqtl_significant": false
+    },
+    "epitope_screen": {
+      "SORT1": {
+        "common_variants_in_gene_body": 290,
+        "pavs_found": 0,
+        "max_r2": null,
+        "flagged": false
+      },
+      "HMGCR": {
+        "common_variants_in_gene_body": 72,
+        "pavs_found": 0,
+        "max_r2": null,
+        "flagged": false
+      }
+    },
+    "epitope_screen_positive_control": {
+      "control_gene": "TM6SF2",
+      "control_variant": "rs58542926 (p.Glu167Lys)",
+      "common_variants": 77,
+      "pavs_found": 1,
+      "detected": true,
+      "hgvsp": "ENSP00000374014.2:p.Glu167Lys"
+    },
+    "cross_platform_available": false
+  },
+  "deliverables": [
+    "protein_availability.csv",
+    "pqtl_coloc.csv",
+    "epitope_pav_screen.csv",
+    "three_layer_consistency.csv",
+    "d6c_pqtl_layers.png"
+  ],
+  "limitations": [
+    "只有适配体（SomaScan）单平台：表位假象的金标准判定需要抗体平台与质谱的交叉验证，本模块只能给出「PAV 高连锁」这一风险提示，不能确认假象是否真实发生",
+    "血浆蛋白组对细胞内 / 膜结合蛋白（如 HMGCR）的测量生物学意义有限，该类蛋白的阴性结果几乎不携带靶点信息",
+    "Sun 2018 n=3301，弱 pQTL 的检出功效有限；阴性可能来自功效",
+    "PAV 筛查只覆盖 1000G 中 MAF≥1% 的常见 SNV，不含 indel、罕见变异与结构变异",
+    "跨层共定位只能用两侧都存在的变异：本次 SORT1 的 pQTL 主变异是 GWAS 中缺失的 indel，说明 indel 表示法与变异集差异会系统性削弱跨数据源共定位，实际项目需先做变异表示归一化",
+    "LD 用 1000G EUR 计算，与蛋白组队列的真实 LD 结构可能不同",
+    "蛋白层共定位成立也只说明变异层面共享，不等于该蛋白是疾病的因果中介"
+  ],
+  "honesty": [
+    [
+      "各候选基因的蛋白是否被检测、cis-pQTL 置换显著性（已计算）",
+      "rigorous"
+    ],
+    [
+      "LDL GWAS × cis-pQTL 共定位 PP（已计算）",
+      "rigorous"
+    ],
+    [
+      "基因体常见蛋白改变变异与 pQTL 主变异的 LD r²（已计算）",
+      "rigorous"
+    ],
+    [
+      "表位筛查器在已知 PAV 阳性对照上的检出（已计算）",
+      "rigorous"
+    ],
+    [
+      "高 LD 的 PAV 意味着该 pQTL 是检测平台的表位结合假象",
+      "hypothesis"
+    ],
+    [
+      "HMGCR 血浆蛋白阴性反映其膜蛋白属性而非真实无效应",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d6c",
+  "generated": "2026-11-29 20:50"
+}

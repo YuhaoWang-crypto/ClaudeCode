@@ -1,0 +1,7 @@
+gene,ensg,measured,aptamer,n_variants,lead_pos,nominal_p,p_beta,significant,note
+SORT1,ENSG00000134243,True,SORT1.11300.32.3..1,6477.0,109018436.0,1.78753e-05,0.0336123,True,
+CELSR2,ENSG00000143126,False,,,,,,False,该蛋白不在本平台检测列表中——无法判断，不等于无效应
+PSRC1,ENSG00000134222,False,,,,,,False,该蛋白不在本平台检测列表中——无法判断，不等于无效应
+HMGCR,ENSG00000113161,True,HMGCR.5230.99.3..1,7452.0,75467650.0,0.000869201,0.674011,False,已检测，cis-pQTL 不显著
+TM6SF2,ENSG00000213996,False,,,,,,False,该蛋白不在本平台检测列表中——无法判断，不等于无效应
+SUGP1,ENSG00000105705,False,,,,,,False,该蛋白不在本平台检测列表中——无法判断，不等于无效应

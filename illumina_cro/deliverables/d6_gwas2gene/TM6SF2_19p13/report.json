@@ -183,6 +183,59 @@
     "暂不升级为「阴性」：本结论只说明该证据层不支持，不能推翻其他来源的靶点证据"
   ],
   "sqtl_addendum": null,
+  "pqtl_addendum": {
+    "platform": "Sun 2018 INTERVAL 血浆 SomaScan（适配体平台，n=3301）",
+    "genes_tested": 6,
+    "proteins_measured": 2,
+    "proteins_not_on_panel": [
+      "CELSR2",
+      "PSRC1",
+      "SUGP1",
+      "TM6SF2"
+    ],
+    "pqtl_significant": [
+      "SORT1"
+    ],
+    "coloc_runs": 2,
+    "SORT1": {
+      "eqtl_PP_H4": 1.0,
+      "pqtl_p_beta": 0.0336,
+      "pqtl_PP_H4": 0.021,
+      "permuted_lead_rsid": "rs1219989550",
+      "permuted_lead_type": "indel",
+      "permuted_lead_in_coloc": false,
+      "best_shared_snv_p": 0.000983218
+    },
+    "HMGCR": {
+      "eqtl_PP_H4": 0.06,
+      "protein_measured": true,
+      "pqtl_p_beta": 0.674,
+      "pqtl_significant": false
+    },
+    "epitope_screen": {
+      "SORT1": {
+        "common_variants_in_gene_body": 290,
+        "pavs_found": 0,
+        "max_r2": null,
+        "flagged": false
+      },
+      "HMGCR": {
+        "common_variants_in_gene_body": 72,
+        "pavs_found": 0,
+        "max_r2": null,
+        "flagged": false
+      }
+    },
+    "epitope_screen_positive_control": {
+      "control_gene": "TM6SF2",
+      "control_variant": "rs58542926 (p.Glu167Lys)",
+      "common_variants": 77,
+      "pavs_found": 1,
+      "detected": true,
+      "hgvsp": "ENSP00000374014.2:p.Glu167Lys"
+    },
+    "cross_platform_available": false
+  },
   "data_sources": {
     "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",
     "eqtl": "GTEx v8 肝脏 cis-eQTL 全汇总统计（eQTL Catalogue QTD000266，n=208）",

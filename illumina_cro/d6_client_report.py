@@ -152,6 +152,7 @@ def direction_text(gene, mr):
 # --------------------------------------------------------------------- HTML
 def build_html(locus, info, ctx):
     addendum = addendum_html(ctx["addendum"]) if ctx.get("addendum") else ""
+    addendum += pqtl_html(ctx["pqtl"], info["gene"]) if ctx.get("pqtl") else ""
     co = ctx["coloc"]
     nom = ctx["nominated_row"]
     verdict, reasons = ctx["verdict"], ctx["reasons"]
@@ -472,6 +473,7 @@ LIMITATIONS = [
 
 
 D6B = RESULTS / "d6b"
+D6C = RESULTS / "d6c"
 
 
 def load_addendum(locus):
@@ -487,6 +489,73 @@ def load_addendum(locus):
     coloc = pd.read_csv(D6B / "hmgcr_sqtl_coloc.csv") \
         if (D6B / "hmgcr_sqtl_coloc.csv").exists() else None
     return dict(val=v, layers=layers, scan=scan, coloc=coloc)
+
+
+def load_pqtl(locus):
+    """D6c protein layer — relevant to every locus, keyed by the genes in that window."""
+    f = D6C / "summary.json"
+    if not f.exists():
+        return None
+    v = json.loads(f.read_text()).get("validation", {})
+    lay = pd.read_csv(D6C / "three_layer_consistency.csv") \
+        if (D6C / "three_layer_consistency.csv").exists() else None
+    if lay is not None:
+        lay = lay[lay.locus == locus]
+        if not len(lay):
+            return None
+    coloc = pd.read_csv(D6C / "pqtl_coloc.csv") if (D6C / "pqtl_coloc.csv").exists() else None
+    return dict(val=v, lay=lay, coloc=coloc)
+
+
+def pqtl_html(pq, gene):
+    v, lay, coloc = pq["val"], pq["lay"], pq["coloc"]
+    rows = "".join(
+        f'<tr class="{"hit" if r.gene == gene else ""}"><td class="g">{esc(r.gene)}'
+        f'{" ← 送检基因" if r.gene == gene else ""}</td>'
+        f'<td class="num">{num(r.eqtl_PP_H4)}</td>'
+        f'<td>{"是" if r.protein_measured else "<b>平台未检测</b>"}</td>'
+        f'<td class="num">{num(r.pqtl_p_beta)}</td>'
+        f'<td>{"显著" if r.pqtl_significant else "不显著"}</td>'
+        f'<td class="num">{num(r.pqtl_PP_H4)}</td>'
+        f'<td>{"⚠ 触发" if r.epitope_flag is True else ("未触发" if r.epitope_flag is False else "—")}</td>'
+        f'</tr>' for r in lay.itertuples())
+    s1 = v.get("SORT1", {})
+    ctrl = v.get("epitope_screen_positive_control", {})
+    sort1_note = ""
+    if s1.get("permuted_lead_type") == "indel":
+        sort1_note = (
+            f"<div class=\"callout\"><b>跨层共定位的一个系统性陷阱：</b>"
+            f"SORT1 蛋白层置换检验显著，但其主变异 {esc(s1.get('permuted_lead_rsid'))} 是 "
+            f"<b>indel</b>，而 LDL GWAS 汇总统计中不含该位点，等位基因对齐后被丢弃——"
+            f"因此蛋白层的那个信号在跨层共定位中<b>根本没有被评估</b>。"
+            f"与 GWAS 共有的 SNV 子集里最强 pQTL p 仅 {esc(f"{s1.get('best_shared_snv_p', 0):.1e}")}，"
+            f"于是 PP.H4 只有 {esc(s1.get('pqtl_PP_H4'))}。"
+            f"实际项目中跨数据源共定位前必须先做变异表示归一化，否则会把"
+            f"「两侧变异集不一致」误读为「分子层不支持」。</div>")
+    return f"""
+<section>
+<h2><span class="n">0B</span>附录 B · 蛋白层（pQTL）与表位假象筛查</h2>
+<p class="note">平台：{esc(v.get('platform', ''))}。
+蛋白层回答两个问题：遗传信号是否传导到蛋白；以及这个蛋白信号是不是检测平台的假象。</p>
+
+<div class="scroll"><table><thead><tr><th>基因</th><th>eQTL PP.H4</th><th>蛋白是否被检测</th>
+<th>pQTL 置换 p</th><th>pQTL 显著性</th><th>pQTL PP.H4</th><th>表位风险</th>
+</tr></thead><tbody>{rows}</tbody></table></div>
+<p class="note"><b>「平台未检测」是独立于「测了没信号」的第三种答案。</b>
+本次 {esc(v.get('genes_tested'))} 个候选基因中只有 {esc(v.get('proteins_measured'))} 个蛋白在该平台上有探针
+（未检测：{esc('、'.join(v.get('proteins_not_on_panel', [])) or '无')}）。
+把「未检测」当成阴性，是蛋白层最容易犯的错误。</p>
+{sort1_note}
+<div class="callout"><b>表位假象筛查：</b>对有显著 cis-pQTL 的蛋白，枚举基因体内 MAF≥1% 的常见变异、
+用 VEP 取 MANE 转录本后果、再算与 pQTL 主变异的 EUR LD；r²≥0.8 即提示该「蛋白水平变化」
+可能是探针结合受损造成的假象，而非真实丰度改变。
+本次筛查器已在阳性对照 {esc(ctrl.get('control_gene'))} {esc(ctrl.get('control_variant'))} 上
+{"成功检出" if ctrl.get('detected') else "未能检出"}（{esc(ctrl.get('hgvsp'))}），
+因此本位点「未触发」为真实阴性，不是注释失效的空结果。</div>
+<p class="note"><b>本层最大缺口：</b>只拿到适配体（SomaScan）单平台。
+表位假象的确认需要抗体平台（UKB-PPP Olink）与质谱的交叉验证，这两者属受控访问资源，
+本环境无法获取——所以上表只给风险提示，不给假象判定。</p>
+</section>"""
 
 
 def addendum_html(add):
@@ -597,8 +666,9 @@ def build_package(locus, info):
     shutil.copy(D6 / "d6_locuszoom.png", out / "locus_overview.png")
 
     add = load_addendum(locus)
+    pq = load_pqtl(locus)
     ctx = dict(
-        addendum=add,
+        addendum=add, pqtl=pq,
         report_id=f"G2G-RUO-{locus}-{time.strftime('%Y%m%d')}",
         date=time.strftime("%Y-%m-%d"),
         coloc=co, cs=cs, mr=mr, projection=proj,
@@ -635,6 +705,7 @@ def build_package(locus, info):
         "n1_projection": (None if proj is None else proj.to_dict("records")),
         "recommended_next_evidence": ctx["next_steps"],
         "sqtl_addendum": (None if add is None else add["val"]),
+        "pqtl_addendum": (None if pq is None else pq["val"]),
         "data_sources": TRAIT_SOURCE,
         "database_snapshot": [{"resource": n, "version": v, "use": u} for n, v, u in DB_SNAPSHOT],
         "limitations": LIMITATIONS,
