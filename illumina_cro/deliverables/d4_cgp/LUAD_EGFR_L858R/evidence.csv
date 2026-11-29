@@ -1,0 +1,56 @@
+gene,variant,profile,match,therapy,significance,level,disease,civic_eid
+EGFR,L858R,EGFR L858R,exact,Erlotinib,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID2994
+EGFR,L858R,EGFR L858R,exact,Afatinib,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID2997
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Osimertinib,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID11219
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Dacomitinib,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID11239
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Erlotinib + Ramucirumab,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID11240
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Osimertinib + Chemotherapy,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID12015
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Gefitinib,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID11241
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Amivantamab + Lazertinib,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID12131
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Amivantamab + Carboplatin + Pemetrexed,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID12156
+EGFR,L858R,EGFR Mutation,gene-level,Datopotamab Deruxtecan Regimen,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID12522
+EGFR,L858R,EGFR Mutation,gene-level,Datopotamab Deruxtecan,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID12523
+EGFR,L858R,EGFR L858R,exact,Dacomitinib,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID4860
+EGFR,L858R,EGFR L858R,exact,Gefitinib + Erlotinib,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID275
+EGFR,L858R,EGFR L858R,exact,Afatinib,SENSITIVITYRESPONSE,B,Lung Adenocarcinoma,EID879
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Erlotinib,SENSITIVITYRESPONSE,B,Lung Adenocarcinoma,EID3791
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Erlotinib + Gefitinib,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID4759
+EGFR,L858R,EGFR L858R,exact,Gefitinib,SENSITIVITYRESPONSE,B,Lung Adenocarcinoma,EID2634
+EGFR,L858R,EGFR Mutation,gene-level,Gefitinib,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID1937
+EGFR,L858R,EGFR Mutation,gene-level,Afatinib,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID1728
+EGFR,L858R,EGFR Mutation,gene-level,Cytoreductive Surgery + Hyperthermic Intraperitoneal Chemotherapy,SENSITIVITYRESPONSE,B,Peritoneal Mesothelioma,EID5923
+EGFR,L858R,EGFR Mutation,gene-level,Erlotinib,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID7024
+EGFR,L858R,EGFR Mutation,gene-level,Gefitinib,SENSITIVITYRESPONSE,B,Lung Cancer,EID2939
+EGFR,L858R,EGFR Mutation,gene-level,Erlotinib,SENSITIVITYRESPONSE,B,Lung Cancer,EID3864
+TP53,X224_splice,TP53 Mutation,gene-level,Eprenetapopt + Azacitidine,SENSITIVITYRESPONSE,B,Myelodysplastic Syndrome,EID12029
+TP53,X224_splice,TP53 Mutation,gene-level,Chemotherapy,SENSITIVITYRESPONSE,B,Gastric Adenocarcinoma,EID850
+TP53,X224_splice,TP53 DNA Binding Domain Mutation,gene-level,Tamoxifen,RESISTANCE,B,Breast Cancer,EID2783
+TP53,X224_splice,TP53 Deleterious Mutation,gene-level,RG7112,RESISTANCE,B,Leukemia,EID2966
+TP53,X224_splice,TP53 Mutation,gene-level,VEGF/VEGFR Inhibitors,SENSITIVITYRESPONSE,B,Cancer,EID11709
+TP53,X224_splice,TP53 Deleterious Mutation,gene-level,Pazopanib,SENSITIVITYRESPONSE,B,Sarcoma,EID1170
+TP53,X224_splice,TP53 Mutation,gene-level,Alemtuzumab,SENSITIVITYRESPONSE,B,Chronic Lymphocytic Leukemia,EID1481
+EGFR,L858R,EGFR L858R OR EGFR Exon 19 Deletion,exact,Gefitinib,SENSITIVITYRESPONSE,C,Lung Non-small Cell Carcinoma,EID2156
+EGFR,L858R,EGFR L858R,exact,Crizotinib,RESISTANCE,C,Lung Non-small Cell Carcinoma,EID4288
+EGFR,L858R,EGFR L858R,exact,Gefitinib,SENSITIVITYRESPONSE,C,Lung Adenocarcinoma,EID2624
+EGFR,L858R,EGFR Mutation,gene-level,Erlotinib,SENSITIVITYRESPONSE,C,Lung Non-small Cell Carcinoma,EID4201
+TP53,X224_splice,TP53 Mutation,gene-level,Tamoxifen,RESISTANCE,C,Breast Cancer,EID2784
+TP53,X224_splice,TP53 Mutation,gene-level,Doxorubicin + Cisplatin + Etoposide,SENSITIVITYRESPONSE,C,Stomach Carcinoma,EID2820
+EGFR,L858R,EGFR L858R,exact,Gefitinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID276
+EGFR,L858R,EGFR L858R,exact,Lapatinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID2626
+EGFR,L858R,EGFR L858R,exact,Dacomitinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID2627
+EGFR,L858R,EGFR L858R,exact,Neratinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID2628
+EGFR,L858R,EGFR L858R,exact,Canertinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID2631
+EGFR,L858R,EGFR L858R,exact,Gefitinib + Erlotinib + Multikinase Inhibitor AEE788,SENSITIVITYRESPONSE,D,Cancer,EID3811
+EGFR,L858R,EGFR L858R,exact,Erlotinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID4265
+EGFR,L858R,EGFR L858R,exact,Erlotinib,SENSITIVITYRESPONSE,D,High Grade Glioma,EID4295
+EGFR,L858R,EGFR L858R,exact,Erlotinib,SENSITIVITYRESPONSE,D,Cancer,EID5922
+EGFR,L858R,EGFR L858R,exact,Afatinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID968
+EGFR,L858R,EGFR L858R,exact,Erlotinib + Dacomitinib,SENSITIVITYRESPONSE,D,Cancer,EID4285
+EGFR,L858R,EGFR L858R,exact,Erlotinib,SENSITIVITYRESPONSE,D,Lung Adenocarcinoma,EID4291
+EGFR,L858R,EGFR L858R,exact,Erlotinib,SENSITIVITYRESPONSE,D,Lung Small Cell Carcinoma,EID4293
+EGFR,L858R,EGFR L858R,exact,Osimertinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID4294
+TP53,X224_splice,TP53 Mutation,gene-level,Doxorubicin,SENSITIVITYRESPONSE,D,Breast Cancer,EID851
+TP53,X224_splice,TP53 Deleterious Mutation,gene-level,MDM2 Inhibitor AMGMDS3,RESISTANCE,D,Cancer,EID2967
+TP53,X224_splice,TP53 Deleterious Mutation,gene-level,Rebemadlin,RESISTANCE,D,Cancer,EID2968
+TP53,X224_splice,TP53 Mutation,gene-level,Docetaxel + Selumetinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID1145
+TP53,X224_splice,TP53 Loss,gene-level,Docetaxel,RESISTANCE,D,Lung Non-small Cell Carcinoma,EID1146

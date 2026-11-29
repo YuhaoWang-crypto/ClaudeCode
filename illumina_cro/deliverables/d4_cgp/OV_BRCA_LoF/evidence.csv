@@ -1,0 +1,40 @@
+gene,variant,profile,match,therapy,significance,level,disease,civic_eid
+HRD/BRCA,,HRD,biomarker rule,PARP inhibitor (olaparib / niraparib),SENSITIVITYRESPONSE,A (ovarian/breast labels; requires validated HRD/gBRCA test),OV,rule
+BRCA1,E111*,BRCA1 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,A,Ovarian Cancer,EID7274
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Olaparib,SENSITIVITYRESPONSE,A,Pancreatic Adenocarcinoma,EID7384
+BRCA1,E111*,BRCA1 Mutation,gene-level,Rucaparib,SENSITIVITYRESPONSE,A,Ovarian Cancer,EID11136
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Olaparib,SENSITIVITYRESPONSE,A,HER2 Negative Breast Cancer,EID11201
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Olaparib,SENSITIVITYRESPONSE,A,Triple-negative Breast Cancer,EID11216
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Rucaparib,SENSITIVITYRESPONSE,A,Castration-resistant Prostate Carcinoma,EID12944
+BRCA1,E111*,BRCA1 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,A,Castration-resistant Prostate Carcinoma,EID11203
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Niraparib,SENSITIVITYRESPONSE,A,Epithelial Ovarian Cancer,EID11243
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Olaparib,SENSITIVITYRESPONSE,B,HER2 Negative Breast Cancer,EID5815
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Ovarian Cancer,EID211
+BRCA1,E111*,BRCA1 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Cancer,EID1370
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Talazoparib,SENSITIVITYRESPONSE,B,Breast Cancer,EID4838
+BRCA1,E111*,BRCA1 Mutation,gene-level,Cisplatin + Oxaliplatin,SENSITIVITYRESPONSE,B,Pancreatic Cancer,EID5915
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Breast Carcinoma,EID12763
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Biliary Tract Cancer,EID12764
+BRCA1,E111*,BRCA1 Mutation,gene-level,Platinum Compound,SENSITIVITYRESPONSE,B,Ovarian Carcinoma,EID1529
+BRCA1,E111*,BRCA1 Mutation,gene-level,Olaparib + Cediranib,SENSITIVITYRESPONSE,B,Ovarian Cancer,EID1677
+BRCA1,E111*,BRCA1 Mutation,gene-level,Cisplatin + Carboplatin,SENSITIVITYRESPONSE,B,Triple-negative Breast Cancer,EID1684
+BRCA1,E111*,BRCA1 Mutation,gene-level,Olaparib,RESISTANCE,B,Triple-negative Breast Cancer,EID1775
+BRCA1,E111*,BRCA1 Mutation,gene-level,Rucaparib,SENSITIVITYRESPONSE,B,Ovarian Cancer,EID1897
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Talazoparib,SENSITIVITYRESPONSE,B,Ovarian Cancer,EID4876
+BRCA1,E111*,BRCA1 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Pancreatic Cancer,EID5914
+BRCA1,E111*,BRCA1 Mutation,gene-level,Veliparib + Gemcitabine + Cisplatin,SENSITIVITYRESPONSE,B,Pancreatic Cancer,EID5932
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Prostate Cancer,EID11666
+BRCA1,E111*,BRCA1 Loss-of-function OR BAP1 Loss-of-function,gene-level,Rucaparib,SENSITIVITYRESPONSE,B,Malignant Mesothelioma,EID11739
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Lung Carcinoma,EID12765
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Uterine Cancer,EID12766
+BRCA1,E111*,BRCA1 Mutation OR BRCA2 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,B,Solid Tumor,EID12767
+TP53,D281V,TP53 Mutation,gene-level,Eprenetapopt + Azacitidine,SENSITIVITYRESPONSE,B,Myelodysplastic Syndrome,EID12029
+TP53,D281V,TP53 Mutation,gene-level,Chemotherapy,SENSITIVITYRESPONSE,B,Gastric Adenocarcinoma,EID850
+TP53,D281V,TP53 Mutation,gene-level,VEGF/VEGFR Inhibitors,SENSITIVITYRESPONSE,B,Cancer,EID11709
+TP53,D281V,TP53 Mutation,gene-level,Alemtuzumab,SENSITIVITYRESPONSE,B,Chronic Lymphocytic Leukemia,EID1481
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Olaparib,SENSITIVITYRESPONSE,C,Prostate Cancer,EID845
+TP53,D281V,TP53 Mutation,gene-level,Tamoxifen,RESISTANCE,C,Breast Cancer,EID2784
+TP53,D281V,TP53 Mutation,gene-level,Doxorubicin + Cisplatin + Etoposide,SENSITIVITYRESPONSE,C,Stomach Carcinoma,EID2820
+BRCA1,E111*,BRCA1 Loss-of-function,gene-level,Pidnarulex + Quarfloxin,SENSITIVITYRESPONSE,D,Breast Cancer,EID1924
+TP53,D281V,TP53 Mutation,gene-level,Doxorubicin,SENSITIVITYRESPONSE,D,Breast Cancer,EID851
+TP53,D281V,TP53 Mutation,gene-level,Docetaxel + Selumetinib,SENSITIVITYRESPONSE,D,Lung Non-small Cell Carcinoma,EID1145

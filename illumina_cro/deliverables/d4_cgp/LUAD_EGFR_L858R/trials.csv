@@ -1,0 +1,11 @@
+nct,title,phase,interventions,query
+NCT07738172,Osimertinib With or Without Primary Lung Tumor Resection for EGFR-Mutant Oligometastatic Non-Small Cell Lung Cancer,PHASE3,Primary Tumor Resection; Osimertinib,non-small cell lung cancer | EGFR L858R
+NCT05785741,A Study of DB-1310 in Advanced/Metastatic Solid Tumors,"PHASE1,PHASE2",DB-1310; Trastuzumab; Osimertinib; capecitabine,non-small cell lung cancer | EGFR L858R
+NCT05271916,First-line Treatment With Dacomitinib Plus Anlotinib for Patients With Advanced NSCLC With EGFR 21L858R Mutations,"PHASE1,PHASE2",Dacomitinib+Anlotinib; Dacomitinib,non-small cell lung cancer | EGFR L858R
+NCT07613424,A Study of MET Concordance and Gene Profiling in 1L NSCLC (Genomet),NA,NGS testing; MET IHC testing; PD-L1 and Her2 testing,non-small cell lung cancer | EGFR L858R
+NCT06641609,A Phase I Study of CFT8919 in Patients With Advanced NSCLC,PHASE1,Dose-Escalation (Phase Ia) CFT8919 capsule; Dose-Expansion (Phase Ib) CFT8919 capsule; Cohort-Expansion (Phase Ic) CFT8919 capsule,non-small cell lung cancer | EGFR L858R
+NCT06674343,Furmonertinib 160mg as First-line Treatment in Locally Advanced or Metastatic NSCLC With EGFR Classical Mutations,PHASE3,Furmonertinib,non-small cell lung cancer | EGFR L858R
+NCT05877599,A Study of NT-175 in Adult Participants With Advanced Malignancies That Are Positive for HLA-A*02:01 and the TP53 R175H Mutation,PHASE1,NT-175,non-small cell lung cancer | TP53
+NCT07026669,A Multi-omics Sequencing-based Model for Predicting Efficacy and Dynamic Monitoring of Treatment in Small Cell Lung Cancer,,,non-small cell lung cancer | TP53
+NCT04585750,The Evaluation of PC14586 in Patients With Advanced Solid Tumors Harboring a TP53 Y220C Mutation (PYNNACLE),"PHASE1,PHASE2",rezatapopt; pembrolizumab,non-small cell lung cancer | TP53
+NCT06494540,NIS to Examine the Effectiveness of TDC in Patients With Metastatic Non-squamous NSCLC and High-risk Genetic Alterations,,,non-small cell lung cancer | TP53

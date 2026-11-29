@@ -1,0 +1,590 @@
+{
+  "schema_version": "cgp-report/1.0",
+  "pipeline_version": "cgp-ruo/0.1.0",
+  "report_id": "CGP-RUO-CRC_MSI_H-20261129",
+  "generated": "2026-11-29",
+  "intended_use": "RESEARCH_USE_ONLY — not for diagnostic or treatment decisions",
+  "sample": {
+    "id": "TCGA-A6-5665-01",
+    "tumor_type": "COADREAD",
+    "scenario": "CRC_MSI_H",
+    "source": "TCGA PanCancer Atlas（公开数据，作为样板样本）",
+    "assay": "WES somatic, tumor-normal paired"
+  },
+  "biomarkers": {
+    "TMB_WES": 48.42,
+    "TMB_panel_insilico": 59.47,
+    "TMB_high(>=10)": true,
+    "MSI_proxy_hp_indel_per_Mb": 8.26,
+    "MSI_call_ours": "MSI-H",
+    "MANTIS_reference": 1.1824,
+    "SBS3_fraction": 0.009,
+    "MMR_signature_fraction": 0.64,
+    "SBS4_smoking_fraction": 0.0,
+    "HRD_call_ours": "HRD-signature−/indeterminate",
+    "n_SNV_for_signatures": 1304
+  },
+  "cohort_context": {
+    "tumor_type_n": 138,
+    "TMB_percentile_in_tumor_type": 94.9,
+    "MSI_proxy_percentile_in_tumor_type": 98.6
+  },
+  "tier_counts": {
+    "Tier IV": 1690,
+    "Tier III": 137,
+    "Tier II": 12,
+    "Tier I": 1
+  },
+  "tier_I_II": [
+    {
+      "gene": "BRAF",
+      "protein": "V600E",
+      "type": "Missense_Mutation",
+      "VAF": 0.35,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": true,
+      "AlphaMissense": 0.9927,
+      "CADD": 29.4,
+      "civic_items": 115,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier I",
+      "tier_reason": "Level A/B in this tumour type (predictive/prognostic)"
+    },
+    {
+      "gene": "GNAQ",
+      "protein": "R183Q",
+      "type": "Missense_Mutation",
+      "VAF": 0.297,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": true,
+      "AlphaMissense": 0.997,
+      "CADD": 33.0,
+      "civic_items": 4,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    },
+    {
+      "gene": "CDK12",
+      "protein": "R890H",
+      "type": "Missense_Mutation",
+      "VAF": 0.419,
+      "oncokb_role": "TSG",
+      "hotspot": true,
+      "AlphaMissense": 0.9706,
+      "CADD": 33.0,
+      "civic_items": 1,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    },
+    {
+      "gene": "ATM",
+      "protein": "R337H",
+      "type": "Missense_Mutation",
+      "VAF": 0.358,
+      "oncokb_role": "TSG",
+      "hotspot": true,
+      "AlphaMissense": 0.2928,
+      "CADD": 31.0,
+      "civic_items": 10,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    },
+    {
+      "gene": "ATRX",
+      "protein": "N1318Ifs*28",
+      "type": "Frame_Shift_Del",
+      "VAF": 0.275,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 1,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    },
+    {
+      "gene": "BRCA2",
+      "protein": "T2515Nfs*24",
+      "type": "Frame_Shift_Ins",
+      "VAF": 0.307,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 33,
+      "msi_homopolymer_indel": true,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    },
+    {
+      "gene": "ERBB4",
+      "protein": "N1177Mfs*27",
+      "type": "Frame_Shift_Del",
+      "VAF": 0.304,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 1,
+      "msi_homopolymer_indel": true,
+      "tier": "Tier II",
+      "tier_reason": "Level C/D (clinical/preclinical) evidence"
+    },
+    {
+      "gene": "ESR1",
+      "protein": "Y80*",
+      "type": "Frame_Shift_Del",
+      "VAF": 0.324,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 2,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    },
+    {
+      "gene": "PIK3R1",
+      "protein": "I82Nfs*24",
+      "type": "Frame_Shift_Ins",
+      "VAF": 0.241,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 1,
+      "msi_homopolymer_indel": true,
+      "tier": "Tier II",
+      "tier_reason": "Level C/D (clinical/preclinical) evidence"
+    },
+    {
+      "gene": "PRKDC",
+      "protein": "X2376_splice",
+      "type": "Splice_Site",
+      "VAF": 0.33,
+      "oncokb_role": "ONCOGENE_AND_TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 2,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    },
+    {
+      "gene": "ARID1A",
+      "protein": "Q766Pfs*51",
+      "type": "Frame_Shift_Ins",
+      "VAF": 0.342,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 3,
+      "msi_homopolymer_indel": true,
+      "tier": "Tier II",
+      "tier_reason": "Level C/D (clinical/preclinical) evidence"
+    },
+    {
+      "gene": "KMT2C",
+      "protein": "T3715Qfs*4",
+      "type": "Frame_Shift_Del",
+      "VAF": 0.287,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 3,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    }
+  ],
+  "tier_III_top": [
+    {
+      "gene": "AXL",
+      "protein": "A273V",
+      "type": "Missense_Mutation",
+      "VAF": 0.317,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": true,
+      "AlphaMissense": 0.0671,
+      "CADD": 11.07,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "ERCC3",
+      "protein": "E490G",
+      "type": "Missense_Mutation",
+      "VAF": 0.333,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": 0.9953,
+      "CADD": 29.1,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "FBXW2",
+      "protein": "K251N",
+      "type": "Missense_Mutation",
+      "VAF": 0.331,
+      "oncokb_role": "INSUFFICIENT_EVIDENCE",
+      "hotspot": false,
+      "AlphaMissense": 0.9917,
+      "CADD": 25.5,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "U2AF2",
+      "protein": "G322D",
+      "type": "Missense_Mutation",
+      "VAF": 0.328,
+      "oncokb_role": "INSUFFICIENT_EVIDENCE",
+      "hotspot": false,
+      "AlphaMissense": 0.9897,
+      "CADD": 27.9,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "GATA3",
+      "protein": "T315M",
+      "type": "Missense_Mutation",
+      "VAF": 0.409,
+      "oncokb_role": "ONCOGENE_AND_TSG",
+      "hotspot": false,
+      "AlphaMissense": 0.987,
+      "CADD": 32.0,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "CD58",
+      "protein": "Y103C",
+      "type": "Missense_Mutation",
+      "VAF": 0.346,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": 0.9851,
+      "CADD": 18.65,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "MLLT1",
+      "protein": "V114M",
+      "type": "Missense_Mutation",
+      "VAF": 0.406,
+      "oncokb_role": "INSUFFICIENT_EVIDENCE",
+      "hotspot": false,
+      "AlphaMissense": 0.985,
+      "CADD": 27.1,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "FLI1",
+      "protein": "R320C",
+      "type": "Missense_Mutation",
+      "VAF": 0.344,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": false,
+      "AlphaMissense": 0.9827,
+      "CADD": 34.0,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    }
+  ],
+  "evidence": [
+    {
+      "gene": "MSI-H/dMMR",
+      "variant": "",
+      "profile": "MSI-H",
+      "match": "biomarker rule",
+      "therapy": "Pembrolizumab / Dostarlimab (anti-PD-1)",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A (FDA tissue-agnostic)",
+      "disease": "solid tumours",
+      "civic_eid": "rule"
+    },
+    {
+      "gene": "TMB-H",
+      "variant": "",
+      "profile": "TMB>=10",
+      "match": "biomarker rule",
+      "therapy": "Pembrolizumab",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A (FDA tissue-agnostic, F1CDx-defined)",
+      "disease": "solid tumours",
+      "civic_eid": "rule"
+    },
+    {
+      "gene": "BRAF",
+      "variant": "V600E",
+      "profile": "BRAF V600E",
+      "match": "exact",
+      "therapy": "Vemurafenib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Skin Melanoma",
+      "civic_eid": "EID1409"
+    },
+    {
+      "gene": "BRAF",
+      "variant": "V600E",
+      "profile": "BRAF V600E",
+      "match": "exact",
+      "therapy": "Encorafenib + Cetuximab",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Colorectal Cancer",
+      "civic_eid": "EID9851"
+    },
+    {
+      "gene": "BRAF",
+      "variant": "V600E",
+      "profile": "BRAF V600E OR KIAA1549::BRAF Fusion",
+      "match": "exact",
+      "therapy": "Tovorafenib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Childhood Low-grade Glioma",
+      "civic_eid": "EID12016"
+    },
+    {
+      "gene": "BRAF",
+      "variant": "V600E",
+      "profile": "BRAF V600E",
+      "match": "exact",
+      "therapy": "Encorafenib + Cetuximab + Oxaliplatin + Leucovorin + Fluorouracil",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Colorectal Adenocarcinoma",
+      "civic_eid": "EID13309"
+    },
+    {
+      "gene": "BRAF",
+      "variant": "V600E",
+      "profile": "BRAF V600E",
+      "match": "exact",
+      "therapy": "Dabrafenib + Trametinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID3017"
+    },
+    {
+      "gene": "BRAF",
+      "variant": "V600E",
+      "profile": "BRAF V600E",
+      "match": "exact",
+      "therapy": "Dabrafenib + Trametinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Solid Tumor",
+      "civic_eid": "EID12161"
+    },
+    {
+      "gene": "BRAF",
+      "variant": "V600E",
+      "profile": "BRAF V600E",
+      "match": "exact",
+      "therapy": "Trametinib + Dabrafenib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Low Grade Glioma",
+      "civic_eid": "EID12162"
+    },
+    {
+      "gene": "ATM",
+      "variant": "R337H",
+      "profile": "ATM Mutation",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Castration-resistant Prostate Carcinoma",
+      "civic_eid": "EID8505"
+    }
+  ],
+  "trials": [
+    {
+      "nct": "NCT06008119",
+      "title": "Efficacy and Safety of Tunlametinib Plus Vemurafenib in Patients With BRAF V600E-mutant Metastatic Colorectal Cancer",
+      "phase": "PHASE3",
+      "interventions": "Tunlametinib plus Vemurafenib; Doublets Chemotherapy ± Bevacizumab or Doublets Chemotherapy ± Cetuximab",
+      "query": "colorectal cancer | BRAF V600E"
+    },
+    {
+      "nct": "NCT07809893",
+      "title": "Ivosidenib Plus mFOLFOXIRI and Celecoxib for BRAF-targeted Therapy-refractory BRAF V600E-mutant Colorectal Cancer Patients",
+      "phase": "PHASE2",
+      "interventions": "Ivonescimab +mFOLFOXIRI +celecoxib",
+      "query": "colorectal cancer | BRAF V600E"
+    },
+    {
+      "nct": "NCT05786924",
+      "title": "Phase 1/2 Trial of S241656 in Selected RAS/MAPK Mutation- Positive Malignancies",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "S241656; FOLFOX6/FOLFOX7; FOLFIRI; Cetuximab",
+      "query": "colorectal cancer | BRAF V600E"
+    },
+    {
+      "nct": "NCT07150247",
+      "title": "Safety and Efficacy of IB-FOLFIRI in BRAF V600E-Mutant Metastatic Colorectal Cancer",
+      "phase": "PHASE2",
+      "interventions": "Iparomlimab and Tuvonralimab; Bevacizumab; 5-Fluorouracil; Irinotecan (drug)",
+      "query": "colorectal cancer | BRAF V600E"
+    },
+    {
+      "nct": "NCT07506109",
+      "title": "A Phase II Study of Sintilimab Combined With Ipilimumab N01, Cetuximab and Dabrafenib in Patients With Microsatellite-Stable, BRAF V600E-Mutated Metastatic Colorectal Cancer",
+      "phase": "PHASE2",
+      "interventions": "Ipilimumab N01; Sintilimab; Cetuximab; Dabrafenib",
+      "query": "colorectal cancer | BRAF V600E"
+    },
+    {
+      "nct": "NCT05706779",
+      "title": "Encorafenib Plus Cetuximab in a Neoadjuvant Setting in Patients With BRAF Mutation Localised Colon or Upper Rectum Cancer",
+      "phase": "PHASE2",
+      "interventions": "Encorafenib Oral Capsule + Cetuximab",
+      "query": "colorectal cancer | BRAF V600E"
+    },
+    {
+      "nct": "NCT03947385",
+      "title": "Study of IDE196 in Patients With Solid Tumors Harboring GNAQ/11 Mutations or PRKC Fusions",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "IDE196; Binimetinib; Crizotinib",
+      "query": "colorectal cancer | GNAQ"
+    },
+    {
+      "nct": "NCT06686576",
+      "title": "A Study of Neoadjuvant QL1706 in Participants With Untreated dMMR/MSI-H Resectable Colon Cancer",
+      "phase": "PHASE3",
+      "interventions": "QL1706; CAPEOX/Capecitabine",
+      "query": "colorectal cancer | MSI-H OR dMMR"
+    },
+    {
+      "nct": "NCT06934538",
+      "title": "First-in-human Trial of STC-1010, an Immunotherapy, in Patients With Unresectable Locally Advanced or Metastatic Colorectal Cancer",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "STC-1010 + IS regimen + SOC therapy",
+      "query": "colorectal cancer | MSI-H OR dMMR"
+    },
+    {
+      "nct": "NCT05919264",
+      "title": "FOG-001 in Locally Advanced or Metastatic Solid Tumors",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "FOG-001; mFOLFOX-6; Nivolumab; Trifluridine/tipiracil",
+      "query": "colorectal cancer | MSI-H OR dMMR"
+    }
+  ],
+  "analytical_performance": {
+    "cohort_n": 795,
+    "tumor_types": {
+      "STAD": 140,
+      "UCEC": 139,
+      "COADREAD": 138,
+      "LUAD": 136,
+      "BRCA": 133,
+      "OV": 109
+    },
+    "WES_TMB_vs_cBioPortal_spearman": 0.9898,
+    "WES_TMB_median_ratio": 0.775,
+    "panel_IMPACT468_CDS_Mb": 1.177,
+    "panelTMB_vs_WES_spearman": 0.807,
+    "TMB10_overall_agreement": 0.942,
+    "TMB10_PPA": 0.985,
+    "TMB10_NPA": 0.933,
+    "n_WES_TMB_high": 134,
+    "MSI_n": 416,
+    "MSI_H_n(MANTIS>=0.4)": 94,
+    "MSI_AUROC_homopolymer_indel_per_Mb": 0.968,
+    "MSI_AUROC_indel_fraction": 0.888,
+    "MSI_AUROC_MMR_signatures": 0.949,
+    "MSI_cut_hp_indel_per_Mb(Youden)": 0.211,
+    "MSI_sens@cut": 0.947,
+    "MSI_spec@cut": 0.972,
+    "MSI_proxy_vs_MSIsensor_spearman": 0.559,
+    "MMR_sig_mean_MSI_H_vs_MSS": [
+      0.548,
+      0.14
+    ],
+    "HRD_n(OV+BRCA, >=25 SNV)": 197,
+    "HRD_pos_BRCA12_somatic_LoF_or_HomDel": 65,
+    "SBS3_AUROC_BRCA12_status_OV+BRCA": 0.676,
+    "SBS3_AUROC_OV_only": 0.614,
+    "SBS4_mean_LUAD_vs_other": [
+      0.311,
+      0.019
+    ],
+    "SBS4_AUROC_LUAD_vs_other": 0.877,
+    "SBS4_vs_TMB_spearman_LUAD": 0.698
+  },
+  "database_snapshot": [
+    {
+      "resource": "COSMIC SBS reference signatures",
+      "version": "v3.4 (GRCh37)",
+      "use": "外显子三核苷酸频率重归一化（hg19）"
+    },
+    {
+      "resource": "CIViC",
+      "version": "GraphQL API, ACCEPTED 证据，运行日快照",
+      "use": "证据等级 A–E，含 EID 可溯源"
+    },
+    {
+      "resource": "Cancer Hotspots",
+      "version": "v2",
+      "use": "热点密码子判定"
+    },
+    {
+      "resource": "OncoKB 基因列表",
+      "version": "公开策展列表（ONCOGENE / TSG 角色）",
+      "use": "仅用基因角色，未用其分级内容"
+    },
+    {
+      "resource": "Ensembl VEP",
+      "version": "GRCh37 REST + AlphaMissense / CADD",
+      "use": "VUS 功能性预测"
+    },
+    {
+      "resource": "ClinicalTrials.gov",
+      "version": "API v2，运行日快照",
+      "use": "RECRUITING 状态筛选"
+    },
+    {
+      "resource": "参照队列",
+      "version": "TCGA PanCancer Atlas（cBioPortal API，795 例 / 6 癌种）",
+      "use": "TMB·MSI·签名的人群分位数参照"
+    },
+    {
+      "resource": "参考基因组",
+      "version": "hg19 / GRCh37（refGene CDS 区间）",
+      "use": "panel TMB 的 CDS 长度定义"
+    }
+  ]
+}

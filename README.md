@@ -66,6 +66,22 @@ python3 -m illumina_cro.d4_tumor_cgp     # any single demo
 python3 -m illumina_cro.build_site       # render results/*/summary.json into site/index.html
 ```
 
+### Client deliverable template (D4)
+
+`illumina_cro/deliverables/d4_cgp/` packages the tumour-CGP demo the way a CRO would hand it
+to a research customer: a designed single-file `report.html`, a schema-versioned `report.json`
+for LIMS ingestion, tiered-variant / evidence / trial CSVs, the figure, the cohort validation
+numbers, and a `manifest.json` carrying SHA-256 checksums plus the database-version snapshot
+that makes a run reproducible and auditable. `SERVICE_SPEC.md` is the service side: inputs,
+QC gates, deliverable list, measured analytical performance, TAT, pricing dimensions, change
+control and compliance. Three worked samples (MSI-H CRC, EGFR-driven LUAD, BRCA1-LoF OV).
+Research use only — not a clinical report.
+
+```bash
+python3 -m illumina_cro.d4_client_report          # rebuild all packages
+python3 -m illumina_cro.d4_client_report CRC_MSI_H
+```
+
 Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
 Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
 validation metrics, deliverables, limitations, and per-claim honesty labels

@@ -1,0 +1,11 @@
+nct,title,phase,interventions,query
+NCT06008119,Efficacy and Safety of Tunlametinib Plus Vemurafenib in Patients With BRAF V600E-mutant Metastatic Colorectal Cancer,PHASE3,Tunlametinib plus Vemurafenib; Doublets Chemotherapy ± Bevacizumab or Doublets Chemotherapy ± Cetuximab,colorectal cancer | BRAF V600E
+NCT07809893,Ivosidenib Plus mFOLFOXIRI and Celecoxib for BRAF-targeted Therapy-refractory BRAF V600E-mutant Colorectal Cancer Patients,PHASE2,Ivonescimab +mFOLFOXIRI +celecoxib,colorectal cancer | BRAF V600E
+NCT05786924,Phase 1/2 Trial of S241656 in Selected RAS/MAPK Mutation- Positive Malignancies,"PHASE1,PHASE2",S241656; FOLFOX6/FOLFOX7; FOLFIRI; Cetuximab,colorectal cancer | BRAF V600E
+NCT07150247,Safety and Efficacy of IB-FOLFIRI in BRAF V600E-Mutant Metastatic Colorectal Cancer,PHASE2,Iparomlimab and Tuvonralimab; Bevacizumab; 5-Fluorouracil; Irinotecan (drug),colorectal cancer | BRAF V600E
+NCT07506109,"A Phase II Study of Sintilimab Combined With Ipilimumab N01, Cetuximab and Dabrafenib in Patients With Microsatellite-Stable, BRAF V600E-Mutated Metastatic Colorectal Cancer",PHASE2,Ipilimumab N01; Sintilimab; Cetuximab; Dabrafenib,colorectal cancer | BRAF V600E
+NCT05706779,Encorafenib Plus Cetuximab in a Neoadjuvant Setting in Patients With BRAF Mutation Localised Colon or Upper Rectum Cancer,PHASE2,Encorafenib Oral Capsule + Cetuximab,colorectal cancer | BRAF V600E
+NCT03947385,Study of IDE196 in Patients With Solid Tumors Harboring GNAQ/11 Mutations or PRKC Fusions,"PHASE1,PHASE2",IDE196; Binimetinib; Crizotinib,colorectal cancer | GNAQ
+NCT06686576,A Study of Neoadjuvant QL1706 in Participants With Untreated dMMR/MSI-H Resectable Colon Cancer,PHASE3,QL1706; CAPEOX/Capecitabine,colorectal cancer | MSI-H OR dMMR
+NCT06934538,"First-in-human Trial of STC-1010, an Immunotherapy, in Patients With Unresectable Locally Advanced or Metastatic Colorectal Cancer","PHASE1,PHASE2",STC-1010 + IS regimen + SOC therapy,colorectal cancer | MSI-H OR dMMR
+NCT05919264,FOG-001 in Locally Advanced or Metastatic Solid Tumors,"PHASE1,PHASE2",FOG-001; mFOLFOX-6; Nivolumab; Trifluridine/tipiracil,colorectal cancer | MSI-H OR dMMR

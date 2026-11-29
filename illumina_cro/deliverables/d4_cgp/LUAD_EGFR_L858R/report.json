@@ -1,0 +1,365 @@
+{
+  "schema_version": "cgp-report/1.0",
+  "pipeline_version": "cgp-ruo/0.1.0",
+  "report_id": "CGP-RUO-LUAD_EGFR_L858R-20261129",
+  "generated": "2026-11-29",
+  "intended_use": "RESEARCH_USE_ONLY — not for diagnostic or treatment decisions",
+  "sample": {
+    "id": "TCGA-17-Z047-01",
+    "tumor_type": "LUAD",
+    "scenario": "LUAD_EGFR_L858R",
+    "source": "TCGA PanCancer Atlas（公开数据，作为样板样本）",
+    "assay": "WES somatic, tumor-normal paired"
+  },
+  "biomarkers": {
+    "TMB_WES": 0.74,
+    "TMB_panel_insilico": 2.55,
+    "TMB_high(>=10)": false,
+    "MSI_proxy_hp_indel_per_Mb": 0.03,
+    "MSI_call_ours": "MSS",
+    "MANTIS_reference": 0.2801,
+    "SBS3_fraction": 0.494,
+    "MMR_signature_fraction": 0.179,
+    "SBS4_smoking_fraction": 0.0,
+    "HRD_call_ours": "HRD-signature−/indeterminate",
+    "n_SNV_for_signatures": 22
+  },
+  "cohort_context": {
+    "tumor_type_n": 136,
+    "TMB_percentile_in_tumor_type": 2.9,
+    "MSI_proxy_percentile_in_tumor_type": 70.6
+  },
+  "tier_counts": {
+    "Tier IV": 24,
+    "Tier I": 2,
+    "Tier III": 2
+  },
+  "tier_I_II": [
+    {
+      "gene": "EGFR",
+      "protein": "L858R",
+      "type": "Missense_Mutation",
+      "VAF": 0.08,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": true,
+      "AlphaMissense": 0.9968,
+      "CADD": 32.0,
+      "civic_items": 64,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier I",
+      "tier_reason": "Level A/B in this tumour type (predictive/prognostic)"
+    },
+    {
+      "gene": "TP53",
+      "protein": "X224_splice",
+      "type": "Splice_Site",
+      "VAF": 0.396,
+      "oncokb_role": "TSG",
+      "hotspot": true,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 39,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier I",
+      "tier_reason": "Level A/B in this tumour type (prognostic)"
+    }
+  ],
+  "tier_III_top": [
+    {
+      "gene": "TSC1",
+      "protein": "L151H",
+      "type": "Missense_Mutation",
+      "VAF": 0.054,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": 0.9264,
+      "CADD": 27.2,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS-oncogenic-candidate (hotspot / LoF in TSG / AlphaMissense LP in cancer gene)"
+    },
+    {
+      "gene": "ZBTB20",
+      "protein": "H238Q",
+      "type": "Missense_Mutation",
+      "VAF": 0.043,
+      "oncokb_role": "ONCOGENE",
+      "hotspot": false,
+      "AlphaMissense": 0.2386,
+      "CADD": 22.0,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS in cancer gene"
+    }
+  ],
+  "evidence": [
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R",
+      "match": "exact",
+      "therapy": "Erlotinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID2994"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R",
+      "match": "exact",
+      "therapy": "Afatinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID2997"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R OR EGFR Exon 19 Deletion",
+      "match": "exact",
+      "therapy": "Osimertinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID11219"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R OR EGFR Exon 19 Deletion",
+      "match": "exact",
+      "therapy": "Dacomitinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID11239"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R OR EGFR Exon 19 Deletion",
+      "match": "exact",
+      "therapy": "Erlotinib + Ramucirumab",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID11240"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R OR EGFR Exon 19 Deletion",
+      "match": "exact",
+      "therapy": "Osimertinib + Chemotherapy",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID12015"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R OR EGFR Exon 19 Deletion",
+      "match": "exact",
+      "therapy": "Gefitinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID11241"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R OR EGFR Exon 19 Deletion",
+      "match": "exact",
+      "therapy": "Amivantamab + Lazertinib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID12131"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR L858R OR EGFR Exon 19 Deletion",
+      "match": "exact",
+      "therapy": "Amivantamab + Carboplatin + Pemetrexed",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID12156"
+    },
+    {
+      "gene": "EGFR",
+      "variant": "L858R",
+      "profile": "EGFR Mutation",
+      "match": "gene-level",
+      "therapy": "Datopotamab Deruxtecan Regimen",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Lung Non-small Cell Carcinoma",
+      "civic_eid": "EID12522"
+    }
+  ],
+  "trials": [
+    {
+      "nct": "NCT07738172",
+      "title": "Osimertinib With or Without Primary Lung Tumor Resection for EGFR-Mutant Oligometastatic Non-Small Cell Lung Cancer",
+      "phase": "PHASE3",
+      "interventions": "Primary Tumor Resection; Osimertinib",
+      "query": "non-small cell lung cancer | EGFR L858R"
+    },
+    {
+      "nct": "NCT05785741",
+      "title": "A Study of DB-1310 in Advanced/Metastatic Solid Tumors",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "DB-1310; Trastuzumab; Osimertinib; capecitabine",
+      "query": "non-small cell lung cancer | EGFR L858R"
+    },
+    {
+      "nct": "NCT05271916",
+      "title": "First-line Treatment With Dacomitinib Plus Anlotinib for Patients With Advanced NSCLC With EGFR 21L858R Mutations",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "Dacomitinib+Anlotinib; Dacomitinib",
+      "query": "non-small cell lung cancer | EGFR L858R"
+    },
+    {
+      "nct": "NCT07613424",
+      "title": "A Study of MET Concordance and Gene Profiling in 1L NSCLC (Genomet)",
+      "phase": "NA",
+      "interventions": "NGS testing; MET IHC testing; PD-L1 and Her2 testing",
+      "query": "non-small cell lung cancer | EGFR L858R"
+    },
+    {
+      "nct": "NCT06641609",
+      "title": "A Phase I Study of CFT8919 in Patients With Advanced NSCLC",
+      "phase": "PHASE1",
+      "interventions": "Dose-Escalation (Phase Ia) CFT8919 capsule; Dose-Expansion (Phase Ib) CFT8919 capsule; Cohort-Expansion (Phase Ic) CFT8919 capsule",
+      "query": "non-small cell lung cancer | EGFR L858R"
+    },
+    {
+      "nct": "NCT06674343",
+      "title": "Furmonertinib 160mg as First-line Treatment in Locally Advanced or Metastatic NSCLC With EGFR Classical Mutations",
+      "phase": "PHASE3",
+      "interventions": "Furmonertinib",
+      "query": "non-small cell lung cancer | EGFR L858R"
+    },
+    {
+      "nct": "NCT05877599",
+      "title": "A Study of NT-175 in Adult Participants With Advanced Malignancies That Are Positive for HLA-A*02:01 and the TP53 R175H Mutation",
+      "phase": "PHASE1",
+      "interventions": "NT-175",
+      "query": "non-small cell lung cancer | TP53"
+    },
+    {
+      "nct": "NCT07026669",
+      "title": "A Multi-omics Sequencing-based Model for Predicting Efficacy and Dynamic Monitoring of Treatment in Small Cell Lung Cancer",
+      "phase": "",
+      "interventions": "",
+      "query": "non-small cell lung cancer | TP53"
+    },
+    {
+      "nct": "NCT04585750",
+      "title": "The Evaluation of PC14586 in Patients With Advanced Solid Tumors Harboring a TP53 Y220C Mutation (PYNNACLE)",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "rezatapopt; pembrolizumab",
+      "query": "non-small cell lung cancer | TP53"
+    },
+    {
+      "nct": "NCT06494540",
+      "title": "NIS to Examine the Effectiveness of TDC in Patients With Metastatic Non-squamous NSCLC and High-risk Genetic Alterations",
+      "phase": "",
+      "interventions": "",
+      "query": "non-small cell lung cancer | TP53"
+    }
+  ],
+  "analytical_performance": {
+    "cohort_n": 795,
+    "tumor_types": {
+      "STAD": 140,
+      "UCEC": 139,
+      "COADREAD": 138,
+      "LUAD": 136,
+      "BRCA": 133,
+      "OV": 109
+    },
+    "WES_TMB_vs_cBioPortal_spearman": 0.9898,
+    "WES_TMB_median_ratio": 0.775,
+    "panel_IMPACT468_CDS_Mb": 1.177,
+    "panelTMB_vs_WES_spearman": 0.807,
+    "TMB10_overall_agreement": 0.942,
+    "TMB10_PPA": 0.985,
+    "TMB10_NPA": 0.933,
+    "n_WES_TMB_high": 134,
+    "MSI_n": 416,
+    "MSI_H_n(MANTIS>=0.4)": 94,
+    "MSI_AUROC_homopolymer_indel_per_Mb": 0.968,
+    "MSI_AUROC_indel_fraction": 0.888,
+    "MSI_AUROC_MMR_signatures": 0.949,
+    "MSI_cut_hp_indel_per_Mb(Youden)": 0.211,
+    "MSI_sens@cut": 0.947,
+    "MSI_spec@cut": 0.972,
+    "MSI_proxy_vs_MSIsensor_spearman": 0.559,
+    "MMR_sig_mean_MSI_H_vs_MSS": [
+      0.548,
+      0.14
+    ],
+    "HRD_n(OV+BRCA, >=25 SNV)": 197,
+    "HRD_pos_BRCA12_somatic_LoF_or_HomDel": 65,
+    "SBS3_AUROC_BRCA12_status_OV+BRCA": 0.676,
+    "SBS3_AUROC_OV_only": 0.614,
+    "SBS4_mean_LUAD_vs_other": [
+      0.311,
+      0.019
+    ],
+    "SBS4_AUROC_LUAD_vs_other": 0.877,
+    "SBS4_vs_TMB_spearman_LUAD": 0.698
+  },
+  "database_snapshot": [
+    {
+      "resource": "COSMIC SBS reference signatures",
+      "version": "v3.4 (GRCh37)",
+      "use": "外显子三核苷酸频率重归一化（hg19）"
+    },
+    {
+      "resource": "CIViC",
+      "version": "GraphQL API, ACCEPTED 证据，运行日快照",
+      "use": "证据等级 A–E，含 EID 可溯源"
+    },
+    {
+      "resource": "Cancer Hotspots",
+      "version": "v2",
+      "use": "热点密码子判定"
+    },
+    {
+      "resource": "OncoKB 基因列表",
+      "version": "公开策展列表（ONCOGENE / TSG 角色）",
+      "use": "仅用基因角色，未用其分级内容"
+    },
+    {
+      "resource": "Ensembl VEP",
+      "version": "GRCh37 REST + AlphaMissense / CADD",
+      "use": "VUS 功能性预测"
+    },
+    {
+      "resource": "ClinicalTrials.gov",
+      "version": "API v2，运行日快照",
+      "use": "RECRUITING 状态筛选"
+    },
+    {
+      "resource": "参照队列",
+      "version": "TCGA PanCancer Atlas（cBioPortal API，795 例 / 6 癌种）",
+      "use": "TMB·MSI·签名的人群分位数参照"
+    },
+    {
+      "resource": "参考基因组",
+      "version": "hg19 / GRCh37（refGene CDS 区间）",
+      "use": "panel TMB 的 CDS 长度定义"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "package": "d4_cgp/LUAD_EGFR_L858R",
+  "report_id": "CGP-RUO-LUAD_EGFR_L858R-20261129",
+  "pipeline_version": "cgp-ruo/0.1.0",
+  "schema_version": "cgp-report/1.0",
+  "generated": "2026-11-29 15:45",
+  "intended_use": "RESEARCH_USE_ONLY",
+  "sample_id": "TCGA-17-Z047-01",
+  "tumor_type": "LUAD",
+  "database_snapshot": [
+    {
+      "resource": "COSMIC SBS reference signatures",
+      "version": "v3.4 (GRCh37)"
+    },
+    {
+      "resource": "CIViC",
+      "version": "GraphQL API, ACCEPTED 证据，运行日快照"
+    },
+    {
+      "resource": "Cancer Hotspots",
+      "version": "v2"
+    },
+    {
+      "resource": "OncoKB 基因列表",
+      "version": "公开策展列表（ONCOGENE / TSG 角色）"
+    },
+    {
+      "resource": "Ensembl VEP",
+      "version": "GRCh37 REST + AlphaMissense / CADD"
+    },
+    {
+      "resource": "ClinicalTrials.gov",
+      "version": "API v2，运行日快照"
+    },
+    {
+      "resource": "参照队列",
+      "version": "TCGA PanCancer Atlas（cBioPortal API，795 例 / 6 癌种）"
+    },
+    {
+      "resource": "参考基因组",
+      "version": "hg19 / GRCh37（refGene CDS 区间）"
+    }
+  ],
+  "files": [
+    {
+      "name": "report.html",
+      "bytes": 23801,
+      "sha256": "8355183a82849f103cb1e5458fd4c933a338a931cfc65f9559520f989de0cd12"
+    },
+    {
+      "name": "report.json",
+      "bytes": 11310,
+      "sha256": "10f0b14df6b54e9c18879224fc970b72cec96e40c70ca9cb23d6b5e1bf3b9d23"
+    },
+    {
+      "name": "variants_tiered.csv",
+      "bytes": 3103,
+      "sha256": "e9c1729e56ac3f721c364bcfeaaa002a30f8de93da5b0f092a0d4783627b3df6"
+    },
+    {
+      "name": "evidence.csv",
+      "bytes": 5964,
+      "sha256": "924b1232db59fda630a6b75571c3c9be9c8d28c38c140c8c84bfb0bdfcb8b3c4"
+    },
+    {
+      "name": "trials.csv",
+      "bytes": 1973,
+      "sha256": "7900b1b276b05d6ab2b3f106caa02500c5b4400431ce0ee8389ec05c8c5ffe96"
+    },
+    {
+      "name": "signature_sbs96.png",
+      "bytes": 25313,
+      "sha256": "96069bd6d703a5294a9c196b61007e23ec972fc693ccfca8f8dc23072f6e96fd"
+    },
+    {
+      "name": "cohort_validation.json",
+      "bytes": 1054,
+      "sha256": "679f23e7fc8afacb1588388466ab2d2e7b899d819775f550bccb5ef45be25837"
+    },
+    {
+      "name": "manifest.json",
+      "bytes": 2326,
+      "sha256": "dbe54fbf9ffd9dc98c5f9007cb40e539b7f8f9d715069ee115574c24b42784d7"
+    }
+  ],
+  "reproduce": "python3 -m illumina_cro.d4_tumor_cgp && python3 -m illumina_cro.d4_client_report"
+}

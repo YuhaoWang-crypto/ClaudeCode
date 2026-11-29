@@ -1,0 +1,352 @@
+{
+  "schema_version": "cgp-report/1.0",
+  "pipeline_version": "cgp-ruo/0.1.0",
+  "report_id": "CGP-RUO-OV_BRCA_LoF-20261129",
+  "generated": "2026-11-29",
+  "intended_use": "RESEARCH_USE_ONLY — not for diagnostic or treatment decisions",
+  "sample": {
+    "id": "TCGA-24-1847-01",
+    "tumor_type": "OV",
+    "scenario": "OV_BRCA_LoF",
+    "source": "TCGA PanCancer Atlas（公开数据，作为样板样本）",
+    "assay": "WES somatic, tumor-normal paired"
+  },
+  "biomarkers": {
+    "TMB_WES": 2.45,
+    "TMB_panel_insilico": 2.55,
+    "TMB_high(>=10)": false,
+    "MSI_proxy_hp_indel_per_Mb": 0.0,
+    "MSI_call_ours": "MSS",
+    "MANTIS_reference": 0.2643,
+    "SBS3_fraction": 0.759,
+    "MMR_signature_fraction": 0.015,
+    "SBS4_smoking_fraction": 0.1,
+    "HRD_call_ours": "HRD-signature+",
+    "n_SNV_for_signatures": 82
+  },
+  "cohort_context": {
+    "tumor_type_n": 109,
+    "TMB_percentile_in_tumor_type": 73.4,
+    "MSI_proxy_percentile_in_tumor_type": 0.0
+  },
+  "tier_counts": {
+    "Tier IV": 90,
+    "Tier I": 1,
+    "Tier II": 1,
+    "Tier III": 1
+  },
+  "tier_I_II": [
+    {
+      "gene": "BRCA1",
+      "protein": "E111*",
+      "type": "Nonsense_Mutation",
+      "VAF": 0.522,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 41,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier I",
+      "tier_reason": "Level A/B in this tumour type (predictive/prognostic)"
+    },
+    {
+      "gene": "TP53",
+      "protein": "D281V",
+      "type": "Missense_Mutation",
+      "VAF": 0.46,
+      "oncokb_role": "TSG",
+      "hotspot": true,
+      "AlphaMissense": 0.9997,
+      "CADD": 29.4,
+      "civic_items": 27,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    }
+  ],
+  "tier_III_top": [
+    {
+      "gene": "KMT2B",
+      "protein": "R152W",
+      "type": "Missense_Mutation",
+      "VAF": 0.158,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": 0.4172,
+      "CADD": 34.0,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS in cancer gene"
+    }
+  ],
+  "evidence": [
+    {
+      "gene": "HRD/BRCA",
+      "variant": "",
+      "profile": "HRD",
+      "match": "biomarker rule",
+      "therapy": "PARP inhibitor (olaparib / niraparib)",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A (ovarian/breast labels; requires validated HRD/gBRCA test)",
+      "disease": "OV",
+      "civic_eid": "rule"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Ovarian Cancer",
+      "civic_eid": "EID7274"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Pancreatic Adenocarcinoma",
+      "civic_eid": "EID7384"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation",
+      "match": "gene-level",
+      "therapy": "Rucaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Ovarian Cancer",
+      "civic_eid": "EID11136"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "HER2 Negative Breast Cancer",
+      "civic_eid": "EID11201"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Triple-negative Breast Cancer",
+      "civic_eid": "EID11216"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation OR BRCA2 Mutation",
+      "match": "gene-level",
+      "therapy": "Rucaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Castration-resistant Prostate Carcinoma",
+      "civic_eid": "EID12944"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Castration-resistant Prostate Carcinoma",
+      "civic_eid": "EID11203"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation OR BRCA2 Mutation",
+      "match": "gene-level",
+      "therapy": "Niraparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Epithelial Ovarian Cancer",
+      "civic_eid": "EID11243"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "B",
+      "disease": "HER2 Negative Breast Cancer",
+      "civic_eid": "EID5815"
+    }
+  ],
+  "trials": [
+    {
+      "nct": "NCT06458712",
+      "title": "Study to Assess Safety, Tolerability and Activity of DSB2455 in Participants With Advanced Malignancies",
+      "phase": "PHASE1",
+      "interventions": "DSB2455",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT06580314",
+      "title": "Testing Olaparib for One or Two Years, With or Without Bevacizumab, to Treat Ovarian Cancer",
+      "phase": "PHASE3",
+      "interventions": "Bevacizumab; Biospecimen Collection; Computed Tomography; Magnetic Resonance Imaging",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT07532434",
+      "title": "A Bidirectional Cohort Study on Prophylactic Resection Surgery in Populations at Moderate-to-High Risk for Hereditary Ovarian Cancer",
+      "phase": "",
+      "interventions": "",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT00823654",
+      "title": "Serum Biomarkers to Characterize the Effects of Therapy on Ovarian Reserve in Premenopausal Women With Early-stage Breast Cancer or BRCA Mutations",
+      "phase": "",
+      "interventions": "Blood draw and questionnaires; Blood draw and questionnaires",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT06735326",
+      "title": "Fluzoparib With or Without Bevacizumab for Neoadjuvant Therapy in Advanced Ovarian Cancer",
+      "phase": "PHASE2",
+      "interventions": "Fluzoparib; Bevacizumab; Paclitaxel; Carboplatin",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT07498829",
+      "title": "Population Based Germline Testing for Early Detection and Prevention of Cancer",
+      "phase": "NA",
+      "interventions": "Genetic testing for Cancer Susceptibility Genes (CSGs) (BRCA1, BRCA2, RAD51C, RAD51D, BRIP1, PALB2, MLH1, MSH2, MSH6) and personalised breast and ovarian cancer risk",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT05877599",
+      "title": "A Study of NT-175 in Adult Participants With Advanced Malignancies That Are Positive for HLA-A*02:01 and the TP53 R175H Mutation",
+      "phase": "PHASE1",
+      "interventions": "NT-175",
+      "query": "ovarian cancer | TP53"
+    },
+    {
+      "nct": "NCT04585750",
+      "title": "The Evaluation of PC14586 in Patients With Advanced Solid Tumors Harboring a TP53 Y220C Mutation (PYNNACLE)",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "rezatapopt; pembrolizumab",
+      "query": "ovarian cancer | TP53"
+    },
+    {
+      "nct": "NCT07821879",
+      "title": "Routine Shallow-coverage Whole Genome Sequencing Testing of Liquid-based Cervical Smears for the Early Diagnosis of Ovarian Cancer",
+      "phase": "",
+      "interventions": "",
+      "query": "ovarian cancer | TP53"
+    },
+    {
+      "nct": "NCT07772869",
+      "title": "Uterine Lavage to Detect Ovarian Cancer Risk",
+      "phase": "NA",
+      "interventions": "Uterine Lavage; Archive Sample; Survey Administration",
+      "query": "ovarian cancer | TP53"
+    }
+  ],
+  "analytical_performance": {
+    "cohort_n": 795,
+    "tumor_types": {
+      "STAD": 140,
+      "UCEC": 139,
+      "COADREAD": 138,
+      "LUAD": 136,
+      "BRCA": 133,
+      "OV": 109
+    },
+    "WES_TMB_vs_cBioPortal_spearman": 0.9898,
+    "WES_TMB_median_ratio": 0.775,
+    "panel_IMPACT468_CDS_Mb": 1.177,
+    "panelTMB_vs_WES_spearman": 0.807,
+    "TMB10_overall_agreement": 0.942,
+    "TMB10_PPA": 0.985,
+    "TMB10_NPA": 0.933,
+    "n_WES_TMB_high": 134,
+    "MSI_n": 416,
+    "MSI_H_n(MANTIS>=0.4)": 94,
+    "MSI_AUROC_homopolymer_indel_per_Mb": 0.968,
+    "MSI_AUROC_indel_fraction": 0.888,
+    "MSI_AUROC_MMR_signatures": 0.949,
+    "MSI_cut_hp_indel_per_Mb(Youden)": 0.211,
+    "MSI_sens@cut": 0.947,
+    "MSI_spec@cut": 0.972,
+    "MSI_proxy_vs_MSIsensor_spearman": 0.559,
+    "MMR_sig_mean_MSI_H_vs_MSS": [
+      0.548,
+      0.14
+    ],
+    "HRD_n(OV+BRCA, >=25 SNV)": 197,
+    "HRD_pos_BRCA12_somatic_LoF_or_HomDel": 65,
+    "SBS3_AUROC_BRCA12_status_OV+BRCA": 0.676,
+    "SBS3_AUROC_OV_only": 0.614,
+    "SBS4_mean_LUAD_vs_other": [
+      0.311,
+      0.019
+    ],
+    "SBS4_AUROC_LUAD_vs_other": 0.877,
+    "SBS4_vs_TMB_spearman_LUAD": 0.698
+  },
+  "database_snapshot": [
+    {
+      "resource": "COSMIC SBS reference signatures",
+      "version": "v3.4 (GRCh37)",
+      "use": "外显子三核苷酸频率重归一化（hg19）"
+    },
+    {
+      "resource": "CIViC",
+      "version": "GraphQL API, ACCEPTED 证据，运行日快照",
+      "use": "证据等级 A–E，含 EID 可溯源"
+    },
+    {
+      "resource": "Cancer Hotspots",
+      "version": "v2",
+      "use": "热点密码子判定"
+    },
+    {
+      "resource": "OncoKB 基因列表",
+      "version": "公开策展列表（ONCOGENE / TSG 角色）",
+      "use": "仅用基因角色，未用其分级内容"
+    },
+    {
+      "resource": "Ensembl VEP",
+      "version": "GRCh37 REST + AlphaMissense / CADD",
+      "use": "VUS 功能性预测"
+    },
+    {
+      "resource": "ClinicalTrials.gov",
+      "version": "API v2，运行日快照",
+      "use": "RECRUITING 状态筛选"
+    },
+    {
+      "resource": "参照队列",
+      "version": "TCGA PanCancer Atlas（cBioPortal API，795 例 / 6 癌种）",
+      "use": "TMB·MSI·签名的人群分位数参照"
+    },
+    {
+      "resource": "参考基因组",
+      "version": "hg19 / GRCh37（refGene CDS 区间）",
+      "use": "panel TMB 的 CDS 长度定义"
+    }
+  ]
+}
