@@ -231,6 +231,7 @@
     "功能验证：对可信集变异做 MPRA / CRISPRi，确认其调控 SORT1 的启动子/增强子活性",
     "可成药性评估：结构可及性、已知配体、旁系同源物的安全信号"
   ],
+  "sqtl_addendum": null,
   "data_sources": {
     "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",
     "eqtl": "GTEx v8 肝脏 cis-eQTL 全汇总统计（eQTL Catalogue QTD000266，n=208）",

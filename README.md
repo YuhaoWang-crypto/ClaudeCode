@@ -97,6 +97,22 @@ python3 -m illumina_cro.d6_client_report          # all loci
 python3 -m illumina_cro.d6_client_report SORT1_1p13
 ```
 
+`d6b_sqtl.py` tests the interpretive hypothesis the D6 HMGCR report put in writing — that the
+mechanism is splicing-mediated and therefore invisible to a cis-eQTL. It is a falsifiable test and
+it partly failed: in GTEx liver all four molecular layers (ge / exon / txrev / leafcutter) were
+tested and none is significant (permutation p_beta 0.42–0.67), so switching layers does not rescue
+the target in that dataset. But scanning the 20 largest leafcutter datasets finds a significant
+HMGCR intron sQTL in 7 of them (strongest GEUVADIS LCL n=445, p_beta 4.4e-08), oesophagus mucosa
+colocalises with the LDL GWAS at PP.H4=0.796, and the coloc lead variant in both datasets is
+rs3846662 — the literature exon-13 skipping variant. So the liver negative is better explained by
+power (n=208) than by absence of splicing regulation, and the actionable lesson is that "add an
+sQTL layer" is not enough: it has to be an adequately powered one. The result ships as Appendix A
+of the HMGCR deliverable.
+
+```bash
+python3 -m illumina_cro.d6b_sqtl
+```
+
 Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
 Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
 validation metrics, deliverables, limitations, and per-claim honesty labels

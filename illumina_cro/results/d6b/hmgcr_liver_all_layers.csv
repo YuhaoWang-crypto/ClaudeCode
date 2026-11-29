@@ -1,0 +1,5 @@
+layer,description,dataset,traits_tested,best_trait,best_nominal_p,best_p_beta,lead_pos,significant
+ge,基因稳态表达量,QTD000266,1,ENSG00000113161,0.00109037,0.67459,75858789,False
+exon,外显子水平用量,QTD000267,1,ENSG00000113161.17_5_75337222_75337231,5.44406e-06,0.636669,75946632,False
+txrev,转录本用量（5′/3′ 事件）,QTD000269,3,ENSG00000113161.grp_2.contained.ENST00000509085,2.2877e-05,0.483351,76134067,False
+leafcutter,内含子剪接比例,QTD000270,4,5:75354697:75355056:clu_42950_+,0.000156184,0.424948,76180397,False

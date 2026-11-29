@@ -151,6 +151,7 @@ def direction_text(gene, mr):
 
 # --------------------------------------------------------------------- HTML
 def build_html(locus, info, ctx):
+    addendum = addendum_html(ctx["addendum"]) if ctx.get("addendum") else ""
     co = ctx["coloc"]
     nom = ctx["nominated_row"]
     verdict, reasons = ctx["verdict"], ctx["reasons"]
@@ -399,6 +400,7 @@ H1 = 仅 GWAS 有信号。送检基因行已高亮。</p>
 <ul>{nexts}</ul>
 </section>
 
+{addendum}
 <section>
 <h2><span class="n">07</span>数据与参数快照</h2>
 <div class="scroll"><table><thead><tr><th>资源</th><th>版本 / 参数</th><th>用途</th>
@@ -469,6 +471,102 @@ LIMITATIONS = [
 ]
 
 
+D6B = RESULTS / "d6b"
+
+
+def load_addendum(locus):
+    """D6b sQTL follow-up, folded in for the locus it was run on."""
+    f = D6B / "summary.json"
+    if locus != "HMGCR_5q13" or not f.exists():
+        return None
+    v = json.loads(f.read_text()).get("validation", {})
+    layers = pd.read_csv(D6B / "hmgcr_liver_all_layers.csv") \
+        if (D6B / "hmgcr_liver_all_layers.csv").exists() else None
+    scan = pd.read_csv(D6B / "hmgcr_sqtl_cross_tissue.csv") \
+        if (D6B / "hmgcr_sqtl_cross_tissue.csv").exists() else None
+    coloc = pd.read_csv(D6B / "hmgcr_sqtl_coloc.csv") \
+        if (D6B / "hmgcr_sqtl_coloc.csv").exists() else None
+    return dict(val=v, layers=layers, scan=scan, coloc=coloc)
+
+
+def addendum_html(add):
+    v = add["val"]
+    layers, scan, coloc = add["layers"], add["scan"], add["coloc"]
+    lay_rows = "".join(
+        f'<tr><td>{esc(r.layer)}</td><td class="why">{esc(r.description)}</td>'
+        f'<td class="mono">{esc(r.dataset)}</td><td class="num">{esc(r.traits_tested)}</td>'
+        f'<td class="num">{fmt_p(r.best_nominal_p)}</td>'
+        f'<td class="num">{num(r.best_p_beta)}</td>'
+        f'<td>{"显著" if r.significant else "不显著"}</td></tr>'
+        for r in layers.itertuples()) if layers is not None else ""
+    sig = scan[scan.significant.fillna(False)] if scan is not None and "significant" in scan \
+        else None
+    scan_rows = "".join(
+        f'<tr class="{"hit" if r.significant else ""}">'
+        f'<td>{esc(r.study)} / {esc(r.tissue)}</td><td class="num">{esc(r.n)}</td>'
+        f'<td class="num">{esc(r.introns_tested)}</td>'
+        f'<td class="num">{fmt_p(r.best_nominal_p)}</td>'
+        f'<td class="num">{num(r.best_p_beta, "{:.2e}")}</td>'
+        f'<td class="mono">{esc(r.lead_pos)}</td>'
+        f'<td class="why">{esc(r.lead_is_literature_variant if isinstance(r.lead_is_literature_variant, str) else "")}</td>'
+        f'</tr>'
+        for r in scan.head(12).itertuples()) if scan is not None else ""
+    col_rows = "".join(
+        f'<tr><td>{esc(r.study)} / {esc(r.tissue)}</td><td class="num">{esc(r.n_qtl)}</td>'
+        f'<td class="num">{esc(r.nsnps)}</td><td class="num">{num(r.PP_H4)}</td>'
+        f'<td class="num">{num(r.PP_H3)}</td><td class="mono">{esc(r.sqtl_top_rsid)}</td>'
+        f'<td class="num">{fmt_p(r.sqtl_top_p)}</td>'
+        f'<td class="why">{esc(r.lead_is_literature_variant if isinstance(r.lead_is_literature_variant, str) else "")}</td>'
+        f'</tr>'
+        for r in coloc.itertuples()) if coloc is not None and len(coloc) else ""
+    nsig = v.get("datasets_with_significant_HMGCR_sQTL", 0)
+    nscan = v.get("datasets_scanned", 0)
+    return f"""
+<section>
+<h2><span class="n">0A</span>附录 A · 剪接层（sQTL）验证</h2>
+<p class="note">本节检验正文第 01 节中标注为「解释性假设」的说法：HMGCR 的机制若以可变剪接为主，
+cis-eQTL 就看不到它。该假设是可证伪的，下面是检验结果。</p>
+
+<div class="callout"><b>检验结论：</b>{esc(v.get('verdict', ''))}</div>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">A1 · 肝脏四个分子层：是否有被遗漏的信号</h3>
+<p class="note">用 eQTL Catalogue 自带的置换检验结果判定，因此「不显著」是
+<b>检测过但不显著</b>，不是数据缺失。</p>
+<div class="scroll"><table><thead><tr><th>分子层</th><th>含义</th><th>数据集</th>
+<th>检测性状数</th><th>最优名义 p</th><th>置换 p_beta</th><th>判定</th>
+</tr></thead><tbody>{lay_rows}</tbody></table></div>
+<p class="note">四层全部阴性 → 在 GTEx 肝脏（n={esc(v.get('liver_sample_size'))}）这一数据集上，
+换分子层并不能挽救 HMGCR。正文第 01 节的「证据不足」判定维持不变。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">A2 · 跨组织扫描：是「无效应」还是「肝脏没功效」</h3>
+<p class="note">扫描目录中样本量最大的 {esc(nscan)} 个剪接数据集。</p>
+<div class="scroll"><table><thead><tr><th>数据集</th><th>样本量</th><th>内含子数</th>
+<th>最优名义 p</th><th>置换 p_beta</th><th>主变异位置</th><th>是否文献变异</th>
+</tr></thead><tbody>{scan_rows}</tbody></table></div>
+<p class="note">{esc(nsig)}/{esc(nscan)} 个数据集检出显著的 HMGCR 内含子剪接 QTL，
+最强为 {esc(v.get('best_dataset'))}，置换 p={esc(v.get('best_p_beta'))}。
+HMGCR 的剪接调控真实存在；肝脏阴性更可能来自样本量功效，而非该基因没有剪接调控。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">A3 · 剪接信号与 LDL GWAS 的共定位</h3>
+<div class="scroll"><table><thead><tr><th>数据集</th><th>样本量</th><th>共享变异数</th>
+<th>PP.H4</th><th>PP.H3</th><th>主变异</th><th>sQTL p</th><th>文献对应</th>
+</tr></thead><tbody>{col_rows}</tbody></table></div>
+<p class="note">共定位主变异为
+{esc('、'.join(v.get('coloc_lead_variants', [])) or '—')}，
+{"与文献报道的外显子 13 跳跃变异位置一致。" if v.get('coloc_lead_matches_exon13_variant') else "与文献位置不一致。"}
+最大 PP.H4={esc(v.get('max_PP_H4_vs_LDL'))}。</p>
+
+<div class="callout"><b>对交付结论的影响：</b>正文判定不变（肝脏证据不足）。
+但「下一步」的内容要改：对 HMGCR 这类靶点，仅仅「加一层 sQTL」不够，
+必须<b>加一层样本量足够的 sQTL</b>；组织选择与样本量是同等重要的变量。
+需要注意：非肝脏组织的剪接-LDL 共定位只说明变异层面可能共享，
+不能据此断定该组织是 LDL 的效应组织——剪接效应常跨组织共享，而疾病效应可能仅发生在肝脏。</div>
+</section>"""
+
+
 def build_package(locus, info):
     out = PKG / locus
     out.mkdir(parents=True, exist_ok=True)
@@ -498,7 +596,9 @@ def build_package(locus, info):
         proj.to_csv(out / "client_projection.csv", index=False)
     shutil.copy(D6 / "d6_locuszoom.png", out / "locus_overview.png")
 
+    add = load_addendum(locus)
     ctx = dict(
+        addendum=add,
         report_id=f"G2G-RUO-{locus}-{time.strftime('%Y%m%d')}",
         date=time.strftime("%Y-%m-%d"),
         coloc=co, cs=cs, mr=mr, projection=proj,
@@ -534,6 +634,7 @@ def build_package(locus, info):
         "mendelian_randomisation": mr,
         "n1_projection": (None if proj is None else proj.to_dict("records")),
         "recommended_next_evidence": ctx["next_steps"],
+        "sqtl_addendum": (None if add is None else add["val"]),
         "data_sources": TRAIT_SOURCE,
         "database_snapshot": [{"resource": n, "version": v, "use": u} for n, v, u in DB_SNAPSHOT],
         "limitations": LIMITATIONS,

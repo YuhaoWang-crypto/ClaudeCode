@@ -171,6 +171,50 @@ EUR 人群的预测表达偏移。单 SNP cis-TWAS-lite，不等于完整 PrediX
 <ul><li>换分子层：该基因的机制可能不经稳态表达量——优先补 sQTL（剪接）与 pQTL（蛋白）</li><li>换组织/细胞状态：检验其他相关组织，以及刺激响应型 reQTL（静息态看不到的效应）</li><li>换证据类型：编码区功能变异的 burden test / rare-variant 关联，绕开调控层</li><li>提高功效：GTEx 肝脏 n=208 功效有限，换用更大的 eQTL 资源（eQTLGen、UKB-PPP）</li><li>暂不升级为「阴性」：本结论只说明该证据层不支持，不能推翻其他来源的靶点证据</li></ul>
 </section>
 
+
+<section>
+<h2><span class="n">0A</span>附录 A · 剪接层（sQTL）验证</h2>
+<p class="note">本节检验正文第 01 节中标注为「解释性假设」的说法：HMGCR 的机制若以可变剪接为主，
+cis-eQTL 就看不到它。该假设是可证伪的，下面是检验结果。</p>
+
+<div class="callout"><b>检验结论：</b>假设部分成立：肝脏剪接层仍为阴性，但 HMGCR 剪接 QTL 在其他组织真实存在</div>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">A1 · 肝脏四个分子层：是否有被遗漏的信号</h3>
+<p class="note">用 eQTL Catalogue 自带的置换检验结果判定，因此「不显著」是
+<b>检测过但不显著</b>，不是数据缺失。</p>
+<div class="scroll"><table><thead><tr><th>分子层</th><th>含义</th><th>数据集</th>
+<th>检测性状数</th><th>最优名义 p</th><th>置换 p_beta</th><th>判定</th>
+</tr></thead><tbody><tr><td>ge</td><td class="why">基因稳态表达量</td><td class="mono">QTD000266</td><td class="num">1</td><td class="num">1.09e-03</td><td class="num">0.675</td><td>不显著</td></tr><tr><td>exon</td><td class="why">外显子水平用量</td><td class="mono">QTD000267</td><td class="num">1</td><td class="num">5.44e-06</td><td class="num">0.637</td><td>不显著</td></tr><tr><td>txrev</td><td class="why">转录本用量（5′/3′ 事件）</td><td class="mono">QTD000269</td><td class="num">3</td><td class="num">2.29e-05</td><td class="num">0.483</td><td>不显著</td></tr><tr><td>leafcutter</td><td class="why">内含子剪接比例</td><td class="mono">QTD000270</td><td class="num">4</td><td class="num">1.56e-04</td><td class="num">0.425</td><td>不显著</td></tr></tbody></table></div>
+<p class="note">四层全部阴性 → 在 GTEx 肝脏（n=208）这一数据集上，
+换分子层并不能挽救 HMGCR。正文第 01 节的「证据不足」判定维持不变。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">A2 · 跨组织扫描：是「无效应」还是「肝脏没功效」</h3>
+<p class="note">扫描目录中样本量最大的 20 个剪接数据集。</p>
+<div class="scroll"><table><thead><tr><th>数据集</th><th>样本量</th><th>内含子数</th>
+<th>最优名义 p</th><th>置换 p_beta</th><th>主变异位置</th><th>是否文献变异</th>
+</tr></thead><tbody><tr class="hit"><td>GEUVADIS / LCL</td><td class="num">445</td><td class="num">4</td><td class="num">2.98e-13</td><td class="num">4.42e-08</td><td class="mono">75360714</td><td class="why">rs12916（HMGCR 3′UTR，LDL GWAS 主变异之一）</td></tr><tr class="hit"><td>GTEx / esophagus_mucosa</td><td class="num">493</td><td class="num">6</td><td class="num">5.92e-10</td><td class="num">1.08e-05</td><td class="mono">75355259</td><td class="why">rs3846662（文献报道的外显子 13 跳跃变异）</td></tr><tr class="hit"><td>GTEx / adipose_subcutaneous</td><td class="num">581</td><td class="num">6</td><td class="num">5.17e-07</td><td class="num">5.17e-03</td><td class="mono">75995554</td><td class="why"></td></tr><tr class="hit"><td>GTEx / skin_not_sun_exposed</td><td class="num">517</td><td class="num">4</td><td class="num">1.28e-06</td><td class="num">1.29e-02</td><td class="mono">75291041</td><td class="why"></td></tr><tr class="hit"><td>GTEx / thyroid</td><td class="num">574</td><td class="num">6</td><td class="num">4.00e-06</td><td class="num">2.26e-02</td><td class="mono">76282564</td><td class="why"></td></tr><tr class="hit"><td>GTEx / fibroblast</td><td class="num">483</td><td class="num">3</td><td class="num">3.92e-06</td><td class="num">2.63e-02</td><td class="mono">75317068</td><td class="why"></td></tr><tr class="hit"><td>GTEx / lung</td><td class="num">510</td><td class="num">4</td><td class="num">4.20e-06</td><td class="num">3.03e-02</td><td class="mono">75355259</td><td class="why">rs3846662（文献报道的外显子 13 跳跃变异）</td></tr><tr class=""><td>GTEx / adipose_visceral</td><td class="num">469</td><td class="num">6</td><td class="num">8.38e-06</td><td class="num">5.82e-02</td><td class="mono">76022358</td><td class="why"></td></tr><tr class=""><td>CommonMind / DLPFC_naive</td><td class="num">586</td><td class="num">3</td><td class="num">1.85e-05</td><td class="num">9.45e-02</td><td class="mono">75789459</td><td class="why"></td></tr><tr class=""><td>Lepik_2017 / blood</td><td class="num">471</td><td class="num">5</td><td class="num">2.19e-05</td><td class="num">1.41e-01</td><td class="mono">74392672</td><td class="why"></td></tr><tr class=""><td>GTEx / nerve_tibial</td><td class="num">532</td><td class="num">3</td><td class="num">2.79e-05</td><td class="num">1.73e-01</td><td class="mono">74451225</td><td class="why"></td></tr><tr class=""><td>TwinsUK / LCL</td><td class="num">418</td><td class="num">6</td><td class="num">4.66e-05</td><td class="num">2.17e-01</td><td class="mono">76271510</td><td class="why"></td></tr></tbody></table></div>
+<p class="note">7/20 个数据集检出显著的 HMGCR 内含子剪接 QTL，
+最强为 GEUVADIS/LCL n=445，置换 p=4.42292e-08。
+HMGCR 的剪接调控真实存在；肝脏阴性更可能来自样本量功效，而非该基因没有剪接调控。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">A3 · 剪接信号与 LDL GWAS 的共定位</h3>
+<div class="scroll"><table><thead><tr><th>数据集</th><th>样本量</th><th>共享变异数</th>
+<th>PP.H4</th><th>PP.H3</th><th>主变异</th><th>sQTL p</th><th>文献对应</th>
+</tr></thead><tbody><tr><td>GEUVADIS / LCL</td><td class="num">445</td><td class="num">1467</td><td class="num">0.127</td><td class="num">0.873</td><td class="mono">rs3846662</td><td class="num">5.66e-18</td><td class="why">rs3846662（文献报道的外显子 13 跳跃变异）</td></tr><tr><td>GTEx / esophagus_mucosa</td><td class="num">493</td><td class="num">1124</td><td class="num">0.796</td><td class="num">0.204</td><td class="mono">rs3846662</td><td class="num">1.97e-11</td><td class="why">rs3846662（文献报道的外显子 13 跳跃变异）</td></tr></tbody></table></div>
+<p class="note">共定位主变异为
+rs3846662，
+与文献报道的外显子 13 跳跃变异位置一致。
+最大 PP.H4=0.796。</p>
+
+<div class="callout"><b>对交付结论的影响：</b>正文判定不变（肝脏证据不足）。
+但「下一步」的内容要改：对 HMGCR 这类靶点，仅仅「加一层 sQTL」不够，
+必须<b>加一层样本量足够的 sQTL</b>；组织选择与样本量是同等重要的变量。
+需要注意：非肝脏组织的剪接-LDL 共定位只说明变异层面可能共享，
+不能据此断定该组织是 LDL 的效应组织——剪接效应常跨组织共享，而疾病效应可能仅发生在肝脏。</div>
+</section>
 <section>
 <h2><span class="n">07</span>数据与参数快照</h2>
 <div class="scroll"><table><thead><tr><th>资源</th><th>版本 / 参数</th><th>用途</th>

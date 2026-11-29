@@ -194,6 +194,60 @@
     "提高功效：GTEx 肝脏 n=208 功效有限，换用更大的 eQTL 资源（eQTLGen、UKB-PPP）",
     "暂不升级为「阴性」：本结论只说明该证据层不支持，不能推翻其他来源的靶点证据"
   ],
+  "sqtl_addendum": {
+    "liver_any_layer_significant": false,
+    "liver_layers": {
+      "ge": {
+        "traits_tested": 1,
+        "best_p_beta": 0.6746
+      },
+      "exon": {
+        "traits_tested": 1,
+        "best_p_beta": 0.6367
+      },
+      "txrev": {
+        "traits_tested": 3,
+        "best_p_beta": 0.4834
+      },
+      "leafcutter": {
+        "traits_tested": 4,
+        "best_p_beta": 0.4249
+      }
+    },
+    "liver_sample_size": 208,
+    "datasets_scanned": 20,
+    "datasets_with_significant_HMGCR_sQTL": 7,
+    "best_dataset": "GEUVADIS/LCL n=445",
+    "best_p_beta": 4.42292e-08,
+    "best_nominal_p": 2.984e-13,
+    "best_lead_pos": 75360714,
+    "best_lead_is_literature_variant": "rs12916（HMGCR 3′UTR，LDL GWAS 主变异之一）",
+    "coloc_runs": 2,
+    "max_PP_H4_vs_LDL": 0.796,
+    "coloc_lead_variants": [
+      "rs3846662"
+    ],
+    "coloc_lead_matches_exon13_variant": true,
+    "coloc_detail": [
+      {
+        "tissue": "GEUVADIS/LCL",
+        "n": 445,
+        "PP_H4": 0.1272,
+        "PP_H3": 0.8728,
+        "lead": "rs3846662",
+        "lead_p": 5.659670000000001e-18
+      },
+      {
+        "tissue": "GTEx/esophagus_mucosa",
+        "n": 493,
+        "PP_H4": 0.796,
+        "PP_H3": 0.204,
+        "lead": "rs3846662",
+        "lead_p": 1.96962e-11
+      }
+    ],
+    "verdict": "假设部分成立：肝脏剪接层仍为阴性，但 HMGCR 剪接 QTL 在其他组织真实存在"
+  },
   "data_sources": {
     "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",
     "eqtl": "GTEx v8 肝脏 cis-eQTL 全汇总统计（eQTL Catalogue QTD000266，n=208）",

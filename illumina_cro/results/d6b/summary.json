@@ -1,0 +1,123 @@
+{
+  "title": "D6b · 接入剪接（sQTL）层：对 HMGCR「机制为可变剪接」假设的证伪检验",
+  "business_line": "D6 靶点因果证据包的分子层扩展（sQTL / exon / txrev）",
+  "client_sample": "HMGCR 5q13 位点（D6 中判定为「证据不足」的靶点）",
+  "inputs": "eQTL Catalogue 置换检验结果（每个分子性状的最优关联 + permutation p）与显著性状的全量名义统计",
+  "pretrained_assets": [
+    "eQTL Catalogue GTEx liver 四个分子层：QTD000266 (ge) / QTD000267 (exon) / QTD000269 (txrev) / QTD000270 (leafcutter)，均 n=208",
+    "eQTL Catalogue 全目录 leafcutter 数据集（113 个），本次扫描样本量最大的 20 个",
+    "GLGC 2021 LDL-C GWAS 全汇总统计（GCST90239658，EUR N=1.32M）"
+  ],
+  "methods": [
+    "用目录自带的 permutation 检验结果判定显著性（p_beta<0.05），从而区分「未检测」与「检测了但不显著」",
+    "按 GRCh38 坐标把 leafcutter 内含子映射回 HMGCR 基因体，避免只靠基因名匹配漏掉内含子簇",
+    "跨组织扫描以分离「无效应」与「肝脏 n=208 功效不足」",
+    "对显著数据集的目标内含子与 LDL GWAS 做 coloc.abf 共定位",
+    "核对主变异位置是否落在文献报道的 rs3846662 / rs12916"
+  ],
+  "key_results": [
+    "判定：假设部分成立：肝脏剪接层仍为阴性，但 HMGCR 剪接 QTL 在其他组织真实存在",
+    "肝脏四层全部阴性（置换检验 p_beta：ge 0.67、exon 0.64、txrev 0.48、leafcutter 0.42），且均为「已检测但不显著」，不是数据缺失（每层检测了 ge 1 个性状、exon 1 个性状、txrev 3 个性状、leafcutter 4 个性状）",
+    "但 HMGCR 剪接 QTL 在 7/20 个更大的数据集中显著，最强为 GEUVADIS/LCL（n=445）p_beta=4.42e-08、名义 p=2.98e-13",
+    "最强信号的主变异位于 chr5:75360714，即 rs12916（HMGCR 3′UTR，LDL GWAS 主变异之一）",
+    "与 LDL GWAS 共定位：2 个数据集完成计算，最大 PP.H4=0.796（GEUVADIS/LCL n=445 PP.H4=0.127，主变异 rs3846662@75355259；GTEx/esophagus_mucosa n=493 PP.H4=0.796，主变异 rs3846662@75355259）",
+    "共定位主变异为 rs3846662，与文献报道的外显子 13 跳跃变异一致——即剪接机制的分子落点与预期相符",
+    "对 D6 结论的影响：肝脏「证据不足」的判定维持不变；真正的原因更可能是 GTEx 肝脏 n=208 的检出功效，而非 HMGCR 无剪接调控"
+  ],
+  "validation": {
+    "liver_any_layer_significant": false,
+    "liver_layers": {
+      "ge": {
+        "traits_tested": 1,
+        "best_p_beta": 0.6746
+      },
+      "exon": {
+        "traits_tested": 1,
+        "best_p_beta": 0.6367
+      },
+      "txrev": {
+        "traits_tested": 3,
+        "best_p_beta": 0.4834
+      },
+      "leafcutter": {
+        "traits_tested": 4,
+        "best_p_beta": 0.4249
+      }
+    },
+    "liver_sample_size": 208,
+    "datasets_scanned": 20,
+    "datasets_with_significant_HMGCR_sQTL": 7,
+    "best_dataset": "GEUVADIS/LCL n=445",
+    "best_p_beta": 4.42292e-08,
+    "best_nominal_p": 2.984e-13,
+    "best_lead_pos": 75360714,
+    "best_lead_is_literature_variant": "rs12916（HMGCR 3′UTR，LDL GWAS 主变异之一）",
+    "coloc_runs": 2,
+    "max_PP_H4_vs_LDL": 0.796,
+    "coloc_lead_variants": [
+      "rs3846662"
+    ],
+    "coloc_lead_matches_exon13_variant": true,
+    "coloc_detail": [
+      {
+        "tissue": "GEUVADIS/LCL",
+        "n": 445,
+        "PP_H4": 0.1272,
+        "PP_H3": 0.8728,
+        "lead": "rs3846662",
+        "lead_p": 5.659670000000001e-18
+      },
+      {
+        "tissue": "GTEx/esophagus_mucosa",
+        "n": 493,
+        "PP_H4": 0.796,
+        "PP_H3": 0.204,
+        "lead": "rs3846662",
+        "lead_p": 1.96962e-11
+      }
+    ],
+    "verdict": "假设部分成立：肝脏剪接层仍为阴性，但 HMGCR 剪接 QTL 在其他组织真实存在"
+  },
+  "deliverables": [
+    "hmgcr_liver_all_layers.csv",
+    "hmgcr_sqtl_cross_tissue.csv",
+    "hmgcr_sqtl_coloc.csv",
+    "d6b_hmgcr_sqtl.png"
+  ],
+  "limitations": [
+    "本检验只针对 HMGCR 一个位点，不能推广为「sQTL 层对所有靶点都有效/无效」",
+    "eQTL Catalogue 的 .cc 文件只收录存在可信集的分子性状，因此无法对不显著的性状做共定位——阴性位点的共定位需要各研究的全量名义统计",
+    "非肝脏组织的剪接 QTL 与 LDL 的共定位只说明变异层面可能共享，不等于该组织是 LDL 的效应组织；剪接效应常跨组织共享，而疾病效应可能仅发生在肝脏",
+    "leafcutter 内含子簇到基因的归属依赖坐标重叠，边界内含子可能归错基因",
+    "置换检验 p_beta 的显著性阈值（0.05）为本分析设定，各研究自身的 FDR 口径可能不同",
+    "跨组织样本量差异同时带来技术与生物学差异，功效解释为推断而非直接证明"
+  ],
+  "honesty": [
+    [
+      "肝脏四个分子层的 HMGCR 置换检验结果（已计算）",
+      "rigorous"
+    ],
+    [
+      "20 个最大 leafcutter 数据集的 HMGCR 内含子显著性扫描（已计算）",
+      "rigorous"
+    ],
+    [
+      "显著数据集与 LDL GWAS 的共定位 PP（已计算）",
+      "rigorous"
+    ],
+    [
+      "主变异位置与文献变异 rs3846662 / rs12916 的位置核对（已计算）",
+      "rigorous"
+    ],
+    [
+      "肝脏阴性主要由样本量功效不足导致（而非无效应）",
+      "hypothesis"
+    ],
+    [
+      "HMGCR 的 LDL 效应经由剪接机制实现",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d6b",
+  "generated": "2026-11-29 18:50"
+}

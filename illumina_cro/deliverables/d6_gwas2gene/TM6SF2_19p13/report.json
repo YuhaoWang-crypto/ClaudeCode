@@ -182,6 +182,7 @@
     "提高功效：GTEx 肝脏 n=208 功效有限，换用更大的 eQTL 资源（eQTLGen、UKB-PPP）",
     "暂不升级为「阴性」：本结论只说明该证据层不支持，不能推翻其他来源的靶点证据"
   ],
+  "sqtl_addendum": null,
   "data_sources": {
     "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",
     "eqtl": "GTEx v8 肝脏 cis-eQTL 全汇总统计（eQTL Catalogue QTD000266，n=208）",
