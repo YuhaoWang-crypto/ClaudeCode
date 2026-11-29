@@ -477,15 +477,13 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
-    labels = {"combined": "表型×变异 (combined)", "variant_only": "仅变异", "pheno_only": "仅表型"}
-    plt.rcParams["font.sans-serif"] = ["Noto Sans CJK SC", "WenQuanYi Zen Hei", "DejaVu Sans"]
     x = np.arange(3)
     for j, m in enumerate(rec):
         axes[0].bar(x + j * 0.27, [rec[m][f"top{k}"] for k in (1, 5, 10)], 0.27, label=m)
     axes[0].set_xticks(x + 0.27, ["Top-1", "Top-5", "Top-10"])
     axes[0].set_ylabel(f"Recall (n={len(res)} simulated probands)")
     axes[0].set_ylim(0, 1.05)
-    axes[0].legend()
+    axes[0].legend(loc="lower right")
     axes[0].set_title(f"Causal-gene recall, panel={len(panel)} genes, background=GIAB HG002")
     for m, col in (("combined", "rank_combined"), ("variant_only", "rank_variant_only"), ("pheno_only", "rank_pheno_only")):
         s = np.sort(res[col].values)
@@ -522,6 +520,8 @@ def main():
     print(f"  client case = {rows[ci]['gene']} ({rows[ci]['disease_name']}), rank={rows[ci]['rank_combined']}", flush=True)
 
     n_bg = len(bg)
+    n_decoy = int(sum(1 for g, x in bg_gene_v.items() if x >= 0.5))
+    exome_decoy = n_decoy * 19000 / len(panel)
     n_rare = int((bg.fscore > 0.5).sum())
     write_summary(
         DEMO,
@@ -547,11 +547,14 @@ def main():
             f"仅表型：Top-1={rec['pheno_only']['top1']:.0%}，Top-10={rec['pheno_only']['top10']:.0%}",
             f"联合中位排名={int(res.rank_combined.median())}（仅变异 {int(res.rank_variant_only.median())}，"
             f"仅表型 {int(res.rank_pheno_only.median())}）/ {len(panel)} 基因",
+            f"背景诱饵：HG002 在 {len(panel)} 基因面板内仅 {n_rare} 个稀有变异、{n_decoy} 个基因变异分≥0.5，故本面板下仅变异分已很强；"
+            f"按密度线性外推到 ~19k 基因全外显子组约 {exome_decoy:.0f} 个诱饵基因（估计），表型分的增益会显著放大",
             f"客户案例：{rows[ci]['gene']}（{rows[ci]['disease_name']}，{rows[ci]['genotype']}），联合排名第 {rows[ci]['rank_combined']}，"
             f"已生成 Top-5 基因可追溯 ACMG-lite 证据卡",
         ],
         validation={"recall": rec, "n_cases": len(res), "panel_genes": len(panel),
                     "background_variants": n_bg, "background_rare_variants": n_rare,
+                    "background_decoy_genes_vscore_ge_0.5": n_decoy,
                     "median_rank": {"combined": float(res.rank_combined.median()),
                                     "variant_only": float(res.rank_variant_only.median()),
                                     "pheno_only": float(res.rank_pheno_only.median())}},

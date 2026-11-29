@@ -30,7 +30,7 @@ LINE = {
 HEADLINE = {
     "d1": ("星号等位基因频率 vs CPIC 公布值", "Pearson r=0.93 / 平均绝对差 0.037"),
     "d2": ("ClinVar 致病/良性错义基准 AUROC", "AlphaMissense 0.966 / 共识(去REVEL) 0.959"),
-    "d3": ("模拟先证者致病变异排序召回", "见 validation"),
+    "d3": ("30 例模拟先证者致病基因排序召回", "表型×变异 Top-1 90% / Top-5 100%"),
     "d4": ("TMB 与 cBioPortal 一致性 / MSI 判别", "Spearman 0.990 / MSI AUROC 0.968"),
     "d5": ("跨平台同药召回（阳性对照）", "AUROC 0.625，Top5% 召回 0.264 (随机 0.05)"),
     "d6": ("SORT1 阳性对照共定位 + 因果变异", "PP.H4=1.000，rs12740374 PIP=1.00"),

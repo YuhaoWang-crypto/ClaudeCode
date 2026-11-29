@@ -1,0 +1,367 @@
+<title>CRO 单样本交付验证</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap">
+<style>
+/* layout: single reading column; sticky rail nav; each demo is one panel with a
+   three-column asset/method band, then results -> metrics -> figures -> honesty */
+:root{
+  --bg:#f6f5f2; --panel:#fffefc; --fg:#17201f; --dim:#5d6b69; --line:#dfdcd4;
+  --ink:#0d3b3a; --accent:#0f766e; --accent-soft:#d8ece9;
+  --ok:#136c4a; --warn:#8a5a00; --demo:#3f5486;
+  --f-disp:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#101413; --panel:#171c1b; --fg:#e7ece9; --dim:#9aaaa6; --line:#2a3331;
+  --ink:#bfe5e0; --accent:#4cb6aa; --accent-soft:#1c3330;
+  --ok:#54c79a; --warn:#d9a44e; --demo:#90a6dc; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#101413; --panel:#171c1b; --fg:#e7ece9; --dim:#9aaaa6; --line:#2a3331;
+  --ink:#bfe5e0; --accent:#4cb6aa; --accent-soft:#1c3330;
+  --ok:#54c79a; --warn:#d9a44e; --demo:#90a6dc; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);
+  font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+  z-index:10;background:var(--bg)}
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:46px 30px}
+h1{font-family:var(--f-disp);font-size:clamp(25px,4.4vw,38px);line-height:1.22;margin:0 0 14px;
+  letter-spacing:-.015em;text-wrap:balance;max-width:24em}
+.sub{color:var(--dim);max-width:62ch;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px;padding-top:22px;
+  border-top:1px solid var(--line)}
+.stat b{display:block;font-family:var(--f-disp);font-size:27px;color:var(--ink);
+  font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12.5px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--panel);
+  border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:7px;overflow-x:auto;padding-block:9px;scrollbar-width:none}
+nav a{flex:0 0 auto;font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;
+  padding:4px 11px;border:1px solid var(--line);border-radius:3px;color:var(--dim);
+  text-decoration:none}
+nav a:hover,nav a:focus-visible{color:var(--accent);border-color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:clamp(18px,3vw,34px);margin:28px 0}
+h2{font-family:var(--f-disp);font-size:clamp(18px,2.4vw,23px);margin:0 0 6px;
+  letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);
+  margin:26px 0 9px;font-weight:600}
+.lede{color:var(--dim);max-width:70ch;margin:8px 0 18px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;color:var(--accent);margin:0 0 6px;
+  letter-spacing:.03em}
+.dh{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+  padding-bottom:16px;border-bottom:1px solid var(--line)}
+.dh-l{min-width:0;flex:1 1 320px}
+.dh-r{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
+.hl{font-family:var(--f-disp);font-size:19px;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.grade{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;padding:2px 8px;
+  border-radius:3px;white-space:nowrap}
+.gS{background:var(--accent);color:#fff}
+.gA{background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent)}
+.gB{background:transparent;color:var(--dim);border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:20px;
+  margin-top:20px}
+.col{min-width:0}
+.col h3{margin-top:0}
+.col ul{margin:0;padding-left:17px}
+.col li,.col p{font-size:13.5px;line-height:1.62}
+.col ul.ord{list-style:none;padding-left:0;counter-reset:m}
+.col ul.ord li{counter-increment:m;padding-left:22px;position:relative;margin-bottom:7px}
+.col ul.ord li::before{content:counter(m);position:absolute;left:0;top:2px;
+  font-family:var(--f-mono);font-size:10.5px;color:var(--accent);border:1px solid var(--line);
+  border-radius:2px;width:16px;height:16px;display:grid;place-items:center}
+.dim{color:var(--dim)}
+ul.res{margin:0;padding-left:18px}
+ul.res li{margin-bottom:9px}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.kv{width:100%}
+table.kv th{text-align:left;font-weight:500;color:var(--dim);padding:5px 12px 5px 0;
+  border-bottom:1px solid var(--line);white-space:nowrap}
+table.kv td{padding:5px 0;border-bottom:1px solid var(--line);font-family:var(--f-mono);
+  font-size:12px}
+table.ov,figure.tbl table{width:100%}
+table.ov th,table.ov td,figure.tbl th,figure.tbl td{text-align:left;padding:7px 12px 7px 0;
+  border-bottom:1px solid var(--line);vertical-align:top}
+table.ov thead th,figure.tbl thead th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--dim);font-weight:600;white-space:nowrap}
+table.ov td.ln{min-width:17em;font-size:12.5px}
+table.ov td.num,figure.tbl td{white-space:nowrap;font-family:var(--f-mono);font-size:11.5px}
+table.ov a{font-family:var(--f-mono);color:var(--accent);text-decoration:none}
+figure{margin:20px 0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);
+  border-radius:3px;background:#fff}
+figcaption{font-family:var(--f-mono);font-size:11px;color:var(--dim);margin-top:7px}
+.files code{display:inline-block;font-family:var(--f-mono);font-size:11px;
+  background:var(--accent-soft);color:var(--ink);padding:2px 7px;border-radius:3px;
+  margin:0 5px 5px 0}
+details{margin:18px 0;font-size:13.5px}
+summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+details ul{margin:9px 0 0;padding-left:18px;color:var(--dim)}
+details li{margin-bottom:6px}
+ul.hon{list-style:none;margin:0;padding:0}
+ul.hon li{font-size:13.5px;margin-bottom:7px;display:flex;gap:9px;align-items:flex-start}
+.chip{flex:0 0 auto;font-size:11px;font-family:var(--f-mono);padding:1px 7px;border-radius:3px;
+  border:1px solid currentColor;white-space:nowrap;margin-top:3px}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.demo{color:var(--demo)}
+footer{color:var(--dim);font-size:12.5px}
+footer .wrap{padding-block:26px 60px;border-top:1px solid var(--line)}
+footer code{font-family:var(--f-mono);font-size:11.5px}
+@media (max-width:620px){.dh-r{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header class="top"><div class="wrap">
+<h1>用开源预训练资产跑通 Illumina 的九条测序后分析业务</h1>
+<p class="sub">每条业务线写成一个可独立运行的模块：公开数据库与预训练模型做「固定资产」，
+一份客户样本投影进去，输出客制化结果，再用公开真值验证一遍。
+下面的每个数字都是本次运行算出来的，不是引用的宣称值。</p>
+<div class="stats">
+<div class="stat"><b>8</b><span>业务线 demo</span></div>
+<div class="stat"><b>20</b><span>已计算验证的声明</span></div>
+<div class="stat"><b>n=1</b><span>客户交付粒度</span></div>
+<div class="stat"><b>0</b><span>Illumina 硬件依赖</span></div>
+</div></div></header>
+<nav><div class="wrap"><a href="#overview">总览</a><a href="#d1">D1</a><a href="#d2">D2</a><a href="#d3">D3</a><a href="#d4">D4</a><a href="#d5">D5</a><a href="#d6">D6</a><a href="#d8">D8</a><a href="#d9">D9</a></div></nav>
+<div class="wrap"><section class="panel" id="overview">
+<h2>九条业务线 · 验证一览</h2>
+<p class="lede">每条业务线都跑通「公开预计算资产 + 预训练模型 → 单客户样本 → 客制化输出」，
+并用公开真值做一次可复算的验证。CRO 优先级沿用原分析的 S/A/B 分级。</p>
+<div class="scroll"><table class="ov">
+<thead><tr><th>Illumina 业务线</th><th>Demo</th><th>优先级</th><th>验证设计</th>
+<th>关键指标</th><th>已验证声明</th></tr></thead><tbody><tr><td class="ln">① SV / 泛基因组比对 / 星号等位基因（DRAGEN）</td><td><a href="#d1">D1</a></td><td><span class="grade gB">B</span></td><td>3202 例重判定 vs CPIC 公布等位基因频率</td><td class="num">r = 0.93</td><td class="num">2/5</td></tr><tr><td class="ln">② 编码与非编码变异 AI 致病性（PrimateAI-3D · SpliceAI · PromoterAI）</td><td><a href="#d2">D2</a></td><td><span class="grade gS">S</span></td><td>2179 个 ClinVar 致病/良性错义变异</td><td class="num">AUROC 0.966</td><td class="num">2/4</td></tr><tr><td class="ln">③ 罕见病可解释 AI 三级解读（Emedgene XAI）</td><td><a href="#d3">D3</a></td><td><span class="grade gS">S</span></td><td>30 例模拟先证者（含表型噪声）</td><td class="num">Top-1 90%</td><td class="num">1/3</td></tr><tr><td class="ln">④ 肿瘤 CGP 与体细胞临床解读（TSO500 · Connected Insights）</td><td><a href="#d4">D4</a></td><td><span class="grade gS">S</span></td><td>795 例 TCGA：TMB / MSI / 签名</td><td class="num">MSI AUROC 0.97</td><td class="num">3/5</td></tr><tr><td class="ln">⑤ 公共组学签名关联与药物重定位（Correlation Engine）</td><td><a href="#d5">D5</a></td><td><span class="grade gS">S</span></td><td>254 条独立平台药物签名回检同药</td><td class="num">Top5% 召回 5.3×</td><td class="num">3/5</td></tr><tr><td class="ln">⑥ 多组学 QTL 因果定位（Connected Multiomics）</td><td><a href="#d6">D6</a></td><td><span class="grade gA">A</span></td><td>SORT1 阳性对照共定位 + 因果变异定位</td><td class="num">PP.H4 = 1.00</td><td class="num">3/5</td></tr><tr><td class="ln">⑧ 甲基化与表观遗传分型（5-Base · EpiSign）</td><td><a href="#d8">D8</a></td><td><span class="grade gB">B</span></td><td>365 例独立全血队列预测年龄</td><td class="num">MAE 3.69 岁</td><td class="num">3/5</td></tr><tr><td class="ln">⑨ CRISPR 脱靶评估与扰动预测</td><td><a href="#d9">D9</a></td><td><span class="grade gA">A</span></td><td>GUIDE-seq 实测脱靶排序</td><td class="num">AUROC 0.911</td><td class="num">3/5</td></tr></tbody></table></div>
+</section><section class="panel demo" id="d1">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">① SV / 泛基因组比对 / 星号等位基因（DRAGEN）</p>
+      <h2>D1 星号等位基因（Star Allele）单倍型判定与结构变异筛查 — 3202 例公共基因组交叉验证</h2>
+    </div>
+    <div class="dh-r"><span class="grade gB">B 级</span>
+      <span class="hl">r = 0.93</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>HG00403（1000G 高深度面板，CHS / 东亚）</p>
+      <p class="dim">1000G 30x 相位化 VCF（远程 tabix，按基因区间取样）+ CPIC 等位基因定义表</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>CPIC allele_definition / allele_location_value / sequence_location（PharmVar 衍生 SNV 定义）</li><li>CPIC diplotype 表（二倍型 → 代谢表型标签，仅作研究标注）</li><li>CPIC population_frequency_view（公开人群频率，作为验证真值）</li><li>1000G 高深度 3202 例相位化参考面板（含 SV 记录）</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>按 CPIC 定义位点抓取相位化单倍型 → 最具特异性（defining-variant 最多）等位基因匹配，缺省回落参考等位基因</li><li>二倍型 → CPIC generesult 研究用标签；统计东亚人群中该二倍型的出现频率</li><li>全 3202 例同一算法批量判定 → 分超人群等位基因频率 vs CPIC 公布频率（Pearson/Spearman/MAD）</li><li>二倍型 HWE 卡方检验（参考 vs 非参考等位二分编码）</li><li>CYP2D6/SMN1/GBA1/PMS2/UGT2B17/HBA 区间 SV 记录提取（短读长暗区说明）</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>开源判定与 CPIC 公布频率高度一致：Pearson r=0.929（n=122 个等位基因×人群组合），平均绝对频率差 0.0411，61% 的组合频率差 &lt;0.02</li><li>仅限“定义位点可完整评估”的等位基因时 r=0.934、平均绝对差 0.0368（n=103），说明误差主要来自定义中含 indel/重复序列或 core/sub-allele 结构的等位基因（CYP2C19*35、CYP2B6*9、CYP4F2*2 等）</li><li>HWE 检验 p&lt;0.001 的基因×人群组合比例仅 0.0%，判定结果群体遗传学自洽</li><li>客户样本 HG00403 输出 9 个基因的二倍型与研究用代谢标签，并给出其在东亚人群中的频率位置</li><li>SV 筛查在 6 个临床相关位点检出 1 条携带记录；CYP2D6/HLA 等暗区明确标注为短读长不可靠</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>alleles_compared_with_CPIC</th><td>122</td></tr><tr><th>pearson_r</th><td>0.929</td></tr><tr><th>pearson_p</th><td>9.17e-54</td></tr><tr><th>spearman_rho</th><td>0.731</td></tr><tr><th>mean_abs_freq_diff</th><td>0.0411</td></tr><tr><th>frac_within_0.02</th><td>0.615</td></tr><tr><th>fully_assessable_definitions_n</th><td>103</td></tr><tr><th>fully_assessable_pearson_r</th><td>0.934</td></tr><tr><th>fully_assessable_mean_abs_diff</th><td>0.0368</td></tr><tr><th>fully_assessable_frac_within_0.02</th><td>0.631</td></tr><tr><th>HWE_fail_frac_p&lt;0.001</th><td>0.0</td></tr><tr><th>genes</th><td>9</td></tr><tr><th>samples</th><td>3202</td></tr></table></div>
+  <figure><img src="fig/d1_d1_starallele_validation.png" alt="d1_starallele_validation.png" loading="lazy"><figcaption>d1_starallele_validation.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>gene</th><th>hap1</th><th>hap2</th><th>diplotype</th><th>cpic_label_research_use</th><th>eas_diplotype_freq</th></tr></thead><tbody><tr><td>CYP2C19</td><td>*3</td><td>*1</td><td>*1/*3</td><td>Intermediate Metabolizer</td><td>0.05128</td></tr><tr><td>CYP2C9</td><td>*1</td><td>*1</td><td>*1/*1</td><td>Normal Metabolizer</td><td>0.9214</td></tr><tr><td>CYP3A5</td><td>*3</td><td>*3</td><td>*3/*3</td><td>Poor Metabolizer</td><td>0.5197</td></tr><tr><td>SLCO1B1</td><td>*45</td><td>*1</td><td>*1/*45</td><td>Decreased Function</td><td>0.003419</td></tr><tr><td>NUDT15</td><td>*3</td><td>*1</td><td>*1/*3</td><td>Intermediate Metabolizer</td><td>0.159</td></tr><tr><td>TPMT</td><td>*1</td><td>*1</td><td>*1/*1</td><td>Normal Metabolizer</td><td>1</td></tr><tr><td>VKORC1</td><td>rs9923231 reference (C)</td><td>rs9923231 variant (T)</td><td>rs9923231 variant (T)/rs9923231 referenc</td><td>not in CPIC table</td><td>0.1983</td></tr><tr><td>CYP4F2</td><td>*1</td><td>*3</td><td>*1/*3</td><td>not in CPIC table</td><td>0.2393</td></tr></tbody></table></div><figcaption>client_HG00403_starallele.csv · 前 8/9 行</figcaption></figure><figure class="tbl"><div class="scroll"><table><thead><tr><th>gene</th><th>superpop</th><th>allele</th><th>n_alleles</th><th>freq_called</th><th>cpic_group</th><th>freq_cpic</th><th>cpic_n</th><th>definition_fully_assessable</th></tr></thead><tbody><tr><td>CYP2C19</td><td>AFR</td><td>*17</td><td>1786</td><td>0.2357</td><td>Sub-Saharan African</td><td>0.1733</td><td>5356</td><td>True</td></tr><tr><td>CYP2C19</td><td>AFR</td><td>*35</td><td>1786</td><td>0.1881</td><td>Sub-Saharan African</td><td>0.0321</td><td>5356</td><td>False</td></tr><tr><td>CYP2C19</td><td>AFR</td><td>*13</td><td>1786</td><td>0.02016</td><td>Sub-Saharan African</td><td>0.00749</td><td>5356</td><td>True</td></tr><tr><td>CYP2C19</td><td>AFR</td><td>*9</td><td>1786</td><td>0.01008</td><td>Sub-Saharan African</td><td>0.02696</td><td>5356</td><td>True</td></tr><tr><td>CYP2C19</td><td>AFR</td><td>*15</td><td>1786</td><td>0.009518</td><td>Sub-Saharan African</td><td>0.05288</td><td>5356</td><td>True</td></tr><tr><td>CYP2C19</td><td>AFR</td><td>*39</td><td>1786</td><td>0.008959</td><td>Sub-Saharan African</td><td>0.01579</td><td>5356</td><td>True</td></tr><tr><td>CYP2C19</td><td>AFR</td><td>*3</td><td>1786</td><td>0.00224</td><td>Sub-Saharan African</td><td>0.002668</td><td>5356</td><td>True</td></tr><tr><td>CYP2C19</td><td>AFR</td><td>*38</td><td>1786</td><td>0.00168</td><td>Sub-Saharan African</td><td>0.006883</td><td>5356</td><td>False</td></tr></tbody></table></div><figcaption>allele_freq_vs_cpic.csv · 前 8/182 行</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d1/client_HG00403_starallele.csv</code><code>d1/client_HG00403_sv_loci.csv</code><code>d1/allele_freq_vs_cpic.csv</code><code>d1/hwe_by_gene_pop.csv</code><code>d1/diplotypes_3202.csv.gz</code><code>d1/d1_starallele_validation.png</code></p>
+  <details><summary>适配边界与局限（5 条）</summary>
+    <ul><li>仅研究/方法学验证用途，不构成任何临床用药或剂量建议；临床场景需经验证的临床流程与临床医师解读</li><li>仅处理 SNV 定义的等位基因；CPIC 标记为结构变异（如基因重复/缺失/杂合缺失）的定义被显式跳过</li><li>CYP2D6、HLA 等高同源/暗区基因短读长不可靠，真实项目需长读长或专用方法（如 Cyrius/Aldy/T1K）</li><li>1000G 面板为高质量研究级 call set，真实客户 FASTQ→VCF 的误差未计入</li><li>CPIC 公布频率的人群分组与 1000G 超人群并非严格一一对应（EAS↔East Asian 等近似映射）</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>开源星号等位基因判定可复现 CPIC 公布的人群频率（r、MAD 已计算）</li><li><span class="chip ok">已计算验证</span>二倍型 HWE 自洽性检验</li><li><span class="chip demo">演示级交付</span>客户单样本二倍型与研究用代谢标签</li><li><span class="chip demo">演示级交付</span>SV 位点携带记录（来自参考面板已有 SV call）</li><li><span class="chip warn">假设 / 待验证</span>该流程可直接替代 DRAGEN 在临床场景的星号等位基因判定</li></ul>
+</section><section class="panel demo" id="d2">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">② 编码与非编码变异 AI 致病性（PrimateAI-3D · SpliceAI · PromoterAI）</p>
+      <h2>D2 · 编码/非编码变异 AI 致病性多模型共识重注释（PrimateAI-3D/SpliceAI 开源平替）</h2>
+    </div>
+    <div class="dh-r"><span class="grade gS">S 级</span>
+      <span class="hl">AUROC 0.966</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>客户 VCF = 218 个 ClinVar VUS 错义变异（11 个基因，≥1 星），模拟 ICL 疑难病例重分析</p>
+      <p class="dim">VCF (GRCh38) → Ensembl VEP REST + 本地 ESM2-650M</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>AlphaMissense (VEP plugin)</li><li>CADD v1.7 (VEP plugin)</li><li>REVEL (dbNSFP)</li><li>ESM1b (dbNSFP)</li><li>ESM2-650M 本地推理 (wt-marginal LLR)</li><li>SpliceAI (VEP plugin)</li><li>GERP conservation</li><li>ClinVar GRCh38 VCF (benchmark labels)</li><li>ClinGen SVI 校准阈值 (Pejaver 2022)</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>ClinVar ≥1 星 P/LP vs B/LB 错义变异分层抽样（每基因每类 ≤110）</li><li>VEP REST 批量注释 6 个预训练分数；ESM2 一次前向 wt-marginal LLR，窗口化 &gt;1022 aa，校验参考氨基酸</li><li>主共识 = 逻辑回归（AlphaMissense/CADD/ESM1b/ESM2/GERP）+ 缺失指示，leave-one-GENE-out 交叉验证；去掉 REVEL（训练标签与 ClinVar 重叠风险）</li><li>对照：含 REVEL 的 LR；零拟合秩平均共识（无任何标签拟合）</li><li>剪接基准：ClinVar 非经典内含子/剪接区 SNV（排除 ±1/2 经典位点），SpliceAI Δmax vs CADD/保守性</li><li>客户 VUS：共识概率 + 4 模型一致票数 + ClinGen 校准 PP3/BP4 证据强度 → 优先级</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>错义基准 n=2179（P=1137, B=1042）：AlphaMissense AUROC=0.966，REVEL=0.929，CADD=0.895，ESM1b=0.892，本地 ESM2-650M=0.895</li><li>多模型共识 LR（去 REVEL，LOGO CV）AUROC=0.959，各基因中位 AUROC=0.978；含 REVEL 版本=0.932；零拟合秩平均共识=0.957</li><li>单模型最佳为 AlphaMissense（各基因中位 AUROC=0.969）；共识的增益主要体现在基因内排序与模型分歧检出，而非池化 AUROC</li><li>共识≥0.8 区间实际致病比例 94.28%（n=1032）；≤0.2 区间致病比例 4.95%（n=888）</li><li>非经典剪接位点基准（排除 ±1/2 供体/受体）n=286：SpliceAI Δmax AUROC=0.985</li><li>客户 218 个 VUS 分层：倾向良性: 可降级复核 126；保持VUS: 模型分歧 57；高优先: 倾向致病, 建议功能验证/家系共分离 35</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>missense_bench_n</th><td>2179</td></tr><tr><th>AUROC · alphamissense</th><td>0.966</td></tr><tr><th>AUROC · consensus_logo</th><td>0.959</td></tr><tr><th>AUROC · consensus_rankavg</th><td>0.957</td></tr><tr><th>AUROC · consensus_withREVEL_logo</th><td>0.932</td></tr><tr><th>AUROC · revel</th><td>0.929</td></tr><tr><th>AUROC · cadd_phred</th><td>0.895</td></tr><tr><th>AUROC · esm2_llr</th><td>0.895</td></tr><tr><th>AUROC · esm1b</th><td>0.892</td></tr><tr><th>AUROC · polyphen</th><td>0.877</td></tr><tr><th>AUROC · sift</th><td>0.863</td></tr><tr><th>AUROC · conservation</th><td>0.743</td></tr><tr><th>AUPRC · alphamissense</th><td>0.97</td></tr><tr><th>AUPRC · consensus_logo</th><td>0.949</td></tr><tr><th>AUPRC · consensus_rankavg</th><td>0.959</td></tr><tr><th>AUPRC · consensus_withREVEL_logo</th><td>0.916</td></tr></table></div>
+  <figure><img src="fig/d2_roc_benchmark.png" alt="roc_benchmark.png" loading="lazy"><figcaption>roc_benchmark.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>gene</th><th>chrom</th><th>pos</th><th>ref</th><th>alt</th><th>id</th><th>hgvsc</th><th>hgvsp</th><th>stars</th></tr></thead><tbody><tr><td>MSH2</td><td>2</td><td>47445647</td><td>A</td><td>G</td><td>1432017</td><td>ENST00000233146.7:c.1376A&gt;G</td><td>ENSP00000233146.2:p.Asp459Gly</td><td>2</td></tr><tr><td>MSH2</td><td>2</td><td>47466706</td><td>G</td><td>T</td><td>1718490</td><td>ENST00000233146.7:c.1559G&gt;T</td><td>ENSP00000233146.2:p.Gly520Val</td><td>2</td></tr><tr><td>MSH2</td><td>2</td><td>47480747</td><td>C</td><td>G</td><td>684444</td><td>ENST00000233146.7:c.2510C&gt;G</td><td>ENSP00000233146.2:p.Pro837Arg</td><td>1</td></tr><tr><td>GRIN2B</td><td>12</td><td>13615536</td><td>T</td><td>C</td><td>4915703</td><td>ENST00000609686.4:c.1457A&gt;G</td><td>ENSP00000477455.1:p.His486Arg</td><td>1</td></tr><tr><td>MSH2</td><td>2</td><td>47408467</td><td>T</td><td>C</td><td>3398607</td><td>ENST00000233146.7:c.278T&gt;C</td><td>ENSP00000233146.2:p.Leu93Pro</td><td>1</td></tr><tr><td>KCNB1</td><td>20</td><td>49374356</td><td>C</td><td>A</td><td>2505909</td><td>ENST00000371741.6:c.1204G&gt;T</td><td>ENSP00000360806.3:p.Val402Phe</td><td>1</td></tr><tr><td>MSH2</td><td>2</td><td>47463068</td><td>A</td><td>G</td><td>455493</td><td>ENST00000233146.7:c.1424A&gt;G</td><td>ENSP00000233146.2:p.Asp475Gly</td><td>1</td></tr><tr><td>MSH2</td><td>2</td><td>47476504</td><td>G</td><td>C</td><td>629947</td><td>ENST00000233146.7:c.2143G&gt;C</td><td>ENSP00000233146.2:p.Gly715Arg</td><td>2</td></tr></tbody></table></div><figcaption>client_vus_priority.csv · 前 8/218 行 · 前 9/23 列</figcaption></figure><figure class="tbl"><div class="scroll"><table><thead><tr><th>score</th><th>n</th><th>coverage</th><th>AUROC</th><th>AUPRC</th><th>median_per_gene_AUROC</th></tr></thead><tbody><tr><td>alphamissense</td><td>2177</td><td>0.9991</td><td>0.9659</td><td>0.9695</td><td>0.9686</td></tr><tr><td>consensus_logo</td><td>2179</td><td>1</td><td>0.9587</td><td>0.9494</td><td>0.9776</td></tr><tr><td>consensus_rankavg</td><td>2179</td><td>1</td><td>0.9569</td><td>0.9587</td><td>0.9776</td></tr><tr><td>consensus_withREVEL_logo</td><td>2179</td><td>1</td><td>0.9317</td><td>0.9155</td><td>0.9779</td></tr><tr><td>revel</td><td>1958</td><td>0.8986</td><td>0.9288</td><td>0.9344</td><td>0.9438</td></tr><tr><td>cadd_phred</td><td>2179</td><td>1</td><td>0.8955</td><td>0.8836</td><td>0.9167</td></tr><tr><td>esm2_llr</td><td>2179</td><td>1</td><td>0.8949</td><td>0.8936</td><td>0.8978</td></tr><tr><td>esm1b</td><td>2179</td><td>1</td><td>0.8922</td><td>0.9098</td><td>0.9258</td></tr></tbody></table></div><figcaption>benchmark_auc.csv · 前 8/11 行</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d2/benchmark_auc.csv</code><code>d2/per_gene_auroc.csv</code><code>d2/benchmark_variants_scored.csv</code><code>d2/splice_benchmark_auc.csv</code><code>d2/roc_benchmark.png</code><code>d2/client_vus_priority.csv</code><code>d2/consensus_calibration.csv</code></p>
+  <details><summary>适配边界与局限（5 条）</summary>
+    <ul><li>标签循环性：REVEL 训练集（HGMD/EVS）与 ClinVar 有重叠；AlphaMissense 阈值在 ClinVar 上校准；CADD/ESM 较干净（ESM2 完全无监督）——REVEL 与共识的 AUROC 可能偏乐观</li><li>ClinVar 抽样偏倚：P/B 在基因内不平衡、良性多为常见变异，人群频率本身即强信号；per-gene AUROC 更可靠</li><li>共识模型只在 11 个基因上训练，跨基因族外推需重新验证；结论为研究级优先级，不构成临床分类</li><li>非编码启动子/增强子（PromoterAI/AlphaGenome 平替）未纳入本 demo：AlphaGenome 需 API key，Borzoi/Enformer 需 GPU</li><li>VUS 重分类需结合 PS3 功能实验、PS4/PM2 人群证据与家系共分离，计算证据最多到 PP3_Strong</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>开源预训练模型（AlphaMissense/ESM2/CADD）在 ClinVar 错义基准上 AUROC 可量化复现</li><li><span class="chip ok">已计算验证</span>共识模型 LOGO CV 指标（基因外推）</li><li><span class="chip warn">假设 / 待验证</span>REVEL/共识 AUROC 可能受 ClinVar 标签循环性抬高</li><li><span class="chip demo">演示级交付</span>客户 VUS 优先级排序可用于实验资源分配，但不是 ACMG 最终分类</li></ul>
+</section><section class="panel demo" id="d3">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">③ 罕见病可解释 AI 三级解读（Emedgene XAI）</p>
+      <h2>D3 · 罕见病表型×变异联合可解释优先级（Emedgene XAI 开源平替：HPO 语义 + AI 变异分 + ACMG-lite 证据卡）</h2>
+    </div>
+    <div class="dh-r"><span class="grade gS">S 级</span>
+      <span class="hl">Top-1 90%</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>模拟先证者 = 真实健康基因组 GIAB HG002 (1500 个孟德尔基因外显子±10bp，6009 个真实变异，其中稀有 59 个) + 1 个 ClinVar ≥2 星致病基因型 + 含噪 HPO 表型</p>
+      <p class="dim">VCF (GRCh38) + 患者 HPO 术语 (+ 遗传模式由 HPO 注释推断)</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>HPO 本体 + phenotype.hpoa / genes_to_phenotype (OMIM)</li><li>Resnik IC 语义相似度</li><li>gnomAD AF (VEP colocated)</li><li>gnomAD v2.1.1 LOEUF</li><li>AlphaMissense / REVEL / CADD / SpliceAI</li><li>MANE Select v1.5 外显子</li><li>GIAB HG002 NIST v4.2.1 真值背景基因组</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>每例：从疾病 HPO 注释抽 3–6 条，50% 向上泛化 1–2 级（不精确表型），再加 3 条随机噪声术语（来自其它疾病）</li><li>AR 疾病：50% 复合杂合（同基因第 2 个 ClinVar P 变异），否则纯合；AD：杂合</li><li>变异分 = 频率分 (gnomAD AF 1e-4→1e-2 对数衰减) × 致病分 (LoF=1 / AlphaMissense / REVEL / CADD / SpliceAI)</li><li>基因分 = 遗传模式兼容的最佳基因型分（AR 单杂合惩罚 ×0.5）× 表型 BMA 相对分</li><li>排名采用悲观并列处理（与真基因同分者全部排在其前）；ClinVar 标签不进入任何打分</li><li>ACMG-lite：PVS1/PM2_Supporting/BA1/BS1/PP3/BP4/PP4/PM3-flag，Tavtigian 2020 点数制</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>30 例模拟先证者（10 AD / 20 AR；13 错义 / 12 LoF / 5 剪接）</li><li>表型×变异联合：Top-1=90%，Top-5=100%，Top-10=100%</li><li>消融-仅变异：Top-1=80%，Top-10=100%；仅表型：Top-1=37%，Top-10=60%</li><li>联合中位排名=1（仅变异 1，仅表型 3）/ 1500 基因</li><li>背景诱饵：HG002 在 1500 基因面板内仅 59 个稀有变异、5 个基因变异分≥0.5，故本面板下仅变异分已很强；按密度线性外推到 ~19k 基因全外显子组约 63 个诱饵基因（估计），表型分的增益会显著放大</li><li>客户案例：ABCA4（Stargardt disease 1，comphet），联合排名第 1，已生成 Top-5 基因可追溯 ACMG-lite 证据卡</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>recall · combined</th><td>{&#x27;top1&#x27;: 0.9, &#x27;top5&#x27;: 1.0, &#x27;top10&#x27;: 1.0}</td></tr><tr><th>recall · variant_only</th><td>{&#x27;top1&#x27;: 0.8, &#x27;top5&#x27;: 0.833, &#x27;top10&#x27;: 1.0}</td></tr><tr><th>recall · pheno_only</th><td>{&#x27;top1&#x27;: 0.367, &#x27;top5&#x27;: 0.567, &#x27;top10&#x27;: 0.6}</td></tr><tr><th>n_cases</th><td>30</td></tr><tr><th>panel_genes</th><td>1500</td></tr><tr><th>background_variants</th><td>6009</td></tr><tr><th>background_rare_variants</th><td>59</td></tr><tr><th>background_decoy_genes_vscore_ge_0.5</th><td>5</td></tr><tr><th>median_rank · combined</th><td>1.0</td></tr><tr><th>median_rank · variant_only</th><td>1.0</td></tr><tr><th>median_rank · pheno_only</th><td>3.0</td></tr></table></div>
+  <figure><img src="fig/d3_ablation_recall.png" alt="ablation_recall.png" loading="lazy"><figcaption>ablation_recall.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>rank</th><th>gene</th><th>hgvsc</th><th>hgvsp</th><th>zygosity</th><th>consequence</th><th>gnomad_af</th><th>alphamissense</th><th>revel</th></tr></thead><tbody><tr><td>1</td><td>ABCA4</td><td>ENST00000370225.4:c.982G&gt;T</td><td>ENSP00000359245.3:p.Glu328Ter</td><td>comphet</td><td>stop_gained</td><td>8.993e-07</td><td></td><td></td></tr><tr><td>1</td><td>ABCA4</td><td>ENST00000370225.4:c.6190G&gt;A</td><td>ENSP00000359245.3:p.Ala2064Thr</td><td>comphet</td><td>missense_variant</td><td>0.000386</td><td>0.1293</td><td>0.698</td></tr><tr><td>2</td><td>CTSA</td><td>ENST00000646241.3:c.54_56del</td><td>ENSP00000493613.2:p.Leu19del</td><td>hom</td><td>inframe_deletion</td><td>0</td><td></td><td></td></tr><tr><td>2</td><td>CTSA</td><td>ENST00000646241.3:c.948+7G&gt;A</td><td>nan</td><td>hom</td><td>splice_region_variant,intron_variant</td><td>0.7732</td><td></td><td></td></tr><tr><td>3</td><td>CR2</td><td>ENST00000367057.8:c.3112G&gt;A</td><td>ENSP00000356024.3:p.Gly1038Ser</td><td>het</td><td>missense_variant,splice_region_variant</td><td>0.0002885</td><td>0.1254</td><td>0.137</td></tr><tr><td>3</td><td>CR2</td><td>ENST00000367057.8:c.3185C&gt;A</td><td>ENSP00000356024.3:p.Ala1062Glu</td><td>hom</td><td>missense_variant</td><td>0.9996</td><td>0.06</td><td>0.063</td></tr><tr><td>4</td><td>HTT</td><td>ENST00000355072.11:c.96_110dup</td><td>ENSP00000347184.5:p.Gln34_Gln38dup</td><td>het</td><td>inframe_insertion</td><td>0</td><td></td><td></td></tr><tr><td>4</td><td>HTT</td><td>ENST00000355072.11:c.3470A&gt;G</td><td>ENSP00000347184.5:p.Asp1157Gly</td><td>het</td><td>missense_variant</td><td>0.002592</td><td>0.2126</td><td></td></tr></tbody></table></div><figcaption>client_case_evidence_cards.csv · 前 8/9 行 · 前 9/16 列</figcaption></figure><figure class="tbl"><div class="scroll"><table><thead><tr><th>case</th><th>gene</th><th>disease</th><th>disease_name</th><th>mode</th><th>variant_class</th><th>genotype</th><th>n_hpo</th><th>rank_combined</th></tr></thead><tbody><tr><td>0</td><td>SCN5A</td><td>OMIM:603830</td><td>Long QT syndrome 3</td><td>AD</td><td>missense</td><td>het</td><td>8</td><td>1</td></tr><tr><td>1</td><td>ABCA4</td><td>OMIM:248200</td><td>Stargardt disease 1</td><td>AR</td><td>missense</td><td>comphet</td><td>7</td><td>1</td></tr><tr><td>2</td><td>OSGEP</td><td>OMIM:617729</td><td>Galloway-Mowat syndrome 3</td><td>AR</td><td>missense</td><td>comphet</td><td>8</td><td>1</td></tr><tr><td>3</td><td>BEST1</td><td>OMIM:613194</td><td>Retinitis pigmentosa-50</td><td>AD</td><td>missense</td><td>het</td><td>6</td><td>3</td></tr><tr><td>4</td><td>ANO5</td><td>OMIM:611307</td><td>Muscular dystrophy, limb-girdle, type 2L</td><td>AR</td><td>missense</td><td>comphet</td><td>8</td><td>1</td></tr><tr><td>5</td><td>PAH</td><td>OMIM:261600</td><td>Phenylketonuria</td><td>AR</td><td>missense</td><td>comphet</td><td>8</td><td>1</td></tr><tr><td>6</td><td>CSNK2A1</td><td>OMIM:617062</td><td>Okur-Chung neurodevelopmental syndrome</td><td>AD</td><td>missense</td><td>het</td><td>7</td><td>1</td></tr><tr><td>7</td><td>WFS1</td><td>OMIM:222300</td><td>Wolfram syndrome 1</td><td>AR</td><td>missense</td><td>comphet</td><td>8</td><td>1</td></tr></tbody></table></div><figcaption>benchmark_case_ranks.csv · 前 8/30 行 · 前 9/12 列</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d3/benchmark_case_ranks.csv</code><code>d3/ablation_recall.png</code><code>d3/client_case_report.json</code><code>d3/client_case_evidence_cards.csv</code></p>
+  <details><summary>适配边界与局限（5 条）</summary>
+    <ul><li>模拟先证者：表型取自 HPO 注释本身（即使加了噪声/泛化），真实临床表型更稀疏且有误差；指标是乐观上界，需在真实已解病例上复核</li><li>基因面板 1500 个（非全外显子组 ~19k）；全外显子组下背景候选更多，排名会变差</li><li>背景基因组为健康 HG002（Ashkenazi），未覆盖结构变异/拷贝数/线粒体/X 连锁/重复扩增</li><li>AlphaMissense/REVEL 可能见过 ClinVar 类数据，致病分对 ClinVar 抽取的 spike 变异存在潜在乐观偏差</li><li>ACMG-lite 未实现 PS3/PS4/PM1/PP1/PS2 等需实验、病例或家系的证据，结论仅供研究</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>HPO 语义相似度 + 预训练变异分的联合排序优于任一单信号（消融对比）</li><li><span class="chip warn">假设 / 待验证</span>Top-k 召回率绝对值（模拟表型、有限面板）</li><li><span class="chip demo">演示级交付</span>ACMG-lite 证据卡格式/可追溯性展示</li></ul>
+</section><section class="panel demo" id="d4">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">④ 肿瘤 CGP 与体细胞临床解读（TSO500 · Connected Insights）</p>
+      <h2>D4 · 肿瘤 CGP 分子画像与体细胞 Tier I–IV 三级解读（TSO500 + Connected Insights 开源平替）</h2>
+    </div>
+    <div class="dh-r"><span class="grade gS">S 级</span>
+      <span class="hl">MSI AUROC 0.97</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>LUAD_EGFR_L858R=TCGA-17-Z047-01; CRC_MSI_H=TCGA-A6-5665-01; OV_BRCA_LoF=TCGA-24-1847-01（TCGA PanCancer Atlas 公开 WES 体细胞突变，作为‘客户单样本’）</p>
+      <p class="dim">单个肿瘤样本的体细胞突变列表（MAF 字段：chr/pos/ref/alt/gene/protein/VAF，GRCh37）+ 癌种标签</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>F0/F1 TCGA PanCancer Atlas 参照队列（cBioPortal API：突变 + TMB/MANTIS/MSIsensor）</li><li>F1 COSMIC SBS v3.4 参考签名（GRCh37；用 hg19 全基因组/外显子三核苷酸频率重归一化到外显子）</li><li>F1 Cancer Hotspots v2；OncoKB 策展癌基因列表（ONCOGENE/TSG 角色）</li><li>F1 CIViC 证据库（GraphQL：证据等级 A–E、疗法、疾病）</li><li>F2 Ensembl VEP GRCh37 + AlphaMissense / CADD（癌基因内 VUS 致病性）</li><li>F1 ClinicalTrials.gov API v2（RECRUITING 试验匹配）</li><li>MSK-IMPACT468 基因列表 + hg19 refGene CDS（in-silico panel-TMB 足迹）</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>TMB = 非同义体细胞突变数 / 38 Mb；panel-TMB = IMPACT468 基因 CDS 内编码突变（含同义）/ panel CDS Mb</li><li>MSI 代理 = 位于≥5 bp 单核苷酸重复的 indel 数 / Mb（hg19 2bit 取参考序列），Youden 切点；对照 MANTIS≥0.4</li><li>突变签名：SBS96 三核苷酸上下文 → 限定 18 个常见签名 NNLS 拟合；SBS3=HRD、SBS4=吸烟、SBS6/15/20/26/44=MMR</li><li>AMP/ASCO/CAP 2017 简化 Tier：I=同癌种 A/B 级；II=他癌种 A/B 或 C/D 级；III=癌基因 VUS（热点/TSG 截短/AlphaMissense≥0.564 升级为致癌候选）；IV=非癌基因乘客/良性</li><li>生物标志物规则层：MSI-H/dMMR、TMB≥10 → 抗 PD-1（FDA 泛瘤种）；BRCA/HRD → PARP 抑制剂；试验检索按癌种+基因/标志物</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>队列验证：TCGA PanCancer 6 癌种 795 例；自算 WES-TMB 与 cBioPortal TMB Spearman ρ=0.9898（中位比值 0.775）。</li><li>In-silico IMPACT468 panel-TMB（CDS 1.177 Mb）vs WES-TMB ρ=0.807；10 mut/Mb 切点总一致率 0.942（PPA 0.985 / NPA 0.933）——小 panel 在切点附近存在分类抖动。</li><li>MSI：同聚物 indel/Mb 代理对 MANTIS≥0.4 的 AUROC=0.968（n=416, MSI-H=94），切点 0.211 时 Sens 0.947 / Spec 0.972；MMR 签名 AUROC=0.949。</li><li>HRD：外显子 SBS3 暴露区分 BRCA1/2 体细胞 LoF/纯合缺失 AUROC=0.676（OV 单独 0.614；阳性 65 例）——WES 突变数少、无胚系 BRCA 信息，信号弱于 WGS/GIS。</li><li>吸烟签名 SBS4：LUAD 平均 0.311 vs 其他 0.019（AUROC 0.877），且与 LUAD TMB 正相关 ρ=0.698。</li><li>客户样本 LUAD_EGFR_L858R（TCGA-17-Z047-01）：TMB 0.74，MSS（MANTIS 0.2801），SBS3 0.494（HRD-signature−/indeterminate, n_SNV=22）；Tier I/II：EGFR L858R(Tier I), TP53 X224_splice(Tier I)；治疗证据：Erlotinib[A]; Afatinib[A]; Osimertinib[A]；匹配招募中试验 10 项。</li><li>客户样本 CRC_MSI_H（TCGA-A6-5665-01）：TMB 48.42，MSI-H（MANTIS 1.1824），SBS3 0.009（HRD-signature−/indeterminate, n_SNV=1304）；Tier I/II：BRAF V600E(Tier I), GNAQ R183Q(Tier II), CDK12 R890H(Tier II), ATM R337H(Tier II)；治疗证据：Pembrolizumab / Dostarlimab (anti-PD-1)[A (FDA tissue-agnostic)]; Pembrolizumab[A (FDA tissue-agnostic, F1CDx-defined)]; Vemurafenib[A]；匹配招募中试验 10 项。</li><li>客户样本 OV_BRCA_LoF（TCGA-24-1847-01）：TMB 2.45，MSS（MANTIS 0.2643），SBS3 0.759（HRD-signature+, n_SNV=82）；Tier I/II：BRCA1 E111*(Tier I), TP53 D281V(Tier II)；治疗证据：PARP inhibitor (olaparib / niraparib)[A (ovarian/breast labels; requires validated HRD/gBRCA test)]; Olaparib[A]; Olaparib[A]；匹配招募中试验 10 项。</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>cohort_n</th><td>795</td></tr><tr><th>tumor_types · STAD</th><td>140</td></tr><tr><th>tumor_types · UCEC</th><td>139</td></tr><tr><th>tumor_types · COADREAD</th><td>138</td></tr><tr><th>tumor_types · LUAD</th><td>136</td></tr><tr><th>tumor_types · BRCA</th><td>133</td></tr><tr><th>tumor_types · OV</th><td>109</td></tr><tr><th>WES_TMB_vs_cBioPortal_spearman</th><td>0.9898</td></tr><tr><th>WES_TMB_median_ratio</th><td>0.775</td></tr><tr><th>panel_IMPACT468_CDS_Mb</th><td>1.177</td></tr><tr><th>panelTMB_vs_WES_spearman</th><td>0.807</td></tr><tr><th>TMB10_overall_agreement</th><td>0.942</td></tr><tr><th>TMB10_PPA</th><td>0.985</td></tr><tr><th>TMB10_NPA</th><td>0.933</td></tr><tr><th>n_WES_TMB_high</th><td>134</td></tr><tr><th>MSI_n</th><td>416</td></tr></table></div>
+  <figure><img src="fig/d4_client_CRC_MSI_H_sbs96.png" alt="client_CRC_MSI_H_sbs96.png" loading="lazy"><figcaption>client_CRC_MSI_H_sbs96.png</figcaption></figure><figure><img src="fig/d4_client_LUAD_EGFR_L858R_sbs96.png" alt="client_LUAD_EGFR_L858R_sbs96.png" loading="lazy"><figcaption>client_LUAD_EGFR_L858R_sbs96.png</figcaption></figure><figure><img src="fig/d4_client_OV_BRCA_LoF_sbs96.png" alt="client_OV_BRCA_LoF_sbs96.png" loading="lazy"><figcaption>client_OV_BRCA_LoF_sbs96.png</figcaption></figure><figure><img src="fig/d4_d4_cohort_validation.png" alt="d4_cohort_validation.png" loading="lazy"><figcaption>d4_cohort_validation.png</figcaption></figure><figure><img src="fig/d4_d4_sbs3_hrd.png" alt="d4_sbs3_hrd.png" loading="lazy"><figcaption>d4_sbs3_hrd.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>gene</th><th>variant</th><th>profile</th><th>match</th><th>therapy</th><th>significance</th><th>level</th><th>disease</th><th>civic_eid</th></tr></thead><tbody><tr><td>MSI-H/dMMR</td><td>nan</td><td>MSI-H</td><td>biomarker rule</td><td>Pembrolizumab / Dostarlimab (anti-PD-1)</td><td>SENSITIVITYRESPONSE</td><td>A (FDA tissue-agnostic)</td><td>solid tumours</td><td>rule</td></tr><tr><td>TMB-H</td><td>nan</td><td>TMB&gt;=10</td><td>biomarker rule</td><td>Pembrolizumab</td><td>SENSITIVITYRESPONSE</td><td>A (FDA tissue-agnostic, F1CDx-defined)</td><td>solid tumours</td><td>rule</td></tr><tr><td>BRAF</td><td>V600E</td><td>BRAF V600E</td><td>exact</td><td>Vemurafenib</td><td>SENSITIVITYRESPONSE</td><td>A</td><td>Skin Melanoma</td><td>EID1409</td></tr><tr><td>BRAF</td><td>V600E</td><td>BRAF V600E</td><td>exact</td><td>Encorafenib + Cetuximab</td><td>SENSITIVITYRESPONSE</td><td>A</td><td>Colorectal Cancer</td><td>EID9851</td></tr><tr><td>BRAF</td><td>V600E</td><td>BRAF V600E OR KIAA1549::BRAF Fusion</td><td>exact</td><td>Tovorafenib</td><td>SENSITIVITYRESPONSE</td><td>A</td><td>Childhood Low-grade Glioma</td><td>EID12016</td></tr><tr><td>BRAF</td><td>V600E</td><td>BRAF V600E</td><td>exact</td><td>Encorafenib + Cetuximab + Oxaliplatin + </td><td>SENSITIVITYRESPONSE</td><td>A</td><td>Colorectal Adenocarcinoma</td><td>EID13309</td></tr><tr><td>BRAF</td><td>V600E</td><td>BRAF V600E</td><td>exact</td><td>Dabrafenib + Trametinib</td><td>SENSITIVITYRESPONSE</td><td>A</td><td>Lung Non-small Cell Carcinoma</td><td>EID3017</td></tr><tr><td>BRAF</td><td>V600E</td><td>BRAF V600E</td><td>exact</td><td>Dabrafenib + Trametinib</td><td>SENSITIVITYRESPONSE</td><td>A</td><td>Solid Tumor</td><td>EID12161</td></tr></tbody></table></div><figcaption>client_CRC_MSI_H_TCGA_A6_5665_01_therapies.csv · 前 8/85 行</figcaption></figure><figure class="tbl"><div class="scroll"><table><thead><tr><th>Unnamed: 0</th><th>tumor</th><th>n_mut</th><th>n_nonsyn</th><th>TMB_ours</th><th>TMB_NONSYNONYMOUS</th><th>panelTMB</th><th>n_indel</th><th>indel_frac</th></tr></thead><tbody><tr><td>TCGA-05-4249-01</td><td>LUAD</td><td>300</td><td>298</td><td>7.842</td><td>10</td><td>6.797</td><td>12</td><td>0.04</td></tr><tr><td>TCGA-05-4250-01</td><td>LUAD</td><td>312</td><td>308</td><td>8.105</td><td>10.5</td><td>11.89</td><td>17</td><td>0.05449</td></tr><tr><td>TCGA-05-4389-01</td><td>LUAD</td><td>211</td><td>205</td><td>5.395</td><td>7.033</td><td>7.646</td><td>7</td><td>0.03318</td></tr><tr><td>TCGA-05-4417-01</td><td>LUAD</td><td>284</td><td>275</td><td>7.237</td><td>9.633</td><td>10.2</td><td>13</td><td>0.04577</td></tr><tr><td>TCGA-05-4424-01</td><td>LUAD</td><td>673</td><td>663</td><td>17.45</td><td>22.53</td><td>21.24</td><td>24</td><td>0.03566</td></tr><tr><td>TCGA-05-4425-01</td><td>LUAD</td><td>40</td><td>40</td><td>1.053</td><td>1.333</td><td>4.248</td><td>3</td><td>0.075</td></tr><tr><td>TCGA-05-4430-01</td><td>LUAD</td><td>261</td><td>258</td><td>6.789</td><td>8.733</td><td>8.496</td><td>8</td><td>0.03065</td></tr><tr><td>TCGA-05-5425-01</td><td>LUAD</td><td>536</td><td>531</td><td>13.97</td><td>17.97</td><td>18.69</td><td>19</td><td>0.03545</td></tr></tbody></table></div><figcaption>cohort_features.csv · 前 8/795 行 · 前 9/34 列</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d4/client_CRC_MSI_H_TCGA_A6_5665_01_report.json</code><code>d4/client_CRC_MSI_H_TCGA_A6_5665_01_therapies.csv</code><code>d4/client_CRC_MSI_H_TCGA_A6_5665_01_trials.csv</code><code>d4/client_CRC_MSI_H_TCGA_A6_5665_01_variants_tiered.csv</code><code>d4/client_CRC_MSI_H_sbs96.png</code><code>d4/client_LUAD_EGFR_L858R_TCGA_17_Z047_01_report.json</code><code>d4/client_LUAD_EGFR_L858R_TCGA_17_Z047_01_therapies.csv</code><code>d4/client_LUAD_EGFR_L858R_TCGA_17_Z047_01_trials.csv</code><code>d4/client_LUAD_EGFR_L858R_TCGA_17_Z047_01_variants_tiered.csv</code><code>d4/client_LUAD_EGFR_L858R_sbs96.png</code><code>d4/client_OV_BRCA_LoF_TCGA_24_1847_01_report.json</code><code>d4/client_OV_BRCA_LoF_TCGA_24_1847_01_therapies.csv</code><code>d4/client_OV_BRCA_LoF_TCGA_24_1847_01_trials.csv</code><code>d4/client_OV_BRCA_LoF_TCGA_24_1847_01_variants_tiered.csv</code><code>d4/client_OV_BRCA_LoF_sbs96.png</code><code>d4/cohort_features.csv</code><code>d4/cohort_validation.json</code><code>d4/cosmic_sbs_v3.4_exome_renorm.csv</code><code>d4/d4_cohort_validation.png</code><code>d4/d4_sbs3_hrd.png</code></p>
+  <details><summary>适配边界与局限（6 条）</summary>
+    <ul><li>TCGA 为 WES 肿瘤-正常配对体细胞调用；TSO500 为 ~1.9 Mb 靶向 panel、常为 tumor-only，需额外胚系过滤（gnomAD/PON），本 demo 未模拟该误差源</li><li>无胚系 BRCA1/2、无 BRCA1 启动子甲基化、无 LOH/GIS 拷贝数瘢痕，SBS3 仅为弱 HRD 代理；临床 HRD 需 GIS/scarHRD/CHORD（WGS）</li><li>MSI 切点在同一队列上调参（Youden），未做独立外部验证，AUROC 可能偏乐观</li><li>CIViC 匹配为字符串规则（精确蛋白变化或基因级 LoF/Mutation 档案），未处理组合档案、融合、CNV 扩增与表达标志物</li><li>OncoKB 仅使用公开基因列表（未调用需授权的变异级注释）；COSMIC 签名商用需核许可</li><li>研究用途（RUO）演示，不构成临床报告或用药建议</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>WES-TMB 复算与 cBioPortal 一致（数据同源，属于流程正确性检查）</li><li><span class="chip ok">已计算验证</span>in-silico panel-TMB 在 10 mut/Mb 切点附近的一致率</li><li><span class="chip ok">已计算验证</span>同聚物 indel 代理区分 MSI-H 的 AUROC（同队列调切点）</li><li><span class="chip warn">假设 / 待验证</span>外显子 SBS3 作为 HRD 代理的区分能力</li><li><span class="chip demo">演示级交付</span>Tier I–IV 分级与治疗/试验匹配为规则化演示，非经认证的临床解读</li></ul>
+</section><section class="panel demo" id="d5">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">⑤ 公共组学签名关联与药物重定位（Correlation Engine）</p>
+      <h2>D5 · 轻量化 Correlation Engine：公共签名双向检索与药物重定位</h2>
+    </div>
+    <div class="dh-r"><span class="grade gS">S 级</span>
+      <span class="hl">Top5% 召回 5.3×</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>GSE32323 结直肠癌 17 对肿瘤-癌旁配对芯片（GPL570 RMA 原始矩阵）；另以每位患者单独一对作为 n=1 查询</p>
+      <p class="dim">客户差异表达：配对 t 检验后排序基因列表（全长）+ Top150 上调/下调基因集</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>LINCS L1000 化合物共识签名（Enrichr，5425 个化合物，9525 基因宇宙）</li><li>Disease_Perturbations_from_GEO（人类疾病签名，Enrichr）</li><li>Drug_Perturbations_from_GEO（独立芯片实验，用作基准查询）</li><li>Broad Drug Repurposing Hub（MoA/靶点/临床阶段注释）</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>双向 Fisher 重叠打分：(UU+DD)−(UD+DU) 的 −log10 超几何 p</li><li>Running Fisher（秩感知）：多个 top-k 截断下取最小 p（Bonferroni 校正）后双向合成</li><li>CMap 加权 KS 连接性：ES_up−ES_down（|t| 加权），基因标签置换 20 次得经验 p</li><li>三种打分秩平均 → 共识逆转排名；Top50 逆转化合物 MoA 富集（超几何 + BH）</li><li>阳性对照：GEO 芯片药物签名查询 L1000 库，计算同名药物排名百分位</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>跨平台阳性对照（人类 GEO 药物查询 n=254）：同名药物排名 AUROC=0.625，Top5% 召回 0.264（随机期望 0.05），中位排名 1590/5425；MoA 级 Top50 命中率 0.425（随机期望 0.183）</li><li>客户 CRC 签名：FDR&lt;0.05 且 |log2FC|≥1 的基因 1919 个；Top 上调 CLDN1, DUS4L, MYC, CAD, WDR75；Top 下调 GCNT2, JUND, PACSIN2, FBLIM1, ELMSAN1</li><li>相似疾病检索（剔除与客户同源的 GSE32323 签名后，568 个人类疾病签名）：独立 CRC/结肠腺瘤签名排名 [1, 2, 25, 508, 525, 546]，AUROC=0.53；Top2 为 GSE24514 结直肠腺癌、GSE4183 结肠腺瘤；排名靠后的 GSE4107（早发 CRC 黏膜）、GSE34299、GSE1323（SW480 vs SW620 细胞系转移对比）并非肿瘤-正常设计，对比方向不同</li><li>Top 逆转化合物（共识排名）：BMS-754807(IGF-1 inhibitor)、Ro-4987655(MEK inhibitor)、Idoxuridin(MoA未注释)、Sirolimus(mTOR inhibitor)、PP-30(MoA未注释)、MRE-269(MoA未注释)、PI-828(PI3K inhibitor)、Pitavastatin(HMGCR inhibitor)</li><li>Top50 逆转化合物 MoA 富集：MEK inhibitor(4/18, FDR=0.0051)；HMGCR inhibitor(3/9, FDR=0.0054)；IGF-1 inhibitor(2/6, FDR=0.046)；mTOR inhibitor(3/28, FDR=0.065)</li><li>n=1 单患者查询：Top50 与队列共识的重叠中位数 2（随机期望 0.46），全库打分 Spearman 中位数 0.34</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>benchmark · all</th><td>{&#x27;n_queries&#x27;: 450, &#x27;n_drugs&#x27;: 121, &#x27;auroc_same_drug&#x27;: 0.624, &#x27;median_rank&#x27;: 1629.5, &#x27;top1pct_recall&#x27;: 0.111, &#x27;top5pct_recall&#x27;: 0.238, &#x27;random_expect_top5pct&#x27;: 0.05, &#x27;wilcoxon_p_vs_random&#x27;: 1.2943781715817028e-14, &#x27;moa_top50_recall&#x27;: 0.349, &#x27;moa_random_expect_top50&#x27;: 0.186, &#x27;moa_eval_n&#x27;: 387}</td></tr><tr><th>benchmark · human</th><td>{&#x27;n_queries&#x27;: 254, &#x27;n_drugs&#x27;: 84, &#x27;auroc_same_drug&#x27;: 0.625, &#x27;median_rank&#x27;: 1590.0, &#x27;top1pct_recall&#x27;: 0.142, &#x27;top5pct_recall&#x27;: 0.264, &#x27;random_expect_top5pct&#x27;: 0.05, &#x27;wilcoxon_p_vs_random&#x27;: 3.685055086341504e-09, &#x27;moa_top50_recall&#x27;: 0.425, &#x27;moa_random_expect_top50&#x27;: 0.183, &#x27;moa_eval_n&#x27;: 234}</td></tr><tr><th>benchmark · library_size</th><td>5425</td></tr><tr><th>disease_retrieval_auroc_colorectal</th><td>0.529655990510083</td></tr><tr><th>colorectal_signature_ranks_excl_self</th><td>1, 2, 25, 508, 525, 546</td></tr><tr><th>colorectal_detail</th><td>colorectal adenocarcinoma DOID-0050861|GSE24514#1, colon adenoma DOID-0050912|GSE4183#2, Carcinoma in situ of large intestine C0686087|GSE4183#25, Cancer of Colon C0007102|GSE4107#508, colon cancer DO</td></tr><tr><th>self_dataset_note</th><td>Enrichr 库中含 GSE32323 自身签名（排第 1），已作为泄漏剔除</td></tr><tr><th>n1_overlap_top50_median</th><td>2.0</td></tr><tr><th>n1_spearman_median</th><td>0.3376105452624471</td></tr><tr><th>n1_expected_overlap_random</th><td>0.4608294930875576</td></tr></table></div>
+  <figure><img src="fig/d5_benchmark_same_drug.png" alt="benchmark_same_drug.png" loading="lazy"><figcaption>benchmark_same_drug.png</figcaption></figure><figure><img src="fig/d5_client_volcano.png" alt="client_volcano.png" loading="lazy"><figcaption>client_volcano.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>gene</th><th>log2FC</th><th>t</th><th>p</th><th>fdr</th></tr></thead><tbody><tr><td>CLDN1</td><td>4.455</td><td>18.77</td><td>2.541e-12</td><td>5.296e-08</td></tr><tr><td>DUS4L</td><td>1.587</td><td>16.02</td><td>2.829e-11</td><td>1.431e-07</td></tr><tr><td>MYC</td><td>2.926</td><td>15.45</td><td>4.914e-11</td><td>1.431e-07</td></tr><tr><td>CAD</td><td>1.207</td><td>15.42</td><td>5.049e-11</td><td>1.431e-07</td></tr><tr><td>WDR75</td><td>1.28</td><td>15.26</td><td>5.917e-11</td><td>1.431e-07</td></tr><tr><td>HILPDA</td><td>2.486</td><td>14.63</td><td>1.111e-10</td><td>2.316e-07</td></tr><tr><td>FABP6</td><td>2.894</td><td>14.14</td><td>1.85e-10</td><td>2.605e-07</td></tr><tr><td>MTERF3</td><td>1.756</td><td>14.12</td><td>1.887e-10</td><td>2.605e-07</td></tr></tbody></table></div><figcaption>client_GSE32323_paired_DEG.csv · 前 8/20846 行</figcaption></figure><figure class="tbl"><div class="scroll"><table><thead><tr><th>query</th><th>drug</th><th>species</th><th>gse</th><th>n_up</th><th>n_down</th><th>self_rank</th><th>self_pct</th><th>self_score</th></tr></thead><tbody><tr><td>tretinoin DB00755 mouse GSE31280 sample </td><td>tretinoin</td><td>mouse</td><td>GSE31280</td><td>384</td><td>216</td><td>48</td><td>0.008848</td><td>4.517</td></tr><tr><td>cytarabine, 2xEC50, 3 d 6253 human GSE69</td><td>cytarabine</td><td>human</td><td>GSE6930</td><td>282</td><td>318</td><td>86</td><td>0.01585</td><td>11.74</td></tr><tr><td>estradiol 5757 mouse GSE2889 sample 3608</td><td>estradiol</td><td>mouse</td><td>GSE2889</td><td>169</td><td>431</td><td>5405</td><td>0.9963</td><td>-11.02</td></tr><tr><td>curcumin 969516 human GSE10896 sample 34</td><td>curcumin</td><td>human</td><td>GSE10896</td><td>215</td><td>385</td><td>67</td><td>0.01235</td><td>15.54</td></tr><tr><td>cytarabine, EC50, 5 d 6253 human GSE6930</td><td>cytarabine</td><td>human</td><td>GSE6930</td><td>132</td><td>468</td><td>253</td><td>0.04664</td><td>4.295</td></tr><tr><td>celecoxib DB00482 human GSE11237 sample </td><td>celecoxib</td><td>human</td><td>GSE11237</td><td>221</td><td>379</td><td>4052</td><td>0.7469</td><td>-3.033</td></tr><tr><td>Bisphenol A 6623 human GSE17624 sample 2</td><td>Bisphenol A</td><td>human</td><td>GSE17624</td><td>319</td><td>281</td><td>322</td><td>0.05935</td><td>2.955</td></tr><tr><td>vemurafenib DB08881 human GSE37441 sampl</td><td>vemurafenib</td><td>human</td><td>GSE37441</td><td>242</td><td>358</td><td>1813</td><td>0.3342</td><td>-0.03628</td></tr></tbody></table></div><figcaption>benchmark_same_drug_rank.csv · 前 8/450 行 · 前 9/11 列</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d5/benchmark_same_drug_rank.csv</code><code>d5/benchmark_same_drug.png</code><code>d5/client_GSE32323_paired_DEG.csv</code><code>d5/client_volcano.png</code><code>d5/client_top20_reversing_compounds.csv</code><code>d5/client_top20_mimicking_compounds.csv</code><code>d5/client_all_compound_scores.csv</code><code>d5/client_reversers_moa_enrichment.csv</code><code>d5/client_similar_disease_signatures.csv</code><code>d5/client_n1_single_patient_stability.csv</code></p>
+  <details><summary>适配边界与局限（5 条）</summary>
+    <ul><li>L1000 仅直接测量 978 个 landmark 基因，其余为推断；Enrichr 共识签名已二值化，丢失效应量</li><li>签名逆转 ≠ 疗效：逆转打分是机制假设，需细胞/类器官药效验证</li><li>CRC 组织签名混有基质/免疫成分，而 L1000 多为肿瘤细胞系；跨细胞背景外推有限</li><li>药名匹配基于名称归一化，存在同义名漏配；Repurposing Hub 版本 2020-03</li><li>Illumina Correlation Engine 的 20 万+ 人工策展 Biosets 规模远大于本 demo 的库</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>同名药物跨平台召回显著高于随机（AUROC/Wilcoxon）</li><li><span class="chip ok">已计算验证</span>相似疾病检索命中独立结直肠肿瘤签名（阳性对照，已剔除同源数据集）</li><li><span class="chip warn">假设 / 待验证</span>Top 逆转化合物具有抗 CRC 潜力</li><li><span class="chip ok">已计算验证</span>n=1 单患者签名与队列结果一致性（重叠/秩相关）</li><li><span class="chip demo">演示级交付</span>该引擎可替代 Illumina Correlation Engine 全库</li></ul>
+</section><section class="panel demo" id="d6">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">⑥ 多组学 QTL 因果定位（Connected Multiomics）</p>
+      <h2>D6 · GWAS × 预计算 QTL 图谱共定位 → 单样本因果靶点投影 (对标 Illumina QTL / Connected Multiomics)</h2>
+    </div>
+    <div class="dh-r"><span class="grade gA">A 级</span>
+      <span class="hl">PP.H4 = 1.00</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>1000G 个体 NA12878 的单份基因型 (n=1)</p>
+      <p class="dim">{&#x27;gwas&#x27;: &#x27;GLGC 2021 LDL-C (GCST90239658, EUR N=1.32M) — 远程 tabix 区间读取 (GRCh38)&#x27;, &#x27;eqtl&#x27;: &#x27;eQTL Catalogue QTD000266 = GTEx liver (ge, n=208) — 区间内全部基因 cis-eQTL 全汇总统计&#x27;, &#x27;ld&#x27;: &#x27;1000 Genomes 高覆盖 3202 面板 EUR 子集 (实时计算 LD)&#x27;, &#x27;loci&#x27;: [&#x27;SORT1_1p13 chr1:109075000-109475000&#x27;, &#x27;HMGCR_5q13 chr5:75160000-75560000&#x27;, &#x27;TM6SF2_19p13 chr19:19068000-19468000&#x27;]}</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>F0/F1 预计算 eQTL 图谱: GTEx liver (eQTL Catalogue QTD000266, n=208)</li><li>F0 公共 GWAS 全汇总统计: GLGC 2021 LDL-C (N=1.32M)</li><li>F1 人群 LD 参照面板: 1000G 高覆盖 EUR (n=633)</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>等位基因对齐 (位置 + 无序 ref/alt 对匹配, eQTL beta 翻转到 GWAS effect allele)</li><li>coloc.abf: Wakefield 近似 BF, 先验 p1=p2=1e-4, p12=1e-5, W=0.15² → PP.H0–H4</li><li>SuSiE-RSS: IBSS 单效应迭代 (L=5 GWAS / L=3 eQTL), 1000G EUR LD, 先验方差网格选择, 95% 可信集 + purity≥0.5 过滤</li><li>单工具变量 MR: Wald ratio + delta-method SE</li><li>n=1 投影: cis-TWAS-lite (eQTL beta × 客户剂量) + EUR 人群百分位</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>SORT1_1p13: 共定位最优基因 = SORT1 (PP.H4=1.000, 992 个共享变异; H4/H3=169960567.5)</li><li>HMGCR_5q13: 共定位最优基因 = POLK (PP.H4=0.417, 910 个共享变异; H4/H3=2.6)</li><li>TM6SF2_19p13: 共定位最优基因 = IFI30 (PP.H4=0.481, 282 个共享变异; H4/H3=28.4)</li><li>HMGCR_5q13: 该区间 GWAS 信号极强 (top p=0.0e+00) 但 GTEx liver 中无显著 cis-eQTL (最强 eQTL p=2.1e-04), coloc 以 H1(仅 GWAS) 为主 → 不能把该 LDL 信号归因到任何肝脏表达基因 (最高 PP.H4=0.42)，这正是“有 GWAS 无 QTL 证据”的真实阴性场景</li><li>TM6SF2_19p13: 该区间 GWAS 信号极强 (top p=2.7e-106) 但 GTEx liver 中无显著 cis-eQTL (最强 eQTL p=3.3e-03), coloc 以 H1(仅 GWAS) 为主 → 不能把该 LDL 信号归因到任何肝脏表达基因 (最高 PP.H4=0.48)，这正是“有 GWAS 无 QTL 证据”的真实阴性场景</li><li>SORT1 位点 GWAS SuSiE 95% 可信集: 效应1 含 1 个变异, 效应2 含 1 个变异, 效应3 含 1 个变异, 效应4 含 1 个变异, 效应5 含 1 个变异</li><li>SORT1 位点 SuSiE 把 GWAS 与 eQTL 的首要信号同时锁定在同一个变异 rs12740374 (GWAS PIP=1.00 且 eQTL PIP=1.00, eQTL |z|=21.9) —— 该变异正是 Musunuru 2010 实验证实的 SORT1 因果调控变异 (在肝细胞中创造 C/EBP 结合位点)</li><li>单工具 MR (rs12740374):肝脏 SORT1 表达每 +1 SD 对应 LDL-C -0.112 SD (p=2.37e-100) —— 方向与 Musunuru 2010 (SORT1↑ → LDL↓) 一致</li><li>客户 n=1 (NA12878): rs12740374 剂量 1 (T, EUR AF=0.21) → 预测肝脏 SORT1 表达偏移 +1.32 SD (EUR 人群第 79 百分位), 对应 LDL-C 方向 -0.148 SD</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>阳性对照方向</th><td>SORT1 MR 方向 正确 (表达↑→LDL↓)</td></tr><tr><th>coloc 最优基因</th><td>{&quot;SORT1_1p13&quot;: {&quot;gene&quot;: &quot;SORT1&quot;, &quot;PP_H4&quot;: 0.9999999941164788, &quot;nsnps&quot;: 992}, &quot;HMGCR_5q13&quot;: {&quot;gene&quot;: &quot;POLK&quot;, &quot;PP_H4&quot;: 0.4168273126429941, &quot;nsnps&quot;: 910}, &quot;TM6SF2_19p13&quot;: {&quot;gene&quot;: &quot;IFI30&quot;, &quot;PP_H4&quot;: 0.4806960156204247, &quot;nsnps&quot;: 282}}</td></tr><tr><th>SORT1 eQTL 最强 p</th><td>3.25e-54</td></tr><tr><th>GWAS 最强 p (SORT1 区间)</th><td>0.00e+00</td></tr></table></div>
+  <figure><img src="fig/d6_d6_locuszoom.png" alt="d6_locuszoom.png" loading="lazy"><figcaption>d6_locuszoom.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>locus</th><th>sample</th><th>rsid</th><th>variant</th><th>effect_allele</th><th>dosage</th><th>eur_allele_freq</th><th>gene</th><th>pred_expr_shift_sd</th></tr></thead><tbody><tr><td>SORT1_1p13</td><td>NA12878</td><td>rs12740374</td><td>chr1_109274968_G_T</td><td>T</td><td>1</td><td>0.2133</td><td>SORT1</td><td>1.324</td></tr><tr><td>HMGCR_5q13</td><td>NA12878</td><td>rs6453133</td><td>chr5_75396951_A_G</td><td>G</td><td>0</td><td>0.2859</td><td>POLK</td><td>0</td></tr><tr><td>TM6SF2_19p13</td><td>NA12878</td><td>rs61061000</td><td>chr19_19172459_C_T</td><td>T</td><td>0</td><td>0.109</td><td>IFI30</td><td>0</td></tr></tbody></table></div><figcaption>client_n1_projection.csv · 前 3/3 行 · 前 9/13 列</figcaption></figure><figure class="tbl"><div class="scroll"><table><thead><tr><th>gene</th><th>gene_id</th><th>nsnps</th><th>PP_H4</th><th>PP_H3</th><th>PP_H1</th><th>PP_H2</th><th>PP_H0</th><th>PP_H4_over_H3</th></tr></thead><tbody><tr><td>POLK</td><td>ENSG00000122008</td><td>910</td><td>0.4168</td><td>0.1614</td><td>0.4217</td><td>0</td><td>0</td><td>2.582</td></tr><tr><td>POC5</td><td>ENSG00000152359</td><td>910</td><td>0.3196</td><td>0.1401</td><td>0.5403</td><td>0</td><td>0</td><td>2.28</td></tr><tr><td>NSA2</td><td>ENSG00000164346</td><td>910</td><td>0.1749</td><td>0.1666</td><td>0.6586</td><td>0</td><td>0</td><td>1.05</td></tr><tr><td>HEXB</td><td>ENSG00000049860</td><td>910</td><td>0.1391</td><td>0.1742</td><td>0.6867</td><td>0</td><td>0</td><td>0.7986</td></tr><tr><td>ENC1</td><td>ENSG00000171617</td><td>910</td><td>0.1173</td><td>0.06212</td><td>0.8206</td><td>0</td><td>0</td><td>1.889</td></tr><tr><td>CERT1</td><td>ENSG00000113163</td><td>910</td><td>0.1004</td><td>0.07902</td><td>0.8206</td><td>0</td><td>0</td><td>1.271</td></tr><tr><td>ENSG00000247372</td><td>ENSG00000247372</td><td>910</td><td>0.0935</td><td>0.07093</td><td>0.8356</td><td>0</td><td>0</td><td>1.318</td></tr><tr><td>ENSG00000272040</td><td>ENSG00000272040</td><td>910</td><td>0.08245</td><td>0.1889</td><td>0.7286</td><td>0</td><td>0</td><td>0.4365</td></tr></tbody></table></div><figcaption>coloc_HMGCR_5q13.csv · 前 8/16 行 · 前 9/15 列</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d6/coloc_*.csv</code><code>d6/credible_sets_*.csv</code><code>d6/finemap_*.csv</code><code>d6/mr_wald.csv</code><code>d6/client_n1_projection.csv</code><code>d6/d6_locuszoom.png</code><code>d6/summary.json</code></p>
+  <details><summary>适配边界与局限（6 条）</summary>
+    <ul><li>SuSiE-RSS 为精简实现 (先验方差网格最大化代替 EM, sigma²固定=1); 结果应与 R susieR 交叉验证后再用于交付</li><li>在 N=1.3M 的 GWAS 上使用样本外 (1000G) LD 时, SuSiE 倾向把可信集压缩成单变量 (本次 5 个效应全部 size=1), 这是已知的 LD 不匹配过度自信现象, 不应解读为“已锁定 5 个独立因果变异”</li><li>LD 来自 1000G EUR (n≈630) 而非 GWAS 原始样本, in-sample LD 不匹配会影响多信号拆分</li><li>单工具变量 MR 无法检验水平多效性 (需要 MR-Egger / 多工具)</li><li>n=1 投影只用 top cis-eQTL 单 SNP 权重, 不等于完整 TWAS/PrediXcan 弹性网络模型</li><li>遗传终生效应 ≠ 药物急性剂量效应; 全部结果仅供科研</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>GWAS/eQTL 汇总统计与 LD 均为真实公共数据实时下载计算</li><li><span class="chip ok">已计算验证</span>coloc.abf PP.H4 数值按 Giambartolomei 2014 公式计算</li><li><span class="chip demo">演示级交付</span>95% 可信集 (精简 SuSiE-RSS 实现)</li><li><span class="chip ok">已计算验证</span>SORT1 为该位点因果基因 (文献已知, 本处为方法学复现)</li><li><span class="chip warn">假设 / 待验证</span>客户个体的预测表达偏移/LDL 方向</li></ul>
+</section><section class="panel demo" id="d8">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">⑧ 甲基化与表观遗传分型（5-Base · EpiSign）</p>
+      <h2>D8 · 开源甲基化分类器：表观遗传时钟 + 性别核验（单样本报告）</h2>
+    </div>
+    <div class="dh-r"><span class="grade gB">B 级</span>
+      <span class="hl">MAE 3.69 岁</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>GSE87571 中随机留出的 1 例全血 450K 样本（X38 / GSM2333938，Female，23 岁）</p>
+      <p class="dim">单样本 CpG β 值表（450K/EPIC 芯片；EM-seq / ONT modkit / 5-Base 甲基化百分比同构）</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>Horvath 2013 泛组织时钟（353 CpG）</li><li>Hannum 2013 血液时钟（71 CpG）</li><li>Levine 2018 DNAm PhenoAge（513 CpG）</li><li>Zhang 2019 弹性网络时钟（514 CpG）</li><li>权重来自开源 pyaging 模型库，numpy 中独立实现并与 pyaging 前向结果交叉核对</li><li>GSE87571 独立全血队列（364 例，14–94 岁）作为加速度参照人群</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>流式下载 1.4 GB β 矩阵，仅保留时钟 CpG + chrX/chrY 探针</li><li>缺失 CpG 用参照队列均值填补（客户样本不参与均值计算）并报告填补比例</li><li>Horvath 反对数-线性逆变换（adult_age=20）；Zhang 按样本内标准化</li><li>年龄加速度 = 预测年龄对实际年龄线性回归残差；客户残差在队列中的百分位</li><li>性别推断：chrY 探针检出率（无监督阈值）+ chrX 中间甲基化比例，与注释性别比对</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>独立验证：Horvath2013 r=0.974, MAE=3.69 岁；Hannum2013 r=0.975, MAE=5.06 岁；PhenoAge2018 r=0.97, MAE=9.36 岁；ZhangEN2019 r=0.991, MAE=6.32 岁</li><li>最佳 MAE：Horvath2013（3.69 岁）；系统偏差（均值）：Horvath2013 +0.73、Hannum2013 +4.11、PhenoAge2018 -8.86、ZhangEN2019 -3.44</li><li>已知生物学检验（男性加速度高于女性）：Horvath2013 +1.16 岁(p=0.02)、Hannum2013 +2.49 岁(p=5e-08)、PhenoAge2018 -0.02 岁(p=1)、ZhangEN2019 +0.46 岁(p=0.2)</li><li>性别推断准确率 0.995（365 例；chrX 11232 / chrY 416 探针）</li><li>客户 n=1：实际 23 岁；Horvath2013 预测 30.4 岁（加速度 +6.43 岁，队列百分位 90.7）；Hannum2013 预测 30.9 岁（加速度 +2.63 岁，队列百分位 72.5）；PhenoAge2018 预测 15.7 岁（加速度 +4.1 岁，队列百分位 77.2）；ZhangEN2019 预测 12.2 岁（加速度 +0.44 岁，队列百分位 54.1）；性别核验 PASS</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>cohort</th><td>GSE87571</td></tr><tr><th>n_cohort</th><td>364</td></tr><tr><th>n_dropped_no_annotation</th><td>1</td></tr><tr><th>metrics · Horvath2013</th><td>{&#x27;pearson_r&#x27;: 0.974, &#x27;MAE_years&#x27;: 3.69, &#x27;MedAE_years&#x27;: 3.01, &#x27;mean_bias_years&#x27;: 0.73, &#x27;slope&#x27;: 0.99, &#x27;male_minus_female_accel_years&#x27;: 1.16, &#x27;male_vs_female_p&#x27;: 0.020303068288231224}</td></tr><tr><th>metrics · Hannum2013</th><td>{&#x27;pearson_r&#x27;: 0.975, &#x27;MAE_years&#x27;: 5.06, &#x27;MedAE_years&#x27;: 4.45, &#x27;mean_bias_years&#x27;: 4.11, &#x27;slope&#x27;: 0.954, &#x27;male_minus_female_accel_years&#x27;: 2.49, &#x27;male_vs_female_p&#x27;: 4.582570823454263e-08}</td></tr><tr><th>metrics · PhenoAge2018</th><td>{&#x27;pearson_r&#x27;: 0.97, &#x27;MAE_years&#x27;: 9.36, &#x27;MedAE_years&#x27;: 8.99, &#x27;mean_bias_years&#x27;: -8.86, &#x27;slope&#x27;: 1.104, &#x27;male_minus_female_accel_years&#x27;: -0.02, &#x27;male_vs_female_p&#x27;: 0.9711383053686443}</td></tr><tr><th>metrics · ZhangEN2019</th><td>{&#x27;pearson_r&#x27;: 0.991, &#x27;MAE_years&#x27;: 6.32, &#x27;MedAE_years&#x27;: 4.56, &#x27;mean_bias_years&#x27;: -3.44, &#x27;slope&#x27;: 1.321, &#x27;male_minus_female_accel_years&#x27;: 0.46, &#x27;male_vs_female_p&#x27;: 0.22651098656175198}</td></tr><tr><th>sex_accuracy</th><td>0.9945205479452055</td></tr><tr><th>cpg_coverage · Horvath2013</th><td>{&#x27;n_cpg&#x27;: 353, &#x27;on_array&#x27;: 353, &#x27;na_or_missing_frac&#x27;: 0.0}</td></tr><tr><th>cpg_coverage · Hannum2013</th><td>{&#x27;n_cpg&#x27;: 71, &#x27;on_array&#x27;: 71, &#x27;na_or_missing_frac&#x27;: 0.0}</td></tr><tr><th>cpg_coverage · PhenoAge2018</th><td>{&#x27;n_cpg&#x27;: 513, &#x27;on_array&#x27;: 513, &#x27;na_or_missing_frac&#x27;: 0.0001}</td></tr><tr><th>cpg_coverage · ZhangEN2019</th><td>{&#x27;n_cpg&#x27;: 514, &#x27;on_array&#x27;: 514, &#x27;na_or_missing_frac&#x27;: 0.0002}</td></tr><tr><th>pyaging_crosscheck_max_abs_diff_years · Horvath2013</th><td>5.43718812195948e-07</td></tr><tr><th>pyaging_crosscheck_max_abs_diff_years · Hannum2013</th><td>1.4626417694785232e-06</td></tr><tr><th>pyaging_crosscheck_max_abs_diff_years · PhenoAge2018</th><td>2.141626609386549e-06</td></tr><tr><th>training_overlap · Horvath2013</th><td>未包含（GSE87571 于 2016 公开，晚于 Horvath 2013 训练集）</td></tr></table></div>
+  <figure><img src="fig/d8_clock_validation.png" alt="clock_validation.png" loading="lazy"><figcaption>clock_validation.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>clock</th><th>cpg</th><th>weight</th><th>intercept</th></tr></thead><tbody><tr><td>Horvath2013</td><td>cg00075967</td><td>0.1293</td><td>0.6955</td></tr><tr><td>Horvath2013</td><td>cg00374717</td><td>0.005018</td><td>0.6955</td></tr><tr><td>Horvath2013</td><td>cg00864867</td><td>1.6</td><td>0.6955</td></tr><tr><td>Horvath2013</td><td>cg00945507</td><td>0.05685</td><td>0.6955</td></tr><tr><td>Horvath2013</td><td>cg01027739</td><td>0.1029</td><td>0.6955</td></tr><tr><td>Horvath2013</td><td>cg01353448</td><td>0.2386</td><td>0.6955</td></tr><tr><td>Horvath2013</td><td>cg01584473</td><td>0.08863</td><td>0.6955</td></tr><tr><td>Horvath2013</td><td>cg01644850</td><td>0.1599</td><td>0.6955</td></tr></tbody></table></div><figcaption>clock_coefficients.csv · 前 8/1451 行</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d8/cohort_clock_predictions.csv</code><code>d8/clock_validation_metrics.csv</code><code>d8/clock_coefficients.csv</code><code>d8/sex_inference.csv</code><code>d8/client_report.json</code><code>d8/clock_validation.png</code></p>
+  <details><summary>适配边界与局限（6 条）</summary>
+    <ul><li>未做 Horvath 原文的 BMIQ 金标准归一化，导致系统偏差；生产环境需统一归一化流程</li><li>EpiSign 孟德尔病表观签名参考库为受限数据，本 demo 未覆盖罕见病表观分型</li><li>仅血液；跨组织/跨平台（EM-seq、ONT、5-Base）需各自的 β 值校准与探针映射</li><li>年龄加速度为研究性指标，不作临床诊断；单样本无法评估技术重复误差</li><li>ZhangEN 以时钟特征子集做样本内标准化（pyaging 近似），与原文全阵列标准化不同，导致斜率偏离（r 高但 MAE 偏大）</li><li>PhenoAge 设计目标是表型/死亡风险年龄而非实际年龄，系统性偏低属预期</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>时钟在独立队列上与实际年龄高度相关（r/MAE 实测）</li><li><span class="chip ok">已计算验证</span>男性加速度高于女性（已知生物学，Horvath/Hannum 显著复现，PhenoAge/Zhang 未显著）</li><li><span class="chip ok">已计算验证</span>chrY 探针性别推断准确率</li><li><span class="chip warn">假设 / 待验证</span>客户的年龄加速度反映其健康风险</li><li><span class="chip demo">演示级交付</span>可替代 EpiSign 罕见病表观诊断</li></ul>
+</section><section class="panel demo" id="d9">
+  <header class="dh">
+    <div class="dh-l">
+      <p class="eyebrow">⑨ CRISPR 脱靶评估与扰动预测</p>
+      <h2>D9 · 全基因组 CRISPR 脱靶搜索 + CFD/MIT 预训练打分 → 单条客户 sgRNA 风险表 (对标 Illumina CRISPR/Perturb-Seq)</h2>
+    </div>
+    <div class="dh-r"><span class="grade gA">A 级</span>
+      <span class="hl">AUROC 0.911</span></div>
+  </header>
+  <div class="cols">
+    <div class="col"><h3>客户单样本输入</h3><p>客户单条/单批 sgRNA 设计 (本例: TTR CDS 的 4 条候选, n=1 场景)</p>
+      <p class="dim">{&#x27;genome&#x27;: &#x27;UCSC hg38 chr1-22,X (per-chromosome FASTA, 本地编码为 uint8)&#x27;, &#x27;benchmark&#x27;: &#x27;Tsai et al. 2015 Nat Biotechnol GUIDE-seq 实验验证脱靶表 (10 条 sgRNA, 413 条记录)&#x27;, &#x27;scoring_matrices&#x27;: &#x27;Doench 2016 CFD mismatch_score.pkl / pam_scores.pkl (crisporPaper 原始 pickle)&#x27;, &#x27;client_target&#x27;: {&#x27;gene&#x27;: &#x27;TTR&#x27;, &#x27;ensembl&#x27;: &#x27;ENSG00000118271&#x27;, &#x27;region&#x27;: &#x27;18:31591877-31599023&#x27;, &#x27;note&#x27;: &#x27;客户送检靶基因 (对标体内 CRISPR 敲低 ATTR 的研发场景); 候选 sgRNA 由本流程从 hg38 TTR CDS 序列自行设计, 并非任何已上市/在研药物的实际 guide 序列&#x27;}}</p></div>
+    <div class="col"><h3>预计算 / 预训练资产</h3><ul>
+      <li>F1 参考基因组: hg38 全基因组序列 (预处理为 uint8 索引, 一次编码反复复用)</li><li>F2 预训练/已发表打分矩阵: CFD (Doench 2016, 240 条错配权重 + 16 条 PAM 权重)</li><li>F2 MIT 位置权重 (Hsu 2013, 20 维)</li><li>F3 公共实测基准: GUIDE-seq 验证脱靶位点 (Tsai 2015)</li></ul></div>
+    <div class="col"><h3>方法</h3><ul class="ord">
+      <li>自写向量化全基因组搜索: 双链 NGG PAM 位点索引 + 分组剪枝 (6/6/8 位) 的 uint8 错配累加, ≤4 错配</li><li>CFD 打分 (与官方 cfd-score-calculator.py 同逻辑, 直接加载原始 pickle)</li><li>MIT 单位点打分 (Hsu 2013 位置权重 + 平均间距项 + 1/n² 项)</li><li>验证: 以 23-mer 序列匹配 GUIDE-seq 实测阳性, 计算 AUROC 与 recall@k (CFD / MIT / 错配数三种排序)</li><li>客户 guide 设计: 从 Ensembl REST 取 hg38 CDS 序列, NGG + GC 40–75% + 无 polyT 过滤</li><li>Top 脱靶位点基因/外显子注释: Ensembl REST overlap</li></ul></div>
+  </div>
+  <h3>结果</h3>
+  <ul class="res"><li>全基因组搜索 (hg38 chr1-22,X 双链, ≤4 错配, NGG PAM): 14 条 sgRNA 共得到 10,203 个候选脱靶位点 (自写向量化 uint8 引擎, 单次全基因组扫描)</li><li>CFD (Doench 2016 官方矩阵) 排序 GUIDE-seq 实测脱靶的合并 AUROC = 0.911; MIT (Hsu 2013) = 0.677; 只用错配数 = 0.734 → CFD 明显优于只看错配数</li><li>验证集规模: 9,026 个在-silico 候选中有 259 个被 GUIDE-seq 实测验证 (Tsai 2015, 10 条 sgRNA)</li><li>recall@100 (CFD 排序) 中位数 = 1.00, 即按 CFD 取前 100 个预测位点可覆盖约 100% 的实测脱靶</li><li>客户 n=1 交付: 在 TTR CDS 自行设计 4 条候选 sgRNA, 按 Σ CFD 脱靶总风险排序, 推荐 TTR_g4 (GAAGTCCACTCATTCTTGGC; 1–2 错配位点 2 个, CFD&gt;0.2 的高危位点 22 个)</li><li>最差候选的脱靶总风险是推荐 guide 的 6.6 倍 → 单纯换一条 guide 即可大幅降低预测脱靶负荷</li></ul>
+  <h3>验证指标</h3>
+  <div class="scroll"><table class="kv"><tr><th>合并 AUROC (CFD)</th><td>0.9107</td></tr><tr><th>合并 AUROC (MIT)</th><td>0.6774</td></tr><tr><th>合并 AUROC (仅错配数基线)</th><td>0.7344</td></tr><tr><th>候选位点数 / 实测阳性数</th><td>9,026 / 259</td></tr><tr><th>每 guide AUROC (CFD) 中位数</th><td>0.9355</td></tr><tr><th>可搜索阳性比例</th><td>260/413 的实测脱靶在 ≤4 错配+NGG 范围内 (其余含 bulge 或 &gt;4 错配, 本引擎结构性无法召回)</td></tr></table></div>
+  <figure><img src="fig/d9_d9_offtarget.png" alt="d9_offtarget.png" loading="lazy"><figcaption>d9_offtarget.png</figcaption></figure>
+  <figure class="tbl"><div class="scroll"><table><thead><tr><th>guide_name</th><th>guide_seq</th><th>n_candidates</th><th>n_mm1_2</th><th>n_mm3_4</th><th>n_cfd_gt_0p2</th><th>max_cfd</th><th>offtarget_risk_sum_cfd</th><th>on_target_found</th></tr></thead><tbody><tr><td>TTR_g4</td><td>GAAGTCCACTCATTCTTGGC</td><td>97</td><td>2</td><td>95</td><td>22</td><td>0.6767</td><td>11.2</td><td>1</td></tr><tr><td>TTR_g3</td><td>CCCCTACTCCTATTCCACCA</td><td>154</td><td>3</td><td>151</td><td>41</td><td>0.6923</td><td>20.72</td><td>1</td></tr><tr><td>TTR_g1</td><td>AGGCAGTCCTGCCATCAATG</td><td>364</td><td>3</td><td>361</td><td>35</td><td>0.875</td><td>33.81</td><td>1</td></tr><tr><td>TTR_g2</td><td>AGTGAGTCTGGAGAGCTGCA</td><td>426</td><td>3</td><td>423</td><td>138</td><td>0.6723</td><td>74.01</td><td>1</td></tr></tbody></table></div><figcaption>client_guide_ranking.csv · 前 4/4 行</figcaption></figure><figure class="tbl"><div class="scroll"><table><thead><tr><th>guide</th><th>n_candidates</th><th>n_validated_total</th><th>n_validated_searchable</th><th>n_recovered</th><th>auroc_cfd</th><th>auroc_mit</th><th>auroc_mismatch</th><th>recall@10_cfd</th></tr></thead><tbody><tr><td>EMX1</td><td>291</td><td>16</td><td>10</td><td>10</td><td>0.8758</td><td>0.7018</td><td>0.8308</td><td>0.3</td></tr><tr><td>FANCF</td><td>304</td><td>9</td><td>7</td><td>7</td><td>0.9514</td><td>0.937</td><td>0.7655</td><td>0.4286</td></tr><tr><td>HEK293_sgRNA1</td><td>97</td><td>10</td><td>7</td><td>7</td><td>0.9175</td><td>0.8206</td><td>0.9</td><td>0.5714</td></tr><tr><td>HEK293_sgRNA2</td><td>156</td><td>3</td><td>1</td><td>1</td><td>0.9355</td><td>1</td><td>1</td><td>0</td></tr><tr><td>HEK293_sgRNA3</td><td>105</td><td>6</td><td>5</td><td>4</td><td>0.948</td><td>0.8292</td><td>0.8453</td><td>0.75</td></tr><tr><td>HEK293_sgRNA4</td><td>821</td><td>134</td><td>98</td><td>98</td><td>0.8666</td><td>0.6602</td><td>0.744</td><td>0.09184</td></tr><tr><td>RNF2</td><td>122</td><td>1</td><td>0</td><td>0</td><td></td><td></td><td></td><td></td></tr><tr><td>VEGFA_site1</td><td>318</td><td>22</td><td>16</td><td>16</td><td>0.9518</td><td>0.9384</td><td>0.7095</td><td>0.375</td></tr></tbody></table></div><figcaption>validation_per_guide.csv · 前 8/10 行 · 前 9/14 列</figcaption></figure>
+  <h3>交付物</h3>
+  <p class="files"><code>d9/offtarget_candidates_all.csv.gz</code><code>d9/validation_per_guide.csv</code><code>d9/client_guide_ranking.csv</code><code>d9/client_offtarget_risk_table.csv</code><code>d9/d9_offtarget.png</code><code>d9/summary.json</code></p>
+  <details><summary>适配边界与局限（8 条）</summary>
+    <ul><li>不搜索 DNA/RNA bulge (凸起) 型脱靶, 也不搜索 &gt;4 错配; 这部分实测阳性无法召回 (已在 validation 中量化)</li><li>只用 chr1-22,X (未含 chrY 与未定位 scaffold/alt contig)</li><li>CFD/MIT 是序列层面的预测分, 不含染色质可及性、细胞类型与递送方式信息; 预测高分 ≠ 实际切割</li><li>GUIDE-seq 基准来自 U2OS/HEK293 细胞与特定递送条件, 迁移到客户细胞系的敏感度会变化</li><li>阳性标签按 23-mer 序列匹配 (Tsai 2015 为 hg19 坐标, 本搜索为 hg38), 因此重复序列可能让同一条实测阳性对应到多个基因组位置 (个别 guide 的 n_recovered 会略大于 n_validated_searchable)</li><li>RNF2 在该数据集中只有在靶位点、没有实测脱靶, 故无法计算 AUROC (已在表中显示为空)</li><li>客户 sgRNA 为本流程自行设计的示例序列, 不代表任何已上市/在研药物的实际 guide</li><li>IND 申报仍需 GUIDE-seq / CIRCLE-seq / Digenome-seq 等无偏实测与大片段缺失/易位评估</li></ul></details>
+  <h3>诚实性标注</h3><ul class="hon"><li><span class="chip ok">已计算验证</span>全基因组 ≤4 错配脱靶候选位点 (真实 hg38 序列扫描)</li><li><span class="chip ok">已计算验证</span>CFD / MIT 分数 (官方矩阵, 公式与原始实现一致)</li><li><span class="chip ok">已计算验证</span>CFD vs MIT vs 错配数的 AUROC / recall@k (对 GUIDE-seq 实测的真实验证)</li><li><span class="chip warn">假设 / 待验证</span>客户候选 sgRNA 的脱靶风险排序 (基于预测分数的相对排序)</li><li><span class="chip demo">演示级交付</span>Perturb-Seq 扰动预测 (本 demo 未实现, 规划用 GEARS/scGPT + scPerturb)</li></ul>
+</section></div>
+<footer><div class="wrap">
+全部结果由 <code>illumina_cro/</code> 下的模块生成，单条可复现：
+<code>python3 -m illumina_cro.d4_tumor_cgp</code>。
+仅供研究与方法学评估，不构成临床诊断、用药或风险结论。
+</div></footer>

@@ -25,6 +25,7 @@
     "表型×变异联合：Top-1=90%，Top-5=100%，Top-10=100%",
     "消融-仅变异：Top-1=80%，Top-10=100%；仅表型：Top-1=37%，Top-10=60%",
     "联合中位排名=1（仅变异 1，仅表型 3）/ 1500 基因",
+    "背景诱饵：HG002 在 1500 基因面板内仅 59 个稀有变异、5 个基因变异分≥0.5，故本面板下仅变异分已很强；按密度线性外推到 ~19k 基因全外显子组约 63 个诱饵基因（估计），表型分的增益会显著放大",
     "客户案例：ABCA4（Stargardt disease 1，comphet），联合排名第 1，已生成 Top-5 基因可追溯 ACMG-lite 证据卡"
   ],
   "validation": {
@@ -49,6 +50,7 @@
     "panel_genes": 1500,
     "background_variants": 6009,
     "background_rare_variants": 59,
+    "background_decoy_genes_vscore_ge_0.5": 5,
     "median_rank": {
       "combined": 1.0,
       "variant_only": 1.0,
@@ -83,5 +85,5 @@
     ]
   ],
   "demo_id": "d3",
-  "generated": "2026-11-29 07:47"
+  "generated": "2026-11-29 07:48"
 }
