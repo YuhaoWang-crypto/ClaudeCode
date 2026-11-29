@@ -1,2 +1,3 @@
 *.csv
 arrays.npz
+gene_pred_arrays.npz

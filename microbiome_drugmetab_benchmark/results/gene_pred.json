@@ -1,0 +1,213 @@
+{
+ "per_drug": [
+  {
+   "drug": "FAMCICLOVIR",
+   "genes": [
+    "BACDOR_00665",
+    "BACDOR_03642",
+    "BACDOR_03937",
+    "BT_0152",
+    "BT_0569",
+    "BT_3124",
+    "BT_4091",
+    "BT_4096",
+    "COLAER_00815"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 24,
+   "AUROC": 0.957
+  },
+  {
+   "drug": "PERICYAZINE",
+   "genes": [
+    "BACDOR_03934",
+    "BT_2367"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 6,
+   "AUROC": 0.914
+  },
+  {
+   "drug": "ROXATIDINE ACETATE",
+   "genes": [
+    "BT_0152",
+    "BT_0569",
+    "BT_1192",
+    "BT_2366",
+    "BT_4096"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 28,
+   "AUROC": 0.912
+  },
+  {
+   "drug": "NORETHINDRONE ACETATE",
+   "genes": [
+    "BACDOR_03091",
+    "BT_2068"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 25,
+   "AUROC": 0.9
+  },
+  {
+   "drug": "LEVONORGESTREL",
+   "genes": [
+    "BACDOR_03091",
+    "BT_2068"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 14,
+   "AUROC": 0.866
+  },
+  {
+   "drug": "DILTIAZEM",
+   "genes": [
+    "BT_4096"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 11,
+   "AUROC": 0.864
+  },
+  {
+   "drug": "DEFLAZACORT",
+   "genes": [
+    "BT_0569",
+    "BT_4096"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 21,
+   "AUROC": 0.862
+  },
+  {
+   "drug": "ENTACAPONE",
+   "genes": [
+    "BT_0217",
+    "BT_1148",
+    "COLAER_01707"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 57,
+   "AUROC": 0.843
+  },
+  {
+   "drug": "DROSPIRENONE",
+   "genes": [
+    "BACDOR_03091"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 7,
+   "AUROC": 0.841
+  },
+  {
+   "drug": "RACECADOTRIL",
+   "genes": [
+    "BT_0152",
+    "BT_0569",
+    "BT_1192",
+    "BT_2961",
+    "BT_3112",
+    "BT_3124",
+    "BT_4091",
+    "BT_4096",
+    "COLAER_00815"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 32,
+   "AUROC": 0.833
+  },
+  {
+   "drug": "DIFLORASONE DIACETATE",
+   "genes": [
+    "BT_0569",
+    "BT_4096",
+    "COLAER_00815"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 16,
+   "AUROC": 0.82
+  },
+  {
+   "drug": "NITRENDIPINE",
+   "genes": [
+    "BACDOR_00571",
+    "BACDOR_03988",
+    "BT_0217",
+    "BT_1192",
+    "COLAER_01707"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 49,
+   "AUROC": 0.785
+  },
+  {
+   "drug": "DIACETAMATE",
+   "genes": [
+    "BACDOR_00665",
+    "BACDOR_03379",
+    "BACDOR_03642",
+    "BACDOR_03937",
+    "BT_0152",
+    "BT_0445",
+    "BT_0569",
+    "BT_1192",
+    "BT_2366",
+    "BT_2961",
+    "BT_3124",
+    "BT_4091",
+    "BT_4096",
+    "COLAER_00311",
+    "COLAER_00815"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 61,
+   "AUROC": 0.779
+  },
+  {
+   "drug": "TINIDAZOLE",
+   "genes": [
+    "BACDOR_00571",
+    "BACDOR_03988",
+    "BT_0217",
+    "BT_1006",
+    "BT_1148",
+    "COLAER_01846"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 54,
+   "AUROC": 0.714
+  },
+  {
+   "drug": "PHENAZOPYRIDINE",
+   "genes": [
+    "BT_1429",
+    "COLAER_02348"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 48,
+   "AUROC": 0.692
+  },
+  {
+   "drug": "SULFASALAZINE",
+   "genes": [
+    "BT_0217",
+    "BT_1429"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 51,
+   "AUROC": 0.587
+  },
+  {
+   "drug": "DANAZOL",
+   "genes": [
+    "BT_0569"
+   ],
+   "n_strains": 64,
+   "n_metabolizing": 58,
+   "AUROC": 0.559
+  }
+ ],
+ "pooled_auroc": 0.7780452079076629,
+ "median_auroc": 0.841,
+ "n_drugs": 17
+}
