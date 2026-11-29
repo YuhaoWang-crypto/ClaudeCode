@@ -1,0 +1,80 @@
+{
+ "taskB_sharpen": {
+  "auroc": 4.0
+ },
+ "spearman_nstrains": 0.333,
+ "enrichment": [
+  {
+   "group": "azo",
+   "n": 2,
+   "pct_met": 1.0,
+   "avg_strains": 60.5,
+   "OR": Infinity,
+   "p": 0.5407954079540795
+  },
+  {
+   "group": "nitro",
+   "n": 5,
+   "pct_met": 1.0,
+   "avg_strains": 40.0,
+   "OR": Infinity,
+   "p": 0.16474806920648935
+  },
+  {
+   "group": "ester",
+   "n": 53,
+   "pct_met": 0.774,
+   "avg_strains": 17.77,
+   "OR": 2.14,
+   "p": 0.036913256473167635
+  },
+  {
+   "group": "lactone(cyclic ester)",
+   "n": 9,
+   "pct_met": 0.889,
+   "avg_strains": 19.44,
+   "OR": 4.55,
+   "p": 0.16554268688199178
+  },
+  {
+   "group": "amide",
+   "n": 91,
+   "pct_met": 0.648,
+   "avg_strains": 8.35,
+   "OR": 1.02,
+   "p": 1.0
+  },
+  {
+   "group": "urea",
+   "n": 6,
+   "pct_met": 1.0,
+   "avg_strains": 9.67,
+   "OR": Infinity,
+   "p": 0.09264535790103655
+  },
+  {
+   "group": "sulfonamide",
+   "n": 19,
+   "pct_met": 0.632,
+   "avg_strains": 6.68,
+   "OR": 0.94,
+   "p": 1.0
+  },
+  {
+   "group": "nitrile",
+   "n": 11,
+   "pct_met": 0.818,
+   "avg_strains": 12.09,
+   "OR": 2.55,
+   "p": 0.3377712821802975
+  },
+  {
+   "group": "hydrazine",
+   "n": 4,
+   "pct_met": 1.0,
+   "avg_strains": 11.25,
+   "OR": Infinity,
+   "p": 0.300644884604536
+  }
+ ]
+}

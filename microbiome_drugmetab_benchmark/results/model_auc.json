@@ -1,0 +1,31 @@
+{
+ "n": 271,
+ "prevalence": 0.6457564575645757,
+ "results": {
+  "Physchem(10)": {
+   "AUROC": 0.629,
+   "AUROC_sd": 0.006,
+   "AUPRC": 0.718
+  },
+  "FunctionalGroups(85)": {
+   "AUROC": 0.653,
+   "AUROC_sd": 0.012,
+   "AUPRC": 0.756
+  },
+  "Morgan FP(1024)": {
+   "AUROC": 0.658,
+   "AUROC_sd": 0.025,
+   "AUPRC": 0.776
+  },
+  "Phys+FG": {
+   "AUROC": 0.671,
+   "AUROC_sd": 0.012,
+   "AUPRC": 0.754
+  },
+  "Phys+FG+FP": {
+   "AUROC": 0.679,
+   "AUROC_sd": 0.015,
+   "AUPRC": 0.79
+  }
+ }
+}

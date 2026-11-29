@@ -1,0 +1,1628 @@
+{
+"ABACAVIR SULFATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 33.561,
+"metabolized": 0
+},
+"ACEBUTOLOL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"ACECAINIDE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ALFUZOSIN": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ALMOTRIPTAN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"ALPRENOLOL": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"AMANTADINE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"AMINOGLUTETHIMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 29.203,
+"metabolized": 0
+},
+"AMISULPRIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 23.777,
+"metabolized": 0
+},
+"ANAGRELIDE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 21.771,
+"metabolized": 1
+},
+"ANASTROZOLE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ANTAZOLINE PHOSPHATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"APOMORPHINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 84.11,
+"metabolized": 0
+},
+"ARTEMISININ": {
+"n_metabolizing": 75,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ATENOLOL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"ATORVASTATIN CALCIUM": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 59.255,
+"metabolized": 0
+},
+"AZATADINE MALEATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 73.021,
+"metabolized": 0
+},
+"BAMBUTEROL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 23.388,
+"metabolized": 0
+},
+"BENAZEPRIL": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 29.217,
+"metabolized": 1
+},
+"BENZBROMARONE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 54.716,
+"metabolized": 1
+},
+"BENZTHIAZIDE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 21.577,
+"metabolized": 1
+},
+"BETAMETHASONE ACETATE": {
+"n_metabolizing": 15,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"BETAMETHASONE VALERATE": {
+"n_metabolizing": 15,
+"n_strains_tested": 76,
+"adaptive_thr": 21.508,
+"metabolized": 1
+},
+"BETAXALOL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"BEZAFIBRATE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 28.486,
+"metabolized": 1
+},
+"BICALUTAMIDE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 26.3,
+"metabolized": 1
+},
+"BIPERIDEN": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 28.754,
+"metabolized": 1
+},
+"BISACODYL": {
+"n_metabolizing": 76,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"BISOPROLOL FUMARATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"BROMOCRIPTINE MESYLATE": {
+"n_metabolizing": 62,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"BUDESONIDE": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 22.662,
+"metabolized": 1
+},
+"BUPROPION": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 28.945,
+"metabolized": 1
+},
+"BURAMATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 42.482,
+"metabolized": 0
+},
+"BUSPIRONE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"CAMYLOFINE DIHYDROCHLORIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"CAPECITABINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CARBETAPENTANE CITRATE": {
+"n_metabolizing": 7,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CARBINOXAMINE MALEATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 25.629,
+"metabolized": 0
+},
+"CARISOPRODOL": {
+"n_metabolizing": 21,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CARVEDILOL": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 71.512,
+"metabolized": 1
+},
+"CELECOXIB": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 23.793,
+"metabolized": 1
+},
+"CETIRIZINE": {
+"n_metabolizing": 29,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CHLORMEZANONE": {
+"n_metabolizing": 7,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CIMETIDINE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CITALOPRAM HYDROBROMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"CLEMASTINE FUMARATE": {
+"n_metabolizing": 23,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CLEMIZOLE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 21.009,
+"metabolized": 1
+},
+"CLENBUTEROL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 24.885,
+"metabolized": 0
+},
+"CLIDINIUM BROMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 25.527,
+"metabolized": 0
+},
+"CLONIDINE": {
+"n_metabolizing": 14,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CLOPIDOGREL SULFATE": {
+"n_metabolizing": 24,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CLOZAPINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"COLCHICINE": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CYCLOBENZAPRINE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CYCLOPHOSPHAMIDE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"CYPROTERONE ACETATE": {
+"n_metabolizing": 16,
+"n_strains_tested": 76,
+"adaptive_thr": 22.44,
+"metabolized": 1
+},
+"DABIGATRAN ETEXILATE MESYLATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 34.297,
+"metabolized": 0
+},
+"DANAZOL": {
+"n_metabolizing": 70,
+"n_strains_tested": 76,
+"adaptive_thr": 20.805,
+"metabolized": 1
+},
+"DARIFENACIN HYDROBROMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"DASATINIB": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 22.078,
+"metabolized": 1
+},
+"DEFLAZACORT": {
+"n_metabolizing": 30,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DESVENLAFAXINE SUCCINATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"DEXAMETHASONE": {
+"n_metabolizing": 9,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DEXTROMETHORPHAN HYDROBROMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 22.055,
+"metabolized": 0
+},
+"DIACETAMATE": {
+"n_metabolizing": 72,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DICYCLOMINE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 23.53,
+"metabolized": 1
+},
+"DIFLORASONE DIACETATE": {
+"n_metabolizing": 23,
+"n_strains_tested": 76,
+"adaptive_thr": 21.388,
+"metabolized": 1
+},
+"DIGITOXIN": {
+"n_metabolizing": 23,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DIGOXIN": {
+"n_metabolizing": 21,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DILTIAZEM": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DIPERODON": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"DIPHENYLPYRALINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DIPYRIDAMOLE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DISOPYRAMIDE PHOSPHATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"DOMPERIDONE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 44.585,
+"metabolized": 0
+},
+"DOXAZOSIN MESYLATE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"DOXEPIN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"DOXYLAMINE SUCCINATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.628,
+"metabolized": 0
+},
+"DROSPIRENONE": {
+"n_metabolizing": 10,
+"n_strains_tested": 76,
+"adaptive_thr": 20.985,
+"metabolized": 1
+},
+"DULOXETINE": {
+"n_metabolizing": 8,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ELETRIPTAN HYDROBROMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"ENALAPRIL MALEATE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ENTACAPONE": {
+"n_metabolizing": 68,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ERGONOVINE MALEATE": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ERGOTAMINE TARTRATE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ESZOPICLONE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 42.06,
+"metabolized": 1
+},
+"ETHOPROPAZINE": {
+"n_metabolizing": 5,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ETHOXZOLAMIDE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ETHYNODIOL DIACETATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 42.243,
+"metabolized": 0
+},
+"ETODOLAC": {
+"n_metabolizing": 9,
+"n_strains_tested": 76,
+"adaptive_thr": 25.901,
+"metabolized": 1
+},
+"EZETIMIBE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 40.918,
+"metabolized": 1
+},
+"FAMCICLOVIR": {
+"n_metabolizing": 31,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"FAMPROFAZONE": {
+"n_metabolizing": 21,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"FEBUXOSTAT": {
+"n_metabolizing": 7,
+"n_strains_tested": 76,
+"adaptive_thr": 35.65,
+"metabolized": 1
+},
+"FENOFIBRATE": {
+"n_metabolizing": 7,
+"n_strains_tested": 76,
+"adaptive_thr": 38.767,
+"metabolized": 1
+},
+"FENSPIRIDE": {
+"n_metabolizing": 16,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"FEXOFENADINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 28.493,
+"metabolized": 0
+},
+"FINASTERIDE": {
+"n_metabolizing": 11,
+"n_strains_tested": 76,
+"adaptive_thr": 24.082,
+"metabolized": 1
+},
+"FLUCONAZOLE": {
+"n_metabolizing": 14,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"FLUOXETINE": {
+"n_metabolizing": 55,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"FLUPHENAZINE": {
+"n_metabolizing": 9,
+"n_strains_tested": 76,
+"adaptive_thr": 36.847,
+"metabolized": 1
+},
+"FLUVOXAMINE MALEATE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"GALANTAMINE": {
+"n_metabolizing": 12,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"GLICLAZIDE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 26.603,
+"metabolized": 1
+},
+"GLIPIZIDE": {
+"n_metabolizing": 8,
+"n_strains_tested": 76,
+"adaptive_thr": 26.01,
+"metabolized": 1
+},
+"GRISEOFULVIN": {
+"n_metabolizing": 12,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"GUANFACINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"HALOPERIDOL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"HYOSCYAMINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"IDEBENONE": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 33.862,
+"metabolized": 1
+},
+"IMATINIB": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 26.237,
+"metabolized": 1
+},
+"INDAPAMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 35.862,
+"metabolized": 0
+},
+"INDOMETHACIN": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 37.545,
+"metabolized": 1
+},
+"IRBESARTAN": {
+"n_metabolizing": 15,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"IRSOGLADINE MALEATE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 22.815,
+"metabolized": 1
+},
+"ISRADIPINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 58.052,
+"metabolized": 0
+},
+"ITRACONAZOLE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 57.05,
+"metabolized": 1
+},
+"KETOROLAC TROMETHAMINE": {
+"n_metabolizing": 10,
+"n_strains_tested": 76,
+"adaptive_thr": 24.735,
+"metabolized": 1
+},
+"KETOTIFEN FUMARATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.503,
+"metabolized": 0
+},
+"LABETALOL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 23.218,
+"metabolized": 0
+},
+"LAMOTRIGINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"LETROZOLE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.093,
+"metabolized": 0
+},
+"LEVAMISOLE": {
+"n_metabolizing": 21,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"LEVONORGESTREL": {
+"n_metabolizing": 22,
+"n_strains_tested": 76,
+"adaptive_thr": 26.766,
+"metabolized": 1
+},
+"LINAGLIPTIN": {
+"n_metabolizing": 14,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"LOFEXIDINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"LOPERAMIDE": {
+"n_metabolizing": 21,
+"n_strains_tested": 76,
+"adaptive_thr": 20.398,
+"metabolized": 1
+},
+"LOSARTAN": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 20.26,
+"metabolized": 1
+},
+"LOVASTATIN": {
+"n_metabolizing": 19,
+"n_strains_tested": 76,
+"adaptive_thr": 29.597,
+"metabolized": 1
+},
+"LOXAPINE SUCCINATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 56.662,
+"metabolized": 0
+},
+"MEBENDAZOLE": {
+"n_metabolizing": 16,
+"n_strains_tested": 76,
+"adaptive_thr": 26.151,
+"metabolized": 1
+},
+"MEBHYDROLIN NAPHTHALENESULFONATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 32.233,
+"metabolized": 0
+},
+"MEFLOQUINE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 31.899,
+"metabolized": 1
+},
+"MEGESTROL ACETATE": {
+"n_metabolizing": 20,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"MELPHALAN": {
+"n_metabolizing": 76,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"MEMANTINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 24.736,
+"metabolized": 1
+},
+"METAXALONE": {
+"n_metabolizing": 12,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"METHOCARBAMOL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 37.066,
+"metabolized": 0
+},
+"METHOXSALEN": {
+"n_metabolizing": 16,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"METHSUXIMIDE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.341,
+"metabolized": 1
+},
+"METHYLPHENIDATE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"METHYSERGIDE MALEATE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"METICRANE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 60.516,
+"metabolized": 0
+},
+"METITEPINE MALEATE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 37.791,
+"metabolized": 1
+},
+"METOCLOPRAMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"METOLAZONE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.832,
+"metabolized": 0
+},
+"METOPROLOL TARTRATE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"MEVASTATIN": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 29.213,
+"metabolized": 1
+},
+"MIANSERIN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"MIFEPRISTONE": {
+"n_metabolizing": 7,
+"n_strains_tested": 76,
+"adaptive_thr": 21.825,
+"metabolized": 1
+},
+"MILNACIPRAN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 26.712,
+"metabolized": 0
+},
+"MYCOPHENOLATE MOFETIL": {
+"n_metabolizing": 66,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"NADOLOL": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"NAFRONYL OXALATE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"NAFTOPIDIL": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 45.771,
+"metabolized": 1
+},
+"NALOXONE": {
+"n_metabolizing": 12,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"NAPROXEN(+)": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 29.841,
+"metabolized": 1
+},
+"NATEGLINIDE": {
+"n_metabolizing": 7,
+"n_strains_tested": 76,
+"adaptive_thr": 31.506,
+"metabolized": 1
+},
+"NEFAZODONE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 58.272,
+"metabolized": 0
+},
+"NEFOPAM": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"NEOSTIGMINE BROMIDE": {
+"n_metabolizing": 12,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"NEVIRAPINE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"NICERGOLINE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 48.927,
+"metabolized": 1
+},
+"NITRENDIPINE": {
+"n_metabolizing": 60,
+"n_strains_tested": 76,
+"adaptive_thr": 25.062,
+"metabolized": 1
+},
+"NIZATIDINE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 31.994,
+"metabolized": 1
+},
+"NORETHINDRONE ACETATE": {
+"n_metabolizing": 33,
+"n_strains_tested": 76,
+"adaptive_thr": 29.199,
+"metabolized": 1
+},
+"NORGESTIMATE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 39.221,
+"metabolized": 1
+},
+"NOSCAPINE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 23.349,
+"metabolized": 1
+},
+"OLANZAPINE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 23.711,
+"metabolized": 1
+},
+"OLMESARTAN MEDOXOMIL": {
+"n_metabolizing": 49,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"OMEPRAZOLE": {
+"n_metabolizing": 75,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ORPHENADRINE CITRATE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"OXAPROZIN": {
+"n_metabolizing": 17,
+"n_strains_tested": 76,
+"adaptive_thr": 25.538,
+"metabolized": 1
+},
+"OXCARBAZEPINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"OXETHAZAINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 30.819,
+"metabolized": 0
+},
+"OXYBUTYNIN CHLORIDE": {
+"n_metabolizing": 10,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PACLITAXEL": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 31.066,
+"metabolized": 1
+},
+"PALIPERIDONE": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 39.262,
+"metabolized": 1
+},
+"PANTOPRAZOLE": {
+"n_metabolizing": 76,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PAPAVERINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PAROXETINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 22.92,
+"metabolized": 1
+},
+"PENBUTOLOL SULFATE": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PENTOXIFYLLINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 25.787,
+"metabolized": 0
+},
+"PERGOLIDE MESYLATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 31.258,
+"metabolized": 0
+},
+"PERICYAZINE": {
+"n_metabolizing": 8,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PERINDOPRIL ERBUMINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.793,
+"metabolized": 0
+},
+"PHENACETIN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 33.728,
+"metabolized": 0
+},
+"PHENAZOPYRIDINE": {
+"n_metabolizing": 59,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PHENYTOIN SODIUM": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 21.459,
+"metabolized": 1
+},
+"PIDOTIMOD": {
+"n_metabolizing": 19,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PIMOZIDE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 59.379,
+"metabolized": 1
+},
+"PITAVASTATIN CALCIUM": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 45.692,
+"metabolized": 0
+},
+"PRANOPROFEN": {
+"n_metabolizing": 28,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PRAZOSIN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 27.393,
+"metabolized": 0
+},
+"PREDNISONE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 89.42,
+"metabolized": 0
+},
+"PRIDINOL METHANESULFONATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"PRIMAQUINE PHOSPHATE": {
+"n_metabolizing": 9,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"PROCARBAZINE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 36.857,
+"metabolized": 1
+},
+"PROMETHAZINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.87,
+"metabolized": 0
+},
+"PYRIMETHAMINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 21.014,
+"metabolized": 0
+},
+"QUETIAPINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"QUINACRINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 35.44,
+"metabolized": 0
+},
+"QUINAPRIL": {
+"n_metabolizing": 31,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"QUININE SULFATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"RACECADOTRIL": {
+"n_metabolizing": 39,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"RAMELTEON": {
+"n_metabolizing": 17,
+"n_strains_tested": 76,
+"adaptive_thr": 21.282,
+"metabolized": 1
+},
+"RAMIPRIL": {
+"n_metabolizing": 7,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"RANITIDINE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 37.74,
+"metabolized": 1
+},
+"RANOLAZINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 24.933,
+"metabolized": 0
+},
+"REBAMIPIDE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 32.482,
+"metabolized": 1
+},
+"REPAGLINIDE": {
+"n_metabolizing": 6,
+"n_strains_tested": 76,
+"adaptive_thr": 24.358,
+"metabolized": 1
+},
+"RESERPINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 56.731,
+"metabolized": 0
+},
+"RILUZOLE": {
+"n_metabolizing": 16,
+"n_strains_tested": 76,
+"adaptive_thr": 31.059,
+"metabolized": 1
+},
+"RIMANTADINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 29.043,
+"metabolized": 0
+},
+"RISPERIDONE": {
+"n_metabolizing": 31,
+"n_strains_tested": 76,
+"adaptive_thr": 25.019,
+"metabolized": 1
+},
+"RITONAVIR": {
+"n_metabolizing": 11,
+"n_strains_tested": 76,
+"adaptive_thr": 27.635,
+"metabolized": 1
+},
+"RIVASTIGMINE TARTRATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 22.913,
+"metabolized": 0
+},
+"RIZATRIPTAN BENZOATE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ROPINIROLE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 21.542,
+"metabolized": 0
+},
+"ROSIGLITAZONE MALEATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 29.477,
+"metabolized": 0
+},
+"ROSUVASTATIN CALCIUM": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 31.438,
+"metabolized": 0
+},
+"ROXATIDINE ACETATE": {
+"n_metabolizing": 37,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"SERTRALINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 35.426,
+"metabolized": 0
+},
+"SILDENAFIL CITRATE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 22.866,
+"metabolized": 1
+},
+"SOLIFENACIN SUCCINATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 25.582,
+"metabolized": 0
+},
+"SOTALOL": {
+"n_metabolizing": 9,
+"n_strains_tested": 76,
+"adaptive_thr": 23.669,
+"metabolized": 1
+},
+"SPIPERONE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"SULFASALAZINE": {
+"n_metabolizing": 62,
+"n_strains_tested": 76,
+"adaptive_thr": 25.971,
+"metabolized": 1
+},
+"SULFINPYRAZONE": {
+"n_metabolizing": 8,
+"n_strains_tested": 76,
+"adaptive_thr": 30.516,
+"metabolized": 1
+},
+"SULINDAC": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 67.604,
+"metabolized": 0
+},
+"SULPIRIDE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"SUMATRIPTAN SUCCINATE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"TACRINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"TACROLIMUS": {
+"n_metabolizing": 18,
+"n_strains_tested": 76,
+"adaptive_thr": 37.41,
+"metabolized": 1
+},
+"TADALAFIL": {
+"n_metabolizing": 4,
+"n_strains_tested": 76,
+"adaptive_thr": 21.059,
+"metabolized": 1
+},
+"TAMSULOSIN HYDRCHLORIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 22.83,
+"metabolized": 0
+},
+"TEGASEROD MALEATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 55.714,
+"metabolized": 0
+},
+"TELMISARTAN": {
+"n_metabolizing": 12,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"TENATOPRAZOLE": {
+"n_metabolizing": 70,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"TENOXICAM": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 36.477,
+"metabolized": 0
+},
+"TERAZOSIN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 26.837,
+"metabolized": 0
+},
+"TERBINAFINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 76.541,
+"metabolized": 0
+},
+"THIABENDAZOLE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"THIOTHIXENE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 28.824,
+"metabolized": 1
+},
+"TIAPRIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"TIMOLOL MALEATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"TINIDAZOLE": {
+"n_metabolizing": 65,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"TOLAZAMIDE": {
+"n_metabolizing": 28,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"TOPOTECAN": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 56.8,
+"metabolized": 0
+},
+"TRANDOLAPRIL": {
+"n_metabolizing": 16,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"TRANILAST": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 31.026,
+"metabolized": 1
+},
+"TRAZODONE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 0
+},
+"TRIHEXYPHENIDYL": {
+"n_metabolizing": 5,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"TRIMEBUTINE MALEATE": {
+"n_metabolizing": 19,
+"n_strains_tested": 76,
+"adaptive_thr": 24.883,
+"metabolized": 1
+},
+"TRIMETAZIDINE DIHYDROCHLORIDE": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.18,
+"metabolized": 1
+},
+"TRIMETHOBENZAMIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 27.887,
+"metabolized": 0
+},
+"TRIMIPRAMINE MALEATE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 46.038,
+"metabolized": 0
+},
+"TRIPROLIDINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 23.054,
+"metabolized": 0
+},
+"TROPISETRON": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 20.376,
+"metabolized": 0
+},
+"TROSPIUM CHLORIDE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 25.686,
+"metabolized": 0
+},
+"VALSARTAN": {
+"n_metabolizing": 11,
+"n_strains_tested": 76,
+"adaptive_thr": 29.864,
+"metabolized": 1
+},
+"VENLAFAXINE": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 75.651,
+"metabolized": 0
+},
+"VERAPAMIL": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"VILAZODONE": {
+"n_metabolizing": 29,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"VINPOCETINE": {
+"n_metabolizing": 2,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"VORICONAZOLE": {
+"n_metabolizing": 13,
+"n_strains_tested": 76,
+"adaptive_thr": 20.833,
+"metabolized": 1
+},
+"WARFARIN": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 24.154,
+"metabolized": 1
+},
+"ZALEPLON": {
+"n_metabolizing": 10,
+"n_strains_tested": 76,
+"adaptive_thr": 20.0,
+"metabolized": 1
+},
+"ZIDOVUDINE [AZT]": {
+"n_metabolizing": 1,
+"n_strains_tested": 76,
+"adaptive_thr": 29.576,
+"metabolized": 1
+},
+"ZIPRASIDONE MESYLATE": {
+"n_metabolizing": 3,
+"n_strains_tested": 76,
+"adaptive_thr": 27.874,
+"metabolized": 1
+},
+"ZOLPIDEM": {
+"n_metabolizing": 0,
+"n_strains_tested": 76,
+"adaptive_thr": 50.143,
+"metabolized": 0
+}
+}

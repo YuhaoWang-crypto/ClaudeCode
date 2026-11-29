@@ -1,0 +1,92 @@
+[
+ {
+  "feature": "molLogP",
+  "importance": 0.0676,
+  "mean_notMet": 2.403,
+  "mean_Met": 2.797
+ },
+ {
+  "feature": "molHERG",
+  "importance": 0.0658,
+  "mean_notMet": 0.465,
+  "mean_Met": 0.346
+ },
+ {
+  "feature": "molPSA",
+  "importance": 0.0653,
+  "mean_notMet": 47.929,
+  "mean_Met": 56.888
+ },
+ {
+  "feature": "molWeight",
+  "importance": 0.0588,
+  "mean_notMet": 332.273,
+  "mean_Met": 361.665
+ },
+ {
+  "feature": "molLogS",
+  "importance": 0.0571,
+  "mean_notMet": -3.622,
+  "mean_Met": -4.064
+ },
+ {
+  "feature": "molCACO2",
+  "importance": 0.0568,
+  "mean_notMet": -4.936,
+  "mean_Met": -4.972
+ },
+ {
+  "feature": "molVolume",
+  "importance": 0.0561,
+  "mean_notMet": 341.64,
+  "mean_Met": 370.677
+ },
+ {
+  "feature": "molArea",
+  "importance": 0.0534,
+  "mean_notMet": 377.998,
+  "mean_Met": 395.809
+ },
+ {
+  "feature": "molPGPSUBST",
+  "importance": 0.0338,
+  "mean_notMet": 0.043,
+  "mean_Met": 0.046
+ },
+ {
+  "feature": "Number_of_Tertiary_amines",
+  "importance": 0.0281,
+  "mean_notMet": 1.073,
+  "mean_Met": 1.406
+ },
+ {
+  "feature": "molPGPINHIB",
+  "importance": 0.0247,
+  "mean_notMet": 0.024,
+  "mean_Met": 0.027
+ },
+ {
+  "feature": "Number_of_Primary_amines",
+  "importance": 0.0211,
+  "mean_notMet": 0.375,
+  "mean_Met": 0.154
+ },
+ {
+  "feature": "Number_of_benzene_rings",
+  "importance": 0.0191,
+  "mean_notMet": 1.354,
+  "mean_Met": 1.194
+ },
+ {
+  "feature": "Number_of_ether_oxygens__including_phenoxy_",
+  "importance": 0.0189,
+  "mean_notMet": 0.76,
+  "mean_Met": 1.034
+ },
+ {
+  "feature": "Number_of_Secondary_amines",
+  "importance": 0.0189,
+  "mean_notMet": 0.906,
+  "mean_Met": 0.743
+ }
+]
