@@ -1,0 +1,53 @@
+{
+ "FAMCICLOVIR": {
+  "n": 28,
+  "genes": [
+   "BT_0152",
+   "BT_0569",
+   "BT_3124",
+   "BT_4091",
+   "BT_4096",
+   "COLAER_00815",
+   "BACDOR_00665",
+   "BACDOR_03642",
+   "BACDOR_03937"
+  ],
+  "rho_gene": 0.557,
+  "p_gene": 0.002091325205698038,
+  "loo_gene": 0.493,
+  "rho_Bacteroides": 0.588,
+  "best_taxon": "k__Bacteria|p__Bacteroidetes",
+  "rho_best_taxon": 0.638,
+  "best_taxon_null_mean": 0.533,
+  "best_taxon_null_p95": 0.632
+ },
+ "DILTIAZEM": {
+  "n": 28,
+  "genes": [
+   "BT_4096"
+  ],
+  "rho_gene": 0.267,
+  "p_gene": 0.17012565484672154,
+  "loo_gene": 0.12,
+  "rho_Bacteroides": 0.142,
+  "best_taxon": "k__Bacteria|p__Proteobacteria",
+  "rho_best_taxon": 0.493,
+  "best_taxon_null_mean": 0.534,
+  "best_taxon_null_p95": 0.637
+ },
+ "NORETHINDRONE ACETATE": {
+  "n": 28,
+  "genes": [
+   "BT_2068",
+   "BACDOR_03091"
+  ],
+  "rho_gene": 0.425,
+  "p_gene": 0.024263628083016613,
+  "loo_gene": 0.291,
+  "rho_Bacteroides": 0.386,
+  "best_taxon": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_cellulosilyticus",
+  "rho_best_taxon": 0.698,
+  "best_taxon_null_mean": 0.534,
+  "best_taxon_null_p95": 0.636
+ }
+}
