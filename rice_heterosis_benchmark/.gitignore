@@ -1,0 +1,5 @@
+data/A.csv
+data/Dk.csv
+data/geno.npz
+data/kernels.npz
+data/*.xlsx
