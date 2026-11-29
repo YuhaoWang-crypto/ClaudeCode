@@ -1,0 +1,276 @@
+{
+  "schema_version": "target-evidence/1.0",
+  "pipeline_version": "gwas2gene-ruo/0.1.0",
+  "report_id": "G2G-RUO-SORT1_1p13-20261129",
+  "generated": "2026-11-29",
+  "intended_use": "RESEARCH_USE_ONLY — statistical causal inference, not experimental proof",
+  "locus": {
+    "id": "SORT1_1p13",
+    "nominated_gene": "SORT1",
+    "cytoband": "1p13.3",
+    "trait": "LDL 胆固醇",
+    "tissue": "liver (GTEx v8)",
+    "genes_in_window": 41,
+    "shared_variants": 992
+  },
+  "verdict": {
+    "call": "支持",
+    "description": "共定位支持该基因为因果基因",
+    "reasons": [
+      "共定位 PP.H4=1.000、PP.H3=0.000、PP.H1=0.000",
+      "该基因在本组织的最强 cis-eQTL p=3.25e-54（判定门限 1e-05）",
+      "H4/H3=1.7e+08 ≥ 5.0，支持共享单一因果变异",
+      "MR Wald 比值 p=2.37e-100，方向可判"
+    ],
+    "thresholds": {
+      "h4": 0.8,
+      "h4_h3": 5.0,
+      "eqtl_p": 1e-05,
+      "h3": 0.5,
+      "mr_p": 0.05
+    }
+  },
+  "nominated_gene_stats": {
+    "PP_H4": 0.9999999941164788,
+    "PP_H3": 5.8837176706534865e-09,
+    "PP_H1": 7.136450045495818e-89,
+    "rank_in_window": 1,
+    "eqtl_top_rsid": "rs12740374",
+    "eqtl_top_p": 3.25351e-54,
+    "median_tpm": 5.195
+  },
+  "top_colocalised_genes": [
+    {
+      "gene": "SORT1",
+      "PP_H4": 0.9999999941164788,
+      "PP_H3": 5.8837176706534865e-09,
+      "PP_H1": 7.136450045495818e-89,
+      "eqtl_top_rsid": "rs12740374",
+      "eqtl_top_p": 3.25351e-54
+    },
+    {
+      "gene": "PSRC1",
+      "PP_H4": 0.9999984080744918,
+      "PP_H3": 1.5919253062438232e-06,
+      "PP_H1": 6.584951448739909e-42,
+      "eqtl_top_rsid": "rs12740374",
+      "eqtl_top_p": 7.7667e-37
+    },
+    {
+      "gene": "CELSR2",
+      "PP_H4": 0.9998222548244348,
+      "PP_H3": 0.0001777451757096,
+      "PP_H1": 1.680845730930786e-45,
+      "eqtl_top_rsid": "rs12740374",
+      "eqtl_top_p": 1.86913e-37
+    },
+    {
+      "gene": "STRIP1",
+      "PP_H4": 0.3884543443315008,
+      "PP_H3": 0.0549312988145191,
+      "PP_H1": 0.5566143568539607,
+      "eqtl_top_rsid": "rs17035665",
+      "eqtl_top_p": 0.00150335
+    },
+    {
+      "gene": "PSMA5",
+      "PP_H4": 0.2635509200988688,
+      "PP_H3": 0.0649978494243697,
+      "PP_H1": 0.6714512304765811,
+      "eqtl_top_rsid": "rs648673",
+      "eqtl_top_p": 0.012377
+    }
+  ],
+  "credible_sets": [
+    {
+      "trait": "GWAS_LDL",
+      "effect": 1,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs12740374",
+      "pos": 109274968,
+      "allele": "T",
+      "pip": 1.0,
+      "gwas_p": 0.0,
+      "eqtl_z": 21.8984873816174
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 2,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs11577931",
+      "pos": 109278262,
+      "allele": "G",
+      "pip": 0.9991,
+      "gwas_p": 0.0,
+      "eqtl_z": 9.817413929635356
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 3,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs138509427",
+      "pos": 109195073,
+      "allele": "A",
+      "pip": 1.0,
+      "gwas_p": 1.98e-57,
+      "eqtl_z": 2.991577590613125
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 4,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs35267391",
+      "pos": 109295593,
+      "allele": "A",
+      "pip": 1.0,
+      "gwas_p": 2.59e-51,
+      "eqtl_z": 4.296377532631164
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 5,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs72703204",
+      "pos": 109267579,
+      "allele": "A",
+      "pip": 1.0,
+      "gwas_p": 3.59e-159,
+      "eqtl_z": 4.132984789756894
+    },
+    {
+      "trait": "eQTL_SORT1",
+      "effect": 1,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs12740374",
+      "pos": 109274968,
+      "allele": "T",
+      "pip": 1.0,
+      "gwas_p": 0.0,
+      "eqtl_z": 21.8984873816174
+    },
+    {
+      "trait": "eQTL_SORT1",
+      "effect": 2,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs4970834",
+      "pos": 109272258,
+      "allele": "T",
+      "pip": 1.0,
+      "gwas_p": 0.0,
+      "eqtl_z": 10.98831665165545
+    },
+    {
+      "trait": "eQTL_SORT1",
+      "effect": 3,
+      "cs_size": 2,
+      "purity": 1.0,
+      "rsid": "rs79868705",
+      "pos": 109272452,
+      "allele": "A",
+      "pip": 0.5338,
+      "gwas_p": 5.61e-208,
+      "eqtl_z": 3.6918099445295054
+    },
+    {
+      "trait": "eQTL_SORT1",
+      "effect": 3,
+      "cs_size": 2,
+      "purity": 1.0,
+      "rsid": "rs77579579",
+      "pos": 109275506,
+      "allele": "T",
+      "pip": 0.4658,
+      "gwas_p": 3.02e-206,
+      "eqtl_z": 3.6981361901966543
+    }
+  ],
+  "mendelian_randomisation": {
+    "locus": "SORT1_1p13",
+    "gene": "SORT1",
+    "instrument": "rs12740374",
+    "allele": "T",
+    "beta_exposure": 1.32423,
+    "se_exposure": 0.0604713,
+    "p_exposure": 3.25351e-54,
+    "beta_outcome": -0.148228,
+    "se_outcome": 0.00166391,
+    "p_outcome": 0.0,
+    "wald_ratio": -0.1119352378363275,
+    "se": 0.00526372260291,
+    "z": -21.265413525865505,
+    "p": 2.3738913504932085e-100
+  },
+  "n1_projection": [
+    {
+      "locus": "SORT1_1p13",
+      "sample": "NA12878",
+      "rsid": "rs12740374",
+      "variant": "chr1_109274968_G_T",
+      "effect_allele": "T",
+      "dosage": 1,
+      "eur_allele_freq": 0.2132701421800948,
+      "gene": "SORT1",
+      "pred_expr_shift_sd": 1.32423,
+      "pred_expr_percentile_in_EUR": 78.67298578199052,
+      "pred_ldl_shift_sd": -0.148228,
+      "beta_eqtl_per_allele_sd": 1.32423,
+      "beta_gwas_per_allele_sd": -0.148228
+    }
+  ],
+  "recommended_next_evidence": [
+    "正交分子层确认：在 pQTL（UKB-PPP / deCODE）中检验 SORT1 蛋白水平是否同向共定位",
+    "多工具 MR：纳入独立工具变量做 MR-Egger / weighted median，检验水平多效性",
+    "细胞类型解析：用单细胞 eQTL（OneK1K 等）定位效应发生在哪类细胞",
+    "功能验证：对可信集变异做 MPRA / CRISPRi，确认其调控 SORT1 的启动子/增强子活性",
+    "可成药性评估：结构可及性、已知配体、旁系同源物的安全信号"
+  ],
+  "data_sources": {
+    "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",
+    "eqtl": "GTEx v8 肝脏 cis-eQTL 全汇总统计（eQTL Catalogue QTD000266，n=208）",
+    "ld": "1000 Genomes 高覆盖 EUR 单倍型（n=633）"
+  },
+  "database_snapshot": [
+    {
+      "resource": "GWAS 汇总统计",
+      "version": "GCST90239658（GLGC 2021 LDL-C，EUR N=1.32M）",
+      "use": "结局性状"
+    },
+    {
+      "resource": "eQTL 汇总统计",
+      "version": "eQTL Catalogue QTD000266（GTEx v8 liver, n=208）",
+      "use": "暴露/分子表型"
+    },
+    {
+      "resource": "LD 参照面板",
+      "version": "1000G 高覆盖 EUR, n=633",
+      "use": "SuSiE 精细定位的相关矩阵"
+    },
+    {
+      "resource": "基因注释",
+      "version": "Ensembl / eQTL Catalogue gene_id + median_tpm",
+      "use": "窗口内基因枚举与表达量"
+    },
+    {
+      "resource": "coloc 先验",
+      "version": "p1=p2=1e-4, p12=1e-5, W=0.15²",
+      "use": "Wakefield ABF 参数"
+    }
+  ],
+  "limitations": [
+    "统计学共定位不等于生物学因果：共享因果变异只是必要条件，仍需功能实验确认。",
+    "LD 来自 1000G EUR（n≈630）而非 GWAS 原始样本，样本外 LD 不匹配会影响多信号拆分与可信集大小。",
+    "SuSiE-RSS 为精简实现（先验方差网格搜索代替 EM，sigma² 固定为 1），交付前建议与 R susieR 交叉验证。",
+    "单工具变量 MR 无法检验水平多效性，需要多工具 MR-Egger / weighted median 补充。",
+    "eQTL 仅覆盖稳态总表达量，对剪接、蛋白丰度、刺激响应型调控不敏感。",
+    "GTEx 肝脏 n=208，弱 eQTL 的检出功效有限；阴性结果部分来自功效不足而非真实无效应。",
+    "n=1 投影使用单 SNP cis 权重，不等于完整 TWAS/PrediXcan 弹性网络模型。",
+    "遗传变异的终生效应不等于药物干预的急性剂量效应，方向可参考、幅度不可外推。"
+  ]
+}

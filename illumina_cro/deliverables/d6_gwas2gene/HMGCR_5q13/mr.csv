@@ -1,0 +1,2 @@
+locus,gene,instrument,allele,beta_exposure,se_exposure,p_exposure,beta_outcome,se_outcome,p_outcome,wald_ratio,se,z,p
+HMGCR_5q13,POLK,rs6453133,G,0.355436,0.094132,0.000212159,0.0497099,0.00153827,4.24e-229,0.1398561203704746,0.037290825884011,3.750416276793696,0.0001765412446157

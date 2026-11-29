@@ -1,0 +1,227 @@
+{
+  "schema_version": "target-evidence/1.0",
+  "pipeline_version": "gwas2gene-ruo/0.1.0",
+  "report_id": "G2G-RUO-TM6SF2_19p13-20261129",
+  "generated": "2026-11-29",
+  "intended_use": "RESEARCH_USE_ONLY — statistical causal inference, not experimental proof",
+  "locus": {
+    "id": "TM6SF2_19p13",
+    "nominated_gene": "TM6SF2",
+    "cytoband": "19p13.11",
+    "trait": "LDL 胆固醇",
+    "tissue": "liver (GTEx v8)",
+    "genes_in_window": 63,
+    "shared_variants": 927
+  },
+  "verdict": {
+    "call": "证据不足（该组织无 QTL 信号）",
+    "description": "该组织该分子层未检出显著 cis-eQTL，无法做因果归属",
+    "reasons": [
+      "共定位 PP.H4=0.251、PP.H3=0.442、PP.H1=0.307",
+      "该基因在本组织的最强 cis-eQTL p=1.48e-04（判定门限 1e-05）",
+      "PP.H1=0.307 为主导假设：仅 GWAS 有信号，分子表型侧无信号"
+    ],
+    "thresholds": {
+      "h4": 0.8,
+      "h4_h3": 5.0,
+      "eqtl_p": 1e-05,
+      "h3": 0.5,
+      "mr_p": 0.05
+    }
+  },
+  "nominated_gene_stats": {
+    "PP_H4": 0.2510045962251034,
+    "PP_H3": 0.4419857501134807,
+    "PP_H1": 0.3070096536613674,
+    "rank_in_window": 2,
+    "eqtl_top_rsid": "rs4808959",
+    "eqtl_top_p": 0.000147783,
+    "median_tpm": 42.842
+  },
+  "top_colocalised_genes": [
+    {
+      "gene": "IFI30",
+      "PP_H4": 0.4806960156204247,
+      "PP_H3": 0.0169078168085346,
+      "PP_H1": 0.5023961675710534,
+      "eqtl_top_rsid": "rs61061000",
+      "eqtl_top_p": 0.00325591
+    },
+    {
+      "gene": "TM6SF2",
+      "PP_H4": 0.2510045962251034,
+      "PP_H3": 0.4419857501134807,
+      "PP_H1": 0.3070096536613674,
+      "eqtl_top_rsid": "rs4808959",
+      "eqtl_top_p": 0.000147783
+    },
+    {
+      "gene": "ENSG00000288837",
+      "PP_H4": 0.2255560806019164,
+      "PP_H3": 0.0573672543620623,
+      "PP_H1": 0.7170766650359679,
+      "eqtl_top_rsid": "rs35431065",
+      "eqtl_top_p": 0.00629101
+    },
+    {
+      "gene": "ZNF253",
+      "PP_H4": 0.1582127426479878,
+      "PP_H3": 0.0718422579640179,
+      "PP_H1": 0.7699449993880169,
+      "eqtl_top_rsid": "rs35431065",
+      "eqtl_top_p": 0.00988764
+    },
+    {
+      "gene": "ATP13A1",
+      "PP_H4": 0.1413783876840848,
+      "PP_H3": 0.1242152335262768,
+      "PP_H1": 0.734406378789685,
+      "eqtl_top_rsid": "rs61061000",
+      "eqtl_top_p": 0.000362136
+    }
+  ],
+  "credible_sets": [
+    {
+      "trait": "GWAS_LDL",
+      "effect": 1,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs58542926",
+      "pos": 19268740,
+      "allele": "T",
+      "pip": 1.0,
+      "gwas_p": 0.0,
+      "eqtl_z": NaN
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 2,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs144024112",
+      "pos": 19368688,
+      "allele": "T",
+      "pip": 0.9964,
+      "gwas_p": 1.44e-63,
+      "eqtl_z": NaN
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 3,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs11882123",
+      "pos": 19275530,
+      "allele": "G",
+      "pip": 1.0,
+      "gwas_p": 8.45e-96,
+      "eqtl_z": NaN
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 4,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs7250368",
+      "pos": 19341954,
+      "allele": "A",
+      "pip": 1.0,
+      "gwas_p": 6.24e-105,
+      "eqtl_z": NaN
+    },
+    {
+      "trait": "GWAS_LDL",
+      "effect": 5,
+      "cs_size": 1,
+      "purity": 1.0,
+      "rsid": "rs58489806",
+      "pos": 19346108,
+      "allele": "T",
+      "pip": 1.0,
+      "gwas_p": 3.26e-309,
+      "eqtl_z": NaN
+    }
+  ],
+  "mendelian_randomisation": {
+    "locus": "TM6SF2_19p13",
+    "gene": "IFI30",
+    "instrument": "rs61061000",
+    "allele": "T",
+    "beta_exposure": 0.352341,
+    "se_exposure": 0.118246,
+    "p_exposure": 0.00325591,
+    "beta_outcome": -0.0491331,
+    "se_outcome": 0.00224367,
+    "p_outcome": 2.68e-106,
+    "wald_ratio": -0.1394475806108287,
+    "se": 0.0472300024888436,
+    "z": -2.952521136194476,
+    "p": 0.0031519049145861
+  },
+  "n1_projection": [
+    {
+      "locus": "TM6SF2_19p13",
+      "sample": "NA12878",
+      "rsid": "rs61061000",
+      "variant": "chr19_19172459_C_T",
+      "effect_allele": "T",
+      "dosage": 0,
+      "eur_allele_freq": 0.1090047393364928,
+      "gene": "IFI30",
+      "pred_expr_shift_sd": 0.0,
+      "pred_expr_percentile_in_EUR": 39.88941548183254,
+      "pred_ldl_shift_sd": -0.0,
+      "beta_eqtl_per_allele_sd": 0.352341,
+      "beta_gwas_per_allele_sd": -0.0491331
+    }
+  ],
+  "recommended_next_evidence": [
+    "换分子层：该基因的机制可能不经稳态表达量——优先补 sQTL（剪接）与 pQTL（蛋白）",
+    "换组织/细胞状态：检验其他相关组织，以及刺激响应型 reQTL（静息态看不到的效应）",
+    "换证据类型：编码区功能变异的 burden test / rare-variant 关联，绕开调控层",
+    "提高功效：GTEx 肝脏 n=208 功效有限，换用更大的 eQTL 资源（eQTLGen、UKB-PPP）",
+    "暂不升级为「阴性」：本结论只说明该证据层不支持，不能推翻其他来源的靶点证据"
+  ],
+  "data_sources": {
+    "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",
+    "eqtl": "GTEx v8 肝脏 cis-eQTL 全汇总统计（eQTL Catalogue QTD000266，n=208）",
+    "ld": "1000 Genomes 高覆盖 EUR 单倍型（n=633）"
+  },
+  "database_snapshot": [
+    {
+      "resource": "GWAS 汇总统计",
+      "version": "GCST90239658（GLGC 2021 LDL-C，EUR N=1.32M）",
+      "use": "结局性状"
+    },
+    {
+      "resource": "eQTL 汇总统计",
+      "version": "eQTL Catalogue QTD000266（GTEx v8 liver, n=208）",
+      "use": "暴露/分子表型"
+    },
+    {
+      "resource": "LD 参照面板",
+      "version": "1000G 高覆盖 EUR, n=633",
+      "use": "SuSiE 精细定位的相关矩阵"
+    },
+    {
+      "resource": "基因注释",
+      "version": "Ensembl / eQTL Catalogue gene_id + median_tpm",
+      "use": "窗口内基因枚举与表达量"
+    },
+    {
+      "resource": "coloc 先验",
+      "version": "p1=p2=1e-4, p12=1e-5, W=0.15²",
+      "use": "Wakefield ABF 参数"
+    }
+  ],
+  "limitations": [
+    "统计学共定位不等于生物学因果：共享因果变异只是必要条件，仍需功能实验确认。",
+    "LD 来自 1000G EUR（n≈630）而非 GWAS 原始样本，样本外 LD 不匹配会影响多信号拆分与可信集大小。",
+    "SuSiE-RSS 为精简实现（先验方差网格搜索代替 EM，sigma² 固定为 1），交付前建议与 R susieR 交叉验证。",
+    "单工具变量 MR 无法检验水平多效性，需要多工具 MR-Egger / weighted median 补充。",
+    "eQTL 仅覆盖稳态总表达量，对剪接、蛋白丰度、刺激响应型调控不敏感。",
+    "GTEx 肝脏 n=208，弱 eQTL 的检出功效有限；阴性结果部分来自功效不足而非真实无效应。",
+    "n=1 投影使用单 SNP cis 权重，不等于完整 TWAS/PrediXcan 弹性网络模型。",
+    "遗传变异的终生效应不等于药物干预的急性剂量效应，方向可参考、幅度不可外推。"
+  ]
+}

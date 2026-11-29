@@ -82,6 +82,21 @@ python3 -m illumina_cro.d4_client_report          # rebuild all packages
 python3 -m illumina_cro.d4_client_report CRC_MSI_H
 ```
 
+`illumina_cro/deliverables/d6_gwas2gene/` does the same for the target-causality demo, keyed by
+locus instead of sample. Each package carries a **rule-based verdict** on the nominated gene —
+supported / not supported (distinct causal variant) / insufficient evidence — with the threshold
+rule printed in the report so a reviewer can argue with the rule rather than a black box.
+"Insufficient evidence" is a first-class result: HMGCR, a statin target, gets that verdict because
+liver steady-state expression is the wrong evidence layer for it, and the report says which layer
+to add instead. Every batch ships the SORT1 positive control so the pipeline proves it reproduces
+a known answer. `SERVICE_SPEC.md` covers tiers, TAT, pricing dimensions, and the two method risks
+clients must be told about (out-of-sample LD overconfidence; the boundary of a negative result).
+
+```bash
+python3 -m illumina_cro.d6_client_report          # all loci
+python3 -m illumina_cro.d6_client_report SORT1_1p13
+```
+
 Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
 Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
 validation metrics, deliverables, limitations, and per-claim honesty labels

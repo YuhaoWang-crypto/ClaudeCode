@@ -1,0 +1,75 @@
+{
+  "package": "d6_gwas2gene/SORT1_1p13",
+  "report_id": "G2G-RUO-SORT1_1p13-20261129",
+  "pipeline_version": "gwas2gene-ruo/0.1.0",
+  "schema_version": "target-evidence/1.0",
+  "generated": "2026-11-29 15:53",
+  "intended_use": "RESEARCH_USE_ONLY",
+  "nominated_gene": "SORT1",
+  "verdict": "支持",
+  "database_snapshot": [
+    {
+      "resource": "GWAS 汇总统计",
+      "version": "GCST90239658（GLGC 2021 LDL-C，EUR N=1.32M）"
+    },
+    {
+      "resource": "eQTL 汇总统计",
+      "version": "eQTL Catalogue QTD000266（GTEx v8 liver, n=208）"
+    },
+    {
+      "resource": "LD 参照面板",
+      "version": "1000G 高覆盖 EUR, n=633"
+    },
+    {
+      "resource": "基因注释",
+      "version": "Ensembl / eQTL Catalogue gene_id + median_tpm"
+    },
+    {
+      "resource": "coloc 先验",
+      "version": "p1=p2=1e-4, p12=1e-5, W=0.15²"
+    }
+  ],
+  "files": [
+    {
+      "name": "report.html",
+      "bytes": 18581,
+      "sha256": "e36f99dede6cf6f06426e767a986934b567533909e6ee53a83c7b8f6634cbbe0"
+    },
+    {
+      "name": "report.json",
+      "bytes": 8121,
+      "sha256": "8ca32f4c3a87dcb476c3e5275727b5aa4ce901f9738691bea065b559425d65a5"
+    },
+    {
+      "name": "coloc_all_genes.csv",
+      "bytes": 7399,
+      "sha256": "192aa6301a24123d14fbb280675319e012b07ef3af5fb126e8b4eaf79b69ae0a"
+    },
+    {
+      "name": "credible_sets.csv",
+      "bytes": 701,
+      "sha256": "12f969cf1f2212a0650ed5564ec16c1970e8c464bbc8e7b55d3da46a5dc81e3e"
+    },
+    {
+      "name": "mr.csv",
+      "bytes": 284,
+      "sha256": "a2f5dfc1f0862d5ccd54720507beb575a61588d6be99244831c0f8b665275d45"
+    },
+    {
+      "name": "locus_overview.png",
+      "bytes": 489094,
+      "sha256": "43c8a8a28481e534e9420643cabbd3e1885fbc585b9b3a97bc279c8ad4a0dc7e"
+    },
+    {
+      "name": "manifest.json",
+      "bytes": 2041,
+      "sha256": "4cbd54be3c5e6edcaca904752c52f1fd0c4b09bfa98ac2124c0c1edbc34e075b"
+    },
+    {
+      "name": "client_projection.csv",
+      "bytes": 313,
+      "sha256": "685602cebc1dd0cfe8afdaa3ff42266acd5f23d8cc6c17970fac8c36f508a123"
+    }
+  ],
+  "reproduce": "python3 -m illumina_cro.d6_qtl_coloc && python3 -m illumina_cro.d6_client_report"
+}

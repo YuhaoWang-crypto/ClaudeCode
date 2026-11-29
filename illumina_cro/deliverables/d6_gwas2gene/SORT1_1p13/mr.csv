@@ -1,0 +1,2 @@
+locus,gene,instrument,allele,beta_exposure,se_exposure,p_exposure,beta_outcome,se_outcome,p_outcome,wald_ratio,se,z,p
+SORT1_1p13,SORT1,rs12740374,T,1.32423,0.0604713,3.25351e-54,-0.148228,0.00166391,0.0,-0.1119352378363275,0.00526372260291,-21.265413525865505,2.3738913504932085e-100

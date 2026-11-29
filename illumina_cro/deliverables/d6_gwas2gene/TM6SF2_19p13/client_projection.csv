@@ -1,0 +1,2 @@
+locus,sample,rsid,variant,effect_allele,dosage,eur_allele_freq,gene,pred_expr_shift_sd,pred_expr_percentile_in_EUR,pred_ldl_shift_sd,beta_eqtl_per_allele_sd,beta_gwas_per_allele_sd
+TM6SF2_19p13,NA12878,rs61061000,chr19_19172459_C_T,T,0,0.1090047393364928,IFI30,0.0,39.88941548183254,-0.0,0.352341,-0.0491331

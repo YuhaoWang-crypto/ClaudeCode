@@ -1,0 +1,2 @@
+locus,gene,instrument,allele,beta_exposure,se_exposure,p_exposure,beta_outcome,se_outcome,p_outcome,wald_ratio,se,z,p
+TM6SF2_19p13,IFI30,rs61061000,T,0.352341,0.118246,0.00325591,-0.0491331,0.00224367,2.68e-106,-0.1394475806108287,0.0472300024888436,-2.952521136194476,0.0031519049145861

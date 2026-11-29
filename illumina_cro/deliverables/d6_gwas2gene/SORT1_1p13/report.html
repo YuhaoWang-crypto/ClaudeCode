@@ -1,0 +1,194 @@
+<title>GWAS 靶点因果证据报告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap">
+<style>
+/* layout: masthead -> verdict hero -> coloc table -> fine-mapping -> MR direction ->
+   n=1 projection -> next evidence layer -> methods/snapshot -> limitations */
+:root{
+  --paper:#f7f7fa; --card:#fff; --ink:#191b26; --dim:#5e6476; --rule:#dedfe8;
+  --accent:#3b4a8c; --accent-soft:#e6e9f6; --mark:#8a3324;
+  --ok:#1b6b4a; --warn:#8a5a00; --no:#8a3324;
+  --f-disp:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#101219; --card:#171a24; --ink:#e8eaf2; --dim:#9aa1b8; --rule:#272b38;
+  --accent:#8fa0e8; --accent-soft:#1d2338; --mark:#e08b6f;
+  --ok:#4cc39a; --warn:#d9a44e; --no:#e08b6f; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --paper:#101219; --card:#171a24; --ink:#e8eaf2; --dim:#9aa1b8; --rule:#272b38;
+  --accent:#8fa0e8; --accent-soft:#1d2338; --mark:#e08b6f;
+  --ok:#4cc39a; --warn:#d9a44e; --no:#e08b6f; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);
+  font-size:14.5px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:1000px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+  z-index:10;background:var(--card)}
+.mast{background:var(--card);border-bottom:2px solid var(--accent)}
+.mast .wrap{padding-block:34px 24px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 8px}
+h1{font-family:var(--f-disp);font-size:clamp(22px,3.6vw,31px);margin:0 0 6px;
+  letter-spacing:-.015em;text-wrap:balance}
+.sampleline{font-family:var(--f-mono);font-size:13px;color:var(--dim);margin:0}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px 22px;
+  margin-top:20px;padding-top:18px;border-top:1px solid var(--rule)}
+.meta div span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--dim)}
+.meta div b{font-family:var(--f-mono);font-weight:500;font-size:13px;overflow-wrap:anywhere}
+.ruo{background:var(--accent-soft);border-left:3px solid var(--mark)}
+.ruo .wrap{padding-block:13px}
+.ruo p{margin:0;font-size:13px}.ruo b{color:var(--mark)}
+section{background:var(--card);border:1px solid var(--rule);border-radius:4px;
+  padding:clamp(16px,2.6vw,28px);margin:22px 0}
+h2{font-family:var(--f-disp);font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+h2 .n{font-family:var(--f-mono);font-size:12px;color:var(--accent);margin-right:9px}
+.note{color:var(--dim);font-size:13px;margin:0 0 16px;max-width:74ch}
+.verdict{border-left:4px solid var(--accent)}
+.vhead{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline}
+.vbadge{font-family:var(--f-disp);font-size:20px;padding:5px 15px;border-radius:4px;
+  border:2px solid currentColor}
+.vbadge.ok{color:var(--ok)}.vbadge.warn{color:var(--warn)}.vbadge.no{color:var(--no)}
+.vgene{font-family:var(--f-disp);font-size:24px}
+.vdesc{color:var(--dim);font-size:13.5px;margin:10px 0 0}
+ul.reasons{margin:14px 0 0;padding-left:18px}
+ul.reasons li{font-size:13.5px;margin-bottom:6px}
+.rule{margin-top:14px;padding:11px 14px;background:var(--accent-soft);border-radius:3px;
+  font-size:12.5px;font-family:var(--f-mono);overflow-wrap:anywhere}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;
+  margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:13px 15px;
+  min-width:0}
+.k-lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.k-val{display:block;font-family:var(--f-disp);font-size:23px;line-height:1.25;margin:3px 0 2px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.k-val.sm{font-size:15px}
+.kpi.ok .k-val{color:var(--ok)}
+.k-sub{display:block;font-size:11.5px;color:var(--dim);overflow-wrap:anywhere}
+.dirline{font-family:var(--f-disp);font-size:17px;margin:14px 0 4px}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 11px 7px 0;border-bottom:1px solid var(--rule);
+  vertical-align:top}
+thead th{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+  font-weight:600;white-space:nowrap}
+tr.hit{background:var(--accent-soft)}
+td.g{font-weight:600;white-space:nowrap}
+td.mono,.mono{font-family:var(--f-mono);font-size:11.5px}
+td.num{text-align:right;white-space:nowrap;font-family:var(--f-mono);font-size:11.5px}
+td.why{color:var(--dim);font-size:11.5px}
+figure{margin:18px 0 0}
+figure img{display:block;width:100%;border:1px solid var(--rule);border-radius:3px;background:#fff}
+figcaption{font-family:var(--f-mono);font-size:11px;color:var(--dim);margin-top:7px}
+ul{margin:0;padding-left:18px}li{margin-bottom:7px;font-size:13.5px}
+.callout{border-left:3px solid var(--warn);background:var(--accent-soft);padding:12px 15px;
+  border-radius:0 3px 3px 0;margin:14px 0;font-size:13.5px}
+.callout b{color:var(--warn)}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.files code{font-family:var(--f-mono);font-size:11px;background:var(--accent-soft);
+  color:var(--accent);padding:2px 7px;border-radius:3px}
+footer{color:var(--dim);font-size:12px}
+footer .wrap{padding-block:22px 54px;border-top:1px solid var(--rule)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="mast"><div class="wrap">
+<p class="eyebrow">GWAS-to-Gene 靶点因果证据包 · 研究用样板报告</p>
+<h1>SORT1 @ 1p13.3 与LDL 胆固醇的因果证据评估</h1>
+<p class="sampleline">位点 SORT1_1p13 · 送检基因 SORT1 · 组织 肝脏（GTEx v8）</p>
+<div class="meta">
+<div><span>报告编号</span><b>G2G-RUO-SORT1_1p13-20261129</b></div>
+<div><span>流程版本</span><b>gwas2gene-ruo/0.1.0</b></div>
+<div><span>生成日期</span><b>2026-11-29</b></div>
+<div><span>窗口内基因数</span><b>41</b></div>
+<div><span>共享变异数</span><b>992</b></div>
+<div><span>结局性状</span><b>LDL 胆固醇</b></div>
+</div>
+</div></header>
+
+<div class="ruo"><div class="wrap"><p><b>仅供研究使用（Research Use Only）。</b>
+本报告为遗传学证据整合分析，结论为统计学因果推断，不等同于实验验证的生物学因果，
+也不构成任何临床或监管用途的结论。遗传变异的终生效应不等于药物的急性剂量效应。</p></div></div>
+
+<div class="wrap">
+
+<section class="verdict">
+<h2><span class="n">01</span>判定</h2>
+<div class="vhead"><span class="vbadge ok">支持</span>
+<span class="vgene">SORT1</span></div>
+<p class="vdesc">共定位支持该基因为因果基因</p>
+<ul class="reasons"><li>共定位 PP.H4=1.000、PP.H3=0.000、PP.H1=0.000</li><li>该基因在本组织的最强 cis-eQTL p=3.25e-54（判定门限 1e-05）</li><li>H4/H3=1.7e+08 ≥ 5.0，支持共享单一因果变异</li><li>MR Wald 比值 p=2.37e-100，方向可判</li></ul>
+<div class="rule">判定规则（可复核）：支持 = PP.H4 ≥ 0.8 且 H4/H3 ≥ 5.0
+且该基因 cis-eQTL p &lt; 1e-05；不支持（不同因果变异）= PP.H3 ≥ 0.5
+且 eQTL 显著；证据不足 = eQTL p ≥ 1e-05（H1 主导，分子表型侧无信号）</div>
+<div class="callout"><b>位点背景：</b>文献阳性对照：Musunuru 2010 已用功能实验证明 rs12740374 在肝细胞中创造 C/EBP 结合位点并调控 SORT1。本位点的作用是验证流程本身——若流程在此处无法复现已知答案，其他位点的结论都不可信。</div>
+</section>
+
+<section>
+<h2><span class="n">02</span>共定位分析（coloc.abf）</h2>
+<p class="note">窗口内全部基因按 PP.H4 排序。H4 = 两性状共享同一因果变异；H3 = 各有不同因果变异；
+H1 = 仅 GWAS 有信号。送检基因行已高亮。</p>
+<div class="scroll"><table><thead><tr><th>基因</th><th>PP.H4</th><th>PP.H3</th><th>PP.H1</th>
+<th>H4/H3</th><th>eQTL 主变异</th><th>eQTL p</th><th>表达 TPM</th>
+</tr></thead><tbody><tr class="hit"><td class="g">SORT1 ← 送检基因</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">1.7e+08</td><td class="mono">rs12740374</td><td class="num">3.25e-54</td><td class="num">5.2</td></tr><tr class=""><td class="g">PSRC1</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">6.28e+05</td><td class="mono">rs12740374</td><td class="num">7.77e-37</td><td class="num">3.7</td></tr><tr class=""><td class="g">CELSR2</td><td class="num">1.000</td><td class="num">0.000</td><td class="num">0.000</td><td class="num">5.63e+03</td><td class="mono">rs12740374</td><td class="num">1.87e-37</td><td class="num">2.0</td></tr><tr class=""><td class="g">STRIP1</td><td class="num">0.388</td><td class="num">0.055</td><td class="num">0.557</td><td class="num">7.07</td><td class="mono">rs17035665</td><td class="num">1.50e-03</td><td class="num">9.6</td></tr><tr class=""><td class="g">PSMA5</td><td class="num">0.264</td><td class="num">0.065</td><td class="num">0.671</td><td class="num">4.05</td><td class="mono">rs648673</td><td class="num">1.24e-02</td><td class="num">43.7</td></tr><tr class=""><td class="g">ENSG00000258634</td><td class="num">0.214</td><td class="num">0.110</td><td class="num">0.677</td><td class="num">1.95</td><td class="mono">rs607067</td><td class="num">1.13e-03</td><td class="num">4.0</td></tr><tr class=""><td class="g">KCNC4</td><td class="num">0.158</td><td class="num">0.037</td><td class="num">0.805</td><td class="num">4.28</td><td class="mono">rs4970829</td><td class="num">6.51e-03</td><td class="num">0.6</td></tr><tr class=""><td class="g">SLC25A24</td><td class="num">0.118</td><td class="num">0.028</td><td class="num">0.854</td><td class="num">4.28</td><td class="mono">rs17669292</td><td class="num">9.61e-03</td><td class="num">1.3</td></tr></tbody></table></div>
+<figure><img src="locus_overview.png" alt="GWAS / eQTL / PIP panels">
+<figcaption>locus_overview.png · GWAS 与 eQTL 的 −log10(p) 及 SuSiE PIP（含全部三个样板位点）
+</figcaption></figure>
+</section>
+
+<section>
+<h2><span class="n">03</span>统计精细定位（SuSiE-RSS 95% 可信集）</h2>
+<p class="note">用 1000G EUR 样本外 LD 计算。</p>
+<div class="scroll"><table><thead><tr><th>性状</th><th>效应</th><th>可信集大小</th><th>变异</th>
+<th>位置</th><th>等位</th><th>PIP</th><th>GWAS p</th><th>eQTL z</th>
+</tr></thead><tbody><tr><td>GWAS_LDL</td><td class="num">1</td><td class="num">1</td><td class="mono">rs12740374</td><td class="num">109274968</td><td class="mono">T</td><td class="num">1.000</td><td class="num"><1e-300</td><td class="num">21.9</td></tr><tr><td>GWAS_LDL</td><td class="num">2</td><td class="num">1</td><td class="mono">rs11577931</td><td class="num">109278262</td><td class="mono">G</td><td class="num">0.999</td><td class="num"><1e-300</td><td class="num">9.8</td></tr><tr><td>GWAS_LDL</td><td class="num">3</td><td class="num">1</td><td class="mono">rs138509427</td><td class="num">109195073</td><td class="mono">A</td><td class="num">1.000</td><td class="num">1.98e-57</td><td class="num">3.0</td></tr><tr><td>GWAS_LDL</td><td class="num">4</td><td class="num">1</td><td class="mono">rs35267391</td><td class="num">109295593</td><td class="mono">A</td><td class="num">1.000</td><td class="num">2.59e-51</td><td class="num">4.3</td></tr><tr><td>GWAS_LDL</td><td class="num">5</td><td class="num">1</td><td class="mono">rs72703204</td><td class="num">109267579</td><td class="mono">A</td><td class="num">1.000</td><td class="num">3.59e-159</td><td class="num">4.1</td></tr><tr><td>eQTL_SORT1</td><td class="num">1</td><td class="num">1</td><td class="mono">rs12740374</td><td class="num">109274968</td><td class="mono">T</td><td class="num">1.000</td><td class="num"><1e-300</td><td class="num">21.9</td></tr><tr><td>eQTL_SORT1</td><td class="num">2</td><td class="num">1</td><td class="mono">rs4970834</td><td class="num">109272258</td><td class="mono">T</td><td class="num">1.000</td><td class="num"><1e-300</td><td class="num">11.0</td></tr><tr><td>eQTL_SORT1</td><td class="num">3</td><td class="num">2</td><td class="mono">rs79868705</td><td class="num">109272452</td><td class="mono">A</td><td class="num">0.534</td><td class="num">5.61e-208</td><td class="num">3.7</td></tr><tr><td>eQTL_SORT1</td><td class="num">3</td><td class="num">2</td><td class="mono">rs77579579</td><td class="num">109275506</td><td class="mono">T</td><td class="num">0.466</td><td class="num">3.02e-206</td><td class="num">3.7</td></tr></tbody></table></div>
+<div class="callout"><b>解读须知：</b>在 N 超过百万的 GWAS 上使用样本外 LD 时，SuSiE 会把可信集
+系统性压缩成单变量（本位点全部 size=1）。这是已知的 LD 不匹配过度自信现象，
+<b>不应解读为「已锁定 N 个独立因果变异」</b>。要把可信集用于实验设计，需用 in-sample LD 复算。</div>
+</section>
+
+<section>
+<h2><span class="n">04</span>效应方向（单工具变量孟德尔随机化）</h2>
+<p class="note">以共定位主变异为工具，Wald 比值估计分子表型对结局的效应方向。</p>
+<div class="board"><div class="kpi"><span class="k-lab">工具变量</span><b class="k-val mono sm">rs12740374</b><span class="k-sub">效应等位 T</span></div><div class="kpi"><span class="k-lab">暴露（SORT1 表达）</span><b class="k-val">+1.324</b><span class="k-sub">SD/allele · p=3.25e-54</span></div><div class="kpi"><span class="k-lab">结局（LDL 胆固醇）</span><b class="k-val">-0.148</b><span class="k-sub">SD/allele · p=<1e-300</span></div><div class="kpi ok"><span class="k-lab">Wald 比值</span><b class="k-val">-0.112</b><span class="k-sub">p=2.37e-100</span></div></div><p class="dirline">SORT1 表达每 +1 SD → 结局 ↓ 0.112 SD</p><p class="note">若以降低结局为目标，方向上应提高 SORT1 的功能/表达；反向调控预计使结局升高。单工具变量，无法检验水平多效性。</p>
+</section>
+
+<section>
+<h2><span class="n">05</span>单样本（n=1）基因型投影</h2>
+<p class="note">把客户个体在可信集变异上的基因型投到预计算 eQTL 权重上，给出该个体相对
+EUR 人群的预测表达偏移。单 SNP cis-TWAS-lite，不等于完整 PrediXcan 弹性网络模型。</p>
+<div class="scroll"><table><thead><tr><th>样本</th><th>变异</th><th>剂量</th><th>效应等位</th>
+<th>EUR 频率</th><th>基因</th><th>预测表达偏移</th><th>EUR 百分位</th><th>结局方向偏移</th>
+</tr></thead><tbody><tr><td class="mono">NA12878</td><td class="mono">rs12740374</td><td class="num">1</td><td class="mono">T</td><td class="num">0.213</td><td class="g">SORT1</td><td class="num">+1.32</td><td class="num">78.7</td><td class="num">-0.148</td></tr></tbody></table></div>
+</section>
+<section>
+<h2><span class="n">06</span>建议补充的证据层</h2>
+<p class="note">按本次判定结果给出的下一步，按性价比排序。</p>
+<ul><li>正交分子层确认：在 pQTL（UKB-PPP / deCODE）中检验 SORT1 蛋白水平是否同向共定位</li><li>多工具 MR：纳入独立工具变量做 MR-Egger / weighted median，检验水平多效性</li><li>细胞类型解析：用单细胞 eQTL（OneK1K 等）定位效应发生在哪类细胞</li><li>功能验证：对可信集变异做 MPRA / CRISPRi，确认其调控 SORT1 的启动子/增强子活性</li><li>可成药性评估：结构可及性、已知配体、旁系同源物的安全信号</li></ul>
+</section>
+
+<section>
+<h2><span class="n">07</span>数据与参数快照</h2>
+<div class="scroll"><table><thead><tr><th>资源</th><th>版本 / 参数</th><th>用途</th>
+</tr></thead><tbody><tr><td>GWAS 汇总统计</td><td class="mono">GCST90239658（GLGC 2021 LDL-C，EUR N=1.32M）</td><td class="why">结局性状</td></tr><tr><td>eQTL 汇总统计</td><td class="mono">eQTL Catalogue QTD000266（GTEx v8 liver, n=208）</td><td class="why">暴露/分子表型</td></tr><tr><td>LD 参照面板</td><td class="mono">1000G 高覆盖 EUR, n=633</td><td class="why">SuSiE 精细定位的相关矩阵</td></tr><tr><td>基因注释</td><td class="mono">Ensembl / eQTL Catalogue gene_id + median_tpm</td><td class="why">窗口内基因枚举与表达量</td></tr><tr><td>coloc 先验</td><td class="mono">p1=p2=1e-4, p12=1e-5, W=0.15²</td><td class="why">Wakefield ABF 参数</td></tr></tbody></table></div>
+</section>
+
+<section>
+<h2><span class="n">08</span>局限与适用边界</h2>
+<ul><li>统计学共定位不等于生物学因果：共享因果变异只是必要条件，仍需功能实验确认。</li><li>LD 来自 1000G EUR（n≈630）而非 GWAS 原始样本，样本外 LD 不匹配会影响多信号拆分与可信集大小。</li><li>SuSiE-RSS 为精简实现（先验方差网格搜索代替 EM，sigma² 固定为 1），交付前建议与 R susieR 交叉验证。</li><li>单工具变量 MR 无法检验水平多效性，需要多工具 MR-Egger / weighted median 补充。</li><li>eQTL 仅覆盖稳态总表达量，对剪接、蛋白丰度、刺激响应型调控不敏感。</li><li>GTEx 肝脏 n=208，弱 eQTL 的检出功效有限；阴性结果部分来自功效不足而非真实无效应。</li><li>n=1 投影使用单 SNP cis 权重，不等于完整 TWAS/PrediXcan 弹性网络模型。</li><li>遗传变异的终生效应不等于药物干预的急性剂量效应，方向可参考、幅度不可外推。</li></ul>
+</section>
+
+<section>
+<h2><span class="n">09</span>随包交付文件</h2>
+<p class="files"><code>report.html</code><code>report.json</code><code>coloc_all_genes.csv</code><code>credible_sets.csv</code><code>mr.csv</code><code>locus_overview.png</code><code>manifest.json</code><code>client_projection.csv</code></p>
+</section>
+
+</div>
+<footer><div class="wrap">
+G2G-RUO-SORT1_1p13-20261129 · 流程 gwas2gene-ruo/0.1.0 · 数据结构 target-evidence/1.0 ·
+生成于 2026-11-29。仅供研究使用。
+</div></footer>

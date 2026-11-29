@@ -1,0 +1,75 @@
+{
+  "package": "d6_gwas2gene/TM6SF2_19p13",
+  "report_id": "G2G-RUO-TM6SF2_19p13-20261129",
+  "pipeline_version": "gwas2gene-ruo/0.1.0",
+  "schema_version": "target-evidence/1.0",
+  "generated": "2026-11-29 15:53",
+  "intended_use": "RESEARCH_USE_ONLY",
+  "nominated_gene": "TM6SF2",
+  "verdict": "证据不足（该组织无 QTL 信号）",
+  "database_snapshot": [
+    {
+      "resource": "GWAS 汇总统计",
+      "version": "GCST90239658（GLGC 2021 LDL-C，EUR N=1.32M）"
+    },
+    {
+      "resource": "eQTL 汇总统计",
+      "version": "eQTL Catalogue QTD000266（GTEx v8 liver, n=208）"
+    },
+    {
+      "resource": "LD 参照面板",
+      "version": "1000G 高覆盖 EUR, n=633"
+    },
+    {
+      "resource": "基因注释",
+      "version": "Ensembl / eQTL Catalogue gene_id + median_tpm"
+    },
+    {
+      "resource": "coloc 先验",
+      "version": "p1=p2=1e-4, p12=1e-5, W=0.15²"
+    }
+  ],
+  "files": [
+    {
+      "name": "report.html",
+      "bytes": 17830,
+      "sha256": "6e7d3fbec822388ac014ce9995d8301f292d5af6ca3087a6910a7e6cf9a12dc5"
+    },
+    {
+      "name": "report.json",
+      "bytes": 7129,
+      "sha256": "f1fbbfeebad6a2d12c69213ada823aa6affdebaead17ca24eec4878ca0e20dec"
+    },
+    {
+      "name": "coloc_all_genes.csv",
+      "bytes": 11108,
+      "sha256": "43c408e782e1fc17ed44a1eaf27bfcc689794f739b0859176d902ec35d174d78"
+    },
+    {
+      "name": "credible_sets.csv",
+      "bytes": 327,
+      "sha256": "e008c316e55f4a3bae125d78baf60ab91e622ff4487b15ca35ff8a7a3da35012"
+    },
+    {
+      "name": "mr.csv",
+      "bytes": 288,
+      "sha256": "64fec9a73a78282587d0e93e39dc77d4d6c995f0792c2136c5b832fe9f2609e3"
+    },
+    {
+      "name": "locus_overview.png",
+      "bytes": 489094,
+      "sha256": "43c8a8a28481e534e9420643cabbd3e1885fbc585b9b3a97bc279c8ad4a0dc7e"
+    },
+    {
+      "name": "manifest.json",
+      "bytes": 2082,
+      "sha256": "9e2aac82a3620f09a23c5830b5997bbde84eafa72f81c026e9fe8db2ae39395b"
+    },
+    {
+      "name": "client_projection.csv",
+      "bytes": 308,
+      "sha256": "5c9fd1bd03e00ea792d1b185cb427d4e68f3e47db52f527f05242256a2882d16"
+    }
+  ],
+  "reproduce": "python3 -m illumina_cro.d6_qtl_coloc && python3 -m illumina_cro.d6_client_report"
+}
