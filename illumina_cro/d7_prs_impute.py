@@ -248,7 +248,7 @@ def li_stephens_impute(H_ref, obs_idx, obs_hap, Ne=20000.0, cm_per_mb=1.0, posit
         B[j] = beta
     P = A * B
     P /= P.sum(1, keepdims=True)
-    return (P * H_ref).sum(1)
+    return (P * H_ref.T).sum(1)        # P[site, ref] x H_ref[ref, site]
 
 
 def imputation_benchmark(test_samples, meta, every=10, n_sites_max=1500):
@@ -312,20 +312,33 @@ def main():
     samples = panel_samples()
     sp = meta.set_index("sample").superpop.reindex(samples)
 
-    # ---- PRS
-    prs_tbl, prs_meta = {}, {}
-    for pgs in SCORES:
-        m, w = load_pgs(pgs)
-        s, matched, tot = score_cohort(w, samples)
-        prs_tbl[pgs] = s
-        prs_meta[pgs] = dict(trait=m["trait_reported"], n_variants=tot, n_matched=matched,
-                             coverage=round(matched / tot, 3), pgp=m.get("publication", {}).get("id"),
-                             ancestry_of_development=m.get("ancestry_distribution", {}))
-        print(f"[{pgs}] {m['trait_reported']}: {matched}/{tot} variants matched")
-    prs = pd.DataFrame(prs_tbl)
-    prs.insert(0, "sample", samples)
-    prs["superpop"] = sp.values
-    prs.to_csv(OUT / "prs_3202.csv", index=False)
+    # ---- PRS (each score takes minutes of remote tabix; reuse a finished run)
+    prs_cache, meta_cache = OUT / "prs_3202.csv", OUT / "prs_meta.json"
+    if prs_cache.exists() and meta_cache.exists():
+        prs = pd.read_csv(prs_cache)
+        prs_meta = json.loads(meta_cache.read_text())
+        if list(prs["sample"]) == samples and all(k in prs.columns for k in SCORES):
+            print(f"[PRS] reusing cached scores for {', '.join(SCORES)}")
+        else:
+            prs = None
+    else:
+        prs = None
+    if prs is None:
+        prs_tbl, prs_meta = {}, {}
+        for pgs in SCORES:
+            m, w = load_pgs(pgs)
+            sc, matched, tot = score_cohort(w, samples)
+            prs_tbl[pgs] = sc
+            prs_meta[pgs] = dict(trait=m["trait_reported"], n_variants=tot, n_matched=matched,
+                                 coverage=round(matched / tot, 3),
+                                 pgp=m.get("publication", {}).get("id"),
+                                 ancestry_of_development=m.get("ancestry_distribution", {}))
+            print(f"[{pgs}] {m['trait_reported']}: {matched}/{tot} variants matched")
+        prs = pd.DataFrame(prs_tbl)
+        prs.insert(0, "sample", samples)
+        prs["superpop"] = sp.values
+        prs.to_csv(prs_cache, index=False)
+        meta_cache.write_text(json.dumps(prs_meta, indent=1, ensure_ascii=False))
 
     # ancestry calibration of the client's percentile
     client_rows = []
@@ -355,7 +368,14 @@ def main():
                                                           / prs[pgs].std()), 2))
 
     # ---- PCA + kNN ancestry
-    psamples, G = common_genotype_matrix(PCA_REGIONS)
+    pca_cache = CACHE / "d7_pca_genotypes.npz"
+    if pca_cache.exists():
+        z = np.load(pca_cache, allow_pickle=True)
+        psamples, G = list(z["samples"]), z["G"]
+        print(f"[PCA] reusing cached genotype matrix {G.shape}")
+    else:
+        psamples, G = common_genotype_matrix(PCA_REGIONS)
+        np.savez_compressed(pca_cache, samples=np.array(psamples), G=G)
     PC, lab, pred, acc, nsnp = pca_knn(psamples, G, meta)
     ci = psamples.index(CLIENT)
     pcdf = pd.DataFrame(PC[:, :4], columns=[f"PC{i+1}" for i in range(4)])
@@ -365,7 +385,8 @@ def main():
     pcdf.to_csv(OUT / "pca_ancestry.csv", index=False)
 
     # ---- imputation
-    test = [CLIENT] + [meta[meta.superpop == s].sample.iloc[0] for s in ("EUR", "AFR", "SAS", "AMR")]
+    test = [CLIENT] + [meta.loc[meta.superpop == sp, "sample"].iloc[0]
+                       for sp in ("EUR", "AFR", "SAS", "AMR")]
     imp, n_sites, n_obs = imputation_benchmark(test, meta)
     imp.to_csv(OUT / "imputation_concordance.csv", index=False)
     piv = imp.pivot_table(index="maf_bin", columns="method", values="concordance")
@@ -442,8 +463,13 @@ def main():
             f"祖源偏移显著：各 PRS 的超人群均值跨度达 {min(v['spread_in_sd_units'] for v in shifts.values()):.1f}–{max(v['spread_in_sd_units'] for v in shifts.values()):.1f} 个标准差，"
             f"客户分位数在全人群参照 vs 东亚参照下相差 {client.percentile_shift.abs().max():.0f} 个百分位 → 不做祖源校正会系统性误判",
             f"PCA+kNN 超人群判别留一准确率 {acc:.1%}（{nsnp} 个常见 SNP），可自动为客户选择祖源匹配参照分布",
-            f"HMM 填充在 {n_obs}/{n_sites} 稀疏“芯片骨架”下总体一致率 {hmm.concordance.mean():.3f}、dosage r²={hmm.dosage_r2.mean():.3f}，"
-            f"显著优于朴素基线 {base.concordance.mean():.3f}；低频位点（MAF 0.5–5%）仍为主要误差来源",
+            f"HMM 填充在 {n_obs}/{n_sites} 稀疏“芯片骨架”下总体硬基因型一致率 {hmm.concordance.mean():.3f}、dosage r²={hmm.dosage_r2.mean():.3f}，"
+            f"显著优于朴素基线 {base.concordance.mean():.3f}",
+            "注意指标口径：稀有位点（MAF 0.5–5%）的硬一致率最高（"
+            f"{piv['li_stephens_hmm'].get('0.005-0.05', float('nan')):.3f}），但这主要因为该区间绝大多数真值为纯合参考，"
+            f"一致率会系统性高估性能；dosage r² 在各 MAF 区间基本持平（"
+            + "、".join(f"{k}: {v:.3f}" for k, v in r2['li_stephens_hmm'].items())
+            + "），是更公平的评价口径",
         ],
         validation=val,
         deliverables=[f"client_{CLIENT}_prs.csv", "prs_3202.csv", "pca_ancestry.csv",

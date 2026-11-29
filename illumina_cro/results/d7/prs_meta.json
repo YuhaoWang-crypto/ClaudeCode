@@ -1,0 +1,130 @@
+{
+ "PGS000004": {
+  "trait": "Breast cancer",
+  "n_variants": 313,
+  "n_matched": 300,
+  "coverage": 0.958,
+  "pgp": "PGP000002",
+  "ancestry_of_development": {
+   "dev": {
+    "dist": {
+     "EUR": 100
+    },
+    "count": 10444
+   },
+   "eval": {
+    "dist": {
+     "NR": 3.1,
+     "AFR": 6.2,
+     "AMR": 3.1,
+     "ASN": 4.7,
+     "EAS": 3.1,
+     "EUR": 71.9,
+     "MAE": 6.2,
+     "MAO": 1.6
+    },
+    "count": 64,
+    "multi": [
+     "MAE_EUR",
+     "MAE_AFR",
+     "MAE_ASN",
+     "MAE_NR",
+     "MAO_AFR",
+     "MAE_AMR",
+     "MAE_EAS"
+    ]
+   },
+   "gwas": {
+    "dist": {
+     "EUR": 100
+    },
+    "count": 158648
+   }
+  }
+ },
+ "PGS000011": {
+  "trait": "Coronary artery disease",
+  "n_variants": 50,
+  "n_matched": 48,
+  "coverage": 0.96,
+  "pgp": "PGP000004",
+  "ancestry_of_development": {
+   "eval": {
+    "dist": {
+     "NR": 15.8,
+     "AFR": 10.5,
+     "AMR": 26.3,
+     "EUR": 42.1,
+     "MAE": 5.3
+    },
+    "count": 19,
+    "multi": [
+     "MAE_EUR",
+     "MAE_NR"
+    ]
+   },
+   "gwas": {
+    "dist": {
+     "EUR": 40.3,
+     "MAE": 53.3,
+     "SAS": 6.4
+    },
+    "count": 365042,
+    "multi": [
+     "MAE_EUR",
+     "MAE_SAS"
+    ]
+   }
+  }
+ },
+ "PGS000031": {
+  "trait": "Type 2 diabetes (T2D)",
+  "n_variants": 62,
+  "n_matched": 46,
+  "coverage": 0.742,
+  "pgp": "PGP000020",
+  "ancestry_of_development": {
+   "eval": {
+    "dist": {
+     "AFR": 20,
+     "EUR": 40,
+     "GME": 40
+    },
+    "count": 5
+   },
+   "gwas": {
+    "dist": {
+     "EUR": 100
+    },
+    "count": 69033
+   }
+  }
+ },
+ "PGS000065": {
+  "trait": "LDL cholesterol",
+  "n_variants": 103,
+  "n_matched": 103,
+  "coverage": 1.0,
+  "pgp": "PGP000046",
+  "ancestry_of_development": {
+   "eval": {
+    "dist": {
+     "AFR": 20,
+     "EAS": 20,
+     "EUR": 60
+    },
+    "count": 5
+   },
+   "gwas": {
+    "dist": {
+     "AFR": 5.1,
+     "AMR": 1.5,
+     "EAS": 2.5,
+     "EUR": 81.6,
+     "SAS": 9.2
+    },
+    "count": 331368
+   }
+  }
+ }
+}

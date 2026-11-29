@@ -1,0 +1,224 @@
+{
+  "title": "D7 祖源校正多基因风险评分（PRS）与基因型填充 — 单样本交付 + 3202 例可验证基准",
+  "business_line": "对标 Illumina 业务线 ⑦ PRS Predict Module + Imputation Engine（开源平替）",
+  "client_sample": "HG00403（1000G 高深度面板，CHS / 东亚）",
+  "inputs": "客户单份基因型（此处取 1000G 样本的 VCF 位点）；无需客户额外测序",
+  "pretrained_assets": [
+    "PGS Catalog 已发表锁定权重：PGS000004, PGS000011, PGS000031, PGS000065（Breast cancer, Coronary artery disease, Type 2 diabetes (T2D), LDL cholesterol）",
+    "1000G 高深度 3202 例相位化面板（兼作祖源参考与填充单倍型参考）",
+    "由参考面板 PCA 训练的 kNN 祖源判别器（留一交叉验证）"
+  ],
+  "methods": [
+    "PGS Catalog harmonized GRCh38 权重 → 等位基因方向校正（effect/other allele 翻转处理）→ 剂量加权求和",
+    "全 3202 例同一打分 → 分超人群分布；客户分位数在“全人群”与“祖源匹配（EAS）”两种参照下分别计算",
+    "常见 SNP PCA（三条染色体区段、MAF>5%、稀疏化）+ kNN 超人群判别，留一法评估准确率",
+    "Li–Stephens 单倍型拷贝 HMM 前后向算法做基因型填充；参考面板剔除本人及同家系样本，防泄漏",
+    "填充性能按 MAF 分层评估（硬基因型一致率、dosage r²、平均剂量误差），并与“主要等位基因”朴素基线对比"
+  ],
+  "key_results": [
+    "4 个已发表 PRS 的位点匹配覆盖率：PGS000004 Breast cancer 95.8%（300/313），PGS000011 Coronary artery disease 96.0%（48/50），PGS000031 Type 2 diabetes (T2D) 74.2%（46/62），PGS000065 LDL cholesterol 100.0%（103/103）",
+    "祖源偏移显著：各 PRS 的超人群均值跨度达 0.7–1.4 个标准差，客户分位数在全人群参照 vs 东亚参照下相差 20 个百分位 → 不做祖源校正会系统性误判",
+    "PCA+kNN 超人群判别留一准确率 93.8%（6106 个常见 SNP），可自动为客户选择祖源匹配参照分布",
+    "HMM 填充在 150/1500 稀疏“芯片骨架”下总体硬基因型一致率 0.944、dosage r²=0.876，显著优于朴素基线 0.754",
+    "注意指标口径：稀有位点（MAF 0.5–5%）的硬一致率最高（0.986），但这主要因为该区间绝大多数真值为纯合参考，一致率会系统性高估性能；dosage r² 在各 MAF 区间基本持平（0.005-0.05: 0.878、0.05-0.2: 0.864、0.2-0.5: 0.887），是更公平的评价口径"
+  ],
+  "validation": {
+    "PRS_scores": {
+      "PGS000004": {
+        "trait": "Breast cancer",
+        "n_variants": 313,
+        "n_matched": 300,
+        "coverage": 0.958,
+        "pgp": "PGP000002",
+        "ancestry_of_development": {
+          "dev": {
+            "dist": {
+              "EUR": 100
+            },
+            "count": 10444
+          },
+          "eval": {
+            "dist": {
+              "NR": 3.1,
+              "AFR": 6.2,
+              "AMR": 3.1,
+              "ASN": 4.7,
+              "EAS": 3.1,
+              "EUR": 71.9,
+              "MAE": 6.2,
+              "MAO": 1.6
+            },
+            "count": 64,
+            "multi": [
+              "MAE_EUR",
+              "MAE_AFR",
+              "MAE_ASN",
+              "MAE_NR",
+              "MAO_AFR",
+              "MAE_AMR",
+              "MAE_EAS"
+            ]
+          },
+          "gwas": {
+            "dist": {
+              "EUR": 100
+            },
+            "count": 158648
+          }
+        }
+      },
+      "PGS000011": {
+        "trait": "Coronary artery disease",
+        "n_variants": 50,
+        "n_matched": 48,
+        "coverage": 0.96,
+        "pgp": "PGP000004",
+        "ancestry_of_development": {
+          "eval": {
+            "dist": {
+              "NR": 15.8,
+              "AFR": 10.5,
+              "AMR": 26.3,
+              "EUR": 42.1,
+              "MAE": 5.3
+            },
+            "count": 19,
+            "multi": [
+              "MAE_EUR",
+              "MAE_NR"
+            ]
+          },
+          "gwas": {
+            "dist": {
+              "EUR": 40.3,
+              "MAE": 53.3,
+              "SAS": 6.4
+            },
+            "count": 365042,
+            "multi": [
+              "MAE_EUR",
+              "MAE_SAS"
+            ]
+          }
+        }
+      },
+      "PGS000031": {
+        "trait": "Type 2 diabetes (T2D)",
+        "n_variants": 62,
+        "n_matched": 46,
+        "coverage": 0.742,
+        "pgp": "PGP000020",
+        "ancestry_of_development": {
+          "eval": {
+            "dist": {
+              "AFR": 20,
+              "EUR": 40,
+              "GME": 40
+            },
+            "count": 5
+          },
+          "gwas": {
+            "dist": {
+              "EUR": 100
+            },
+            "count": 69033
+          }
+        }
+      },
+      "PGS000065": {
+        "trait": "LDL cholesterol",
+        "n_variants": 103,
+        "n_matched": 103,
+        "coverage": 1.0,
+        "pgp": "PGP000046",
+        "ancestry_of_development": {
+          "eval": {
+            "dist": {
+              "AFR": 20,
+              "EAS": 20,
+              "EUR": 60
+            },
+            "count": 5
+          },
+          "gwas": {
+            "dist": {
+              "AFR": 5.1,
+              "AMR": 1.5,
+              "EAS": 2.5,
+              "EUR": 81.6,
+              "SAS": 9.2
+            },
+            "count": 331368
+          }
+        }
+      }
+    },
+    "variant_coverage_per_score": {
+      "PGS000004": 0.958,
+      "PGS000011": 0.96,
+      "PGS000031": 0.742,
+      "PGS000065": 1.0
+    },
+    "ancestry_shift_in_sd_units": {
+      "PGS000004": 0.67,
+      "PGS000011": 1.35,
+      "PGS000031": 0.84,
+      "PGS000065": 0.98
+    },
+    "pca_knn_superpop_accuracy_LOO": 0.938,
+    "pca_snps": 6106,
+    "imputation_sites": 1500,
+    "imputation_array_backbone_sites": 150,
+    "imputation_concordance_overall": 0.9435,
+    "imputation_dosage_r2_overall": 0.8762,
+    "baseline_concordance_overall": 0.7539,
+    "imputation_concordance_by_maf": {
+      "0.005-0.05": 0.9861,
+      "0.05-0.2": 0.9333,
+      "0.2-0.5": 0.9112
+    },
+    "imputation_r2_by_maf": {
+      "0.005-0.05": 0.8776,
+      "0.05-0.2": 0.8638,
+      "0.2-0.5": 0.8871
+    }
+  },
+  "deliverables": [
+    "client_HG00403_prs.csv",
+    "prs_3202.csv",
+    "pca_ancestry.csv",
+    "imputation_concordance.csv",
+    "d7_prs_imputation.png"
+  ],
+  "limitations": [
+    "研究用途：PRS 数值与分位数不等于临床风险，不能用于诊断或干预决策；绝对风险需队列校准（incidence + 协变量）",
+    "PGS Catalog 多数评分在欧洲人群中开发，跨祖源迁移性能下降；本演示只做分布校正，未做 PRS-CSx 级别的跨祖源权重重估",
+    "填充演示规模有限（单区段、≤1500 位点、5 个测试样本），不等于 GLIMPSE2/Minimac4 全基因组性能",
+    "1000G 参考面板对东亚人群（CHS/CHB/JPT/CDX/KHV）覆盖仍远小于 ChinaMAP/WBBC 等本土资源",
+    "未做 PRS 的效应量重新估计、也未纳入年龄/性别/家族史等临床协变量"
+  ],
+  "honesty": [
+    [
+      "PRS 变异覆盖率、分祖源分布与分位数差异（已计算）",
+      "rigorous"
+    ],
+    [
+      "PCA+kNN 祖源判别留一准确率（已计算）",
+      "rigorous"
+    ],
+    [
+      "HMM 填充按 MAF 分层的一致率/r² 与基线对比（已计算）",
+      "rigorous"
+    ],
+    [
+      "客户单样本 PRS 分位数报告",
+      "demo-only"
+    ],
+    [
+      "该流程可作为临床风险分层或消费级健康报告依据",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d7",
+  "generated": "2026-11-29 08:13"
+}

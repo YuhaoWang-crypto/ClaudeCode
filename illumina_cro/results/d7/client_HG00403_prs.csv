@@ -1,0 +1,5 @@
+pgs_id,trait,raw_score,percentile_all_ancestries,percentile_EAS_matched,z_all,z_EAS,percentile_shift,variant_coverage
+PGS000004,Breast cancer,0.4481000000000001,49.2,34.2,-0.01,-0.33,-15.0,0.958
+PGS000011,Coronary artery disease,3.888918043882097,71.1,51.5,0.57,0.0,-19.7,0.96
+PGS000031,Type 2 diabetes (T2D),4.906901896836578,96.0,95.6,1.74,1.68,-0.4,0.742
+PGS000065,LDL cholesterol,0.1399291,76.4,75.6,0.73,0.68,-0.8,1.0
