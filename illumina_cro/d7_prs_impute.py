@@ -436,7 +436,9 @@ def main():
             "填充性能按 MAF 分层评估（硬基因型一致率、dosage r²、平均剂量误差），并与“主要等位基因”朴素基线对比",
         ],
         key_results=[
-            f"三个已发表 PRS 在客户样本上的变异覆盖率 {', '.join(f'{k}={v[chr(39)+chr(39)] if False else v}' for k, v in [(k, prs_meta[k]['coverage']) for k in SCORES])}",
+            f"{len(SCORES)} 个已发表 PRS 的位点匹配覆盖率："
+            + "，".join(f"{k} {prs_meta[k]['trait']} {prs_meta[k]['coverage']:.1%}"
+                        f"（{prs_meta[k]['n_matched']}/{prs_meta[k]['n_variants']}）" for k in SCORES),
             f"祖源偏移显著：各 PRS 的超人群均值跨度达 {min(v['spread_in_sd_units'] for v in shifts.values()):.1f}–{max(v['spread_in_sd_units'] for v in shifts.values()):.1f} 个标准差，"
             f"客户分位数在全人群参照 vs 东亚参照下相差 {client.percentile_shift.abs().max():.0f} 个百分位 → 不做祖源校正会系统性误判",
             f"PCA+kNN 超人群判别留一准确率 {acc:.1%}（{nsnp} 个常见 SNP），可自动为客户选择祖源匹配参照分布",

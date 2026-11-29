@@ -41,3 +41,33 @@ python3 -m grn_pipeline.m1_symmetry   # or any single module
 Figures are written to `figures/`. A full write-up with numbers, rigour
 labels, and the interpretation (including the Lyapunov-exponent biomarker
 question) is in [`REPORT.md`](REPORT.md).
+
+## `illumina_cro/` — open-asset replacements for Illumina's post-sequencing analysis lines
+
+Nine runnable demos, one per Illumina post-sequencing business line. Each follows the same
+pattern: pre-computed public references and pre-trained models are the fixed asset, ONE client
+sample is projected onto them, and the result is checked against public ground truth.
+
+| Module | Illumina line | Open assets | Validation (computed, not quoted) |
+|---|---|---|---|
+| `d1_pgx_sv` | ① DRAGEN star-allele / SV | CPIC allele definitions, 1000G 3202 | allele freqs vs CPIC published: r=0.93, MAD 0.037 |
+| `d2_variant_ai` | ② PrimateAI-3D / SpliceAI | AlphaMissense, SpliceAI, CADD, REVEL, ESM2-650M | 2179 ClinVar missense: AUROC 0.966 (AlphaMissense), consensus 0.959; SpliceAI 0.985 on non-canonical splice |
+| `d3_rare_disease` | ③ Emedgene XAI | HPO + Resnik IC, gnomAD constraint, ClinVar, GIAB HG002 background | 30 simulated probands: top-1 90%, top-5 100% (pheno-only 37%) |
+| `d4_tumor_cgp` | ④ TSO500 / Connected Insights | TCGA/cBioPortal, COSMIC SBS v3.4, CIViC, Cancer Hotspots, ClinicalTrials.gov | TMB ρ=0.990 vs cBioPortal; panel-vs-WES 10 mut/Mb agreement 0.942; MSI AUROC 0.968 |
+| `d5_signature_engine` | ⑤ Correlation Engine | LINCS L1000 consensus sigs, GEO perturbations, Repurposing Hub | cross-platform same-drug AUROC 0.625, top-5% recall 0.264 (random 0.05) |
+| `d6_qtl_coloc` | ⑥ QTL / Connected Multiomics | GLGC LDL sumstats, eQTL Catalogue GTEx liver, 1000G EUR LD | SORT1 PP.H4=1.000; rs12740374 PIP=1.00 in both traits; MR direction matches Musunuru 2010 |
+| `d7_prs_impute` | ⑦ PRS Predict + imputation | PGS Catalog locked weights, 1000G haplotype panel | ancestry percentile shift; Li–Stephens imputation concordance by MAF vs baseline |
+| `d8_methylation` | ⑧ 5-Base / EpiSign | Horvath / Hannum / PhenoAge / Zhang clocks (pyaging weights) | GSE87571 (n=365): Horvath r=0.974, MAE 3.69 y; sex inference 0.995 |
+| `d9_crispr_offtarget` | ⑨ CRISPR off-target | hg38, Doench 2016 CFD matrices, Hsu 2013 MIT, GUIDE-seq truth | CFD AUROC 0.911 vs MIT 0.677 vs mismatch-count 0.734 |
+
+```bash
+pip install numpy pandas scipy matplotlib scikit-learn statsmodels pysam torch fair-esm py2bit
+python3 -m illumina_cro.d4_tumor_cgp     # any single demo
+python3 -m illumina_cro.build_site       # render results/*/summary.json into site/index.html
+```
+
+Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
+Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
+validation metrics, deliverables, limitations, and per-claim honesty labels
+(`rigorous` / `hypothesis` / `demo-only`). Research and method-benchmark use only — no demo
+output is a clinical result.
