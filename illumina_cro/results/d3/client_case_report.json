@@ -1,0 +1,210 @@
+{
+  "case": {
+    "case": 1,
+    "gene": "ABCA4",
+    "disease": "OMIM:248200",
+    "disease_name": "Stargardt disease 1",
+    "mode": "AR",
+    "variant_class": "missense",
+    "genotype": "comphet",
+    "n_hpo": 7,
+    "rank_combined": 1,
+    "rank_variant_only": 1,
+    "rank_pheno_only": 13,
+    "top3": "ABCA4;CTSA;CR2",
+    "patient_hpo": [
+      "HP:0000465 Webbed neck",
+      "HP:0000479 Abnormal retinal morphology",
+      "HP:0000549 Abnormal conjugate eye movement",
+      "HP:0007536 Aplasia cutis congenita of midline scalp vertex",
+      "HP:0007722 Retinal pigment epithelial atrophy",
+      "HP:0008275 Abnormal light-adapted electroretinogram",
+      "HP:0032277 Lozenge-shaped umbilicus"
+    ],
+    "disclaimer": "Research ACMG-lite; ClinVar labels not used in ranking; not for clinical use."
+  },
+  "evidence_cards": [
+    {
+      "rank": 1,
+      "gene": "ABCA4",
+      "hgvsc": "ENST00000370225.4:c.982G>T",
+      "hgvsp": "ENSP00000359245.3:p.Glu328Ter",
+      "zygosity": "comphet",
+      "consequence": "stop_gained",
+      "gnomad_af": 8.993e-07,
+      "alphamissense": NaN,
+      "revel": NaN,
+      "spliceai": 0.51,
+      "variant_score": 1.0,
+      "pheno_rel": 0.755,
+      "source": "spike",
+      "acmg_points": 9,
+      "acmg_lite_class": "Likely pathogenic",
+      "evidence": [
+        "PVS1 (+8): stop_gained; LoF 为已知机制 (LOEUF=0.91, ClinVar P LoF 计数≥5=True)",
+        "PM2_Supporting (+1): gnomAD AF=8.99e-07 ≤1e-4 (ClinGen SVI 2020: PM2 降为 Supporting)",
+        "PM3_flag (+0): 候选复合杂合，需家系/长读长定相确认 in trans 后才可计 PM3"
+      ]
+    },
+    {
+      "rank": 1,
+      "gene": "ABCA4",
+      "hgvsc": "ENST00000370225.4:c.6190G>A",
+      "hgvsp": "ENSP00000359245.3:p.Ala2064Thr",
+      "zygosity": "comphet",
+      "consequence": "missense_variant",
+      "gnomad_af": 0.000386,
+      "alphamissense": 0.1293,
+      "revel": 0.698,
+      "spliceai": 0.0,
+      "variant_score": 0.091,
+      "pheno_rel": 0.755,
+      "source": "spike",
+      "acmg_points": 1,
+      "acmg_lite_class": "VUS",
+      "evidence": [
+        "PP3_Supporting (+1): REVEL=0.698 ≥0.644",
+        "PM3_flag (+0): 候选复合杂合，需家系/长读长定相确认 in trans 后才可计 PM3"
+      ]
+    },
+    {
+      "rank": 2,
+      "gene": "CTSA",
+      "hgvsc": "ENST00000646241.3:c.54_56del",
+      "hgvsp": "ENSP00000493613.2:p.Leu19del",
+      "zygosity": "hom",
+      "consequence": "inframe_deletion",
+      "gnomad_af": 0.0,
+      "alphamissense": NaN,
+      "revel": NaN,
+      "spliceai": 0.01,
+      "variant_score": 0.6,
+      "pheno_rel": 0.434,
+      "source": "HG002",
+      "acmg_points": 0,
+      "acmg_lite_class": "VUS",
+      "evidence": [
+        "PM2_Supporting (+1): gnomAD AF=0.00e+00 ≤1e-4 (ClinGen SVI 2020: PM2 降为 Supporting)",
+        "BP4_Supporting (-1): SpliceAI Δ=0.01 ≤0.1"
+      ]
+    },
+    {
+      "rank": 2,
+      "gene": "CTSA",
+      "hgvsc": "ENST00000646241.3:c.948+7G>A",
+      "hgvsp": NaN,
+      "zygosity": "hom",
+      "consequence": "splice_region_variant,intron_variant",
+      "gnomad_af": 0.7732,
+      "alphamissense": NaN,
+      "revel": NaN,
+      "spliceai": 0.0,
+      "variant_score": 0.0,
+      "pheno_rel": 0.434,
+      "source": "HG002",
+      "acmg_points": -17,
+      "acmg_lite_class": "Benign",
+      "evidence": [
+        "BA1 (-16): gnomAD AF=0.773 ≥5%",
+        "BP4_Supporting (-1): SpliceAI Δ=0.00 ≤0.1"
+      ]
+    },
+    {
+      "rank": 3,
+      "gene": "CR2",
+      "hgvsc": "ENST00000367057.8:c.3112G>A",
+      "hgvsp": "ENSP00000356024.3:p.Gly1038Ser",
+      "zygosity": "het",
+      "consequence": "missense_variant,splice_region_variant",
+      "gnomad_af": 0.0002885,
+      "alphamissense": 0.1254,
+      "revel": 0.137,
+      "spliceai": 0.67,
+      "variant_score": 0.516,
+      "pheno_rel": 0.286,
+      "source": "HG002",
+      "acmg_points": -2,
+      "acmg_lite_class": "Likely benign",
+      "evidence": [
+        "BP4_Moderate (-2): REVEL=0.137 ≤0.183"
+      ]
+    },
+    {
+      "rank": 3,
+      "gene": "CR2",
+      "hgvsc": "ENST00000367057.8:c.3185C>A",
+      "hgvsp": "ENSP00000356024.3:p.Ala1062Glu",
+      "zygosity": "hom",
+      "consequence": "missense_variant",
+      "gnomad_af": 0.9996,
+      "alphamissense": 0.06,
+      "revel": 0.063,
+      "spliceai": 0.0,
+      "variant_score": 0.0,
+      "pheno_rel": 0.286,
+      "source": "HG002",
+      "acmg_points": -18,
+      "acmg_lite_class": "Benign",
+      "evidence": [
+        "BA1 (-16): gnomAD AF=1.000 ≥5%",
+        "BP4_Moderate (-2): REVEL=0.063 ≤0.183"
+      ]
+    },
+    {
+      "rank": 4,
+      "gene": "HTT",
+      "hgvsc": "ENST00000355072.11:c.96_110dup",
+      "hgvsp": "ENSP00000347184.5:p.Gln34_Gln38dup",
+      "zygosity": "het",
+      "consequence": "inframe_insertion",
+      "gnomad_af": 0.0,
+      "alphamissense": NaN,
+      "revel": NaN,
+      "spliceai": NaN,
+      "variant_score": 0.6,
+      "pheno_rel": 0.228,
+      "source": "HG002",
+      "acmg_points": 1,
+      "acmg_lite_class": "VUS",
+      "evidence": [
+        "PM2_Supporting (+1): gnomAD AF=0.00e+00 ≤1e-4 (ClinGen SVI 2020: PM2 降为 Supporting)"
+      ]
+    },
+    {
+      "rank": 4,
+      "gene": "HTT",
+      "hgvsc": "ENST00000355072.11:c.3470A>G",
+      "hgvsp": "ENSP00000347184.5:p.Asp1157Gly",
+      "zygosity": "het",
+      "consequence": "missense_variant",
+      "gnomad_af": 0.002592,
+      "alphamissense": 0.2126,
+      "revel": NaN,
+      "spliceai": 0.1,
+      "variant_score": 0.062,
+      "pheno_rel": 0.228,
+      "source": "HG002",
+      "acmg_points": 0,
+      "acmg_lite_class": "VUS",
+      "evidence": []
+    },
+    {
+      "rank": 5,
+      "gene": "NDUFS3",
+      "hgvsc": "ENST00000263774.9:c.255G>C",
+      "hgvsp": "ENSP00000263774.4:p.Glu85Asp",
+      "zygosity": "het",
+      "consequence": "missense_variant",
+      "gnomad_af": 0.0008418,
+      "alphamissense": 0.5974,
+      "revel": NaN,
+      "spliceai": 0.0,
+      "variant_score": 0.321,
+      "pheno_rel": 0.414,
+      "source": "HG002",
+      "acmg_points": 0,
+      "acmg_lite_class": "VUS",
+      "evidence": []
+    }
+  ]
+}

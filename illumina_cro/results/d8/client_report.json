@@ -1,0 +1,43 @@
+{
+  "sample": "X38",
+  "gsm": "GSM2333938",
+  "chronological_age": 23.0,
+  "annotated_sex": "Female",
+  "inferred_sex": "Female",
+  "sex_check": "PASS",
+  "chrY_probe_callrate": 0.183,
+  "clocks": {
+    "Horvath2013": {
+      "predicted_age": 30.4,
+      "delta_vs_chrono": 7.4,
+      "age_acceleration_resid": 6.43,
+      "accel_percentile_in_cohort": 90.7,
+      "cpg_imputed_frac": 0.0,
+      "clock_MAE_in_cohort": 3.69
+    },
+    "Hannum2013": {
+      "predicted_age": 30.9,
+      "delta_vs_chrono": 7.9,
+      "age_acceleration_resid": 2.63,
+      "accel_percentile_in_cohort": 72.5,
+      "cpg_imputed_frac": 0.0,
+      "clock_MAE_in_cohort": 5.06
+    },
+    "PhenoAge2018": {
+      "predicted_age": 15.7,
+      "delta_vs_chrono": -7.3,
+      "age_acceleration_resid": 4.1,
+      "accel_percentile_in_cohort": 77.2,
+      "cpg_imputed_frac": 0.0,
+      "clock_MAE_in_cohort": 9.36
+    },
+    "ZhangEN2019": {
+      "predicted_age": 12.2,
+      "delta_vs_chrono": -10.8,
+      "age_acceleration_resid": 0.44,
+      "accel_percentile_in_cohort": 54.1,
+      "cpg_imputed_frac": 0.0,
+      "clock_MAE_in_cohort": 6.32
+    }
+  }
+}

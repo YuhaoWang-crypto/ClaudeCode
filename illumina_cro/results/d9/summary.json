@@ -1,0 +1,88 @@
+{
+  "title": "D9 · 全基因组 CRISPR 脱靶搜索 + CFD/MIT 预训练打分 → 单条客户 sgRNA 风险表 (对标 Illumina CRISPR/Perturb-Seq)",
+  "business_line": "⑨ CRISPR 基因编辑脱靶评估与 Perturb-Seq 功能扰动",
+  "client_sample": "客户单条/单批 sgRNA 设计 (本例: TTR CDS 的 4 条候选, n=1 场景)",
+  "inputs": {
+    "genome": "UCSC hg38 chr1-22,X (per-chromosome FASTA, 本地编码为 uint8)",
+    "benchmark": "Tsai et al. 2015 Nat Biotechnol GUIDE-seq 实验验证脱靶表 (10 条 sgRNA, 413 条记录)",
+    "scoring_matrices": "Doench 2016 CFD mismatch_score.pkl / pam_scores.pkl (crisporPaper 原始 pickle)",
+    "client_target": {
+      "gene": "TTR",
+      "ensembl": "ENSG00000118271",
+      "region": "18:31591877-31599023",
+      "note": "客户送检靶基因 (对标体内 CRISPR 敲低 ATTR 的研发场景); 候选 sgRNA 由本流程从 hg38 TTR CDS 序列自行设计, 并非任何已上市/在研药物的实际 guide 序列"
+    }
+  },
+  "pretrained_assets": [
+    "F1 参考基因组: hg38 全基因组序列 (预处理为 uint8 索引, 一次编码反复复用)",
+    "F2 预训练/已发表打分矩阵: CFD (Doench 2016, 240 条错配权重 + 16 条 PAM 权重)",
+    "F2 MIT 位置权重 (Hsu 2013, 20 维)",
+    "F3 公共实测基准: GUIDE-seq 验证脱靶位点 (Tsai 2015)"
+  ],
+  "methods": [
+    "自写向量化全基因组搜索: 双链 NGG PAM 位点索引 + 分组剪枝 (6/6/8 位) 的 uint8 错配累加, ≤4 错配",
+    "CFD 打分 (与官方 cfd-score-calculator.py 同逻辑, 直接加载原始 pickle)",
+    "MIT 单位点打分 (Hsu 2013 位置权重 + 平均间距项 + 1/n² 项)",
+    "验证: 以 23-mer 序列匹配 GUIDE-seq 实测阳性, 计算 AUROC 与 recall@k (CFD / MIT / 错配数三种排序)",
+    "客户 guide 设计: 从 Ensembl REST 取 hg38 CDS 序列, NGG + GC 40–75% + 无 polyT 过滤",
+    "Top 脱靶位点基因/外显子注释: Ensembl REST overlap"
+  ],
+  "key_results": [
+    "全基因组搜索 (hg38 chr1-22,X 双链, ≤4 错配, NGG PAM): 14 条 sgRNA 共得到 10,203 个候选脱靶位点 (自写向量化 uint8 引擎, 单次全基因组扫描)",
+    "CFD (Doench 2016 官方矩阵) 排序 GUIDE-seq 实测脱靶的合并 AUROC = 0.911; MIT (Hsu 2013) = 0.677; 只用错配数 = 0.734 → CFD 明显优于只看错配数",
+    "验证集规模: 9,026 个在-silico 候选中有 259 个被 GUIDE-seq 实测验证 (Tsai 2015, 10 条 sgRNA)",
+    "recall@100 (CFD 排序) 中位数 = 1.00, 即按 CFD 取前 100 个预测位点可覆盖约 100% 的实测脱靶",
+    "客户 n=1 交付: 在 TTR CDS 自行设计 4 条候选 sgRNA, 按 Σ CFD 脱靶总风险排序, 推荐 TTR_g4 (GAAGTCCACTCATTCTTGGC; 1–2 错配位点 2 个, CFD>0.2 的高危位点 22 个)",
+    "最差候选的脱靶总风险是推荐 guide 的 6.6 倍 → 单纯换一条 guide 即可大幅降低预测脱靶负荷"
+  ],
+  "validation": {
+    "合并 AUROC (CFD)": 0.9107,
+    "合并 AUROC (MIT)": 0.6774,
+    "合并 AUROC (仅错配数基线)": 0.7344,
+    "候选位点数 / 实测阳性数": "9,026 / 259",
+    "每 guide AUROC (CFD) 中位数": 0.9355,
+    "可搜索阳性比例": "260/413 的实测脱靶在 ≤4 错配+NGG 范围内 (其余含 bulge 或 >4 错配, 本引擎结构性无法召回)"
+  },
+  "deliverables": [
+    "offtarget_candidates_all.csv.gz",
+    "validation_per_guide.csv",
+    "client_guide_ranking.csv",
+    "client_offtarget_risk_table.csv",
+    "d9_offtarget.png",
+    "summary.json"
+  ],
+  "limitations": [
+    "不搜索 DNA/RNA bulge (凸起) 型脱靶, 也不搜索 >4 错配; 这部分实测阳性无法召回 (已在 validation 中量化)",
+    "只用 chr1-22,X (未含 chrY 与未定位 scaffold/alt contig)",
+    "CFD/MIT 是序列层面的预测分, 不含染色质可及性、细胞类型与递送方式信息; 预测高分 ≠ 实际切割",
+    "GUIDE-seq 基准来自 U2OS/HEK293 细胞与特定递送条件, 迁移到客户细胞系的敏感度会变化",
+    "阳性标签按 23-mer 序列匹配 (Tsai 2015 为 hg19 坐标, 本搜索为 hg38), 因此重复序列可能让同一条实测阳性对应到多个基因组位置 (个别 guide 的 n_recovered 会略大于 n_validated_searchable)",
+    "RNF2 在该数据集中只有在靶位点、没有实测脱靶, 故无法计算 AUROC (已在表中显示为空)",
+    "客户 sgRNA 为本流程自行设计的示例序列, 不代表任何已上市/在研药物的实际 guide",
+    "IND 申报仍需 GUIDE-seq / CIRCLE-seq / Digenome-seq 等无偏实测与大片段缺失/易位评估"
+  ],
+  "honesty": [
+    [
+      "全基因组 ≤4 错配脱靶候选位点 (真实 hg38 序列扫描)",
+      "rigorous"
+    ],
+    [
+      "CFD / MIT 分数 (官方矩阵, 公式与原始实现一致)",
+      "rigorous"
+    ],
+    [
+      "CFD vs MIT vs 错配数的 AUROC / recall@k (对 GUIDE-seq 实测的真实验证)",
+      "rigorous"
+    ],
+    [
+      "客户候选 sgRNA 的脱靶风险排序 (基于预测分数的相对排序)",
+      "hypothesis"
+    ],
+    [
+      "Perturb-Seq 扰动预测 (本 demo 未实现, 规划用 GEARS/scGPT + scPerturb)",
+      "demo-only"
+    ]
+  ],
+  "demo_id": "d9",
+  "generated": "2026-11-29 07:22"
+}

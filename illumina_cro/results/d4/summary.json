@@ -1,0 +1,128 @@
+{
+  "title": "D4 · 肿瘤 CGP 分子画像与体细胞 Tier I–IV 三级解读（TSO500 + Connected Insights 开源平替）",
+  "business_line": "④ 肿瘤全基因组特征分析（CGP）与体细胞临床解读 — TSO500 v2 / ctDNA · Connected Insights",
+  "client_sample": "LUAD_EGFR_L858R=TCGA-17-Z047-01; CRC_MSI_H=TCGA-A6-5665-01; OV_BRCA_LoF=TCGA-24-1847-01（TCGA PanCancer Atlas 公开 WES 体细胞突变，作为‘客户单样本’）",
+  "inputs": "单个肿瘤样本的体细胞突变列表（MAF 字段：chr/pos/ref/alt/gene/protein/VAF，GRCh37）+ 癌种标签",
+  "pretrained_assets": [
+    "F0/F1 TCGA PanCancer Atlas 参照队列（cBioPortal API：突变 + TMB/MANTIS/MSIsensor）",
+    "F1 COSMIC SBS v3.4 参考签名（GRCh37；用 hg19 全基因组/外显子三核苷酸频率重归一化到外显子）",
+    "F1 Cancer Hotspots v2；OncoKB 策展癌基因列表（ONCOGENE/TSG 角色）",
+    "F1 CIViC 证据库（GraphQL：证据等级 A–E、疗法、疾病）",
+    "F2 Ensembl VEP GRCh37 + AlphaMissense / CADD（癌基因内 VUS 致病性）",
+    "F1 ClinicalTrials.gov API v2（RECRUITING 试验匹配）",
+    "MSK-IMPACT468 基因列表 + hg19 refGene CDS（in-silico panel-TMB 足迹）"
+  ],
+  "methods": [
+    "TMB = 非同义体细胞突变数 / 38 Mb；panel-TMB = IMPACT468 基因 CDS 内编码突变（含同义）/ panel CDS Mb",
+    "MSI 代理 = 位于≥5 bp 单核苷酸重复的 indel 数 / Mb（hg19 2bit 取参考序列），Youden 切点；对照 MANTIS≥0.4",
+    "突变签名：SBS96 三核苷酸上下文 → 限定 18 个常见签名 NNLS 拟合；SBS3=HRD、SBS4=吸烟、SBS6/15/20/26/44=MMR",
+    "AMP/ASCO/CAP 2017 简化 Tier：I=同癌种 A/B 级；II=他癌种 A/B 或 C/D 级；III=癌基因 VUS（热点/TSG 截短/AlphaMissense≥0.564 升级为致癌候选）；IV=非癌基因乘客/良性",
+    "生物标志物规则层：MSI-H/dMMR、TMB≥10 → 抗 PD-1（FDA 泛瘤种）；BRCA/HRD → PARP 抑制剂；试验检索按癌种+基因/标志物"
+  ],
+  "key_results": [
+    "队列验证：TCGA PanCancer 6 癌种 795 例；自算 WES-TMB 与 cBioPortal TMB Spearman ρ=0.9898（中位比值 0.775）。",
+    "In-silico IMPACT468 panel-TMB（CDS 1.177 Mb）vs WES-TMB ρ=0.807；10 mut/Mb 切点总一致率 0.942（PPA 0.985 / NPA 0.933）——小 panel 在切点附近存在分类抖动。",
+    "MSI：同聚物 indel/Mb 代理对 MANTIS≥0.4 的 AUROC=0.968（n=416, MSI-H=94），切点 0.211 时 Sens 0.947 / Spec 0.972；MMR 签名 AUROC=0.949。",
+    "HRD：外显子 SBS3 暴露区分 BRCA1/2 体细胞 LoF/纯合缺失 AUROC=0.676（OV 单独 0.614；阳性 65 例）——WES 突变数少、无胚系 BRCA 信息，信号弱于 WGS/GIS。",
+    "吸烟签名 SBS4：LUAD 平均 0.311 vs 其他 0.019（AUROC 0.877），且与 LUAD TMB 正相关 ρ=0.698。",
+    "客户样本 LUAD_EGFR_L858R（TCGA-17-Z047-01）：TMB 0.74，MSS（MANTIS 0.2801），SBS3 0.494（HRD-signature−/indeterminate, n_SNV=22）；Tier I/II：EGFR L858R(Tier I), TP53 X224_splice(Tier I)；治疗证据：Erlotinib[A]; Afatinib[A]; Osimertinib[A]；匹配招募中试验 10 项。",
+    "客户样本 CRC_MSI_H（TCGA-A6-5665-01）：TMB 48.42，MSI-H（MANTIS 1.1824），SBS3 0.009（HRD-signature−/indeterminate, n_SNV=1304）；Tier I/II：BRAF V600E(Tier I), GNAQ R183Q(Tier II), CDK12 R890H(Tier II), ATM R337H(Tier II)；治疗证据：Pembrolizumab / Dostarlimab (anti-PD-1)[A (FDA tissue-agnostic)]; Pembrolizumab[A (FDA tissue-agnostic, F1CDx-defined)]; Vemurafenib[A]；匹配招募中试验 10 项。",
+    "客户样本 OV_BRCA_LoF（TCGA-24-1847-01）：TMB 2.45，MSS（MANTIS 0.2643），SBS3 0.759（HRD-signature+, n_SNV=82）；Tier I/II：BRCA1 E111*(Tier I), TP53 D281V(Tier II)；治疗证据：PARP inhibitor (olaparib / niraparib)[A (ovarian/breast labels; requires validated HRD/gBRCA test)]; Olaparib[A]; Olaparib[A]；匹配招募中试验 10 项。"
+  ],
+  "validation": {
+    "cohort_n": 795,
+    "tumor_types": {
+      "STAD": 140,
+      "UCEC": 139,
+      "COADREAD": 138,
+      "LUAD": 136,
+      "BRCA": 133,
+      "OV": 109
+    },
+    "WES_TMB_vs_cBioPortal_spearman": 0.9898,
+    "WES_TMB_median_ratio": 0.775,
+    "panel_IMPACT468_CDS_Mb": 1.177,
+    "panelTMB_vs_WES_spearman": 0.807,
+    "TMB10_overall_agreement": 0.942,
+    "TMB10_PPA": 0.985,
+    "TMB10_NPA": 0.933,
+    "n_WES_TMB_high": 134,
+    "MSI_n": 416,
+    "MSI_H_n(MANTIS>=0.4)": 94,
+    "MSI_AUROC_homopolymer_indel_per_Mb": 0.968,
+    "MSI_AUROC_indel_fraction": 0.888,
+    "MSI_AUROC_MMR_signatures": 0.949,
+    "MSI_cut_hp_indel_per_Mb(Youden)": 0.211,
+    "MSI_sens@cut": 0.947,
+    "MSI_spec@cut": 0.972,
+    "MSI_proxy_vs_MSIsensor_spearman": 0.559,
+    "MMR_sig_mean_MSI_H_vs_MSS": [
+      0.548,
+      0.14
+    ],
+    "HRD_n(OV+BRCA, >=25 SNV)": 197,
+    "HRD_pos_BRCA12_somatic_LoF_or_HomDel": 65,
+    "SBS3_AUROC_BRCA12_status_OV+BRCA": 0.676,
+    "SBS3_AUROC_OV_only": 0.614,
+    "SBS4_mean_LUAD_vs_other": [
+      0.311,
+      0.019
+    ],
+    "SBS4_AUROC_LUAD_vs_other": 0.877,
+    "SBS4_vs_TMB_spearman_LUAD": 0.698
+  },
+  "deliverables": [
+    "client_CRC_MSI_H_TCGA_A6_5665_01_report.json",
+    "client_CRC_MSI_H_TCGA_A6_5665_01_therapies.csv",
+    "client_CRC_MSI_H_TCGA_A6_5665_01_trials.csv",
+    "client_CRC_MSI_H_TCGA_A6_5665_01_variants_tiered.csv",
+    "client_CRC_MSI_H_sbs96.png",
+    "client_LUAD_EGFR_L858R_TCGA_17_Z047_01_report.json",
+    "client_LUAD_EGFR_L858R_TCGA_17_Z047_01_therapies.csv",
+    "client_LUAD_EGFR_L858R_TCGA_17_Z047_01_trials.csv",
+    "client_LUAD_EGFR_L858R_TCGA_17_Z047_01_variants_tiered.csv",
+    "client_LUAD_EGFR_L858R_sbs96.png",
+    "client_OV_BRCA_LoF_TCGA_24_1847_01_report.json",
+    "client_OV_BRCA_LoF_TCGA_24_1847_01_therapies.csv",
+    "client_OV_BRCA_LoF_TCGA_24_1847_01_trials.csv",
+    "client_OV_BRCA_LoF_TCGA_24_1847_01_variants_tiered.csv",
+    "client_OV_BRCA_LoF_sbs96.png",
+    "cohort_features.csv",
+    "cohort_validation.json",
+    "cosmic_sbs_v3.4_exome_renorm.csv",
+    "d4_cohort_validation.png",
+    "d4_sbs3_hrd.png"
+  ],
+  "limitations": [
+    "TCGA 为 WES 肿瘤-正常配对体细胞调用；TSO500 为 ~1.9 Mb 靶向 panel、常为 tumor-only，需额外胚系过滤（gnomAD/PON），本 demo 未模拟该误差源",
+    "无胚系 BRCA1/2、无 BRCA1 启动子甲基化、无 LOH/GIS 拷贝数瘢痕，SBS3 仅为弱 HRD 代理；临床 HRD 需 GIS/scarHRD/CHORD（WGS）",
+    "MSI 切点在同一队列上调参（Youden），未做独立外部验证，AUROC 可能偏乐观",
+    "CIViC 匹配为字符串规则（精确蛋白变化或基因级 LoF/Mutation 档案），未处理组合档案、融合、CNV 扩增与表达标志物",
+    "OncoKB 仅使用公开基因列表（未调用需授权的变异级注释）；COSMIC 签名商用需核许可",
+    "研究用途（RUO）演示，不构成临床报告或用药建议"
+  ],
+  "honesty": [
+    [
+      "WES-TMB 复算与 cBioPortal 一致（数据同源，属于流程正确性检查）",
+      "rigorous"
+    ],
+    [
+      "in-silico panel-TMB 在 10 mut/Mb 切点附近的一致率",
+      "rigorous"
+    ],
+    [
+      "同聚物 indel 代理区分 MSI-H 的 AUROC（同队列调切点）",
+      "rigorous"
+    ],
+    [
+      "外显子 SBS3 作为 HRD 代理的区分能力",
+      "hypothesis"
+    ],
+    [
+      "Tier I–IV 分级与治疗/试验匹配为规则化演示，非经认证的临床解读",
+      "demo-only"
+    ]
+  ],
+  "demo_id": "d4",
+  "generated": "2026-11-29 07:12"
+}

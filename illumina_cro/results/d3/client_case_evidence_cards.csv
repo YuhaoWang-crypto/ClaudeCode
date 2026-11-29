@@ -1,0 +1,10 @@
+rank,gene,hgvsc,hgvsp,zygosity,consequence,gnomad_af,alphamissense,revel,spliceai,variant_score,pheno_rel,source,acmg_points,acmg_lite_class,evidence
+1,ABCA4,ENST00000370225.4:c.982G>T,ENSP00000359245.3:p.Glu328Ter,comphet,stop_gained,8.993e-07,,,0.51,1.0,0.755,spike,9,Likely pathogenic,"PVS1 (+8): stop_gained; LoF 为已知机制 (LOEUF=0.91, ClinVar P LoF 计数≥5=True) | PM2_Supporting (+1): gnomAD AF=8.99e-07 ≤1e-4 (ClinGen SVI 2020: PM2 降为 Supporting) | PM3_flag (+0): 候选复合杂合，需家系/长读长定相确认 in trans 后才可计 PM3"
+1,ABCA4,ENST00000370225.4:c.6190G>A,ENSP00000359245.3:p.Ala2064Thr,comphet,missense_variant,0.000386,0.1293,0.698,0.0,0.091,0.755,spike,1,VUS,PP3_Supporting (+1): REVEL=0.698 ≥0.644 | PM3_flag (+0): 候选复合杂合，需家系/长读长定相确认 in trans 后才可计 PM3
+2,CTSA,ENST00000646241.3:c.54_56del,ENSP00000493613.2:p.Leu19del,hom,inframe_deletion,0.0,,,0.01,0.6,0.434,HG002,0,VUS,PM2_Supporting (+1): gnomAD AF=0.00e+00 ≤1e-4 (ClinGen SVI 2020: PM2 降为 Supporting) | BP4_Supporting (-1): SpliceAI Δ=0.01 ≤0.1
+2,CTSA,ENST00000646241.3:c.948+7G>A,,hom,"splice_region_variant,intron_variant",0.7732,,,0.0,0.0,0.434,HG002,-17,Benign,BA1 (-16): gnomAD AF=0.773 ≥5% | BP4_Supporting (-1): SpliceAI Δ=0.00 ≤0.1
+3,CR2,ENST00000367057.8:c.3112G>A,ENSP00000356024.3:p.Gly1038Ser,het,"missense_variant,splice_region_variant",0.0002885,0.1254,0.137,0.67,0.516,0.286,HG002,-2,Likely benign,BP4_Moderate (-2): REVEL=0.137 ≤0.183
+3,CR2,ENST00000367057.8:c.3185C>A,ENSP00000356024.3:p.Ala1062Glu,hom,missense_variant,0.9996,0.06,0.063,0.0,0.0,0.286,HG002,-18,Benign,BA1 (-16): gnomAD AF=1.000 ≥5% | BP4_Moderate (-2): REVEL=0.063 ≤0.183
+4,HTT,ENST00000355072.11:c.96_110dup,ENSP00000347184.5:p.Gln34_Gln38dup,het,inframe_insertion,0.0,,,,0.6,0.228,HG002,1,VUS,PM2_Supporting (+1): gnomAD AF=0.00e+00 ≤1e-4 (ClinGen SVI 2020: PM2 降为 Supporting)
+4,HTT,ENST00000355072.11:c.3470A>G,ENSP00000347184.5:p.Asp1157Gly,het,missense_variant,0.002592,0.2126,,0.1,0.062,0.228,HG002,0,VUS,
+5,NDUFS3,ENST00000263774.9:c.255G>C,ENSP00000263774.4:p.Glu85Asp,het,missense_variant,0.0008418,0.5974,,0.0,0.321,0.414,HG002,0,VUS,

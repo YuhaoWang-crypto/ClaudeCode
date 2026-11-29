@@ -1,0 +1,226 @@
+{
+  "title": "D2 · 编码/非编码变异 AI 致病性多模型共识重注释（PrimateAI-3D/SpliceAI 开源平替）",
+  "business_line": "Illumina ② PrimateAI-3D / SpliceAI / PromoterAI + Connected Annotations",
+  "client_sample": "客户 VCF = 218 个 ClinVar VUS 错义变异（11 个基因，≥1 星），模拟 ICL 疑难病例重分析",
+  "inputs": "VCF (GRCh38) → Ensembl VEP REST + 本地 ESM2-650M",
+  "pretrained_assets": [
+    "AlphaMissense (VEP plugin)",
+    "CADD v1.7 (VEP plugin)",
+    "REVEL (dbNSFP)",
+    "ESM1b (dbNSFP)",
+    "ESM2-650M 本地推理 (wt-marginal LLR)",
+    "SpliceAI (VEP plugin)",
+    "GERP conservation",
+    "ClinVar GRCh38 VCF (benchmark labels)",
+    "ClinGen SVI 校准阈值 (Pejaver 2022)"
+  ],
+  "methods": [
+    "ClinVar ≥1 星 P/LP vs B/LB 错义变异分层抽样（每基因每类 ≤110）",
+    "VEP REST 批量注释 6 个预训练分数；ESM2 一次前向 wt-marginal LLR，窗口化 >1022 aa，校验参考氨基酸",
+    "主共识 = 逻辑回归（AlphaMissense/CADD/ESM1b/ESM2/GERP）+ 缺失指示，leave-one-GENE-out 交叉验证；去掉 REVEL（训练标签与 ClinVar 重叠风险）",
+    "对照：含 REVEL 的 LR；零拟合秩平均共识（无任何标签拟合）",
+    "剪接基准：ClinVar 非经典内含子/剪接区 SNV（排除 ±1/2 经典位点），SpliceAI Δmax vs CADD/保守性",
+    "客户 VUS：共识概率 + 4 模型一致票数 + ClinGen 校准 PP3/BP4 证据强度 → 优先级"
+  ],
+  "key_results": [
+    "错义基准 n=2179（P=1137, B=1042）：AlphaMissense AUROC=0.966，REVEL=0.929，CADD=0.895，ESM1b=0.892，本地 ESM2-650M=0.895",
+    "多模型共识 LR（去 REVEL，LOGO CV）AUROC=0.959，各基因中位 AUROC=0.978；含 REVEL 版本=0.932；零拟合秩平均共识=0.957",
+    "单模型最佳为 AlphaMissense（各基因中位 AUROC=0.969）；共识的增益主要体现在基因内排序与模型分歧检出，而非池化 AUROC",
+    "共识≥0.8 区间实际致病比例 94.28%（n=1032）；≤0.2 区间致病比例 4.95%（n=888）",
+    "非经典剪接位点基准（排除 ±1/2 供体/受体）n=286：SpliceAI Δmax AUROC=0.985",
+    "客户 218 个 VUS 分层：倾向良性: 可降级复核 126；保持VUS: 模型分歧 57；高优先: 倾向致病, 建议功能验证/家系共分离 35"
+  ],
+  "validation": {
+    "missense_bench_n": 2179,
+    "AUROC": {
+      "alphamissense": 0.966,
+      "consensus_logo": 0.959,
+      "consensus_rankavg": 0.957,
+      "consensus_withREVEL_logo": 0.932,
+      "revel": 0.929,
+      "cadd_phred": 0.895,
+      "esm2_llr": 0.895,
+      "esm1b": 0.892,
+      "polyphen": 0.877,
+      "sift": 0.863,
+      "conservation": 0.743
+    },
+    "AUPRC": {
+      "alphamissense": 0.97,
+      "consensus_logo": 0.949,
+      "consensus_rankavg": 0.959,
+      "consensus_withREVEL_logo": 0.916,
+      "revel": 0.934,
+      "cadd_phred": 0.884,
+      "esm2_llr": 0.894,
+      "esm1b": 0.91,
+      "polyphen": 0.875,
+      "sift": 0.809,
+      "conservation": 0.712
+    },
+    "splice_AUROC": {
+      "spliceai_max": 0.985,
+      "cadd_phred": 0.944,
+      "conservation": 0.837
+    },
+    "per_gene": [
+      {
+        "gene": "BRCA1",
+        "n_P": 102,
+        "n_B": 106,
+        "alphamissense": 0.954,
+        "revel": 0.918,
+        "esm2_llr": 0.95,
+        "consensus_logo": 0.976
+      },
+      {
+        "gene": "CDKL5",
+        "n_P": 110,
+        "n_B": 85,
+        "alphamissense": 0.996,
+        "revel": 0.984,
+        "esm2_llr": 0.988,
+        "consensus_logo": 0.998
+      },
+      {
+        "gene": "ENG",
+        "n_P": 83,
+        "n_B": 107,
+        "alphamissense": 0.932,
+        "revel": 0.939,
+        "esm2_llr": 0.819,
+        "consensus_logo": 0.957
+      },
+      {
+        "gene": "FOXG1",
+        "n_P": 103,
+        "n_B": 73,
+        "alphamissense": 0.995,
+        "revel": 0.993,
+        "esm2_llr": 0.801,
+        "consensus_logo": 0.991
+      },
+      {
+        "gene": "GRIN2B",
+        "n_P": 110,
+        "n_B": 110,
+        "alphamissense": 0.981,
+        "revel": NaN,
+        "esm2_llr": 0.964,
+        "consensus_logo": 0.984
+      },
+      {
+        "gene": "KCNB1",
+        "n_P": 90,
+        "n_B": 110,
+        "alphamissense": 0.992,
+        "revel": 0.982,
+        "esm2_llr": 0.969,
+        "consensus_logo": 0.986
+      },
+      {
+        "gene": "MECP2",
+        "n_P": 105,
+        "n_B": 110,
+        "alphamissense": 0.951,
+        "revel": 0.938,
+        "esm2_llr": 0.881,
+        "consensus_logo": 0.944
+      },
+      {
+        "gene": "MSH2",
+        "n_P": 106,
+        "n_B": 98,
+        "alphamissense": 0.93,
+        "revel": 0.922,
+        "esm2_llr": 0.865,
+        "consensus_logo": 0.937
+      },
+      {
+        "gene": "TP53",
+        "n_P": 110,
+        "n_B": 100,
+        "alphamissense": 0.987,
+        "revel": 0.97,
+        "esm2_llr": 0.898,
+        "consensus_logo": 0.984
+      },
+      {
+        "gene": "TSC2",
+        "n_P": 108,
+        "n_B": 104,
+        "alphamissense": 0.949,
+        "revel": 0.941,
+        "esm2_llr": 0.893,
+        "consensus_logo": 0.947
+      },
+      {
+        "gene": "VHL",
+        "n_P": 110,
+        "n_B": 39,
+        "alphamissense": 0.969,
+        "revel": 0.947,
+        "esm2_llr": 0.91,
+        "consensus_logo": 0.978
+      }
+    ],
+    "consensus_calibration": [
+      {
+        "consensus_logo": "(-0.001, 0.2]",
+        "mean": "0.04954954954954955",
+        "size": "888"
+      },
+      {
+        "consensus_logo": "(0.2, 0.5]",
+        "mean": "0.33636363636363636",
+        "size": "110"
+      },
+      {
+        "consensus_logo": "(0.5, 0.8]",
+        "mean": "0.5570469798657718",
+        "size": "149"
+      },
+      {
+        "consensus_logo": "(0.8, 1.0]",
+        "mean": "0.9428294573643411",
+        "size": "1032"
+      }
+    ]
+  },
+  "deliverables": [
+    "benchmark_auc.csv",
+    "per_gene_auroc.csv",
+    "benchmark_variants_scored.csv",
+    "splice_benchmark_auc.csv",
+    "roc_benchmark.png",
+    "client_vus_priority.csv",
+    "consensus_calibration.csv"
+  ],
+  "limitations": [
+    "标签循环性：REVEL 训练集（HGMD/EVS）与 ClinVar 有重叠；AlphaMissense 阈值在 ClinVar 上校准；CADD/ESM 较干净（ESM2 完全无监督）——REVEL 与共识的 AUROC 可能偏乐观",
+    "ClinVar 抽样偏倚：P/B 在基因内不平衡、良性多为常见变异，人群频率本身即强信号；per-gene AUROC 更可靠",
+    "共识模型只在 11 个基因上训练，跨基因族外推需重新验证；结论为研究级优先级，不构成临床分类",
+    "非编码启动子/增强子（PromoterAI/AlphaGenome 平替）未纳入本 demo：AlphaGenome 需 API key，Borzoi/Enformer 需 GPU",
+    "VUS 重分类需结合 PS3 功能实验、PS4/PM2 人群证据与家系共分离，计算证据最多到 PP3_Strong"
+  ],
+  "honesty": [
+    [
+      "开源预训练模型（AlphaMissense/ESM2/CADD）在 ClinVar 错义基准上 AUROC 可量化复现",
+      "rigorous"
+    ],
+    [
+      "共识模型 LOGO CV 指标（基因外推）",
+      "rigorous"
+    ],
+    [
+      "REVEL/共识 AUROC 可能受 ClinVar 标签循环性抬高",
+      "hypothesis"
+    ],
+    [
+      "客户 VUS 优先级排序可用于实验资源分配，但不是 ACMG 最终分类",
+      "demo-only"
+    ]
+  ],
+  "demo_id": "d2",
+  "generated": "2026-11-29 07:28"
+}

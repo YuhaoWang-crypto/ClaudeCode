@@ -1,0 +1,31 @@
+case,gene,disease,disease_name,mode,variant_class,genotype,n_hpo,rank_combined,rank_variant_only,rank_pheno_only,top3
+0,SCN5A,OMIM:603830,Long QT syndrome 3,AD,missense,het,8,1,1,2,SCN5A;CTSA;CR2
+1,ABCA4,OMIM:248200,Stargardt disease 1,AR,missense,comphet,7,1,1,13,ABCA4;CTSA;CR2
+2,OSGEP,OMIM:617729,Galloway-Mowat syndrome 3,AR,missense,comphet,8,1,1,2,OSGEP;CTSA;HTT
+3,BEST1,OMIM:613194,Retinitis pigmentosa-50,AD,missense,het,6,3,6,158,CTSA;CR2;BEST1
+4,ANO5,OMIM:611307,"Muscular dystrophy, limb-girdle, type 2L",AR,missense,comphet,8,1,6,3,ANO5;CTSA;CR2
+5,PAH,OMIM:261600,Phenylketonuria,AR,missense,comphet,8,1,1,1,PAH;CTSA;HTT
+6,CSNK2A1,OMIM:617062,Okur-Chung neurodevelopmental syndrome,AD,missense,het,7,1,1,14,CSNK2A1;CTSA;CR2
+7,WFS1,OMIM:222300,Wolfram syndrome 1,AR,missense,comphet,8,1,1,1,WFS1;CTSA;CR2
+8,HK1,OMIM:235700,"Hemolytic anemia, nonspherocytic, due to hexokinase deficiency",AR,missense,hom,6,1,1,97,HK1;CR2;HTT
+9,FOXG1,OMIM:613454,"Rett syndrome, congenital variant",AD,missense,het,8,1,1,54,FOXG1;CR2;HTT
+10,MAN2B1,OMIM:248500,Alpha-mannosidosis,AR,missense,comphet,6,1,1,12,MAN2B1;CTSA;CR2
+11,BTD,OMIM:253260,"Biotinidase deficiencymultiple carboxylase deficiency, late-onset",AR,missense,hom,8,3,7,27,CTSA;HTT;BTD
+12,IVD,OMIM:243500,Isovaleric acidemia,AR,missense,hom,7,1,6,1,IVD;CR2;CTSA
+13,CLN8,OMIM:600143,"Ceroid lipofuscinosis, neuronal, 8",AR,LoF,comphet,8,1,1,3,CLN8;CTSA;HTT
+14,SPRED1,OMIM:611431,Legius syndrome,AD,LoF,het,7,1,1,20,SPRED1;CTSA;CR2
+15,NF1,OMIM:162200,"Neurofibromatosis, type 1",AD,LoF,het,6,1,1,3,NF1;CTSA;CR2
+16,APRT,OMIM:614723,Adenine phosphoribosyltransferase deficiency,AR,LoF,hom,6,1,1,1,APRT;CR2;CTSA
+17,RPGRIP1L,OMIM:611560,Joubert syndrome 7,AR,LoF,hom,8,4,6,24,CTSA;CR2;HTT
+18,ALPK3,OMIM:618052,"Cardiomyopathy, familial hypertrophic 27",AR,LoF,hom,9,1,1,1,ALPK3;CTSA;CR2
+19,COL9A1,OMIM:614135,"Epiphyseal dysplasia, multiple, 6",AD,LoF,het,6,1,1,99,COL9A1;HTT;CR2
+20,MOCS2,OMIM:252160,"Molybdenum cofactor deficiency, complementation group B",AR,LoF,hom,7,1,5,2,MOCS2;HTT;CTSA
+21,SACS,OMIM:270550,"Spastic ataxia, Charlevoix-Saguenay type",AR,LoF,hom,9,1,1,1,SACS;CTSA;HTT
+22,PKD1,OMIM:173900,Polycystic kidneys,AD,LoF,het,8,1,1,1,PKD1;CTSA;CR2
+23,COL5A1,OMIM:130000,"Ehlers-danlos syndrome, type I",AD,LoF,het,8,1,1,1,COL5A1;CTSA;CR2
+24,EYS,OMIM:602772,Retinitis pigmentosa 25,AR,LoF,hom,7,1,1,19,EYS;CTSA;CR2
+25,ODAD2,OMIM:615451,"Ciliary dyskinesia, primary, 23",AR,splice,hom,7,1,1,10,ODAD2;CR2;CTSA
+26,GALC,OMIM:245200,Krabbe disease,AR,splice,comphet,7,1,1,1,GALC;CTSA;CR2
+27,FANCI,OMIM:609053,"Fanconi anemia, complementation group I",AR,splice,comphet,8,1,1,1,FANCI;CTSA;HTT
+28,ARID1B,OMIM:135900,Coffin-Siris syndrome 1,AD,splice,het,9,1,1,1,ARID1B;HTT;CTSA
+29,CEP290,OMIM:610188,Joubert syndrome 5,AR,splice,comphet,6,1,1,15,CEP290;HTT;CTSA

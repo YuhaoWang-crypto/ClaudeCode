@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+illumina_cro/cache/
+__pycache__/
+*.part

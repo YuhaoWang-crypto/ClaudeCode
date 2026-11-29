@@ -1,0 +1,87 @@
+{
+  "title": "D3 · 罕见病表型×变异联合可解释优先级（Emedgene XAI 开源平替：HPO 语义 + AI 变异分 + ACMG-lite 证据卡）",
+  "business_line": "Illumina ③ Emedgene XAI 三级解读",
+  "client_sample": "模拟先证者 = 真实健康基因组 GIAB HG002 (1500 个孟德尔基因外显子±10bp，6009 个真实变异，其中稀有 59 个) + 1 个 ClinVar ≥2 星致病基因型 + 含噪 HPO 表型",
+  "inputs": "VCF (GRCh38) + 患者 HPO 术语 (+ 遗传模式由 HPO 注释推断)",
+  "pretrained_assets": [
+    "HPO 本体 + phenotype.hpoa / genes_to_phenotype (OMIM)",
+    "Resnik IC 语义相似度",
+    "gnomAD AF (VEP colocated)",
+    "gnomAD v2.1.1 LOEUF",
+    "AlphaMissense / REVEL / CADD / SpliceAI",
+    "MANE Select v1.5 外显子",
+    "GIAB HG002 NIST v4.2.1 真值背景基因组"
+  ],
+  "methods": [
+    "每例：从疾病 HPO 注释抽 3–6 条，50% 向上泛化 1–2 级（不精确表型），再加 3 条随机噪声术语（来自其它疾病）",
+    "AR 疾病：50% 复合杂合（同基因第 2 个 ClinVar P 变异），否则纯合；AD：杂合",
+    "变异分 = 频率分 (gnomAD AF 1e-4→1e-2 对数衰减) × 致病分 (LoF=1 / AlphaMissense / REVEL / CADD / SpliceAI)",
+    "基因分 = 遗传模式兼容的最佳基因型分（AR 单杂合惩罚 ×0.5）× 表型 BMA 相对分",
+    "排名采用悲观并列处理（与真基因同分者全部排在其前）；ClinVar 标签不进入任何打分",
+    "ACMG-lite：PVS1/PM2_Supporting/BA1/BS1/PP3/BP4/PP4/PM3-flag，Tavtigian 2020 点数制"
+  ],
+  "key_results": [
+    "30 例模拟先证者（10 AD / 20 AR；13 错义 / 12 LoF / 5 剪接）",
+    "表型×变异联合：Top-1=90%，Top-5=100%，Top-10=100%",
+    "消融-仅变异：Top-1=80%，Top-10=100%；仅表型：Top-1=37%，Top-10=60%",
+    "联合中位排名=1（仅变异 1，仅表型 3）/ 1500 基因",
+    "客户案例：ABCA4（Stargardt disease 1，comphet），联合排名第 1，已生成 Top-5 基因可追溯 ACMG-lite 证据卡"
+  ],
+  "validation": {
+    "recall": {
+      "combined": {
+        "top1": 0.9,
+        "top5": 1.0,
+        "top10": 1.0
+      },
+      "variant_only": {
+        "top1": 0.8,
+        "top5": 0.833,
+        "top10": 1.0
+      },
+      "pheno_only": {
+        "top1": 0.367,
+        "top5": 0.567,
+        "top10": 0.6
+      }
+    },
+    "n_cases": 30,
+    "panel_genes": 1500,
+    "background_variants": 6009,
+    "background_rare_variants": 59,
+    "median_rank": {
+      "combined": 1.0,
+      "variant_only": 1.0,
+      "pheno_only": 3.0
+    }
+  },
+  "deliverables": [
+    "benchmark_case_ranks.csv",
+    "ablation_recall.png",
+    "client_case_report.json",
+    "client_case_evidence_cards.csv"
+  ],
+  "limitations": [
+    "模拟先证者：表型取自 HPO 注释本身（即使加了噪声/泛化），真实临床表型更稀疏且有误差；指标是乐观上界，需在真实已解病例上复核",
+    "基因面板 1500 个（非全外显子组 ~19k）；全外显子组下背景候选更多，排名会变差",
+    "背景基因组为健康 HG002（Ashkenazi），未覆盖结构变异/拷贝数/线粒体/X 连锁/重复扩增",
+    "AlphaMissense/REVEL 可能见过 ClinVar 类数据，致病分对 ClinVar 抽取的 spike 变异存在潜在乐观偏差",
+    "ACMG-lite 未实现 PS3/PS4/PM1/PP1/PS2 等需实验、病例或家系的证据，结论仅供研究"
+  ],
+  "honesty": [
+    [
+      "HPO 语义相似度 + 预训练变异分的联合排序优于任一单信号（消融对比）",
+      "rigorous"
+    ],
+    [
+      "Top-k 召回率绝对值（模拟表型、有限面板）",
+      "hypothesis"
+    ],
+    [
+      "ACMG-lite 证据卡格式/可追溯性展示",
+      "demo-only"
+    ]
+  ],
+  "demo_id": "d3",
+  "generated": "2026-11-29 07:47"
+}

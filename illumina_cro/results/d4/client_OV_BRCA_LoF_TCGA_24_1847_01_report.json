@@ -1,0 +1,254 @@
+{
+  "sample": "TCGA-24-1847-01",
+  "tumor": "OV",
+  "label": "OV_BRCA_LoF",
+  "biomarkers": {
+    "TMB_WES": 2.45,
+    "TMB_panel_insilico": 2.55,
+    "TMB_high(>=10)": false,
+    "MSI_proxy_hp_indel_per_Mb": 0.0,
+    "MSI_call_ours": "MSS",
+    "MANTIS_reference": 0.2643,
+    "SBS3_fraction": 0.759,
+    "MMR_signature_fraction": 0.015,
+    "SBS4_smoking_fraction": 0.1,
+    "HRD_call_ours": "HRD-signature+",
+    "n_SNV_for_signatures": 82
+  },
+  "tier_counts": {
+    "Tier IV": 90,
+    "Tier I": 1,
+    "Tier II": 1,
+    "Tier III": 1
+  },
+  "tier_I_II": [
+    {
+      "gene": "BRCA1",
+      "protein": "E111*",
+      "type": "Nonsense_Mutation",
+      "VAF": 0.522,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": NaN,
+      "CADD": NaN,
+      "civic_items": 41,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier I",
+      "tier_reason": "Level A/B in this tumour type (predictive/prognostic)"
+    },
+    {
+      "gene": "TP53",
+      "protein": "D281V",
+      "type": "Missense_Mutation",
+      "VAF": 0.46,
+      "oncokb_role": "TSG",
+      "hotspot": true,
+      "AlphaMissense": 0.9997,
+      "CADD": 29.4,
+      "civic_items": 27,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier II",
+      "tier_reason": "Level A/B evidence in another tumour type (off-label)"
+    }
+  ],
+  "top_tier_III": [
+    {
+      "gene": "KMT2B",
+      "protein": "R152W",
+      "type": "Missense_Mutation",
+      "VAF": 0.158,
+      "oncokb_role": "TSG",
+      "hotspot": false,
+      "AlphaMissense": 0.4172,
+      "CADD": 34.0,
+      "civic_items": 0,
+      "msi_homopolymer_indel": false,
+      "tier": "Tier III",
+      "tier_reason": "VUS in cancer gene"
+    }
+  ],
+  "therapies_top": [
+    {
+      "gene": "HRD/BRCA",
+      "variant": "",
+      "profile": "HRD",
+      "match": "biomarker rule",
+      "therapy": "PARP inhibitor (olaparib / niraparib)",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A (ovarian/breast labels; requires validated HRD/gBRCA test)",
+      "disease": "OV",
+      "civic_eid": "rule"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Ovarian Cancer",
+      "civic_eid": "EID7274"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Pancreatic Adenocarcinoma",
+      "civic_eid": "EID7384"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation",
+      "match": "gene-level",
+      "therapy": "Rucaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Ovarian Cancer",
+      "civic_eid": "EID11136"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "HER2 Negative Breast Cancer",
+      "civic_eid": "EID11201"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Triple-negative Breast Cancer",
+      "civic_eid": "EID11216"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation OR BRCA2 Mutation",
+      "match": "gene-level",
+      "therapy": "Rucaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Castration-resistant Prostate Carcinoma",
+      "civic_eid": "EID12944"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Castration-resistant Prostate Carcinoma",
+      "civic_eid": "EID11203"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Mutation OR BRCA2 Mutation",
+      "match": "gene-level",
+      "therapy": "Niraparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "A",
+      "disease": "Epithelial Ovarian Cancer",
+      "civic_eid": "EID11243"
+    },
+    {
+      "gene": "BRCA1",
+      "variant": "E111*",
+      "profile": "BRCA1 Loss-of-function",
+      "match": "gene-level",
+      "therapy": "Olaparib",
+      "significance": "SENSITIVITYRESPONSE",
+      "level": "B",
+      "disease": "HER2 Negative Breast Cancer",
+      "civic_eid": "EID5815"
+    }
+  ],
+  "trials": [
+    {
+      "nct": "NCT06458712",
+      "title": "Study to Assess Safety, Tolerability and Activity of DSB2455 in Participants With Advanced Malignancies",
+      "phase": "PHASE1",
+      "interventions": "DSB2455",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT06580314",
+      "title": "Testing Olaparib for One or Two Years, With or Without Bevacizumab, to Treat Ovarian Cancer",
+      "phase": "PHASE3",
+      "interventions": "Bevacizumab; Biospecimen Collection; Computed Tomography; Magnetic Resonance Imaging",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT07532434",
+      "title": "A Bidirectional Cohort Study on Prophylactic Resection Surgery in Populations at Moderate-to-High Risk for Hereditary Ovarian Cancer",
+      "phase": "",
+      "interventions": "",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT00823654",
+      "title": "Serum Biomarkers to Characterize the Effects of Therapy on Ovarian Reserve in Premenopausal Women With Early-stage Breast Cancer or BRCA Mutations",
+      "phase": "",
+      "interventions": "Blood draw and questionnaires; Blood draw and questionnaires",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT06735326",
+      "title": "Fluzoparib With or Without Bevacizumab for Neoadjuvant Therapy in Advanced Ovarian Cancer",
+      "phase": "PHASE2",
+      "interventions": "Fluzoparib; Bevacizumab; Paclitaxel; Carboplatin",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT07498829",
+      "title": "Population Based Germline Testing for Early Detection and Prevention of Cancer",
+      "phase": "NA",
+      "interventions": "Genetic testing for Cancer Susceptibility Genes (CSGs) (BRCA1, BRCA2, RAD51C, RAD51D, BRIP1, PALB2, MLH1, MSH2, MSH6) and personalised breast and ovarian cancer risk",
+      "query": "ovarian cancer | BRCA1"
+    },
+    {
+      "nct": "NCT05877599",
+      "title": "A Study of NT-175 in Adult Participants With Advanced Malignancies That Are Positive for HLA-A*02:01 and the TP53 R175H Mutation",
+      "phase": "PHASE1",
+      "interventions": "NT-175",
+      "query": "ovarian cancer | TP53"
+    },
+    {
+      "nct": "NCT04585750",
+      "title": "The Evaluation of PC14586 in Patients With Advanced Solid Tumors Harboring a TP53 Y220C Mutation (PYNNACLE)",
+      "phase": "PHASE1,PHASE2",
+      "interventions": "rezatapopt; pembrolizumab",
+      "query": "ovarian cancer | TP53"
+    },
+    {
+      "nct": "NCT07821879",
+      "title": "Routine Shallow-coverage Whole Genome Sequencing Testing of Liquid-based Cervical Smears for the Early Diagnosis of Ovarian Cancer",
+      "phase": "",
+      "interventions": "",
+      "query": "ovarian cancer | TP53"
+    },
+    {
+      "nct": "NCT07772869",
+      "title": "Uterine Lavage to Detect Ovarian Cancer Risk",
+      "phase": "NA",
+      "interventions": "Uterine Lavage; Archive Sample; Survey Administration",
+      "query": "ovarian cancer | TP53"
+    }
+  ]
+}

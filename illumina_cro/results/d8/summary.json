@@ -1,0 +1,145 @@
+{
+  "title": "D8 · 开源甲基化分类器：表观遗传时钟 + 性别核验（单样本报告）",
+  "business_line": "⑧ 5-Base 遗传+甲基化 / EpiSign 表观分型（平台中立替代：任何 5mC 检测的下游 β 值）",
+  "client_sample": "GSE87571 中随机留出的 1 例全血 450K 样本（X38 / GSM2333938，Female，23 岁）",
+  "inputs": "单样本 CpG β 值表（450K/EPIC 芯片；EM-seq / ONT modkit / 5-Base 甲基化百分比同构）",
+  "pretrained_assets": [
+    "Horvath 2013 泛组织时钟（353 CpG）",
+    "Hannum 2013 血液时钟（71 CpG）",
+    "Levine 2018 DNAm PhenoAge（513 CpG）",
+    "Zhang 2019 弹性网络时钟（514 CpG）",
+    "权重来自开源 pyaging 模型库，numpy 中独立实现并与 pyaging 前向结果交叉核对",
+    "GSE87571 独立全血队列（364 例，14–94 岁）作为加速度参照人群"
+  ],
+  "methods": [
+    "流式下载 1.4 GB β 矩阵，仅保留时钟 CpG + chrX/chrY 探针",
+    "缺失 CpG 用参照队列均值填补（客户样本不参与均值计算）并报告填补比例",
+    "Horvath 反对数-线性逆变换（adult_age=20）；Zhang 按样本内标准化",
+    "年龄加速度 = 预测年龄对实际年龄线性回归残差；客户残差在队列中的百分位",
+    "性别推断：chrY 探针检出率（无监督阈值）+ chrX 中间甲基化比例，与注释性别比对"
+  ],
+  "key_results": [
+    "独立验证：Horvath2013 r=0.974, MAE=3.69 岁；Hannum2013 r=0.975, MAE=5.06 岁；PhenoAge2018 r=0.97, MAE=9.36 岁；ZhangEN2019 r=0.991, MAE=6.32 岁",
+    "最佳 MAE：Horvath2013（3.69 岁）；系统偏差（均值）：Horvath2013 +0.73、Hannum2013 +4.11、PhenoAge2018 -8.86、ZhangEN2019 -3.44",
+    "已知生物学检验（男性加速度高于女性）：Horvath2013 +1.16 岁(p=0.02)、Hannum2013 +2.49 岁(p=5e-08)、PhenoAge2018 -0.02 岁(p=1)、ZhangEN2019 +0.46 岁(p=0.2)",
+    "性别推断准确率 0.995（365 例；chrX 11232 / chrY 416 探针）",
+    "客户 n=1：实际 23 岁；Horvath2013 预测 30.4 岁（加速度 +6.43 岁，队列百分位 90.7）；Hannum2013 预测 30.9 岁（加速度 +2.63 岁，队列百分位 72.5）；PhenoAge2018 预测 15.7 岁（加速度 +4.1 岁，队列百分位 77.2）；ZhangEN2019 预测 12.2 岁（加速度 +0.44 岁，队列百分位 54.1）；性别核验 PASS"
+  ],
+  "validation": {
+    "cohort": "GSE87571",
+    "n_cohort": 364,
+    "n_dropped_no_annotation": 1,
+    "metrics": {
+      "Horvath2013": {
+        "pearson_r": 0.974,
+        "MAE_years": 3.69,
+        "MedAE_years": 3.01,
+        "mean_bias_years": 0.73,
+        "slope": 0.99,
+        "male_minus_female_accel_years": 1.16,
+        "male_vs_female_p": 0.020303068288231224
+      },
+      "Hannum2013": {
+        "pearson_r": 0.975,
+        "MAE_years": 5.06,
+        "MedAE_years": 4.45,
+        "mean_bias_years": 4.11,
+        "slope": 0.954,
+        "male_minus_female_accel_years": 2.49,
+        "male_vs_female_p": 4.582570823454263e-08
+      },
+      "PhenoAge2018": {
+        "pearson_r": 0.97,
+        "MAE_years": 9.36,
+        "MedAE_years": 8.99,
+        "mean_bias_years": -8.86,
+        "slope": 1.104,
+        "male_minus_female_accel_years": -0.02,
+        "male_vs_female_p": 0.9711383053686443
+      },
+      "ZhangEN2019": {
+        "pearson_r": 0.991,
+        "MAE_years": 6.32,
+        "MedAE_years": 4.56,
+        "mean_bias_years": -3.44,
+        "slope": 1.321,
+        "male_minus_female_accel_years": 0.46,
+        "male_vs_female_p": 0.22651098656175198
+      }
+    },
+    "sex_accuracy": 0.9945205479452055,
+    "cpg_coverage": {
+      "Horvath2013": {
+        "n_cpg": 353,
+        "on_array": 353,
+        "na_or_missing_frac": 0.0
+      },
+      "Hannum2013": {
+        "n_cpg": 71,
+        "on_array": 71,
+        "na_or_missing_frac": 0.0
+      },
+      "PhenoAge2018": {
+        "n_cpg": 513,
+        "on_array": 513,
+        "na_or_missing_frac": 0.0001
+      },
+      "ZhangEN2019": {
+        "n_cpg": 514,
+        "on_array": 514,
+        "na_or_missing_frac": 0.0002
+      }
+    },
+    "pyaging_crosscheck_max_abs_diff_years": {
+      "Horvath2013": 5.43718812195948e-07,
+      "Hannum2013": 1.4626417694785232e-06,
+      "PhenoAge2018": 2.141626609386549e-06
+    },
+    "training_overlap": {
+      "Horvath2013": "未包含（GSE87571 于 2016 公开，晚于 Horvath 2013 训练集）",
+      "Hannum2013": "未包含（训练集为 GSE40279）",
+      "PhenoAge2018": "未包含（训练集为 InCHIANTI）",
+      "ZhangEN2019": "可能重叠（Zhang 2019 训练集纳入多个公共 GEO 血液队列，未逐一核实）"
+    }
+  },
+  "deliverables": [
+    "cohort_clock_predictions.csv",
+    "clock_validation_metrics.csv",
+    "clock_coefficients.csv",
+    "sex_inference.csv",
+    "client_report.json",
+    "clock_validation.png"
+  ],
+  "limitations": [
+    "未做 Horvath 原文的 BMIQ 金标准归一化，导致系统偏差；生产环境需统一归一化流程",
+    "EpiSign 孟德尔病表观签名参考库为受限数据，本 demo 未覆盖罕见病表观分型",
+    "仅血液；跨组织/跨平台（EM-seq、ONT、5-Base）需各自的 β 值校准与探针映射",
+    "年龄加速度为研究性指标，不作临床诊断；单样本无法评估技术重复误差",
+    "ZhangEN 以时钟特征子集做样本内标准化（pyaging 近似），与原文全阵列标准化不同，导致斜率偏离（r 高但 MAE 偏大）",
+    "PhenoAge 设计目标是表型/死亡风险年龄而非实际年龄，系统性偏低属预期"
+  ],
+  "honesty": [
+    [
+      "时钟在独立队列上与实际年龄高度相关（r/MAE 实测）",
+      "rigorous"
+    ],
+    [
+      "男性加速度高于女性（已知生物学，Horvath/Hannum 显著复现，PhenoAge/Zhang 未显著）",
+      "rigorous"
+    ],
+    [
+      "chrY 探针性别推断准确率",
+      "rigorous"
+    ],
+    [
+      "客户的年龄加速度反映其健康风险",
+      "hypothesis"
+    ],
+    [
+      "可替代 EpiSign 罕见病表观诊断",
+      "demo-only"
+    ]
+  ],
+  "demo_id": "d8",
+  "generated": "2026-11-29 07:26"
+}

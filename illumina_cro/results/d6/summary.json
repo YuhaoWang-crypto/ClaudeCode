@@ -1,0 +1,85 @@
+{
+  "title": "D6 · GWAS × 预计算 QTL 图谱共定位 → 单样本因果靶点投影 (对标 Illumina QTL / Connected Multiomics)",
+  "business_line": "⑥ 多组学 QTL 因果定位 (Illumina QTL 分析 · Connected Multiomics v1.2)",
+  "client_sample": "1000G 个体 NA12878 的单份基因型 (n=1)",
+  "inputs": {
+    "gwas": "GLGC 2021 LDL-C (GCST90239658, EUR N=1.32M) — 远程 tabix 区间读取 (GRCh38)",
+    "eqtl": "eQTL Catalogue QTD000266 = GTEx liver (ge, n=208) — 区间内全部基因 cis-eQTL 全汇总统计",
+    "ld": "1000 Genomes 高覆盖 3202 面板 EUR 子集 (实时计算 LD)",
+    "loci": [
+      "SORT1_1p13 chr1:109075000-109475000",
+      "HMGCR_5q13 chr5:75160000-75560000",
+      "TM6SF2_19p13 chr19:19068000-19468000"
+    ]
+  },
+  "pretrained_assets": [
+    "F0/F1 预计算 eQTL 图谱: GTEx liver (eQTL Catalogue QTD000266, n=208)",
+    "F0 公共 GWAS 全汇总统计: GLGC 2021 LDL-C (N=1.32M)",
+    "F1 人群 LD 参照面板: 1000G 高覆盖 EUR (n=633)"
+  ],
+  "methods": [
+    "等位基因对齐 (位置 + 无序 ref/alt 对匹配, eQTL beta 翻转到 GWAS effect allele)",
+    "coloc.abf: Wakefield 近似 BF, 先验 p1=p2=1e-4, p12=1e-5, W=0.15² → PP.H0–H4",
+    "SuSiE-RSS: IBSS 单效应迭代 (L=5 GWAS / L=3 eQTL), 1000G EUR LD, 先验方差网格选择, 95% 可信集 + purity≥0.5 过滤",
+    "单工具变量 MR: Wald ratio + delta-method SE",
+    "n=1 投影: cis-TWAS-lite (eQTL beta × 客户剂量) + EUR 人群百分位"
+  ],
+  "key_results": [
+    "SORT1_1p13: 共定位最优基因 = SORT1 (PP.H4=1.000, 992 个共享变异; H4/H3=169960567.5)",
+    "HMGCR_5q13: 共定位最优基因 = POLK (PP.H4=0.417, 910 个共享变异; H4/H3=2.6)",
+    "TM6SF2_19p13: 共定位最优基因 = IFI30 (PP.H4=0.481, 282 个共享变异; H4/H3=28.4)",
+    "HMGCR_5q13: 该区间 GWAS 信号极强 (top p=0.0e+00) 但 GTEx liver 中无显著 cis-eQTL (最强 eQTL p=2.1e-04), coloc 以 H1(仅 GWAS) 为主 → 不能把该 LDL 信号归因到任何肝脏表达基因 (最高 PP.H4=0.42)，这正是“有 GWAS 无 QTL 证据”的真实阴性场景",
+    "TM6SF2_19p13: 该区间 GWAS 信号极强 (top p=2.7e-106) 但 GTEx liver 中无显著 cis-eQTL (最强 eQTL p=3.3e-03), coloc 以 H1(仅 GWAS) 为主 → 不能把该 LDL 信号归因到任何肝脏表达基因 (最高 PP.H4=0.48)，这正是“有 GWAS 无 QTL 证据”的真实阴性场景",
+    "SORT1 位点 GWAS SuSiE 95% 可信集: 效应1 含 1 个变异, 效应2 含 1 个变异, 效应3 含 1 个变异, 效应4 含 1 个变异, 效应5 含 1 个变异",
+    "SORT1 位点 SuSiE 把 GWAS 与 eQTL 的首要信号同时锁定在同一个变异 rs12740374 (GWAS PIP=1.00 且 eQTL PIP=1.00, eQTL |z|=21.9) —— 该变异正是 Musunuru 2010 实验证实的 SORT1 因果调控变异 (在肝细胞中创造 C/EBP 结合位点)",
+    "单工具 MR (rs12740374):肝脏 SORT1 表达每 +1 SD 对应 LDL-C -0.112 SD (p=2.37e-100) —— 方向与 Musunuru 2010 (SORT1↑ → LDL↓) 一致",
+    "客户 n=1 (NA12878): rs12740374 剂量 1 (T, EUR AF=0.21) → 预测肝脏 SORT1 表达偏移 +1.32 SD (EUR 人群第 79 百分位), 对应 LDL-C 方向 -0.148 SD"
+  ],
+  "validation": {
+    "阳性对照方向": "SORT1 MR 方向 正确 (表达↑→LDL↓)",
+    "coloc 最优基因": "{\"SORT1_1p13\": {\"gene\": \"SORT1\", \"PP_H4\": 0.9999999941164788, \"nsnps\": 992}, \"HMGCR_5q13\": {\"gene\": \"POLK\", \"PP_H4\": 0.4168273126429941, \"nsnps\": 910}, \"TM6SF2_19p13\": {\"gene\": \"IFI30\", \"PP_H4\": 0.4806960156204247, \"nsnps\": 282}}",
+    "SORT1 eQTL 最强 p": "3.25e-54",
+    "GWAS 最强 p (SORT1 区间)": "0.00e+00"
+  },
+  "deliverables": [
+    "coloc_*.csv",
+    "credible_sets_*.csv",
+    "finemap_*.csv",
+    "mr_wald.csv",
+    "client_n1_projection.csv",
+    "d6_locuszoom.png",
+    "summary.json"
+  ],
+  "limitations": [
+    "SuSiE-RSS 为精简实现 (先验方差网格最大化代替 EM, sigma²固定=1); 结果应与 R susieR 交叉验证后再用于交付",
+    "在 N=1.3M 的 GWAS 上使用样本外 (1000G) LD 时, SuSiE 倾向把可信集压缩成单变量 (本次 5 个效应全部 size=1), 这是已知的 LD 不匹配过度自信现象, 不应解读为“已锁定 5 个独立因果变异”",
+    "LD 来自 1000G EUR (n≈630) 而非 GWAS 原始样本, in-sample LD 不匹配会影响多信号拆分",
+    "单工具变量 MR 无法检验水平多效性 (需要 MR-Egger / 多工具)",
+    "n=1 投影只用 top cis-eQTL 单 SNP 权重, 不等于完整 TWAS/PrediXcan 弹性网络模型",
+    "遗传终生效应 ≠ 药物急性剂量效应; 全部结果仅供科研"
+  ],
+  "honesty": [
+    [
+      "GWAS/eQTL 汇总统计与 LD 均为真实公共数据实时下载计算",
+      "rigorous"
+    ],
+    [
+      "coloc.abf PP.H4 数值按 Giambartolomei 2014 公式计算",
+      "rigorous"
+    ],
+    [
+      "95% 可信集 (精简 SuSiE-RSS 实现)",
+      "demo-only"
+    ],
+    [
+      "SORT1 为该位点因果基因 (文献已知, 本处为方法学复现)",
+      "rigorous"
+    ],
+    [
+      "客户个体的预测表达偏移/LDL 方向",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d6",
+  "generated": "2026-11-29 07:23"
+}

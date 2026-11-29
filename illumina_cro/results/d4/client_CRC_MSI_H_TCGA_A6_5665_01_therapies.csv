@@ -1,0 +1,86 @@
+gene,variant,profile,match,therapy,significance,level,disease,civic_eid
+MSI-H/dMMR,,MSI-H,biomarker rule,Pembrolizumab / Dostarlimab (anti-PD-1),SENSITIVITYRESPONSE,A (FDA tissue-agnostic),solid tumours,rule
+TMB-H,,TMB>=10,biomarker rule,Pembrolizumab,SENSITIVITYRESPONSE,"A (FDA tissue-agnostic, F1CDx-defined)",solid tumours,rule
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,A,Skin Melanoma,EID1409
+BRAF,V600E,BRAF V600E,exact,Encorafenib + Cetuximab,SENSITIVITYRESPONSE,A,Colorectal Cancer,EID9851
+BRAF,V600E,BRAF V600E OR KIAA1549::BRAF Fusion,exact,Tovorafenib,SENSITIVITYRESPONSE,A,Childhood Low-grade Glioma,EID12016
+BRAF,V600E,BRAF V600E,exact,Encorafenib + Cetuximab + Oxaliplatin + Leucovorin + Fluorouracil,SENSITIVITYRESPONSE,A,Colorectal Adenocarcinoma,EID13309
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,A,Lung Non-small Cell Carcinoma,EID3017
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,A,Solid Tumor,EID12161
+BRAF,V600E,BRAF V600E,exact,Trametinib + Dabrafenib,SENSITIVITYRESPONSE,A,Low Grade Glioma,EID12162
+ATM,R337H,ATM Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,A,Castration-resistant Prostate Carcinoma,EID8505
+ESR1,Y80*,ESR1 Mutation,gene-level,Elacestrant,SENSITIVITYRESPONSE,A,Breast Cancer,EID11443
+ESR1,Y80*,ESR1 Mutation,gene-level,Vepdegestrant,SENSITIVITYRESPONSE,A,HER2 Negative Breast Cancer,EID13394
+CDK12,R890H,CDK12 Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,A,Castration-resistant Prostate Carcinoma,EID11204
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,B,Melanoma,EID95
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Melanoma,EID1398
+BRAF,V600E,BRAF V600E,exact,Encorafenib + Binimetinib + Cetuximab,SENSITIVITYRESPONSE,B,Colorectal Cancer,EID7612
+BRAF,V600E,BRAF V600E,exact,Vemurafenib + Cobimetinib,SENSITIVITYRESPONSE,B,Melanoma,EID1421
+BRAF,V600E,BRAF V600E,exact,Vemurafenib + Cetuximab + Irinotecan,SENSITIVITYRESPONSE,B,Colorectal Cancer,EID1902
+BRAF,V600E,BRAF V600E,exact,Trametinib,SENSITIVITYRESPONSE,B,Melanoma,EID2135
+BRAF,V600E,BRAF V600E,exact,Cetuximab + FOLFOX-4 Regimen,RESISTANCE,B,Colorectal Cancer,EID3739
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,B,Skin Melanoma,EID3758
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID5958
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Panitumumab + Trametinib,SENSITIVITYRESPONSE,B,Colorectal Cancer,EID6123
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,B,Anaplastic Thyroid Carcinoma,EID6975
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Langerhans Cell Sarcoma,EID7583
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Papillary Thyroid Carcinoma,EID9018
+BRAF,V600E,BRAF V600E,exact,Cetuximab,RESISTANCE,B,Colorectal Cancer,EID126
+BRAF,V600E,BRAF V600E,exact,Dabrafenib,REDUCED_SENSITIVITY,B,Colorectal Cancer,EID1406
+BRAF,V600E,BRAF V600E,exact,Panitumumab + Cetuximab,RESISTANCE,B,Colorectal Cancer,EID2115
+BRAF,V600E,BRAF V600E,exact,Oxaliplatin,RESISTANCE,B,Colorectal Cancer,EID2117
+BRAF,V600E,BRAF V600E,exact,Irinotecan,RESISTANCE,B,Colorectal Cancer,EID2118
+BRAF,V600E,BRAF V600E,exact,Bevacizumab + Capecitabine + Oxaliplatin,RESISTANCE,B,Colorectal Cancer,EID2121
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Ovarian Cancer,EID5959
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Anaplastic Thyroid Carcinoma,EID6045
+BRAF,V600E,BRAF V600E,exact,Binimetinib + Cetuximab + Encorafenib,SENSITIVITYRESPONSE,B,Colorectal Cancer,EID7260
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,B,Biliary Tract Cancer,EID7264
+BRAF,V600E,BRAF V600E OR BRAF K601E,exact,Cobimetinib + Vemurafenib,SENSITIVITYRESPONSE,B,Colorectal Cancer,EID11670
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,B,Cancer,EID11672
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Low Grade Glioma,EID11770
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,B,Papillary Thyroid Carcinoma,EID13281
+BRAF,V600E,BRAF V600E,exact,Pembrolizumab + Dabrafenib + Trametinib,SENSITIVITYRESPONSE,B,Anaplastic Thyroid Carcinoma,EID13283
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,B,Hairy Cell Leukemia,EID1579
+BRAF,V600E,BRAF Mutation,gene-level,Cetuximab + Chemotherapy,RESISTANCE,B,Colorectal Cancer,EID2187
+BRAF,V600E,BRAF Mutation,gene-level,Bevacizumab,RESISTANCE,B,Colorectal Cancer,EID6305
+GNAQ,R183Q,GNAQ Mutation,gene-level,Trametinib,SENSITIVITYRESPONSE,B,Uveal Melanoma,EID1229
+GNAQ,R183Q,GNAQ Mutation,gene-level,Cabozantinib,SENSITIVITYRESPONSE,B,Uveal Melanoma,EID5068
+PRKDC,X2376_splice,PRKDC Mutation,gene-level,Anti-PD1 Monoclonal Antibody + Anti-CTLA-4 Monoclonal Antibody,SENSITIVITYRESPONSE,B,Lung Non-small Cell Carcinoma,EID13225
+PRKDC,X2376_splice,PRKDC Mutation,gene-level,Anti-CTLA-4 Monoclonal Antibody,SENSITIVITYRESPONSE,B,Melanoma,EID13226
+KMT2C,T3715Qfs*4,KMT2C Mutation OR KMT2A Mutation,gene-level,Immunotherapy,SENSITIVITYRESPONSE,B,Cancer,EID12031
+KMT2C,T3715Qfs*4,KMT2C Loss,gene-level,Aromatase Inhibitor,RESISTANCE,B,Breast Cancer,EID6484
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,C,Papillary Thyroid Carcinoma,EID1414
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib + Vemurafenib,SENSITIVITYRESPONSE,C,Gastrointestinal Neuroendocrine Tumor,EID1430
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,C,Multiple Myeloma,EID1698
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,C,Childhood Pilocytic Astrocytoma,EID3777
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,C,Ovarian Serous Carcinoma,EID3787
+BRAF,V600E,BRAF V600E,exact,Panitumumab,RESISTANCE,C,Colorectal Cancer,EID3827
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,C,Cholangiocarcinoma,EID5902
+BRAF,V600E,BRAF V600E,exact,Dabrafenib + Trametinib,SENSITIVITYRESPONSE,C,Intrahepatic Cholangiocarcinoma,EID5903
+BRAF,V600E,BRAF V600E,exact,Vemurafenib + Panitumumab + Irinotecan,SENSITIVITYRESPONSE,C,Cholangiocarcinoma,EID5906
+BRAF,V600E,BRAF V600E,exact,Vemurafenib + Pertuzumab,SENSITIVITYRESPONSE,C,Anaplastic Thyroid Carcinoma,EID5961
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,C,Laryngeal Squamous Cell Carcinoma,EID5962
+BRAF,V600E,BRAF V600E,exact,Pictilisib,SENSITIVITYRESPONSE,C,Melanoma,EID757
+BRAF,V600E,BRAF V600E,exact,Vemurafenib + Panitumumab,SENSITIVITYRESPONSE,C,Colorectal Cancer,EID1589
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,C,Colorectal Cancer,EID5960
+ATM,R337H,ATM Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,C,Prostate Cancer,EID1960
+BRAF,V600E,BRAF V600E,exact,Sorafenib + Panitumumab,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID89
+BRAF,V600E,BRAF V600E,exact,PLX4720 + Pictilisib Bismesylate,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID96
+BRAF,V600E,BRAF V600E,exact,PLX4720 + Nutlin-3,SENSITIVITYRESPONSE,D,Melanoma,EID97
+BRAF,V600E,BRAF V600E,exact,Capecitabine + Vemurafenib + Bevacizumab,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID98
+BRAF,V600E,BRAF V600E,exact,Cobimetinib,SENSITIVITYRESPONSE,D,Cancer,EID1141
+BRAF,V600E,BRAF V600E,exact,Vemurafenib + Gefitinib + Cetuximab,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID1408
+BRAF,V600E,BRAF V600E,exact,Dactolisib + GDC-0879,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID1428
+BRAF,V600E,BRAF V600E,exact,Irinotecan + Cetuximab + Vemurafenib,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID8506
+BRAF,V600E,BRAF V600E,exact,Vemurafenib + Erlotinib,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID8507
+BRAF,V600E,BRAF V600E,exact,Vemurafenib,SENSITIVITYRESPONSE,D,Colorectal Cancer,EID99
+BRAF,V600E,BRAF V600E,exact,Dactolisib + Selumetinib,SENSITIVITYRESPONSE,D,Melanoma,EID1005
+ATM,R337H,ATM Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,D,Hematologic Cancer,EID455
+ATM,R337H,ATM Mutation,gene-level,Doxorubicin,RESISTANCE,D,Chronic Lymphocytic Leukemia,EID2222
+ATM,R337H,ATM Mutation,gene-level,Temozolomide,SENSITIVITYRESPONSE,D,Glioblastoma,EID452
+ATM,R337H,ATM Mutation,gene-level,Temozolomide,SENSITIVITYRESPONSE,D,Melanoma,EID453
+ATM,R337H,ATM Mutation,gene-level,Olaparib,SENSITIVITYRESPONSE,D,Mantle Cell Lymphoma,EID1907
+BRAF,V600E,BRAF Mutation,gene-level,Trametinib,SENSITIVITYRESPONSE,D,Cancer,EID936
+BRAF,V600E,BRAF Mutation,gene-level,Cetuximab,RESISTANCE,D,Colorectal Cancer,EID1704
+GNAQ,R183Q,GNAQ Mutation,gene-level,Sotrastaurin Acetate + Mirdametinib,SENSITIVITYRESPONSE,D,Uveal Melanoma,EID1953
+GNAQ,R183Q,GNAQ Mutation,gene-level,JQ1,SENSITIVITYRESPONSE,D,Uveal Melanoma,EID1210

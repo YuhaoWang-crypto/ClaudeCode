@@ -1,0 +1,80 @@
+{
+  "title": "D1 星号等位基因（Star Allele）单倍型判定与结构变异筛查 — 3202 例公共基因组交叉验证",
+  "business_line": "对标 Illumina 业务线 ① DRAGEN Star Allele Caller / SV 二级分析（开源平替）",
+  "client_sample": "HG00403（1000G 高深度面板，CHS / 东亚）",
+  "inputs": "1000G 30x 相位化 VCF（远程 tabix，按基因区间取样）+ CPIC 等位基因定义表",
+  "pretrained_assets": [
+    "CPIC allele_definition / allele_location_value / sequence_location（PharmVar 衍生 SNV 定义）",
+    "CPIC diplotype 表（二倍型 → 代谢表型标签，仅作研究标注）",
+    "CPIC population_frequency_view（公开人群频率，作为验证真值）",
+    "1000G 高深度 3202 例相位化参考面板（含 SV 记录）"
+  ],
+  "methods": [
+    "按 CPIC 定义位点抓取相位化单倍型 → 最具特异性（defining-variant 最多）等位基因匹配，缺省回落参考等位基因",
+    "二倍型 → CPIC generesult 研究用标签；统计东亚人群中该二倍型的出现频率",
+    "全 3202 例同一算法批量判定 → 分超人群等位基因频率 vs CPIC 公布频率（Pearson/Spearman/MAD）",
+    "二倍型 HWE 卡方检验（参考 vs 非参考等位二分编码）",
+    "CYP2D6/SMN1/GBA1/PMS2/UGT2B17/HBA 区间 SV 记录提取（短读长暗区说明）"
+  ],
+  "key_results": [
+    "开源判定与 CPIC 公布频率高度一致：Pearson r=0.929（n=122 个等位基因×人群组合），平均绝对频率差 0.0411，61% 的组合频率差 <0.02",
+    "仅限“定义位点可完整评估”的等位基因时 r=0.934、平均绝对差 0.0368（n=103），说明误差主要来自定义中含 indel/重复序列或 core/sub-allele 结构的等位基因（CYP2C19*35、CYP2B6*9、CYP4F2*2 等）",
+    "HWE 检验 p<0.001 的基因×人群组合比例仅 0.0%，判定结果群体遗传学自洽",
+    "客户样本 HG00403 输出 9 个基因的二倍型与研究用代谢标签，并给出其在东亚人群中的频率位置",
+    "SV 筛查在 6 个临床相关位点检出 1 条携带记录；CYP2D6/HLA 等暗区明确标注为短读长不可靠"
+  ],
+  "validation": {
+    "alleles_compared_with_CPIC": 122,
+    "pearson_r": 0.929,
+    "pearson_p": "9.17e-54",
+    "spearman_rho": 0.731,
+    "mean_abs_freq_diff": 0.0411,
+    "frac_within_0.02": 0.615,
+    "fully_assessable_definitions_n": 103,
+    "fully_assessable_pearson_r": 0.934,
+    "fully_assessable_mean_abs_diff": 0.0368,
+    "fully_assessable_frac_within_0.02": 0.631,
+    "HWE_fail_frac_p<0.001": 0.0,
+    "genes": 9,
+    "samples": 3202
+  },
+  "deliverables": [
+    "client_HG00403_starallele.csv",
+    "client_HG00403_sv_loci.csv",
+    "allele_freq_vs_cpic.csv",
+    "hwe_by_gene_pop.csv",
+    "diplotypes_3202.csv.gz",
+    "d1_starallele_validation.png"
+  ],
+  "limitations": [
+    "仅研究/方法学验证用途，不构成任何临床用药或剂量建议；临床场景需经验证的临床流程与临床医师解读",
+    "仅处理 SNV 定义的等位基因；CPIC 标记为结构变异（如基因重复/缺失/杂合缺失）的定义被显式跳过",
+    "CYP2D6、HLA 等高同源/暗区基因短读长不可靠，真实项目需长读长或专用方法（如 Cyrius/Aldy/T1K）",
+    "1000G 面板为高质量研究级 call set，真实客户 FASTQ→VCF 的误差未计入",
+    "CPIC 公布频率的人群分组与 1000G 超人群并非严格一一对应（EAS↔East Asian 等近似映射）"
+  ],
+  "honesty": [
+    [
+      "开源星号等位基因判定可复现 CPIC 公布的人群频率（r、MAD 已计算）",
+      "rigorous"
+    ],
+    [
+      "二倍型 HWE 自洽性检验",
+      "rigorous"
+    ],
+    [
+      "客户单样本二倍型与研究用代谢标签",
+      "demo-only"
+    ],
+    [
+      "SV 位点携带记录（来自参考面板已有 SV call）",
+      "demo-only"
+    ],
+    [
+      "该流程可直接替代 DRAGEN 在临床场景的星号等位基因判定",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d1",
+  "generated": "2026-11-29 07:10"
+}

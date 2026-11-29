@@ -1,0 +1,122 @@
+{
+  "title": "D5 · 轻量化 Correlation Engine：公共签名双向检索与药物重定位",
+  "business_line": "⑤ Correlation Engine（Running Fisher 跨研究签名关联 / 药物重定位）",
+  "client_sample": "GSE32323 结直肠癌 17 对肿瘤-癌旁配对芯片（GPL570 RMA 原始矩阵）；另以每位患者单独一对作为 n=1 查询",
+  "inputs": "客户差异表达：配对 t 检验后排序基因列表（全长）+ Top150 上调/下调基因集",
+  "pretrained_assets": [
+    "LINCS L1000 化合物共识签名（Enrichr，5425 个化合物，9525 基因宇宙）",
+    "Disease_Perturbations_from_GEO（人类疾病签名，Enrichr）",
+    "Drug_Perturbations_from_GEO（独立芯片实验，用作基准查询）",
+    "Broad Drug Repurposing Hub（MoA/靶点/临床阶段注释）"
+  ],
+  "methods": [
+    "双向 Fisher 重叠打分：(UU+DD)−(UD+DU) 的 −log10 超几何 p",
+    "Running Fisher（秩感知）：多个 top-k 截断下取最小 p（Bonferroni 校正）后双向合成",
+    "CMap 加权 KS 连接性：ES_up−ES_down（|t| 加权），基因标签置换 20 次得经验 p",
+    "三种打分秩平均 → 共识逆转排名；Top50 逆转化合物 MoA 富集（超几何 + BH）",
+    "阳性对照：GEO 芯片药物签名查询 L1000 库，计算同名药物排名百分位"
+  ],
+  "key_results": [
+    "跨平台阳性对照（人类 GEO 药物查询 n=254）：同名药物排名 AUROC=0.625，Top5% 召回 0.264（随机期望 0.05），中位排名 1590/5425；MoA 级 Top50 命中率 0.425（随机期望 0.183）",
+    "客户 CRC 签名：FDR<0.05 且 |log2FC|≥1 的基因 1919 个；Top 上调 CLDN1, DUS4L, MYC, CAD, WDR75；Top 下调 GCNT2, JUND, PACSIN2, FBLIM1, ELMSAN1",
+    "相似疾病检索（剔除与客户同源的 GSE32323 签名后，568 个人类疾病签名）：独立 CRC/结肠腺瘤签名排名 [1, 2, 25, 508, 525, 546]，AUROC=0.53；Top2 为 GSE24514 结直肠腺癌、GSE4183 结肠腺瘤；排名靠后的 GSE4107（早发 CRC 黏膜）、GSE34299、GSE1323（SW480 vs SW620 细胞系转移对比）并非肿瘤-正常设计，对比方向不同",
+    "Top 逆转化合物（共识排名）：BMS-754807(IGF-1 inhibitor)、Ro-4987655(MEK inhibitor)、Idoxuridin(MoA未注释)、Sirolimus(mTOR inhibitor)、PP-30(MoA未注释)、MRE-269(MoA未注释)、PI-828(PI3K inhibitor)、Pitavastatin(HMGCR inhibitor)",
+    "Top50 逆转化合物 MoA 富集：MEK inhibitor(4/18, FDR=0.0051)；HMGCR inhibitor(3/9, FDR=0.0054)；IGF-1 inhibitor(2/6, FDR=0.046)；mTOR inhibitor(3/28, FDR=0.065)",
+    "n=1 单患者查询：Top50 与队列共识的重叠中位数 2（随机期望 0.46），全库打分 Spearman 中位数 0.34"
+  ],
+  "validation": {
+    "benchmark": {
+      "all": {
+        "n_queries": 450,
+        "n_drugs": 121,
+        "auroc_same_drug": 0.624,
+        "median_rank": 1629.5,
+        "top1pct_recall": 0.111,
+        "top5pct_recall": 0.238,
+        "random_expect_top5pct": 0.05,
+        "wilcoxon_p_vs_random": 1.2943781715817028e-14,
+        "moa_top50_recall": 0.349,
+        "moa_random_expect_top50": 0.186,
+        "moa_eval_n": 387
+      },
+      "human": {
+        "n_queries": 254,
+        "n_drugs": 84,
+        "auroc_same_drug": 0.625,
+        "median_rank": 1590.0,
+        "top1pct_recall": 0.142,
+        "top5pct_recall": 0.264,
+        "random_expect_top5pct": 0.05,
+        "wilcoxon_p_vs_random": 3.685055086341504e-09,
+        "moa_top50_recall": 0.425,
+        "moa_random_expect_top50": 0.183,
+        "moa_eval_n": 234
+      },
+      "library_size": 5425
+    },
+    "disease_retrieval_auroc_colorectal": 0.529655990510083,
+    "colorectal_signature_ranks_excl_self": [
+      1,
+      2,
+      25,
+      508,
+      525,
+      546
+    ],
+    "colorectal_detail": [
+      "colorectal adenocarcinoma DOID-0050861|GSE24514#1",
+      "colon adenoma DOID-0050912|GSE4183#2",
+      "Carcinoma in situ of large intestine C0686087|GSE4183#25",
+      "Cancer of Colon C0007102|GSE4107#508",
+      "colon cancer DOID-219|GSE34299#525",
+      "colorectal cancer DOID-9256|GSE1323#546"
+    ],
+    "self_dataset_note": "Enrichr 库中含 GSE32323 自身签名（排第 1），已作为泄漏剔除",
+    "n1_overlap_top50_median": 2.0,
+    "n1_spearman_median": 0.3376105452624471,
+    "n1_expected_overlap_random": 0.4608294930875576
+  },
+  "deliverables": [
+    "benchmark_same_drug_rank.csv",
+    "benchmark_same_drug.png",
+    "client_GSE32323_paired_DEG.csv",
+    "client_volcano.png",
+    "client_top20_reversing_compounds.csv",
+    "client_top20_mimicking_compounds.csv",
+    "client_all_compound_scores.csv",
+    "client_reversers_moa_enrichment.csv",
+    "client_similar_disease_signatures.csv",
+    "client_n1_single_patient_stability.csv"
+  ],
+  "limitations": [
+    "L1000 仅直接测量 978 个 landmark 基因，其余为推断；Enrichr 共识签名已二值化，丢失效应量",
+    "签名逆转 ≠ 疗效：逆转打分是机制假设，需细胞/类器官药效验证",
+    "CRC 组织签名混有基质/免疫成分，而 L1000 多为肿瘤细胞系；跨细胞背景外推有限",
+    "药名匹配基于名称归一化，存在同义名漏配；Repurposing Hub 版本 2020-03",
+    "Illumina Correlation Engine 的 20 万+ 人工策展 Biosets 规模远大于本 demo 的库"
+  ],
+  "honesty": [
+    [
+      "同名药物跨平台召回显著高于随机（AUROC/Wilcoxon）",
+      "rigorous"
+    ],
+    [
+      "相似疾病检索命中独立结直肠肿瘤签名（阳性对照，已剔除同源数据集）",
+      "rigorous"
+    ],
+    [
+      "Top 逆转化合物具有抗 CRC 潜力",
+      "hypothesis"
+    ],
+    [
+      "n=1 单患者签名与队列结果一致性（重叠/秩相关）",
+      "rigorous"
+    ],
+    [
+      "该引擎可替代 Illumina Correlation Engine 全库",
+      "demo-only"
+    ]
+  ],
+  "demo_id": "d5",
+  "generated": "2026-11-29 07:23"
+}
