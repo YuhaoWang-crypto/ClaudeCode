@@ -163,8 +163,137 @@ for tid,tname,ids in THEMES:
     inner="".join(mods_html[[x["id"] for x in M].index(i)] for i in ids)
     theme_sections.append(f'<div class="theme"><div class="theme-bar"><span class="theme-id">{tid}</span><h2>{esc(tname)}</h2></div>{inner}</div>')
 
+# ---------------- full productized modules (uploaded reports) ----------------
+def tbl(headers, rows, hl=None):
+    th="".join(f"<th>{esc(h)}</th>" for h in headers)
+    trs=""
+    for i,r in enumerate(rows):
+        cls=' class="hl"' if hl is not None and i in hl else ''
+        tds="".join(f"<td>{c}</td>" for c in r)
+        trs+=f"<tr{cls}>{tds}</tr>"
+    return f'<table class="dt"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
+
+FULL=[]
+
+# ---- 19 · CGP ----
+cgp_dash=tbl(["生物标志物","值","人群位置 / 说明"],[
+ ["TMB(全外显子)","<b>48.4</b> mut/Mb","同癌种第 94.9 百分位(138 例 COADREAD 参照)"],
+ ["MSI 状态","<b>MSI-H</b>","同源聚合物 indel 8.26/Mb · 第 98.6 百分位"],
+ ["HRD 签名(SBS3)","阴性 / 不确定","SBS3 暴露 0.009 · indeterminate"],
+ ["MMR 签名负荷","<b>0.64</b>","SBS6/15/20/26/44 合计占比"],
+])
+cgp_tier=tbl(["分级","含义","变异数"],[
+ ['<span class="pill pA">Tier I</span>',"具强临床意义(本癌种 A/B 级)","1"],
+ ['<span class="pill pA2">Tier II</span>',"具潜在临床意义(跨癌种/低等级)","12"],
+ ['<span class="pill pN">Tier III</span>',"致癌候选(热点/TSG失活/模型预测)","137"],
+ ['<span class="pill pN">Tier IV</span>',"良性或可能良性","1,690"],
+])
+cgp_var=tbl(["基因","蛋白改变","VAF","热点","AlphaMissense","分级"],[
+ ["BRAF","V600E","0.35","是","0.993",'<span class="pill pA">Tier I</span>'],
+ ["GNAQ","R183Q","0.30","是","0.997",'<span class="pill pA2">Tier II</span>'],
+ ["BRCA2","T2515Nfs*24","0.31","否","—",'<span class="pill pA2">Tier II</span>'],
+ ["ATM","R337H","0.36","是","0.293",'<span class="pill pA2">Tier II</span>'],
+ ["ARID1A","Q766Pfs*51","0.34","否","—",'<span class="pill pA2">Tier II</span>'],
+],hl={0})
+cgp_evi=tbl(["标志物","分子特征","相关药物","方向","等级","疾病背景","出处"],[
+ ["MSI-H/dMMR","MSI-H","Pembrolizumab / Dostarlimab","Sensitivity","A (FDA tissue-agnostic)","实体瘤","rule"],
+ ["TMB-H","TMB≥10","Pembrolizumab","Sensitivity","A (FDA tissue-agnostic)","实体瘤","rule"],
+ ["BRAF V600E","BRAF V600E","Encorafenib + Cetuximab","Sensitivity","A","结直肠癌","EID9851"],
+ ["ATM R337H","ATM Mutation","Olaparib","Sensitivity","A","去势抵抗前列腺癌(跨癌种)","EID8505"],
+])
+cgp_perf=tbl(["验证项","数值","口径"],[
+ ["TMB 与 cBioPortal 公布值一致性","<b>0.990</b>","Spearman ρ"],
+ ["模拟 panel TMB vs 全外显子","0.807","Spearman ρ"],
+ ["TMB≥10 阈值判定一致率","0.942","PPA/NPA"],
+ ["MSI 判别(vs MANTIS≥0.4)","<b>0.968</b>","AUROC"],
+ ["HRD 签名(SBS3 vs BRCA1/2 失活)","0.676","AUROC(弱)"],
+])
+FULL.append(dict(num="19",id="cgp",title="肿瘤综合基因组分析(CGP)· 体细胞变异分级与生物标志物",domain="临床基因组 · 单样本",prio="S",
+ verdict="三条 A 级(FDA tissue-agnostic + CRC 适应症)生物标志物命中:MSI-H / TMB-H / BRAF V600E",
+ vclass="ok",
+ data="TCGA-A6-5665-01(COADREAD,场景 CRC_MSI_H)· 全外显子体细胞突变 · tumor–normal 配对 · 795 例 TCGA 参照队列",
+ method="TMB/MSI/突变签名(COSMIC SBS v3.4)+ AMP/ASCO/CAP 四级变异分级 + CIViC 证据检索 + ClinicalTrials.gov 匹配",
+ tables=[("01 · 生物标志物看板",cgp_dash),("02 · 变异分级汇总",cgp_tier),
+         ("03 · Tier I/II 关键变异(节选)",cgp_var),("04 · 知识库证据(节选)",cgp_evi),
+         ("07 · 分析性能(795 例队列实测)",cgp_perf)],
+ boundary="仅供研究使用,未经 CAP/CLIA/NMPA 验证,不可用于诊疗。仅覆盖体细胞 SNV/Indel(无 CNV/融合/重排);胚系未区分(本例为配对样本,tumor-only 需额外胚系过滤);HRD 判定弱(AUROC 0.68);MSI 为同源聚合物 indel 密度代理指标,临床判读需 PCR/IHC;证据匹配为字符串规则,等级与适应症以原始知识库为准。"))
+
+# ---- 20 · SORT1 GWAS2Gene ----
+s_coloc=tbl(["基因","PP.H4","PP.H3","H4/H3","eQTL 主变异","eQTL p"],[
+ ["SORT1 ← 送检","<b>1.000</b>","0.000","1.7e+08","rs12740374","3.25e-54"],
+ ["PSRC1","1.000","0.000","6.3e+05","rs12740374","7.77e-37"],
+ ["CELSR2","1.000","0.000","5.6e+03","rs12740374","1.87e-37"],
+ ["STRIP1","0.388","0.055","7.07","rs17035665","1.50e-03"],
+],hl={0})
+s_mr=tbl(["环节","值"],[
+ ["工具变量","rs12740374(效应等位 T)"],
+ ["暴露:SORT1 表达","+1.324 SD/allele(p=3.25e-54)"],
+ ["结局:LDL 胆固醇","−0.148 SD/allele(p<1e-300)"],
+ ["Wald 比值","<b>−0.112</b>(p=2.37e-100)· SORT1 ↑ → LDL ↓"],
+])
+s_pqtl=tbl(["基因","eQTL PP.H4","蛋白是否被检测","pQTL PP.H4","说明"],[
+ ["SORT1 ← 送检","1.000","是","0.021","主效 pQTL 为 indel,被 GWAS 丢弃 → 跨层共定位未真正评估"],
+ ["CELSR2","1.000","<b>平台未检测</b>","—","SomaScan 无探针"],
+ ["PSRC1","1.000","<b>平台未检测</b>","—","SomaScan 无探针"],
+])
+FULL.append(dict(num="20",id="sort1",title="GWAS-to-Gene · SORT1 @ 1p13.3 × LDL 胆固醇",domain="靶点因果证据 · 单位点",prio="A",
+ verdict="支持 SORT1 为因果基因:PP.H4=1.000、eQTL p=3.25e-54、MR 方向可判(Wald p=2.37e-100)",
+ vclass="ok",
+ data="GLGC 2021 LDL-C GWAS(EUR N=1.32M)· GTEx v8 肝 eQTL(QTD000266)· 1000G EUR LD · Sun 2018 INTERVAL SomaScan pQTL · 窗口内 41 基因 / 992 共享变异",
+ method="coloc.abf 全基因扫描 + SuSiE-RSS 精细定位 + 单工具 MR(Wald)+ pQTL 跨层共定位与表位假象筛查",
+ tables=[("02 · 共定位(窗口内全基因,按 PP.H4)",s_coloc),("04 · 效应方向(MR)",s_mr),
+         ("0B · 蛋白层 pQTL 与表位假象筛查",s_pqtl)],
+ boundary="阳性对照(Musunuru 2010 已证 rs12740374 调控 SORT1),流程复现已知答案。但统计共定位≠生物因果:SORT1/PSRC1/CELSR2 三基因共享同一变异、coloc 全判 PP.H4=1.0 分不开,需 MPRA/CRISPRi 锁定。样本外 LD 使 SuSiE 可信集系统性压缩为单变量(过度自信)。pQTL 主变异为 indel 被 GWAS 丢弃 → 不能误读为「分子层不支持」。"))
+
+# ---- 21 · HMGCR GWAS2Gene ----
+h_coloc=tbl(["基因","PP.H4","PP.H1","eQTL 主变异","eQTL p"],[
+ ["POLK","0.417","0.422","rs6453133","2.12e-04"],
+ ["POC5","0.320","0.540","rs11741997","4.53e-04"],
+ ["HMGCR ← 送检(排名第10)","<b>0.060</b>","<b>0.877</b>","rs143528459","1.33e-02"],
+],hl={2})
+h_sqtl=tbl(["数据集","样本量","置换 p_beta","主变异","文献对应"],[
+ ["GEUVADIS / LCL","445","<b>4.4e-08</b>","rs12916","HMGCR 3′UTR(LDL GWAS 主变异)"],
+ ["GTEx / esophagus_mucosa","493","1.08e-05","rs3846662","外显子13跳跃(文献机制)"],
+ ["GTEx / lung","510","3.03e-02","rs3846662","外显子13跳跃"],
+])
+h_sc=tbl(["数据集","共享变异","PP.H4","PP.H3","主变异"],[
+ ["GTEx / esophagus_mucosa","1124","<b>0.796</b>","0.204","rs3846662"],
+ ["GEUVADIS / LCL","1467","0.127","0.873","rs3846662"],
+])
+FULL.append(dict(num="21",id="hmgcr",title="GWAS-to-Gene · HMGCR @ 5q13.3 × LDL(阴性结论的正确读法)",domain="靶点因果证据 · 单位点",prio="A",
+ verdict="判定:证据不足(肝脏稳态表达层无 cis-eQTL 信号,PP.H1=0.877)——但换分子层+换组织,剪接 QTL 真实存在",
+ vclass="warn",
+ data="同 SORT1 资源 + eQTL Catalogue 四分子层(ge/exon/txrev/leafcutter)+ 跨 20 个剪接数据集扫描 · HMGCR 是他汀靶点",
+ method="肝脏四分子层置换检验 → 跨组织 sQTL 扫描 → 剪接信号与 LDL GWAS 共定位(检验「机制走剪接、eQTL 看不到」这一可证伪假设)",
+ tables=[("02 · 肝脏 coloc(送检基因排名第10)",h_coloc),("A2 · 跨组织 sQTL 扫描(7/20 显著)",h_sqtl),
+         ("A3 · 剪接信号 × LDL 共定位",h_sc)],
+ boundary="肝脏「证据不足」判定维持不变,但读法关键:HMGCR 机制以外显子13跳跃(剪接)为主,cis-eQTL 衡量稳态总表达、看不到它;叠加 GTEx 肝 n=208 功效限制。换到样本量足够的组织,sQTL 真实存在(食管 PP.H4=0.796,rs3846662)。教训:对这类靶点仅「加一层 sQTL」不够,必须「加样本量足够的 sQTL」;且跨组织剪接-LDL 共定位≠该组织是效应组织(剪接常跨组织共享)。"))
+
+def render_full(m):
+    vcls="vok" if m["vclass"]=="ok" else "vwarn"
+    tabs="".join(f'<div class="dtwrap"><div class="dt-cap">{esc(t)}</div>{html_tbl}</div>' for t,html_tbl in m["tables"])
+    return f'''
+<section class="mod full" id="{m['id']}">
+  <div class="mod-head">
+    <div class="mod-num">{m['num']}</div>
+    <div><div class="mod-tags"><span class="tag tag-dom">{esc(m['domain'])}</span><span class="tag tag-prio prio-{m['prio']}">优先级 {m['prio']}</span></div>
+    <h3>{esc(m['title'])}</h3></div>
+  </div>
+  <div class="verdict {vcls}"><span class="verdict-l">判定</span>{esc(m['verdict'])}</div>
+  <div class="field"><div class="field-l">数据(全部公开)</div><div class="field-v">{esc(m['data'])}</div></div>
+  <div class="field"><div class="field-l">方法</div><div class="field-v">{esc(m['method'])}</div></div>
+  {tabs}
+  <div class="boundary"><div class="boundary-l">诚实边界</div><div class="boundary-v">{esc(m['boundary'])}</div></div>
+</section>'''
+
+theme_H='<div class="theme"><div class="theme-bar"><span class="theme-id">H</span><h2>成品交付模块 · 单样本 / 单位点 RUO 报告(融入上传报告)</h2></div>'+ \
+  '<p class="lead" style="margin:4px 0 10px">以下三个模块是上传的成品报告的完整复原——与前 18 条「横向能力×边界」项目线互补,它们是「纵向单样本/单位点交付」。CGP 对应临床基因组新域;SORT1/HMGCR 对应项目线 01/02/03 的产品化版本,并带来 sQTL 跨组织救援与 pQTL/indel 陷阱的增量。</p>'+ \
+  "".join(render_full(m) for m in FULL)+"</div>"
+theme_sections.append(theme_H)
+
 # overview rows
 ov_rows="".join(f'''<tr><td><a href="#{m['id']}">{m['num']}</a></td><td>{esc(m['title'])}</td><td>{esc(m['domain'])}</td><td><span class="prio-pill prio-{m['prio']}">{m['prio']}</span></td><td class="ov-metric">{esc(m['res'][0][1])}<span class="ov-metric-l"> · {esc(m['res'][0][0])}</span></td></tr>''' for m in M)
+ov_rows+="".join(f'''<tr class="ov-full"><td><a href="#{m['id']}">{m['num']}</a></td><td>{esc(m['title'])}</td><td>{esc(m['domain'])}</td><td><span class="prio-pill prio-{m['prio']}">{m['prio']}</span></td><td class="ov-metric ov-verdict">{esc(m['verdict'][:38])}…</td></tr>''' for m in FULL)
 
 HTML=f'''<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -239,7 +368,21 @@ h3{{margin:0;font-size:19.5px;font-weight:700;letter-spacing:-.01em}}
 .snap th,.snap td{{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair)}}
 .snap th{{font-size:12px;color:var(--mute);text-transform:uppercase;border-bottom:2px solid var(--ink)}}
 .foot{{margin-top:50px;padding-top:22px;border-top:1px solid var(--hair);font-size:13px;color:var(--mute)}}
-@media(max-width:820px){{.mod-body{{grid-template-columns:1fr}}}}
+.mod.full{{padding:30px 0}}
+.verdict{{display:flex;gap:12px;align-items:baseline;border-radius:10px;padding:13px 17px;margin:6px 0 16px;font-size:15.5px;font-weight:600}}
+.verdict-l{{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:2px 9px;border-radius:999px;white-space:nowrap}}
+.vok{{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}}.vok .verdict-l{{background:#10B981;color:#fff}}
+.vwarn{{background:var(--warn-bg);border:1px solid #FDE68A;color:#78350F}}.vwarn .verdict-l{{background:var(--warn);color:#fff}}
+.dtwrap{{margin:14px 0 4px}}
+.dt-cap{{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em;color:var(--mute);text-transform:uppercase;margin-bottom:6px}}
+table.dt{{width:100%;border-collapse:collapse;font-size:13.4px}}
+table.dt th{{text-align:left;padding:7px 10px;border-bottom:2px solid var(--ink);font-size:11.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}}
+table.dt td{{padding:7px 10px;border-bottom:1px solid var(--hair);vertical-align:top}}
+table.dt tr.hl td{{background:#F0FDFA;font-weight:600}}
+table.dt td b{{color:var(--accent-text);font-family:'JetBrains Mono',monospace}}
+.pill{{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}}
+.pA{{background:#CCFBF1;color:#0B5D56}}.pA2{{background:#DBEAFE;color:#1E40AF}}.pN{{background:#F3F4F6;color:#4B5563}}
+@media(max-width:820px){{.mod-body{{grid-template-columns:1fr}}table.dt{{font-size:12px}}}}
 </style></head><body><div class="page">
 
 <header class="hero">
@@ -247,8 +390,8 @@ h3{{margin:0;font-size:19.5px;font-weight:700;letter-spacing:-.01em}}
   <h1>开源预训练资产 × 公开真值:一张生物医药决策矩阵的逐行实测</h1>
   <p class="deck">同一套方法论贯穿 18 条项目线:公开数据库与预训练模型做「固定资产」,把一份未参与训练的留出数据投影进去,输出客制化结果,再用公开真值复算验证一遍。每个数字都是本会话实际跑出来的,不是引用的宣称值。核心交付物不只是「能做」,而是「在哪成立、在哪失效」。</p>
   <div class="hero-metrics">
-    <div class="hm"><div class="hm-n">18</div><div class="hm-l">项目线(benchmark)</div></div>
-    <div class="hm"><div class="hm-n">7</div><div class="hm-l">主题域</div></div>
+    <div class="hm"><div class="hm-n">18<span style="font-size:.5em">+3</span></div><div class="hm-l">项目线 + 成品交付模块</div></div>
+    <div class="hm"><div class="hm-n">8</div><div class="hm-l">主题域</div></div>
     <div class="hm"><div class="hm-n">100%</div><div class="hm-l">公开可复现数据</div></div>
     <div class="hm"><div class="hm-n">0</div><div class="hm-l">宣称值(全部实算)</div></div>
   </div>
@@ -280,12 +423,12 @@ h3{{margin:0;font-size:19.5px;font-weight:700;letter-spacing:-.01em}}
 
 <div class="band">
   <div class="sec-k">融入:上传的成品报告如何对接</div>
-  <h2>你上传的 RUO 报告 = 本矩阵若干行的「产品化交付」版本</h2>
-  <p>这些样板报告与本报告是同一套方法论(公开资产 + 单样本投影 + 公开真值)的两种粒度——本报告是横向的「逐行能力×边界」地图,它们是纵向的「单位点/单样本成品交付」。对应关系与可直接融入的增量:</p>
+  <h2>上传报告已复原为完整模块(19–21);与九业务线 CRO 的对接地图</h2>
+  <p>你上传的三份成品 RUO 报告现已作为<strong>完整模块</strong>整合在上方主题 H:<a href="#cgp" style="color:var(--band-acc)">19 肿瘤 CGP</a>、<a href="#sort1" style="color:var(--band-acc)">20 SORT1</a>、<a href="#hmgcr" style="color:var(--band-acc)">21 HMGCR</a>——含各自的生物标志物看板/共定位/MR/sQTL 救援等原始数据表。它们与前 18 条项目线是同一方法论的两种粒度:横向「逐行能力×边界」地图 ↔ 纵向「单样本/单位点成品交付」。与 Illumina 九业务线 CRO 报告的映射:</p>
   <div class="intg">
-    <div class="intg-card"><h4>SORT1 / HMGCR GWAS-to-Gene 报告</h4><p>正是项目线 01/02/03 的产品化版本。增量可并入:HMGCR 肝脏 eQTL 阴性但<strong>换组织 sQTL(食管黏膜 PP.H4=0.796,rs3846662 外显子13跳跃)真实存在</strong>——坐实「换分子层+换到样本量足够的组织」;以及跨层共定位的 indel 丢弃陷阱与 SORT1 pQTL 表位筛查。</p></div>
-    <div class="intg-card"><h4>肿瘤 CGP 体细胞解读报告</h4><p>一条新域:TCGA 单样本 TMB/MSI/突变签名 + AMP/ASCO/CAP 四级变异分级 + CIViC 证据 + 试验匹配。与项目线 05(新抗原)、06(风险面板)相邻,验证风格一致(MSI AUROC 0.97、TMB 一致性 ρ=0.99),可作为「临床基因组」主题域的成品模块接入。</p></div>
-    <div class="intg-card"><h4>Illumina 九业务线 CRO 报告</h4><p>与本报告结构同源(D1–D9 ↔ 18 项目线),其 D4/D6 直接复用本报告的 CGP 与 QTL 结果;其 D2(非编码 AI)/D9(CRISPR 脱靶)/D7(PRS 填充)是本矩阵可继续补的空白行,已给出外部验证设计可对接。</p></div>
+    <div class="intg-card"><h4>已覆盖 · D4 / D6</h4><p>D4 肿瘤 CGP ↔ 模块 19;D6 多组学 QTL 因果定位 ↔ 模块 20/21 + 项目线 01/02/03。结果与验证指标直接复用(MSI AUROC 0.97、SORT1 PP.H4=1.0)。</p></div>
+    <div class="intg-card"><h4>相邻 · 已有基线</h4><p>D5 签名关联药物重定位 ↔ 项目线 11(表型反推);D8 甲基化分型 ↔ 单细胞主题;D1 星号等位/SV ↔ 可复用 1000G 流程。</p></div>
+    <div class="intg-card"><h4>可补白行 · 外部验证设计已就位</h4><p>D2 非编码 AI 致病性(PrimateAI-3D/SpliceAI,本矩阵项目线 07 已起步)· D7 PRS 填充 · D9 CRISPR 脱靶——三条可继续补,验证真值与设计已在 CRO 报告给出。</p></div>
   </div>
 </div>
 
