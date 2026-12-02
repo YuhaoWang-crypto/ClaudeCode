@@ -308,6 +308,188 @@
     "best_coloc": "CD8_TEM/SUGP1",
     "tissue_caveat": "PBMC 不是 LDL 的效应组织，本层阴性不构成对靶点的否定"
   },
+  "reqtl_addendum": {
+    "study": "Randolph_2021（同一批 89 个供体，静息 vs 流感感染 6h，5 对细胞类型）",
+    "significance": "每个条件内按置换 p_beta 做 BH 校正，FDR<0.05",
+    "per_cell_type": {
+      "B 细胞": {
+        "genes_tested_both": 12908,
+        "shared": 37,
+        "stimulation_only": 35,
+        "resting_only": 29,
+        "n_donors": 89
+      },
+      "CD4 T 细胞": {
+        "genes_tested_both": 18623,
+        "shared": 488,
+        "stimulation_only": 219,
+        "resting_only": 378,
+        "n_donors": 89
+      },
+      "CD8 T 细胞": {
+        "genes_tested_both": 12863,
+        "shared": 49,
+        "stimulation_only": 17,
+        "resting_only": 55,
+        "n_donors": 89
+      },
+      "NK 细胞": {
+        "genes_tested_both": 9497,
+        "shared": 16,
+        "stimulation_only": 13,
+        "resting_only": 5,
+        "n_donors": 89
+      },
+      "单核细胞": {
+        "genes_tested_both": 11401,
+        "shared": 22,
+        "stimulation_only": 20,
+        "resting_only": 43,
+        "n_donors": 89
+      }
+    },
+    "isg_enrichment_by_cell_type": {
+      "B 细胞": {
+        "stim_only_n": 35,
+        "stim_only_isg": 2,
+        "background_n": 12873,
+        "background_isg": 37,
+        "isgs_tested": 39,
+        "odds_ratio": 21.03,
+        "fisher_p": 0.004969851481025934,
+        "isg_hits": [
+          "ENSG00000089127",
+          "ENSG00000173193"
+        ]
+      },
+      "CD4 T 细胞": {
+        "stim_only_n": 219,
+        "stim_only_isg": 3,
+        "background_n": 18404,
+        "background_isg": 38,
+        "isgs_tested": 41,
+        "odds_ratio": 6.71,
+        "fisher_p": 0.012311778999526856,
+        "isg_hits": [
+          "ENSG00000089127",
+          "ENSG00000130303",
+          "ENSG00000142089"
+        ]
+      },
+      "CD8 T 细胞": {
+        "stim_only_n": 17,
+        "stim_only_isg": 2,
+        "background_n": 12846,
+        "background_isg": 36,
+        "isgs_tested": 38,
+        "odds_ratio": 47.44,
+        "fisher_p": 0.0011238814654697092,
+        "isg_hits": [
+          "ENSG00000089127",
+          "ENSG00000173193"
+        ]
+      },
+      "NK 细胞": {
+        "stim_only_n": 13,
+        "stim_only_isg": 0,
+        "background_n": 9484,
+        "background_isg": 37,
+        "isgs_tested": 37,
+        "odds_ratio": 0.0,
+        "fisher_p": 1.0,
+        "isg_hits": []
+      },
+      "单核细胞": {
+        "stim_only_n": 20,
+        "stim_only_isg": 0,
+        "background_n": 11381,
+        "background_isg": 40,
+        "isgs_tested": 40,
+        "odds_ratio": 0.0,
+        "fisher_p": 1.0,
+        "isg_hits": []
+      }
+    },
+    "isg_enrichment_pooled": {
+      "stim_only_n": 304,
+      "stim_only_isg": 7,
+      "background_n": 64988,
+      "background_isg": 188,
+      "isgs_tested": 195,
+      "odds_ratio": 8.12,
+      "fisher_p": 4.003955719479522e-05,
+      "isg_hits": [
+        "ENSG00000089127",
+        "ENSG00000089127",
+        "ENSG00000089127",
+        "ENSG00000130303",
+        "ENSG00000142089",
+        "ENSG00000173193",
+        "ENSG00000173193"
+      ]
+    },
+    "prediction": {
+      "statement": "若「仅刺激后出现」的 reQTL 是真实的响应效应而非噪声，应相对全部双条件检测基因富集干扰素刺激基因（ISG）",
+      "result": "支持"
+    },
+    "d6_loci": [
+      {
+        "gene": "SORT1",
+        "locus": "SORT1_1p13",
+        "cell_types_tested_both": 2,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": 0.7508
+      },
+      {
+        "gene": "CELSR2",
+        "locus": "SORT1_1p13",
+        "cell_types_tested_both": 0,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": NaN
+      },
+      {
+        "gene": "PSRC1",
+        "locus": "SORT1_1p13",
+        "cell_types_tested_both": 0,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": NaN
+      },
+      {
+        "gene": "HMGCR",
+        "locus": "HMGCR_5q13",
+        "cell_types_tested_both": 5,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": 0.9516
+      },
+      {
+        "gene": "TM6SF2",
+        "locus": "TM6SF2_19p13",
+        "cell_types_tested_both": 0,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": NaN
+      },
+      {
+        "gene": "SUGP1",
+        "locus": "TM6SF2_19p13",
+        "cell_types_tested_both": 5,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": 0.9921
+      }
+    ],
+    "paired_design_caveat": "两个条件来自同一批供体，效应量相关；基于汇总统计的条件间差异检验假设独立，偏反保守"
+  },
   "data_sources": {
     "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",
     "eqtl": "GTEx v8 肝脏 cis-eQTL 全汇总统计（eQTL Catalogue QTD000266，n=208）",

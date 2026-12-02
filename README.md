@@ -145,6 +145,22 @@ turned one colocalisation into a false negative. An empty fetch now raises inste
 python3 -m illumina_cro.d6d_sceqtl
 ```
 
+`d6e_reqtl.py` adds the response-eQTL layer — effects that only exist once the cell is
+activated, the mechanism behind "the genotype looks harmless until the patient is dosed or
+infected". Data is Randolph 2021: the same 89 donors resting and 6 h after influenza, five paired
+cell types. Its pre-stated prediction is the one that held: stimulation-only eQTLs should be
+enriched for interferon-stimulated genes, and pooled they are (OR 8.12, Fisher p 4.0e-05; 7/304
+vs 188/64988 background). Two caveats ship in the report body rather than an appendix — the
+enrichment is driven by B / CD4 T / CD8 T while NK and monocytes hit no ISG at all (monocytes
+should be the main interferon responder, so this is most likely a power problem at 20
+stimulation-only genes), and "condition-specific" here means crossing a threshold on one side
+only, which is not a formal G×E interaction test and is anti-conservative for a paired design.
+The layer is therefore positioned as a screen, not a verdict.
+
+```bash
+python3 -m illumina_cro.d6e_reqtl
+```
+
 Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
 Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
 validation metrics, deliverables, limitations, and per-claim honesty labels

@@ -154,6 +154,7 @@ def build_html(locus, info, ctx):
     addendum = addendum_html(ctx["addendum"]) if ctx.get("addendum") else ""
     addendum += pqtl_html(ctx["pqtl"], info["gene"]) if ctx.get("pqtl") else ""
     addendum += sceqtl_html(ctx["sceqtl"], info["gene"]) if ctx.get("sceqtl") else ""
+    addendum += reqtl_html(ctx["reqtl"], info["gene"]) if ctx.get("reqtl") else ""
     co = ctx["coloc"]
     nom = ctx["nominated_row"]
     verdict, reasons = ctx["verdict"], ctx["reasons"]
@@ -476,6 +477,7 @@ LIMITATIONS = [
 D6B = RESULTS / "d6b"
 D6C = RESULTS / "d6c"
 D6D = RESULTS / "d6d"
+D6E = RESULTS / "d6e"
 
 
 def load_addendum(locus):
@@ -624,6 +626,80 @@ margin:22px 0 8px">C3 · 细胞类型层与 LDL GWAS 的共定位</h3>
 </section>"""
 
 
+def load_reqtl(locus):
+    f = D6E / "summary.json"
+    if not f.exists():
+        return None
+    v = json.loads(f.read_text()).get("validation", {})
+    loci = pd.read_csv(D6E / "d6_loci_through_reqtl.csv") \
+        if (D6E / "d6_loci_through_reqtl.csv").exists() else None
+    if loci is not None:
+        loci = loci[loci.locus == locus]
+    return dict(val=v, loci=loci)
+
+
+def reqtl_html(rq, gene):
+    v, loci = rq["val"], rq["loci"]
+    per = v.get("per_cell_type", {})
+    enr = v.get("isg_enrichment_by_cell_type", {})
+    pooled = v.get("isg_enrichment_pooled", {})
+    pred = v.get("prediction", {})
+    rows = "".join(
+        f'<tr><td>{esc(c)}</td><td class="num">{esc(d.get("n_donors"))}</td>'
+        f'<td class="num">{esc(d.get("genes_tested_both"))}</td>'
+        f'<td class="num">{esc(d.get("shared"))}</td>'
+        f'<td class="num"><b>{esc(d.get("stimulation_only"))}</b></td>'
+        f'<td class="num">{esc(d.get("resting_only"))}</td>'
+        f'<td class="num">{esc(enr.get(c, {}).get("odds_ratio"))}</td>'
+        f'<td class="num">{fmt_p(enr.get(c, {}).get("fisher_p"))}</td></tr>'
+        for c, d in per.items())
+    lrows = "".join(
+        f'<tr class="{"hit" if r.gene == gene else ""}"><td class="g">{esc(r.gene)}'
+        f'{" ← 送检基因" if r.gene == gene else ""}</td>'
+        f'<td class="num">{esc(r.cell_types_tested_both)}</td>'
+        f'<td class="num">{esc(r.stimulation_only)}</td>'
+        f'<td class="num">{esc(r.shared)}</td>'
+        f'<td class="num">{esc(r.resting_only)}</td>'
+        f'<td class="num">{num(r.min_q_flu)}</td></tr>'
+        for r in loci.itertuples()) if loci is not None and len(loci) else ""
+    return f"""
+<section>
+<h2><span class="n">0D</span>附录 D · 刺激响应型 eQTL（reQTL）层</h2>
+<p class="note">{esc(v.get('study', ''))}。
+静息态测到的 cis-eQTL 会漏掉「需要细胞先被激活才存在」的效应——
+这正是「基因型平时无害，一给药或一感染就出问题」的分子基础。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">D1 · 静息 vs 刺激：各细胞类型的条件特异 eQTL</h3>
+<div class="scroll"><table><thead><tr><th>细胞类型</th><th>供体数</th><th>双条件检测基因</th>
+<th>共享</th><th>仅刺激后</th><th>仅静息</th><th>ISG 富集 OR</th><th>p</th>
+</tr></thead><tbody>{rows}</tbody></table></div>
+<p class="note">显著性口径：{esc(v.get('significance', ''))}。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">D2 · 预先声明的可证伪检验</h3>
+<p class="note"><b>预测：</b>{esc(pred.get('statement', ''))}</p>
+<div class="callout"><b>结果：{esc(pred.get('result', ''))}</b> ——
+合并 OR={esc(pooled.get('odds_ratio'))}、p={esc(fmt_p(pooled.get('fisher_p')))}
+（仅刺激后组 {esc(pooled.get('stim_only_isg'))}/{esc(pooled.get('stim_only_n'))} 为 ISG，
+背景 {esc(pooled.get('background_isg'))}/{esc(pooled.get('background_n'))}）。
+这说明本层筛出的条件特异信号整体上落在了生物学预期的程序里，而不是随机抖动。</div>
+<p class="note"><b>但分细胞类型并不一致：</b>富集由 B / CD4 T / CD8 T 驱动，
+NK 与单核细胞一个 ISG 都没命中。单核细胞本应是干扰素响应主力，这里为阴性 ——
+最可能是「仅刺激后」基因数太少（20 个）导致功效不足，但也不能排除分类阈值带来的偏倚。
+这条写在正文而不是附录，因为它限制了本层结论能推多远。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">D3 · 本位点候选基因在该层的表现</h3>
+{f'<div class="scroll"><table><thead><tr><th>基因</th><th>双条件检测的细胞类型</th><th>仅刺激后</th><th>共享</th><th>仅静息</th><th>最小 q(flu)</th></tr></thead><tbody>{lrows}</tbody></table></div>' if lrows else '<p class="note">本位点候选基因在该数据集中无双条件检测结果。</p>'}
+<div class="callout"><b>方法学口径（必读）：</b>
+「条件特异」在这里是用「一侧过阈、另一侧不过阈」定义的，<b>这不是正式的 G×E 交互检验</b>；
+阈值两侧的抖动会被计入。正式检验需要个体水平的基因型×条件交互模型。
+且两个条件来自<b>同一批供体</b>，效应量相关，基于汇总统计的差异检验假设独立，偏反保守。
+n=89/条件，本层应作为筛查而非判定。</div>
+</section>"""
+
+
 def addendum_html(add):
     v = add["val"]
     layers, scan, coloc = add["layers"], add["scan"], add["coloc"]
@@ -734,8 +810,9 @@ def build_package(locus, info):
     add = load_addendum(locus)
     pq = load_pqtl(locus)
     sc = load_sceqtl(locus)
+    rq = load_reqtl(locus)
     ctx = dict(
-        addendum=add, pqtl=pq, sceqtl=sc,
+        addendum=add, pqtl=pq, sceqtl=sc, reqtl=rq,
         report_id=f"G2G-RUO-{locus}-{time.strftime('%Y%m%d')}",
         date=time.strftime("%Y-%m-%d"),
         coloc=co, cs=cs, mr=mr, projection=proj,
@@ -774,6 +851,7 @@ def build_package(locus, info):
         "sqtl_addendum": (None if add is None else add["val"]),
         "pqtl_addendum": (None if pq is None else pq["val"]),
         "sceqtl_addendum": (None if sc is None else sc["val"]),
+        "reqtl_addendum": (None if rq is None else rq["val"]),
         "data_sources": TRAIT_SOURCE,
         "database_snapshot": [{"resource": n, "version": v, "use": u} for n, v, u in DB_SNAPSHOT],
         "limitations": LIMITATIONS,

@@ -1,0 +1,243 @@
+{
+  "title": "D6e · 接入刺激响应型 eQTL（reQTL）层：静息态看不见的基因型效应",
+  "business_line": "D6 靶点因果证据包的第五个分子层 — 基因型 × 刺激/给药响应",
+  "client_sample": "Randolph_2021 5 对配对细胞类型 + D6 三个位点的候选基因",
+  "inputs": "同一批供体在静息态与流感刺激 6h 的配对 cis-eQTL 汇总统计",
+  "pretrained_assets": [
+    "eQTL Catalogue Randolph_2021：B / CD4 T / CD8 T / NK / 单核细胞 × (静息, 流感 6h)，每条 n=89",
+    "Ensembl 符号解析得到的干扰素刺激基因（ISG）参照集，用于独立的生物学合理性检验"
+  ],
+  "methods": [
+    "每个条件内对置换 p_beta 做 BH 校正，FDR<0.05 判显著",
+    "对两条件均检测到的基因分四类：共享 / 仅刺激后 / 仅静息 / 均不显著",
+    "预先声明并检验一个可证伪的预测：仅刺激后出现的 reQTL 应富集 ISG（Fisher 精确检验）",
+    "把 D6 三个位点的候选基因过一遍本层，判断它们是否存在刺激依赖效应"
+  ],
+  "key_results": [
+    "5 对细胞类型共检出 304 个「仅刺激后显著」的 reQTL：B 细胞 35/12908；CD4 T 细胞 219/18623；CD8 T 细胞 17/12863；NK 细胞 13/9497；单核细胞 20/11401",
+    "预先声明的预测检验结果：支持。合并 Fisher 检验 OR=8.12、p=4.003955719479522e-05（仅刺激后组 7/304 为 ISG，背景 188/64988）；命中的 ISG：ENSG00000089127、ENSG00000089127、ENSG00000089127、ENSG00000130303、ENSG00000142089、ENSG00000173193、ENSG00000173193",
+    "分细胞类型看并不一致：B 细胞 OR=21.03、p=0.004969851481025934（仅刺激后 35 个基因，其中 ISG 2 个）；CD4 T 细胞 OR=6.71、p=0.012311778999526856（仅刺激后 219 个基因，其中 ISG 3 个）；CD8 T 细胞 OR=47.44、p=0.0011238814654697092（仅刺激后 17 个基因，其中 ISG 2 个）；NK 细胞 OR=0.0、p=1.0（仅刺激后 13 个基因，其中 ISG 0 个）；单核细胞 OR=0.0、p=1.0（仅刺激后 20 个基因，其中 ISG 0 个）。富集由 B / CD4 T / CD8 T 细胞驱动，NK 与单核细胞一个 ISG 都没命中——单核细胞本应是干扰素响应的主力，这里为阴性，最可能的解释是「仅刺激后」基因数太少（20 个）导致功效不足，但也不能排除分类阈值带来的偏倚",
+    "D6 三个位点的候选基因在本层：SORT1 双条件检测 2 个细胞类型、仅刺激后 0 个；CELSR2 双条件检测 0 个细胞类型、仅刺激后 0 个；PSRC1 双条件检测 0 个细胞类型、仅刺激后 0 个；HMGCR 双条件检测 5 个细胞类型、仅刺激后 0 个；TM6SF2 双条件检测 0 个细胞类型、仅刺激后 0 个；SUGP1 双条件检测 5 个细胞类型、仅刺激后 0 个",
+    "口径提醒：两个条件来自同一批供体，条件间效应量相关；基于汇总统计的差异检验假设独立，会偏反保守，正式 G×E 需个体水平交互模型"
+  ],
+  "validation": {
+    "study": "Randolph_2021（同一批 89 个供体，静息 vs 流感感染 6h，5 对细胞类型）",
+    "significance": "每个条件内按置换 p_beta 做 BH 校正，FDR<0.05",
+    "per_cell_type": {
+      "B 细胞": {
+        "genes_tested_both": 12908,
+        "shared": 37,
+        "stimulation_only": 35,
+        "resting_only": 29,
+        "n_donors": 89
+      },
+      "CD4 T 细胞": {
+        "genes_tested_both": 18623,
+        "shared": 488,
+        "stimulation_only": 219,
+        "resting_only": 378,
+        "n_donors": 89
+      },
+      "CD8 T 细胞": {
+        "genes_tested_both": 12863,
+        "shared": 49,
+        "stimulation_only": 17,
+        "resting_only": 55,
+        "n_donors": 89
+      },
+      "NK 细胞": {
+        "genes_tested_both": 9497,
+        "shared": 16,
+        "stimulation_only": 13,
+        "resting_only": 5,
+        "n_donors": 89
+      },
+      "单核细胞": {
+        "genes_tested_both": 11401,
+        "shared": 22,
+        "stimulation_only": 20,
+        "resting_only": 43,
+        "n_donors": 89
+      }
+    },
+    "isg_enrichment_by_cell_type": {
+      "B 细胞": {
+        "stim_only_n": 35,
+        "stim_only_isg": 2,
+        "background_n": 12873,
+        "background_isg": 37,
+        "isgs_tested": 39,
+        "odds_ratio": 21.03,
+        "fisher_p": 0.004969851481025934,
+        "isg_hits": [
+          "ENSG00000089127",
+          "ENSG00000173193"
+        ]
+      },
+      "CD4 T 细胞": {
+        "stim_only_n": 219,
+        "stim_only_isg": 3,
+        "background_n": 18404,
+        "background_isg": 38,
+        "isgs_tested": 41,
+        "odds_ratio": 6.71,
+        "fisher_p": 0.012311778999526856,
+        "isg_hits": [
+          "ENSG00000089127",
+          "ENSG00000130303",
+          "ENSG00000142089"
+        ]
+      },
+      "CD8 T 细胞": {
+        "stim_only_n": 17,
+        "stim_only_isg": 2,
+        "background_n": 12846,
+        "background_isg": 36,
+        "isgs_tested": 38,
+        "odds_ratio": 47.44,
+        "fisher_p": 0.0011238814654697092,
+        "isg_hits": [
+          "ENSG00000089127",
+          "ENSG00000173193"
+        ]
+      },
+      "NK 细胞": {
+        "stim_only_n": 13,
+        "stim_only_isg": 0,
+        "background_n": 9484,
+        "background_isg": 37,
+        "isgs_tested": 37,
+        "odds_ratio": 0.0,
+        "fisher_p": 1.0,
+        "isg_hits": []
+      },
+      "单核细胞": {
+        "stim_only_n": 20,
+        "stim_only_isg": 0,
+        "background_n": 11381,
+        "background_isg": 40,
+        "isgs_tested": 40,
+        "odds_ratio": 0.0,
+        "fisher_p": 1.0,
+        "isg_hits": []
+      }
+    },
+    "isg_enrichment_pooled": {
+      "stim_only_n": 304,
+      "stim_only_isg": 7,
+      "background_n": 64988,
+      "background_isg": 188,
+      "isgs_tested": 195,
+      "odds_ratio": 8.12,
+      "fisher_p": 4.003955719479522e-05,
+      "isg_hits": [
+        "ENSG00000089127",
+        "ENSG00000089127",
+        "ENSG00000089127",
+        "ENSG00000130303",
+        "ENSG00000142089",
+        "ENSG00000173193",
+        "ENSG00000173193"
+      ]
+    },
+    "prediction": {
+      "statement": "若「仅刺激后出现」的 reQTL 是真实的响应效应而非噪声，应相对全部双条件检测基因富集干扰素刺激基因（ISG）",
+      "result": "支持"
+    },
+    "d6_loci": [
+      {
+        "gene": "SORT1",
+        "locus": "SORT1_1p13",
+        "cell_types_tested_both": 2,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": 0.7508
+      },
+      {
+        "gene": "CELSR2",
+        "locus": "SORT1_1p13",
+        "cell_types_tested_both": 0,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": NaN
+      },
+      {
+        "gene": "PSRC1",
+        "locus": "SORT1_1p13",
+        "cell_types_tested_both": 0,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": NaN
+      },
+      {
+        "gene": "HMGCR",
+        "locus": "HMGCR_5q13",
+        "cell_types_tested_both": 5,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": 0.9516
+      },
+      {
+        "gene": "TM6SF2",
+        "locus": "TM6SF2_19p13",
+        "cell_types_tested_both": 0,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": NaN
+      },
+      {
+        "gene": "SUGP1",
+        "locus": "TM6SF2_19p13",
+        "cell_types_tested_both": 5,
+        "stimulation_only": 0,
+        "shared": 0,
+        "resting_only": 0,
+        "min_q_flu": 0.9921
+      }
+    ],
+    "paired_design_caveat": "两个条件来自同一批供体，效应量相关；基于汇总统计的条件间差异检验假设独立，偏反保守"
+  },
+  "deliverables": [
+    "reqtl_classification.csv.gz",
+    "stimulation_only_reqtl.csv",
+    "d6_loci_through_reqtl.csv",
+    "d6e_reqtl.png"
+  ],
+  "limitations": [
+    "n=89/条件，功效有限：「仅刺激后显著」很大一部分来自阈值两侧的抖动，而非真实的条件特异效应；本层应作为筛查而非判定",
+    "条件特异性是用「一侧过阈、另一侧不过阈」定义的，这不是正式的 G×E 交互检验；正式检验需要个体水平基因型×条件交互模型（如 tensorQTL interaction 或 mashr）",
+    "同一批供体的配对设计使两条件效应量相关，基于汇总统计的差异检验偏反保守",
+    "只有一种刺激（流感 6h）与一个时间点：不能外推到药物刺激、其他病原体或慢性炎症",
+    "PBMC 细胞类型：对效应组织非血液/免疫的靶点，本层与前一层有相同的组织错配问题",
+    "ISG 参照集为人工选定的经典干扰素响应基因，非穷尽，富集检验结果随集合定义而变"
+  ],
+  "honesty": [
+    [
+      "各细胞类型双条件的显著性分类与计数（已计算）",
+      "rigorous"
+    ],
+    [
+      "仅刺激后 reQTL 的 ISG 富集 Fisher 检验（已计算）",
+      "rigorous"
+    ],
+    [
+      "D6 候选基因在本层的表现（已计算）",
+      "rigorous"
+    ],
+    [
+      "条件特异的显著性差异代表真实的基因型×环境交互",
+      "hypothesis"
+    ],
+    [
+      "流感 6h 的响应模式可外推到药物诱导的炎症响应",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d6e",
+  "generated": "2026-12-02 22:52"
+}

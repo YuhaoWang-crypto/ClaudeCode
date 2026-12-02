@@ -1,0 +1,7 @@
+gene,locus,cell_types_tested_both,stimulation_only,shared,resting_only,min_q_flu
+SORT1,SORT1_1p13,2,0,0,0,0.7508
+CELSR2,SORT1_1p13,0,0,0,0,
+PSRC1,SORT1_1p13,0,0,0,0,
+HMGCR,HMGCR_5q13,5,0,0,0,0.9516
+TM6SF2,TM6SF2_19p13,0,0,0,0,
+SUGP1,TM6SF2_19p13,5,0,0,0,0.9921
