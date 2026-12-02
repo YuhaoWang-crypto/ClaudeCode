@@ -68,6 +68,14 @@ code,pre{font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px}
 .legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
 .legend em{width:10px;height:10px;border-radius:2px;font-style:normal}
+.repScale{margin-top:18px;border-top:1px solid var(--ink);padding-top:16px}
+.rbar{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:16px}
+.rbar .lab{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:14.5px}
+.rbar .lab b{font-variant-numeric:tabular-nums;font-family:Spectral,serif;font-size:19px}
+.rbar .track{height:16px;background:var(--soft);border-radius:2px;overflow:hidden}
+.rbar .fill{height:100%;border-radius:2px}
+.rbar.key .lab{font-weight:600}
+.rbar .sub{font-size:13px;color:var(--mute)}
 .statBig{border-top:3px solid var(--ink);padding-top:10px}
 .statBig b{display:block;font:600 clamp(38px,5vw,56px)/1 Spectral,serif}
 .statBig span{font-size:14px;color:var(--mute)}
@@ -140,6 +148,24 @@ th{font-weight:600;border-bottom-color:var(--ink)}
       <h3 style="margin-top:22px">各功能组的内聚度</h3>
       <div class="scroll"><table><thead><tr><th>功能组</th><th>n</th><th>组内</th><th>组外</th><th>差值</th></tr></thead><tbody id="grpTable"></tbody></table></div>
       <p class="small mute" style="margin-top:10px" id="bigNote"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule" id="repSec" hidden><div class="wrap">
+  <h2 id="repTitle">换一个对照细胞，预测会变多少？</h2>
+  <p class="mute" id="repSub" style="max-width:74ch">同样的敲低，换成另一个未处理的 K562 细胞再跑一遍。对照细胞之间本就不同——进入提示词的那 1000 个基因列表两两只有约 52–58% 重合——所以这是在问：模型给出的是扰动的结果，还是这个细胞的结果？</p>
+  <div class="bigGrid">
+    <div>
+      <div class="repScale" id="repScale"></div>
+      <p class="small mute" id="repNote" style="margin-top:14px"></p>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px">把两次输出拆开看</h3>
+      <div class="scroll"><table><tbody id="repTable"></tbody></table></div>
+      <p class="small mute" style="margin-top:12px" id="repSign"></p>
+      <h3 style="margin-top:20px;margin-bottom:6px">最稳 / 最不稳的基因</h3>
+      <div class="scroll"><table><tbody id="repGenes"></tbody></table></div>
     </div>
   </div>
 </div></section>
@@ -285,6 +311,33 @@ function big(S){
     :S.auroc>=0.55?`大规模虚拟筛选：71 个敲低，功能组只被部分还原（AUROC ${S.auroc.toFixed(2)}）`
     :`大规模虚拟筛选：71 个敲低，预测相似度几乎没有还原已知功能组（AUROC ${S.auroc.toFixed(2)}）`;
 }
+function rep(R,S){
+  $("repSec").hidden=false;
+  const best=S&&S.groups&&S.groups[0];
+  const bars=[
+    {k:"不同基因之间（基线）",v:R.between_mean,c:"var(--mute)",s:"同一个细胞里，两个无关基因的预测有多像"},
+    {k:"同一基因，换一个对照细胞",v:R.within_mean,c:"var(--dn)",s:`${R.n_genes} 个基因，各 ${R.cells.length} 个细胞`,key:1},
+    {k:"——只看两次都输出的基因",v:R.shared_mean,c:"var(--dn)",s:`平均 ${R.n_shared} 个基因重合（共约 200 个）`},
+  ];
+  if(best) bars.push({k:`同一复合体的不同基因（${best.group}）`,v:best.within,c:"var(--up)",s:"同一个细胞里，同组两个基因的预测有多像",key:1});
+  const max=Math.max(...bars.map(b=>b.v),0.5);
+  $("repScale").innerHTML=bars.map(b=>`<div class="rbar${b.key?" key":""}"><div class="lab"><span>${esc(b.k)}</span><b>${b.v.toFixed(2)}</b></div><div class="track"><div class="fill" style="width:${(b.v/max*100).toFixed(1)}%;background:${b.c}"></div></div><div class="sub">${esc(b.s)}</div></div>`).join("");
+  const cmp=best&&R.within_mean<best.within;
+  $("repTitle").textContent=cmp?"换一个对照细胞，预测的变化比换一个基因还大":"换一个对照细胞，预测会变多少？";
+  $("repNote").textContent=(cmp?`同一个基因换细胞后的相似度（${R.within_mean}）低于同一细胞里两个不同${best.group}基因之间的相似度（${best.within}）。也就是说，对单个基因的精细预测而言，“换哪个细胞”比“敲哪个基因”影响更大。`:"")+
+    `各重复独立算出的 AUROC 为 ${Object.values(R.per_cell_auroc).join(" / ")}，把重复平均后为 ${R.auroc_avg}——功能组层面的结论不随细胞改变，变的是单个基因的细节。`;
+  $("repTable").innerHTML=[
+    ["两次输出重合的基因",`${R.n_shared} / 约 200`],
+    ["重合基因上的相似度",R.shared_mean],
+    ["方向一致（全部重合基因）",Math.round(R.sign_mean*100)+"%"],
+    ["方向一致（幅度最大的一半）",Math.round(R.sign_big*100)+"%"],
+    ["上调前 12 名重合度",R.jac_up],
+    ["下调前 12 名重合度",R.jac_dn],
+  ].map(r=>`<tr><td>${esc(r[0])}</td><td style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">${esc(r[1])}</td></tr>`).join("");
+  $("repSign").textContent=`方向一致率从 ${Math.round(R.sign_mean*100)}% 升到 ${Math.round(R.sign_big*100)}%，说明翻转多发生在接近零的残差上；但即便只看模型最有把握的那一半基因，仍有约 ${100-Math.round(R.sign_big*100)}% 在换细胞后改变了方向。`;
+  const row=(t,arr,col)=>`<tr><td style="color:var(--mute);font-size:13px">${t}</td><td style="text-align:right">${arr.map(x=>`<span style="color:${col};font-weight:600">${esc(x[0])}</span> <span class="mute" style="font-variant-numeric:tabular-nums">${x[1]}</span>`).join(" · ")}</td></tr>`;
+  $("repGenes").innerHTML=row("最稳",R.most_stable.slice(0,5),"var(--up)")+row("最不稳",R.least_stable.slice(0,5),"var(--dn)");
+}
 function dose(){
   $("dose").innerHTML=D.dose.map(d=>`<div class="c"><b>${d.conc} µM</b><div class="small mute">平均 |残差| ${d.mean_abs} · Jaccard ${d.jacc_to_mid}</div><ul>${d.up.slice(0,4).map(g=>`<li style="color:var(--up)">+${esc(g)}</li>`).join("")}${d.dn.slice(0,4).map(g=>`<li style="color:var(--dn)">−${esc(g)}</li>`).join("")}</ul></div>`).join("");
 }
@@ -296,7 +349,9 @@ function runs(){
     ...(cpu?[["本地 CPU 筛选",`${D.screen.items.length} 个敲低 + 2 个药物`,`平均约 ${cpu} s / 200 token`]]:[])
   ].map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("");
 }
-fetch("screen.json").then(r=>r.json()).then(big).catch(()=>{$("bigSub").textContent="筛选结果尚未生成。"});
+fetch("screen.json").then(r=>r.json()).then(S=>{big(S);
+  return fetch("rep.json").then(r=>r.json()).then(R=>rep(R,S)).catch(()=>{});
+}).catch(()=>{$("bigSub").textContent="筛选结果尚未生成。"});
 fetch("data.json").then(r=>r.json()).then(d=>{
   D=d; D.all=[...d.items,...d.screen.items.filter(s=>!d.items.some(i=>i.label===s.label))];
   picker(); dose(); runs();

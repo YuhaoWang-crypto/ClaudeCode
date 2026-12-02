@@ -19,12 +19,13 @@ def get_engine(threads=None):
     return eng
 
 
-def generate_batch(eng, genes, dataset="k562", max_new_tokens=400):
+def generate_batch(eng, genes, dataset="k562", max_new_tokens=400, cell_idx=0):
     """Greedy-generate for several knockdowns at once; returns {gene: (raw_text, ctrl, baseline)}."""
     tok, model = eng._tokenizer, eng._model
     prepared, prompts = {}, []
     for g in genes:
-        ctrl, base, prompt, _ = eng.prepare_cell_and_prompt(dataset=dataset, cell_idx=0, kind="crispr", gene=g)
+        ctrl, base, prompt, _ = eng.prepare_cell_and_prompt(dataset=dataset, cell_idx=cell_idx,
+                                                            kind="crispr", gene=g)
         prepared[g] = (ctrl, base)
         prompts.append(f"<bos><|turn>user\n{prompt}<turn|>\n<|turn>model\n")
 
