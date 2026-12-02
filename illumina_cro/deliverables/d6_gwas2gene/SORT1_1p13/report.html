@@ -101,9 +101,9 @@ footer .wrap{padding-block:22px 54px;border-top:1px solid var(--rule)}
 <h1>SORT1 @ 1p13.3 与LDL 胆固醇的因果证据评估</h1>
 <p class="sampleline">位点 SORT1_1p13 · 送检基因 SORT1 · 组织 肝脏（GTEx v8）</p>
 <div class="meta">
-<div><span>报告编号</span><b>G2G-RUO-SORT1_1p13-20261129</b></div>
+<div><span>报告编号</span><b>G2G-RUO-SORT1_1p13-20261202</b></div>
 <div><span>流程版本</span><b>gwas2gene-ruo/0.1.0</b></div>
-<div><span>生成日期</span><b>2026-11-29</b></div>
+<div><span>生成日期</span><b>2026-12-02</b></div>
 <div><span>窗口内基因数</span><b>41</b></div>
 <div><span>共享变异数</span><b>992</b></div>
 <div><span>结局性状</span><b>LDL 胆固醇</b></div>
@@ -196,6 +196,34 @@ EUR 人群的预测表达偏移。单 SNP cis-TWAS-lite，不等于完整 PrediX
 本环境无法获取——所以上表只给风险提示，不给假象判定。</p>
 </section>
 <section>
+<h2><span class="n">0C</span>附录 C · 单细胞 eQTL 层（细胞类型分辨率）</h2>
+<p class="note">OneK1K（PBMC 单细胞 eQTL，24 个细胞类型，n=530–981）。
+bulk 组织 eQTL 是所有细胞类型的平均，局限于单一细胞群的效应会被稀释，
+而所有细胞共享的效应看起来与特异效应没有区别。本层把这两种情形分开。</p>
+
+<div class="callout"><b>先看组织边界：</b>PBMC 不是 LDL 的效应组织，本层阴性不构成对靶点的否定
+本层买到的是「调控效应的细胞类型归属」与一次功效交叉核对，不是对靶点的裁决。</div>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">C1 · SORT1 在各细胞类型中的 cis-eQTL</h3>
+<p class="note">SORT1 在 2/24 个细胞类型中达到可检测表达
+（未达检测线的细胞类型不参与检验，按「缺失」而非「阴性」处理）。</p>
+<div class="scroll"><table><thead><tr><th>细胞类型</th><th>谱系</th><th>样本量</th><th>名义 p</th><th>置换 p_beta</th><th>判定</th></tr></thead><tbody><tr class=""><td>CD14_Mono</td><td class="why">monocyte</td><td class="num">959</td><td class="num">9.26e-04</td><td class="num">0.719</td><td>不显著</td></tr><tr class=""><td>CD16_Mono</td><td class="why">monocyte</td><td class="num">930</td><td class="num">1.09e-03</td><td class="num">0.763</td><td>不显著</td></tr></tbody></table></div>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">C2 · 预先声明的可证伪预测</h3>
+<p class="note"><b>预测：</b>若 1p13 效应为 C/EBP 依赖，则在血细胞中应偏向单核细胞
+（依据 Musunuru 2010 的 C/EBP 机制，C/EBP 家族在肝脏与髓系高表达、淋巴系低表达）。</p>
+<div class="callout"><b>检验结果：无法检验（缺少可比较的对照组）</b> —— 1p13 候选基因在 PBMC 中几乎不表达，没有可供比较的淋巴细胞组——这是「测不了」，不是「测了没有」</div>
+<p class="note">表达层面有一个方向一致但强度更弱的观察：1p13 候选基因在 23 个 PBMC 细胞类型中仅 2 处达到可检测表达，且全部属于髓系（SORT1@CD14_Mono(monocyte, p_beta=0.719)、SORT1@CD16_Mono(monocyte, p_beta=0.763)）。这与 C/EBP 的表达背景一致，但它说明的是<b>表达存在与否</b>，不是<b>eQTL 效应偏好</b>——两者不可混为一谈。</p>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">C3 · 细胞类型层与 LDL GWAS 的共定位</h3>
+<div class="scroll"><table><thead><tr><th>细胞类型</th><th>谱系</th><th>基因</th><th>PP.H4</th><th>PP.H3</th><th>主变异</th><th>eQTL p</th></tr></thead><tbody><tr><td>CD8_TEM</td><td class="why">lymphoid</td><td class="g">SUGP1</td><td class="num">0.051</td><td class="num">0.383</td><td class="mono">rs78612005</td><td class="num">3.84e-06</td></tr></tbody></table></div>
+<p class="note">样本量对比值得注意：OneK1K 单个细胞类型 n≈530–981，是 D6 正文所用 GTEx 肝脏（n=208）的
+数倍。因此本层的阴性比肝脏的阴性更有信息量——<b>但组织不对口无法用样本量弥补</b>。</p>
+</section>
+<section>
 <h2><span class="n">07</span>数据与参数快照</h2>
 <div class="scroll"><table><thead><tr><th>资源</th><th>版本 / 参数</th><th>用途</th>
 </tr></thead><tbody><tr><td>GWAS 汇总统计</td><td class="mono">GCST90239658（GLGC 2021 LDL-C，EUR N=1.32M）</td><td class="why">结局性状</td></tr><tr><td>eQTL 汇总统计</td><td class="mono">eQTL Catalogue QTD000266（GTEx v8 liver, n=208）</td><td class="why">暴露/分子表型</td></tr><tr><td>LD 参照面板</td><td class="mono">1000G 高覆盖 EUR, n=633</td><td class="why">SuSiE 精细定位的相关矩阵</td></tr><tr><td>基因注释</td><td class="mono">Ensembl / eQTL Catalogue gene_id + median_tpm</td><td class="why">窗口内基因枚举与表达量</td></tr><tr><td>coloc 先验</td><td class="mono">p1=p2=1e-4, p12=1e-5, W=0.15²</td><td class="why">Wakefield ABF 参数</td></tr></tbody></table></div>
@@ -213,6 +241,6 @@ EUR 人群的预测表达偏移。单 SNP cis-TWAS-lite，不等于完整 PrediX
 
 </div>
 <footer><div class="wrap">
-G2G-RUO-SORT1_1p13-20261129 · 流程 gwas2gene-ruo/0.1.0 · 数据结构 target-evidence/1.0 ·
-生成于 2026-11-29。仅供研究使用。
+G2G-RUO-SORT1_1p13-20261202 · 流程 gwas2gene-ruo/0.1.0 · 数据结构 target-evidence/1.0 ·
+生成于 2026-12-02。仅供研究使用。
 </div></footer>

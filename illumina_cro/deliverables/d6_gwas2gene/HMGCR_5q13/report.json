@@ -1,8 +1,8 @@
 {
   "schema_version": "target-evidence/1.0",
   "pipeline_version": "gwas2gene-ruo/0.1.0",
-  "report_id": "G2G-RUO-HMGCR_5q13-20261129",
-  "generated": "2026-11-29",
+  "report_id": "G2G-RUO-HMGCR_5q13-20261202",
+  "generated": "2026-12-02",
   "intended_use": "RESEARCH_USE_ONLY — statistical causal inference, not experimental proof",
   "locus": {
     "id": "HMGCR_5q13",
@@ -300,6 +300,78 @@
       "hgvsp": "ENSP00000374014.2:p.Glu167Lys"
     },
     "cross_platform_available": false
+  },
+  "sceqtl_addendum": {
+    "study": "OneK1K（PBMC 单细胞 eQTL，24 个细胞类型，n=530–981）",
+    "cell_types_listed": 24,
+    "cell_types_scanned": 24,
+    "cell_types_not_retrieved": [],
+    "genes_tested": 6,
+    "per_gene": {
+      "CELSR2": {
+        "cell_types_expressed": 0,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": null,
+        "lead_is_rs12740374_in": 0
+      },
+      "HMGCR": {
+        "cell_types_expressed": 7,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": 0.093081,
+        "lead_is_rs12740374_in": 0
+      },
+      "PSRC1": {
+        "cell_types_expressed": 0,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": null,
+        "lead_is_rs12740374_in": 0
+      },
+      "SORT1": {
+        "cell_types_expressed": 2,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": 0.718699,
+        "lead_is_rs12740374_in": 0
+      },
+      "SUGP1": {
+        "cell_types_expressed": 15,
+        "cell_types_total": 24,
+        "cell_types_significant": 2,
+        "min_p_beta": 0.010556,
+        "lead_is_rs12740374_in": 0
+      },
+      "TM6SF2": {
+        "cell_types_expressed": 0,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": null,
+        "lead_is_rs12740374_in": 0
+      }
+    },
+    "cebp_prediction": {
+      "statement": "若 1p13 效应为 C/EBP 依赖，则在血细胞中应偏向单核细胞",
+      "result": "无法检验（缺少可比较的对照组）",
+      "why": "1p13 候选基因在 PBMC 中几乎不表达，没有可供比较的淋巴细胞组——这是「测不了」，不是「测了没有」",
+      "detail": {}
+    },
+    "expression_restriction_observation": {
+      "cell_types_expressing": 2,
+      "by_lineage": {
+        "monocyte": 2
+      },
+      "all_myeloid": true,
+      "detail": [
+        "SORT1@CD14_Mono(monocyte, p_beta=0.719)",
+        "SORT1@CD16_Mono(monocyte, p_beta=0.763)"
+      ]
+    },
+    "coloc_runs": 1,
+    "max_PP_H4": 0.0511,
+    "best_coloc": "CD8_TEM/SUGP1",
+    "tissue_caveat": "PBMC 不是 LDL 的效应组织，本层阴性不构成对靶点的否定"
   },
   "data_sources": {
     "gwas": "GLGC 2021 LDL-C 全汇总统计（GWAS Catalog GCST90239658，EUR N=1,320,016，GRCh38）",

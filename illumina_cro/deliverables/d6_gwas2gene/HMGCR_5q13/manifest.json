@@ -1,9 +1,9 @@
 {
   "package": "d6_gwas2gene/HMGCR_5q13",
-  "report_id": "G2G-RUO-HMGCR_5q13-20261129",
+  "report_id": "G2G-RUO-HMGCR_5q13-20261202",
   "pipeline_version": "gwas2gene-ruo/0.1.0",
   "schema_version": "target-evidence/1.0",
-  "generated": "2026-11-29 20:51",
+  "generated": "2026-12-02 09:41",
   "intended_use": "RESEARCH_USE_ONLY",
   "nominated_gene": "HMGCR",
   "verdict": "证据不足（该组织无 QTL 信号）",
@@ -32,13 +32,13 @@
   "files": [
     {
       "name": "report.html",
-      "bytes": 27834,
-      "sha256": "c7216d8e90fef84a0275430becf60d057c942cbd811faebe2de85916c286658e"
+      "bytes": 31970,
+      "sha256": "a3cfe7549fc770209f08856420dc5a925acdc156ad4644e0711d90197a04ff5a"
     },
     {
       "name": "report.json",
-      "bytes": 10193,
-      "sha256": "f455d955bdd018d5609afa085948360028189464d9d2a8285eaf25532ff75c83"
+      "bytes": 12455,
+      "sha256": "5e3a69704f61dd32b2b8274f3fcd8112a7d7cd1fb95ac319b7569feee2a9f2ca"
     },
     {
       "name": "coloc_all_genes.csv",
@@ -62,8 +62,8 @@
     },
     {
       "name": "manifest.json",
-      "bytes": 2224,
-      "sha256": "8d38281e0e69315a9e3408dba2832c6d4dfa0909bb6cd7e5b877810e69892388"
+      "bytes": 2225,
+      "sha256": "5ad2f91c3d3581ca618ba7f3f58800437c182463648546dc9b40aaba4d8eebde"
     },
     {
       "name": "client_projection.csv",

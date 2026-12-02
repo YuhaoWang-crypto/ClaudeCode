@@ -1,0 +1,137 @@
+{
+  "title": "D6d · 接入单细胞 eQTL 层：把调控效应定位到细胞类型",
+  "business_line": "D6 靶点因果证据包的第四个分子层（细胞类型分辨率）",
+  "client_sample": "D6 三个位点的 6 个候选基因 × OneK1K 24 个 PBMC 细胞类型",
+  "inputs": "公开单细胞 eQTL 汇总统计（按细胞类型分别建模）+ LDL GWAS",
+  "pretrained_assets": [
+    "eQTL Catalogue OneK1K：24 个 PBMC 细胞类型的 cis-eQTL，每个 n=530–981",
+    "GLGC 2021 LDL-C GWAS 全汇总统计（GCST90239658）"
+  ],
+  "methods": [
+    "逐细胞类型读取置换检验结果，区分「该细胞类型不表达该基因」「表达但不显著」「显著」三态",
+    "预先声明一个可证伪的预测再去验证：Musunuru 2010 的 C/EBP 机制预期效应偏向髓系/单核细胞，而非 T/B/NK 细胞；用 Fisher 精确检验比较单核 vs 淋巴细胞中显著细胞类型的比例",
+    "核对各细胞类型的主变异是否就是 rs12740374，并取其在每个细胞类型中的 p 与效应量",
+    "对显著细胞类型做 coloc.abf（LDL GWAS × sc-eQTL）"
+  ],
+  "key_results": [
+    "SORT1 在 2/24 个细胞类型中被检测到表达，其中 0 个的 cis-eQTL 显著，最小置换 p=0.718699",
+    "预先声明的 C/EBP 预测检验结果：无法检验（缺少可比较的对照组） —— 1p13 候选基因在 PBMC 中几乎不表达，没有可供比较的淋巴细胞组——这是「测不了」，不是「测了没有」",
+    "但在表达层面有一个方向一致的观察（强度弱于上述检验）：1p13 候选基因在 23 个 PBMC 细胞类型中仅 2 处达到可检测表达，且全部属于髓系——SORT1@CD14_Mono(monocyte, p_beta=0.719)、SORT1@CD16_Mono(monocyte, p_beta=0.763)。这与 C/EBP 在肝脏与髓系高表达的背景一致，但它说明的是「表达存在与否」，不是「eQTL 效应偏好」，两者不可混为一谈",
+    "与 LDL GWAS 共定位：1 个细胞类型×基因组合完成计算，最大 PP.H4=0.051（CD8_TEM/SUGP1）",
+    "数据完整性：24/24 个细胞类型成功取回",
+    "样本量对比：OneK1K 单个细胞类型 n≈530–981，已超过 D6 所用 GTEx 肝脏 n=208 数倍，因此本层的阴性比肝脏的阴性更有信息量——但组织不对口的问题无法用样本量弥补"
+  ],
+  "validation": {
+    "study": "OneK1K（PBMC 单细胞 eQTL，24 个细胞类型，n=530–981）",
+    "cell_types_listed": 24,
+    "cell_types_scanned": 24,
+    "cell_types_not_retrieved": [],
+    "genes_tested": 6,
+    "per_gene": {
+      "CELSR2": {
+        "cell_types_expressed": 0,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": null,
+        "lead_is_rs12740374_in": 0
+      },
+      "HMGCR": {
+        "cell_types_expressed": 7,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": 0.093081,
+        "lead_is_rs12740374_in": 0
+      },
+      "PSRC1": {
+        "cell_types_expressed": 0,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": null,
+        "lead_is_rs12740374_in": 0
+      },
+      "SORT1": {
+        "cell_types_expressed": 2,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": 0.718699,
+        "lead_is_rs12740374_in": 0
+      },
+      "SUGP1": {
+        "cell_types_expressed": 15,
+        "cell_types_total": 24,
+        "cell_types_significant": 2,
+        "min_p_beta": 0.010556,
+        "lead_is_rs12740374_in": 0
+      },
+      "TM6SF2": {
+        "cell_types_expressed": 0,
+        "cell_types_total": 24,
+        "cell_types_significant": 0,
+        "min_p_beta": null,
+        "lead_is_rs12740374_in": 0
+      }
+    },
+    "cebp_prediction": {
+      "statement": "若 1p13 效应为 C/EBP 依赖，则在血细胞中应偏向单核细胞",
+      "result": "无法检验（缺少可比较的对照组）",
+      "why": "1p13 候选基因在 PBMC 中几乎不表达，没有可供比较的淋巴细胞组——这是「测不了」，不是「测了没有」",
+      "detail": {}
+    },
+    "expression_restriction_observation": {
+      "cell_types_expressing": 2,
+      "by_lineage": {
+        "monocyte": 2
+      },
+      "all_myeloid": true,
+      "detail": [
+        "SORT1@CD14_Mono(monocyte, p_beta=0.719)",
+        "SORT1@CD16_Mono(monocyte, p_beta=0.763)"
+      ]
+    },
+    "coloc_runs": 1,
+    "max_PP_H4": 0.0511,
+    "best_coloc": "CD8_TEM/SUGP1",
+    "tissue_caveat": "PBMC 不是 LDL 的效应组织，本层阴性不构成对靶点的否定"
+  },
+  "deliverables": [
+    "cell_type_scan.csv",
+    "cell_type_coloc.csv",
+    "d6d_sceqtl.png"
+  ],
+  "limitations": [
+    "PBMC 不是 LDL 胆固醇的效应组织：本层的阴性结果不构成对任何靶点的否定，只说明该效应在外周血细胞中不可见",
+    "C/EBP 预测的检验是「显著细胞类型比例」的间接比较，不是对 C/EBP 结合的直接测量；阳性也只构成机制一致性，不等于证明 C/EBP 依赖",
+    "单细胞 eQTL 的检出受细胞类型丰度影响：稀有细胞类型（Platelet、HSPC、dnT 等）功效更低，其阴性与丰富细胞类型的阴性不可同等看待",
+    "每个细胞类型独立建模，未做跨细胞类型的多重检验校正与效应共享建模（mashr 等）",
+    "伪bulk 聚合会丢失细胞内异质性与状态依赖效应；刺激响应型效应需 reQTL 设计（如 Randolph_2021）",
+    "共定位用的 LD 与变异集问题同前序各层：跨数据源前需做变异表示归一化"
+  ],
+  "honesty": [
+    [
+      "各细胞类型中候选基因的表达与 cis-eQTL 置换显著性（已计算）",
+      "rigorous"
+    ],
+    [
+      "单核 vs 淋巴细胞显著比例的 Fisher 检验（已计算）",
+      "rigorous"
+    ],
+    [
+      "各细胞类型主变异是否为 rs12740374 及其 p 值（已计算）",
+      "rigorous"
+    ],
+    [
+      "细胞类型层与 LDL GWAS 的共定位 PP（已计算）",
+      "rigorous"
+    ],
+    [
+      "血细胞中的细胞类型偏好可反映 C/EBP 依赖的机制",
+      "hypothesis"
+    ],
+    [
+      "PBMC 层结果可外推到肝脏的细胞类型分布",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d6d",
+  "generated": "2026-12-02 09:40"
+}

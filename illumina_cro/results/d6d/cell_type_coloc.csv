@@ -1,0 +1,2 @@
+cell_type,lineage,n,gene,window,nsnps,PP_H4,PP_H3,PP_H1,eqtl_lead_rsid,eqtl_lead_pos,eqtl_lead_p,rs12740374_p,rs12740374_beta
+CD8_TEM,lymphoid,981,SUGP1,19:18193751-19468000,2984,0.05114670537191094,0.3828229162645871,0.5660303783635524,rs78612005,18443751,3.83829e-06,,

@@ -1,9 +1,9 @@
 {
   "package": "d6_gwas2gene/SORT1_1p13",
-  "report_id": "G2G-RUO-SORT1_1p13-20261129",
+  "report_id": "G2G-RUO-SORT1_1p13-20261202",
   "pipeline_version": "gwas2gene-ruo/0.1.0",
   "schema_version": "target-evidence/1.0",
-  "generated": "2026-11-29 20:51",
+  "generated": "2026-12-02 09:41",
   "intended_use": "RESEARCH_USE_ONLY",
   "nominated_gene": "SORT1",
   "verdict": "支持",
@@ -32,13 +32,13 @@
   "files": [
     {
       "name": "report.html",
-      "bytes": 21370,
-      "sha256": "7c33a9e72f4073e541a206dbad7b1165d2bc347516dca840e5fd7134ddce96a3"
+      "bytes": 24709,
+      "sha256": "ae3653f8f289feb43ebe81db8ec8d19379c93ac5287d889a729f4bf8853090c7"
     },
     {
       "name": "report.json",
-      "bytes": 9488,
-      "sha256": "4eaa12807e07412535e4917048dc49081bd7797bfffe0789fb76a68e039fd1c9"
+      "bytes": 11750,
+      "sha256": "14616042b60bb94eb8590094a1d7f7202994579bf5d3de120345d00e07cda35e"
     },
     {
       "name": "coloc_all_genes.csv",
@@ -63,7 +63,7 @@
     {
       "name": "manifest.json",
       "bytes": 2189,
-      "sha256": "e3a2f40cb9626c128a587f47a2eedd4952511c206c0c8f6ae89c9ddc76ca5f6d"
+      "sha256": "bae0d07d2a92a36b8a89a73adef5740d602fe232a814e1b303668a58d5ae0a62"
     },
     {
       "name": "client_projection.csv",

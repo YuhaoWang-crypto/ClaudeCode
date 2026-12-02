@@ -66,14 +66,22 @@ def fetch_region(url, cols, chrom, start, end, tag):
         import os
         cwd = os.getcwd()
         os.chdir(CACHE)          # pysam 会把远程 .tbi 落在 cwd, 别污染仓库
+        tmp = f.with_suffix(f.suffix + ".part")
+        n = 0
         try:
             tbx = pysam.TabixFile(url, index=None)
-            with gzip.open(f, "wt") as fh:
+            with gzip.open(tmp, "wt") as fh:
                 for row in tbx.fetch(chrom, start, end):
                     fh.write(row + "\n")
+                    n += 1
             del tbx
         finally:
             os.chdir(cwd)
+        # 一次中断的抓取会留下 0 行; 缓存它等于把瞬时失败变成永久的“无数据”
+        if n == 0:
+            tmp.unlink(missing_ok=True)
+            raise RuntimeError(f"empty region fetch {tag} {chrom}:{start}-{end} — not cached")
+        tmp.rename(f)
     df = pd.read_csv(f, sep="\t", names=cols, dtype={cols[0]: str, "chromosome": str},
                      low_memory=False)
     return df

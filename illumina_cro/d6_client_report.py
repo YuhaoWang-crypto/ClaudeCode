@@ -153,6 +153,7 @@ def direction_text(gene, mr):
 def build_html(locus, info, ctx):
     addendum = addendum_html(ctx["addendum"]) if ctx.get("addendum") else ""
     addendum += pqtl_html(ctx["pqtl"], info["gene"]) if ctx.get("pqtl") else ""
+    addendum += sceqtl_html(ctx["sceqtl"], info["gene"]) if ctx.get("sceqtl") else ""
     co = ctx["coloc"]
     nom = ctx["nominated_row"]
     verdict, reasons = ctx["verdict"], ctx["reasons"]
@@ -474,6 +475,7 @@ LIMITATIONS = [
 
 D6B = RESULTS / "d6b"
 D6C = RESULTS / "d6c"
+D6D = RESULTS / "d6d"
 
 
 def load_addendum(locus):
@@ -555,6 +557,70 @@ def pqtl_html(pq, gene):
 <p class="note"><b>本层最大缺口：</b>只拿到适配体（SomaScan）单平台。
 表位假象的确认需要抗体平台（UKB-PPP Olink）与质谱的交叉验证，这两者属受控访问资源，
 本环境无法获取——所以上表只给风险提示，不给假象判定。</p>
+</section>"""
+
+
+def load_sceqtl(locus):
+    f = D6D / "summary.json"
+    if not f.exists():
+        return None
+    v = json.loads(f.read_text()).get("validation", {})
+    scan = pd.read_csv(D6D / "cell_type_scan.csv") if (D6D / "cell_type_scan.csv").exists() \
+        else None
+    coloc = pd.read_csv(D6D / "cell_type_coloc.csv") if (D6D / "cell_type_coloc.csv").exists() \
+        else None
+    return dict(val=v, scan=scan, coloc=coloc)
+
+
+def sceqtl_html(sc, gene):
+    v, scan, coloc = sc["val"], sc["scan"], sc["coloc"]
+    g = scan[scan.gene == gene] if scan is not None else None
+    expressed = g[g.expressed] if g is not None else None
+    rows = "".join(
+        f'<tr class="{"hit" if r.significant else ""}"><td>{esc(r.cell_type)}</td>'
+        f'<td class="why">{esc(r.lineage)}</td><td class="num">{esc(r.n)}</td>'
+        f'<td class="num">{fmt_p(r.nominal_p)}</td><td class="num">{num(r.p_beta)}</td>'
+        f'<td>{"显著" if r.significant else "不显著"}</td></tr>'
+        for r in expressed.itertuples()) if expressed is not None and len(expressed) else ""
+    pred = v.get("cebp_prediction", {})
+    obs = v.get("expression_restriction_observation") or {}
+    col = "".join(
+        f'<tr><td>{esc(r.cell_type)}</td><td class="why">{esc(r.lineage)}</td>'
+        f'<td class="g">{esc(r.gene)}</td><td class="num">{num(r.PP_H4)}</td>'
+        f'<td class="num">{num(r.PP_H3)}</td><td class="mono">{esc(r.eqtl_lead_rsid)}</td>'
+        f'<td class="num">{fmt_p(r.eqtl_lead_p)}</td></tr>'
+        for r in coloc.itertuples()) if coloc is not None and len(coloc) else ""
+    per = (v.get("per_gene") or {}).get(gene, {})
+    nexp = per.get("cell_types_expressed")
+    ntot = per.get("cell_types_total")
+    return f"""
+<section>
+<h2><span class="n">0C</span>附录 C · 单细胞 eQTL 层（细胞类型分辨率）</h2>
+<p class="note">{esc(v.get('study', ''))}。
+bulk 组织 eQTL 是所有细胞类型的平均，局限于单一细胞群的效应会被稀释，
+而所有细胞共享的效应看起来与特异效应没有区别。本层把这两种情形分开。</p>
+
+<div class="callout"><b>先看组织边界：</b>{esc(v.get('tissue_caveat', ''))}
+本层买到的是「调控效应的细胞类型归属」与一次功效交叉核对，不是对靶点的裁决。</div>
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">C1 · {esc(gene)} 在各细胞类型中的 cis-eQTL</h3>
+<p class="note">{esc(gene)} 在 {esc(nexp)}/{esc(ntot)} 个细胞类型中达到可检测表达
+（未达检测线的细胞类型不参与检验，按「缺失」而非「阴性」处理）。</p>
+{f'<div class="scroll"><table><thead><tr><th>细胞类型</th><th>谱系</th><th>样本量</th><th>名义 p</th><th>置换 p_beta</th><th>判定</th></tr></thead><tbody>{rows}</tbody></table></div>' if rows else '<p class="note">该基因在任何细胞类型中均未达到可检测表达。</p>'}
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">C2 · 预先声明的可证伪预测</h3>
+<p class="note"><b>预测：</b>{esc(pred.get('statement', ''))}
+（依据 Musunuru 2010 的 C/EBP 机制，C/EBP 家族在肝脏与髓系高表达、淋巴系低表达）。</p>
+<div class="callout"><b>检验结果：{esc(pred.get('result', ''))}</b> —— {esc(pred.get('why', ''))}</div>
+{f'<p class="note">表达层面有一个方向一致但强度更弱的观察：1p13 候选基因在 23 个 PBMC 细胞类型中仅 {esc(obs.get("cell_types_expressing"))} 处达到可检测表达，且{"全部属于髓系" if obs.get("all_myeloid") else "并非全部属于髓系"}（{esc("、".join(obs.get("detail", [])))}）。这与 C/EBP 的表达背景一致，但它说明的是<b>表达存在与否</b>，不是<b>eQTL 效应偏好</b>——两者不可混为一谈。</p>' if obs else ''}
+
+<h3 style="font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+margin:22px 0 8px">C3 · 细胞类型层与 LDL GWAS 的共定位</h3>
+{f'<div class="scroll"><table><thead><tr><th>细胞类型</th><th>谱系</th><th>基因</th><th>PP.H4</th><th>PP.H3</th><th>主变异</th><th>eQTL p</th></tr></thead><tbody>{col}</tbody></table></div>' if col else '<p class="note">无显著细胞类型可做共定位。</p>'}
+<p class="note">样本量对比值得注意：OneK1K 单个细胞类型 n≈530–981，是 D6 正文所用 GTEx 肝脏（n=208）的
+数倍。因此本层的阴性比肝脏的阴性更有信息量——<b>但组织不对口无法用样本量弥补</b>。</p>
 </section>"""
 
 
@@ -667,8 +733,9 @@ def build_package(locus, info):
 
     add = load_addendum(locus)
     pq = load_pqtl(locus)
+    sc = load_sceqtl(locus)
     ctx = dict(
-        addendum=add, pqtl=pq,
+        addendum=add, pqtl=pq, sceqtl=sc,
         report_id=f"G2G-RUO-{locus}-{time.strftime('%Y%m%d')}",
         date=time.strftime("%Y-%m-%d"),
         coloc=co, cs=cs, mr=mr, projection=proj,
@@ -706,6 +773,7 @@ def build_package(locus, info):
         "recommended_next_evidence": ctx["next_steps"],
         "sqtl_addendum": (None if add is None else add["val"]),
         "pqtl_addendum": (None if pq is None else pq["val"]),
+        "sceqtl_addendum": (None if sc is None else sc["val"]),
         "data_sources": TRAIT_SOURCE,
         "database_snapshot": [{"resource": n, "version": v, "use": u} for n, v, u in DB_SNAPSHOT],
         "limitations": LIMITATIONS,

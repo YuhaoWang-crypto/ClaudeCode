@@ -127,6 +127,24 @@ platform is openly accessible, so the antibody cross-platform check remains a st
 python3 -m illumina_cro.d6c_pqtl
 ```
 
+`d6d_sceqtl.py` adds cell-type resolution (OneK1K, 24 PBMC cell types, n≈530–981 each — several
+times the GTEx liver sample size D6 relied on) and states a falsifiable prediction before testing
+it: if the 1p13 effect is C/EBP-dependent, it should favour monocytes over lymphocytes. The result
+is **could not be tested**, not "not supported" — the 1p13 genes reach detectable expression in only
+2 of 24 PBMC cell types, leaving no lymphoid comparison group. Both of those are monocytes, which is
+directionally consistent with C/EBP but is an expression-presence observation, not an eQTL-preference
+one, and is labelled as such. The operative lesson for the service: check whether the gene is
+expressed in the available cell types before selling cell-type resolution, because PBMC cannot
+address a hepatic lipid locus no matter its sample size.
+
+Building it surfaced a robustness bug in the shared `fetch_region` cache: a connection reset
+mid-transfer left a zero-row file that was then cached as a permanent "no data", which had silently
+turned one colocalisation into a false negative. An empty fetch now raises instead of being cached.
+
+```bash
+python3 -m illumina_cro.d6d_sceqtl
+```
+
 Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
 Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
 validation metrics, deliverables, limitations, and per-claim honesty labels
