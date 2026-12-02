@@ -59,6 +59,20 @@ code,pre{font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .heat div{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:2px;font-variant-numeric:tabular-nums}
 .heat .lab{aspect-ratio:auto;justify-content:flex-end;padding-right:6px;font-weight:600;font-size:13px}
 .heat .top{aspect-ratio:auto;writing-mode:vertical-rl;transform:rotate(180deg);justify-content:flex-start;padding-top:4px;font-weight:600;font-size:13px;height:4.4em}
+.bigGrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;margin-top:20px;align-items:start}
+.hmWrap{overflow-x:auto}
+.hm{display:grid;gap:0;min-width:430px}
+.hm i{display:block;aspect-ratio:1}
+.hm i.rb{aspect-ratio:auto;width:100%;height:100%;border-radius:1px}
+.hmHint{margin-top:10px;min-height:2.6em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend em{width:10px;height:10px;border-radius:2px;font-style:normal}
+.statBig{border-top:3px solid var(--ink);padding-top:10px}
+.statBig b{display:block;font:600 clamp(38px,5vw,56px)/1 Spectral,serif}
+.statBig span{font-size:14px;color:var(--mute)}
+.statRow{margin-top:10px;font-size:14.5px;color:var(--mute);border-top:1px solid var(--rule);padding-top:10px}
+.statRow b{color:var(--ink)}
 .dose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
 .dose .c{border-top:3px solid var(--up);padding-top:8px}
 .dose b{font:600 22px Spectral,serif}
@@ -77,7 +91,7 @@ pre{background:var(--soft);padding:14px;border-radius:8px;overflow-x:auto;margin
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;border-bottom-color:var(--ink)}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.picker{flex-direction:row;flex-wrap:wrap;order:2}.picker h3{width:100%}.picker button{padding:8px 10px;font-size:14px;border:1px solid var(--rule)}.two{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.bigGrid{grid-template-columns:minmax(0,1fr);gap:24px}.main{grid-template-columns:minmax(0,1fr)}.picker{flex-direction:row;flex-wrap:wrap;order:2}.picker h3{width:100%}.picker button{padding:8px 10px;font-size:14px;border:1px solid var(--rule)}.two{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.div{grid-template-columns:minmax(0,1fr);gap:18px}.dose{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.heat{font-size:10px}.heat .lab,.heat .top{font-size:11px}}
 </style>
 
@@ -110,18 +124,41 @@ th{font-weight:600;border-bottom-color:var(--ink)}
   </div>
 </div></section>
 
-<section class="band rule"><div class="wrap two">
-  <div>
-    <h2 id="screenTitle">虚拟 CRISPR 筛选：多数敲低收敛到同一种通用反应，GATA1 与 RPL5 最独特</h2>
-    <p class="mute small" id="screenSub">本地 CPU 跑完，每个扰动生成 200 个 token。格子里是 Stage-1 残差向量的余弦相似度，颜色越深越相似。</p>
-    <div class="heat" id="heat"></div>
-    <p class="small mute" id="screenNote" style="margin-top:12px"></p>
+<section class="band rule"><div class="wrap">
+  <h2 id="bigTitle">大规模虚拟筛选：71 个基因敲低，模型能否把同一复合体的基因聚到一起？</h2>
+  <p class="mute" id="bigSub" style="max-width:72ch">在 K562 细胞里逐个敲低 71 个基因，覆盖 13 个已知功能组。格子是两次敲低预测之间的余弦相似度——如果模型真的懂通路，同组基因应当更相似。这是一个可以证伪的检验，不是展示。</p>
+  <div class="bigGrid">
+    <div>
+      <div class="hmWrap"><div class="hm" id="hm"></div></div>
+      <div class="hmHint small mute" id="hmHint">把鼠标移到格子上查看具体基因对。对角线上的方块即各功能组。</div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div>
+      <div class="statBig"><b id="aurocV">—</b><span>AUROC：同组相似度高于异组的概率</span></div>
+      <div class="statRow" id="aurocNull"></div>
+      <div class="statRow" id="selfStat"></div>
+      <h3 style="margin-top:22px">各功能组的内聚度</h3>
+      <div class="scroll"><table><thead><tr><th>功能组</th><th>n</th><th>组内</th><th>组外</th><th>差值</th></tr></thead><tbody id="grpTable"></tbody></table></div>
+      <p class="small mute" style="margin-top:10px" id="bigNote"></p>
+    </div>
   </div>
+</div></section>
+
+<section class="band rule"><div class="wrap two">
   <div>
     <h2>剂量：Panobinostat 0.05 → 0.5 → 5 µM</h2>
     <p class="mute small">A549 细胞，HF Space 运行。Jaccard 是与 0.5 µM 预测基因集合的重叠程度；|残差| 是平均每个基因偏离数据集均值的幅度。</p>
     <div class="dose" id="dose"></div>
     <p class="small mute" style="margin-top:12px">三个浓度下 −MDM2、−SERPINE1、−NDRG1 始终排在前列。高剂量下，组蛋白 +H1-0 与 +HSP90AA1 重新进入上调前 10。模型对浓度有反应，但单个细胞、单次采样不能当作剂量曲线来解读。</p>
+  </div>
+  <div>
+    <h2>批量推理让 CPU 快了一个数量级</h2>
+    <p>CPU 上逐条生成受内存带宽限制：每一步都要把全部激活权重从内存读一遍，而真正的算术只用到其中一个 token。把多个敲低放进同一批，这笔开销就被摊薄了。</p>
+    <div class="dose" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="c"><b>≈360 s</b><div class="small mute">单条，每个基因</div></div>
+      <div class="c"><b>≈56 s</b><div class="small mute">批量 6，每个基因</div></div>
+    </div>
+    <p class="small mute" style="margin-top:12px">同一批里 MYC 的输出与单条运行逐 token 完全一致，所以这只是提速，不改变结果。代码在 <code>batched.py</code>。KV 缓存很小（滑动窗口 512，每条约 100 MB），批量 6 在 15 GB 内存里很宽裕。</p>
   </div>
 </div></section>
 
@@ -217,28 +254,33 @@ function picker(){
   $("picker").innerHTML=grp("药物 · A549",D.all.filter(x=>x.kind==="drug"))+grp("CRISPR 敲低 · K562",D.all.filter(x=>x.kind==="crispr"));
   $("picker").onclick=ev=>{const b=ev.target.closest("button"); if(b) show(b.dataset.id)};
 }
-function order(m){ // greedy nearest-neighbour chain so similar knockdowns sit together
-  const n=m.length; if(!n) return [];
-  let best=[0,1,-2]; for(let i=0;i<n;i++)for(let j=i+1;j<n;j++) if(m[i][j]>best[2]) best=[i,j,m[i][j]];
-  const o=[best[0],best[1]], used=new Set(o);
-  while(o.length<n){let b=-1,bv=-2; for(let k=0;k<n;k++) if(!used.has(k)&&m[o[o.length-1]][k]>bv){bv=m[o[o.length-1]][k];b=k} o.push(b);used.add(b)}
-  return o;
-}
-function heat(){
-  const S=D.screen, n=S.genes.length;
-  if(!n){$("heat").innerHTML='<p class="mute">筛选结果尚未生成。</p>';return}
-  const o=order(S.matrix);
-  $("heat").style.gridTemplateColumns=`4.6em repeat(${n},minmax(0,1fr))`;
-  let h='<div class="lab"></div>'+o.map(i=>`<div class="top">${esc(S.genes[i])}</div>`).join("");
-  let pairs=[];
-  o.forEach(i=>{h+=`<div class="lab">${esc(S.genes[i])}</div>`;o.forEach(j=>{const v=S.matrix[i][j];if(i<j)pairs.push([v,S.genes[i],S.genes[j]]);
-    const a=Math.max(0,Math.min(1,v)); const bg=i===j?"var(--soft)":`color-mix(in srgb,var(--up) ${Math.round(a*100)}%,var(--bg))`;
-    h+=`<div style="background:${bg};color:${a>.55&&i!==j?"#fff":"var(--mute)"}" title="${esc(S.genes[i])} vs ${esc(S.genes[j])}: ${v}">${i===j?"":v.toFixed(2).replace(/^0/,"")}</div>`})});
-  $("heat").innerHTML=h;
-  pairs.sort((a,b)=>b[0]-a[0]);
-  const t=pairs.slice(0,3).map(p=>`${p[1]}–${p[2]} ${p[0].toFixed(2)}`).join("，");
-  const selfHit=S.items.filter(x=>x.self_rank===1).map(x=>x.label.split(" ")[0]);
-  $("screenNote").textContent=`最相似的三对：${t}。合理的一面：${selfHit.join("、")} 敲低时，被敲的基因本身排在下调第 1 位；MAX 与 MYC 是结合伴侣，反应相似。需警惕的一面：K562 本身几乎没有功能性 TP53，但 TP53 敲低仍被预测出强烈的“红系上调”反应，与 CDK4、EZH2 高度相似，说明模型对缺乏特异信号的基因会退回到 K562 的通用敲低反应。每个基因只取 1 个细胞、200 个 token，适合用来产生假设，不能当作结论。`;
+const GCOL=["#1d2bd8","#d4401a","#0f8a6a","#8a2be2","#c79000","#0792c4","#d1397f","#4a7a1e","#9a5b33","#5a5f9e","#b03060","#2f8f8f","#7a6a2a"];
+function big(S){
+  const gcol={}; S.groups.forEach((r,i)=>gcol[r.group]=GCOL[i%GCOL.length]);
+  const ord=[]; S.groups.forEach(r=>r.genes.slice().sort().forEach(g=>ord.push(g)));
+  const idx=Object.fromEntries(S.genes.map((g,i)=>[g,i])), n=ord.length;
+  const el=$("hm"); el.style.gridTemplateColumns=`7px repeat(${n},minmax(0,1fr))`; el.style.gridTemplateRows="7px";
+  let h='<i></i>'+ord.map(g=>`<i class="rb" style="background:${gcol[S.group[g]]}"></i>`).join("");
+  ord.forEach(a=>{h+=`<i class="rb" style="background:${gcol[S.group[a]]}"></i>`;
+    ord.forEach(b=>{const v=S.matrix[idx[a]][idx[b]], t=Math.max(0,Math.min(1,v));
+      h+=`<i data-a="${esc(a)}" data-b="${esc(b)}" data-v="${v.toFixed(2)}" style="background:${a===b?"var(--ink)":`color-mix(in srgb,var(--up) ${Math.round(t*100)}%,var(--bg))`}"></i>`})});
+  el.innerHTML=h;
+  el.addEventListener("mouseover",ev=>{const c=ev.target.closest("i[data-a]"); if(!c) return;
+    const a=c.dataset.a,b=c.dataset.b;
+    $("hmHint").textContent=a===b?`${a} · ${S.group[a]}`:`${a} × ${b}：相似度 ${c.dataset.v}（${S.group[a]===S.group[b]?"同组 · "+S.group[a]:S.group[a]+" vs "+S.group[b]}）`});
+  $("legend").innerHTML=S.groups.map(r=>`<span><em style="background:${gcol[r.group]}"></em>${esc(r.group)} (${r.n})</span>`).join("");
+  $("aurocV").textContent=S.auroc.toFixed(2);
+  $("aurocNull").innerHTML=`打乱功能组标签后的中位数 <b>${S.null_median.toFixed(2)}</b>，本结果的经验 p 值 <b>${S.p<0.005?"&lt;0.005":S.p.toFixed(3)}</b>。0.5 表示模型完全没有分辨出功能组。`;
+  const sr=Object.values(S.self_rank).filter(v=>v);
+  $("selfStat").innerHTML=`被敲基因本身出现在下调前 10 的有 <b>${S.self_top10}/${S.n}</b> 个；共 <b>${sr.length}</b> 个出现在下调列表中。这说明模型多数时候“知道”自己在敲谁，但并非总是如此。`;
+  $("grpTable").innerHTML=S.groups.map(r=>{const d=(r.within-r.between);
+    return `<tr><td>${esc(r.group)}</td><td>${r.n}</td><td>${r.within.toFixed(2)}</td><td>${r.between.toFixed(2)}</td><td style="color:${d>0?"var(--up)":"var(--dn)"};font-variant-numeric:tabular-nums">${d>0?"+":""}${d.toFixed(2)}</td></tr>`}).join("");
+  const best=S.groups[0], worst=S.groups[S.groups.length-1];
+  const sameNN=Object.values(S.nn).filter(x=>x.same).length;
+  $("bigNote").textContent=`最内聚的是${best.group}（组内 ${best.within} vs 组外 ${best.between}），最松散的是${worst.group}（${worst.within} vs ${worst.between}）。${sameNN}/${S.n} 个基因的最相似邻居来自同一功能组。每个基因只用 1 个对照细胞、${400} 个 token，适合产生假设而非下结论。`;
+  $("bigTitle").textContent=S.auroc>=0.65?`大规模虚拟筛选：71 个敲低中，模型确实把同一复合体的基因聚到了一起（AUROC ${S.auroc.toFixed(2)}）`
+    :S.auroc>=0.55?`大规模虚拟筛选：71 个敲低，功能组只被部分还原（AUROC ${S.auroc.toFixed(2)}）`
+    :`大规模虚拟筛选：71 个敲低，预测相似度几乎没有还原已知功能组（AUROC ${S.auroc.toFixed(2)}）`;
 }
 function dose(){
   $("dose").innerHTML=D.dose.map(d=>`<div class="c"><b>${d.conc} µM</b><div class="small mute">平均 |残差| ${d.mean_abs} · Jaccard ${d.jacc_to_mid}</div><ul>${d.up.slice(0,4).map(g=>`<li style="color:var(--up)">+${esc(g)}</li>`).join("")}${d.dn.slice(0,4).map(g=>`<li style="color:var(--dn)">−${esc(g)}</li>`).join("")}</ul></div>`).join("");
@@ -251,9 +293,10 @@ function runs(){
     ...(cpu?[["本地 CPU 筛选",`${D.screen.items.length} 个敲低 + 2 个药物`,`平均约 ${cpu} s / 200 token`]]:[])
   ].map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("");
 }
+fetch("screen.json").then(r=>r.json()).then(big).catch(()=>{$("bigSub").textContent="筛选结果尚未生成。"});
 fetch("data.json").then(r=>r.json()).then(d=>{
   D=d; D.all=[...d.items,...d.screen.items.filter(s=>!d.items.some(i=>i.label===s.label))];
-  picker(); heat(); dose(); runs();
+  picker(); dose(); runs();
   const h=(location.hash||"").slice(1); show(D.all.some(x=>x.id===h)?h:"space_gata1_kd");
   ["upRows","dnRows"].forEach(k=>$(k).addEventListener("mouseover",hover));
   ["upRows","dnRows"].forEach(k=>$(k).addEventListener("click",hover));

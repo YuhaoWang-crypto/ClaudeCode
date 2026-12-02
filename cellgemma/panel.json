@@ -1,0 +1,99 @@
+{
+ "红系转录因子": [
+  "GATA1",
+  "TAL1",
+  "KLF1",
+  "NFE2",
+  "LMO2",
+  "ZFPM1",
+  "GATA2",
+  "LDB1"
+ ],
+ "核糖体大亚基": [
+  "RPL5",
+  "RPL11",
+  "RPL23",
+  "RPL26",
+  "RPL35A",
+  "RPL10A"
+ ],
+ "核糖体小亚基": [
+  "RPS19",
+  "RPS14",
+  "RPS6",
+  "RPS24",
+  "RPS15A"
+ ],
+ "蛋白酶体": [
+  "PSMA1",
+  "PSMB2",
+  "PSMD1",
+  "PSMC3",
+  "PSMB5"
+ ],
+ "MYC 网络": [
+  "MYC",
+  "MAX",
+  "MXD1",
+  "MXI1"
+ ],
+ "染色质修饰": [
+  "DNMT1",
+  "EZH2",
+  "HDAC1",
+  "HDAC2",
+  "KDM1A",
+  "BRD4",
+  "SMARCA4",
+  "KAT2A",
+  "SUZ12",
+  "EED"
+ ],
+ "细胞周期": [
+  "CDK4",
+  "CDK6",
+  "CCND3",
+  "CDK1",
+  "CCNB1",
+  "RB1",
+  "CDK2"
+ ],
+ "线粒体 OXPHOS": [
+  "NDUFA1",
+  "SDHB",
+  "UQCRC1",
+  "COX4I1",
+  "ATP5F1A"
+ ],
+ "血红素合成": [
+  "ALAS1",
+  "UROD",
+  "FECH",
+  "HMBS",
+  "CPOX"
+ ],
+ "剪接体": [
+  "SF3B1",
+  "SNRPD1",
+  "U2AF1",
+  "SF3B3"
+ ],
+ "翻译起始": [
+  "EIF4A1",
+  "EIF2S1",
+  "EIF3B",
+  "EIF4E"
+ ],
+ "BCR-ABL 信号": [
+  "ABL1",
+  "BCR",
+  "STAT5A",
+  "JAK2",
+  "PTPN11"
+ ],
+ "抑癌基因": [
+  "TP53",
+  "NF1",
+  "CDKN1A"
+ ]
+}

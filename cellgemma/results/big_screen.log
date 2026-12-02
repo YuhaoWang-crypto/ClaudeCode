@@ -1,0 +1,16 @@
+panel 71 genes, 71 to run, 400 tokens, batch 6
+Loading weights:   0%|          | 0/665 [00:00<?, ?it/s]Loading weights:  39%|███▊      | 257/665 [00:00<00:00, 2569.23it/s]Loading weights: 100%|██████████| 665/665 [00:00<00:00, 3615.90it/s]
+[1/71] GATA1    红系转录因子       self_rank=  - up ['+LGALS1', '+LTB', '+LST1'] dn ['-ODC1', '-HBZ', '-HBG1']
+[2/71] TAL1     红系转录因子       self_rank=  - up ['+TSC22D1', '+TXNIP', '+BTG1'] dn ['-CALR', '-HSP90B1', '-TOMM40']
+[3/71] KLF1     红系转录因子       self_rank=  - up ['+BLVRB', '+HBA1', '+ALAS2'] dn ['-H1-5', '-H1-3', '-H1-4']
+[4/71] NFE2     红系转录因子       self_rank=  - up ['+FAM83A', '+BTG1', '+MDK'] dn ['-H2BC11', '-H1-2', '-MT-ND4L']
+[5/71] LMO2     红系转录因子       self_rank=  - up ['+BLVRB', '+ALAS2', '+GYPB'] dn ['-PKM', '-VIM', '-MARCKSL1']
+[6/71] ZFPM1    红系转录因子       self_rank=  - up ['+ALAS2', '+GYPB', '+BLVRB'] dn ['-PSMG1', '-H1-5', '-APOE']
+  -- batch of 6 in 336s (56s/gene), elapsed 6 min
+[7/71] GATA2    红系转录因子       self_rank=  - up ['+BLVRB', '+ALAS2', '+SLC25A37'] dn ['-TEX30', '-H1-2', '-IPO5']
+[8/71] LDB1     红系转录因子       self_rank=  - up ['+CHI3L2', '+PIM1', '+BTG1'] dn ['-MRPS21', '-MARCKSL1', '-VIM']
+[9/71] RPL5     核糖体大亚基       self_rank=  7 up ['+TXNIP', '+GYPB', '+HBZ'] dn ['-MTHFD2', '-RRM2', '-MT-ND4L']
+[10/71] RPL11    核糖体大亚基       self_rank=  8 up ['+TXNIP', '+ALAS2', '+GYPB'] dn ['-RRM2', '-MTHFD2', '-MT-ND4L']
+[11/71] RPL23    核糖体大亚基       self_rank=  5 up ['+BLVRB', '+ALAS2', '+TXNIP'] dn ['-RRM2', '-MTHFD2', '-MT-ND4L']
+[12/71] RPL26    核糖体大亚基       self_rank=  5 up ['+TXNIP', '+ALAS2', '+GYPB'] dn ['-MTHFD2', '-MT-ND4L', '-H1-2']
+  -- batch of 6 in 364s (61s/gene), elapsed 12 min
