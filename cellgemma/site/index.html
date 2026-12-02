@@ -1,0 +1,262 @@
+<title>CellGemma 实测报告</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lab report shown to colleagues
+   IDEA a journal figure page: one main figure, panels B-D, methods at the end
+   PICTURE diverging gene-response chart (down left / up right) for the chosen perturbation
+   COLOUR white, ink #14110f, ultramarine #1d2bd8 = up, vermilion #d4401a = down, cool grey
+   TYPE Spectral (+ system serif CJK) headings, Inter (+ system sans CJK) text
+   LAYOUT laptop: title across, figures row, then picker column + chart; phone: title, chart, picker chips */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e9e8f0);--mute:light-dark(#5d6170,#9a9db0);--rule:light-dark(#e3e5ec,#262838);--soft:light-dark(#f4f5f9,#161827);--up:light-dark(#1d2bd8,#7d88ff);--dn:light-dark(#d4401a,#ff7a52);--chip:light-dark(#eef0ff,#1c1f3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,"Songti SC","Noto Serif SC","Source Han Serif SC",serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+h3{font-size:18px}
+p{margin:0 0 10px}
+a{color:var(--up)}
+code,pre{font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.rule{border-top:1px solid var(--rule)}
+.lede{font-size:17px;max-width:68ch;color:var(--ink);margin-top:14px}
+.mute{color:var(--mute)}
+.small{font-size:13.5px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:18px 20px;margin-top:26px;border-top:1px solid var(--ink);padding-top:14px}
+.figs b{display:block;font:600 clamp(24px,2.6vw,30px)/1.1 Spectral,serif;white-space:nowrap}
+.figs span{font-size:13.5px;color:var(--mute)}
+.main{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;margin-top:8px}
+.picker{display:flex;flex-direction:column;gap:4px}
+.picker h3{font:600 13.5px Inter,sans-serif;color:var(--mute);margin:14px 0 4px}
+.picker button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;font-size:15px;display:flex;justify-content:space-between;gap:10px;min-height:24px;align-items:center}
+.picker button:hover{background:var(--soft)}
+.picker button:focus-visible{outline:2px solid var(--up)}
+.picker button[aria-pressed=true]{background:var(--chip);color:var(--up);font-weight:600}
+.picker button i{font-style:normal;font-size:12.5px;color:var(--mute);font-weight:400;white-space:nowrap}
+.chartHead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.chartHead h2{margin:0}
+.meta{font-size:13.5px;color:var(--mute)}
+.note{background:var(--soft);border-radius:8px;padding:12px 14px;margin:14px 0 6px;font-size:15px}
+.div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;margin-top:12px}
+.col h3{font:600 14px Inter,sans-serif;margin:0 0 6px}
+.col.up h3{color:var(--up)}.col.dn h3{color:var(--dn)}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;height:27px;font-size:14px;cursor:default}
+.row .gn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .bar{height:12px;border-radius:2px}
+.up .bar{background:var(--up)}.dn .bar{background:var(--dn)}
+.row .v{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;color:var(--mute)}
+.row:hover .gn{text-decoration:underline}
+.desc{min-height:3.2em;font-size:14px;color:var(--mute);margin-top:10px;border-top:1px solid var(--rule);padding-top:8px}
+.tokens{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tokens span{font:12.5px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:4px;background:var(--soft)}
+.tokens .p{color:var(--up)}.tokens .m{color:var(--dn)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:start}
+.heat{display:grid;gap:2px;margin-top:12px;font-size:12.5px}
+.heat div{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:2px;font-variant-numeric:tabular-nums}
+.heat .lab{aspect-ratio:auto;justify-content:flex-end;padding-right:6px;font-weight:600;font-size:13px}
+.heat .top{aspect-ratio:auto;writing-mode:vertical-rl;transform:rotate(180deg);justify-content:flex-start;padding-top:4px;font-weight:600;font-size:13px;height:4.4em}
+.dose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.dose .c{border-top:3px solid var(--up);padding-top:8px}
+.dose b{font:600 22px Spectral,serif}
+.dose ul{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:16px;align-items:stretch}
+.st{padding:14px;border:1px solid var(--rule);background:var(--bg);position:relative}
+.st.m{background:var(--chip);border-color:transparent}
+.st h3{font-size:16px;margin-bottom:4px}
+.st p{font-size:13.5px;color:var(--mute);margin:0}
+.st code{font-size:12px;overflow-wrap:anywhere}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:14px}
+.grid3 ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.grid3 li{margin-bottom:6px}
+pre{background:var(--soft);padding:14px;border-radius:8px;overflow-x:auto;margin:8px 0 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom-color:var(--ink)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.picker{flex-direction:row;flex-wrap:wrap;order:2}.picker h3{width:100%}.picker button{padding:8px 10px;font-size:14px;border:1px solid var(--rule)}.two{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.div{grid-template-columns:minmax(0,1fr);gap:18px}.dose{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.heat{font-size:10px}.heat .lab,.heat .top{font-size:11px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>CellGemma 实测：输入一个细胞和一个扰动，预测哪些基因会上调或下调</h1>
+  <p class="lede">能装、能跑。本容器没有 GPU，所以用了两条路：调用 Google 官方 Hugging Face Space（免费 ZeroGPU A10G，约 21 秒一次），以及在本机 CPU 上直接加载 15.6 GB 的 bf16 权重运行。在相同的贪心解码下，两者输出的前 26 个基因 token 完全相同，之后因 bf16 数值误差顺序略有差异。下面的所有结果都是这次真实跑出来的。</p>
+  <div class="figs" id="figs">
+    <div><b>8B / 4.5B</b><span>总参数 / 有效参数，基座为 Gemma 4 E4B</span></div>
+    <div><b>15.6 GB</b><span>bf16 权重，Apache 2.0，无需申请权限</span></div>
+    <div><b>≈21 s</b><span>HF Space GPU，生成 400 个 token</span></div>
+    <div><b>≈80 s</b><span>本机 4 核 CPU，无 GPU，生成 200 个 token</span></div>
+    <div><b>13</b><span>附带的数据集专属 Stage-2 解码器</span></div>
+  </div>
+</div></section>
+
+<section class="band rule" id="fig-a"><div class="wrap">
+  <div class="main">
+    <nav class="picker" id="picker" aria-label="选择扰动"></nav>
+    <div>
+      <div class="chartHead"><h2 id="tTitle">…</h2><span class="meta" id="tMeta"></span></div>
+      <div class="note" id="tNote" hidden></div>
+      <div class="div">
+        <div class="col up"><h3>上调基因 · log 倍数变化</h3><div id="upRows"></div></div>
+        <div class="col dn"><h3>下调基因 · log 倍数变化</h3><div id="dnRows"></div></div>
+      </div>
+      <div class="desc" id="desc">把鼠标移到基因上可查看说明以及对照与预测的表达值。</div>
+      <p class="small mute" style="margin-top:14px">模型原始输出（Stage 1，前 40 个 token，按影响幅度排序）：</p>
+      <div class="tokens" id="tokens"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap two">
+  <div>
+    <h2 id="screenTitle">虚拟 CRISPR 筛选：多数敲低收敛到同一种通用反应，GATA1 与 RPL5 最独特</h2>
+    <p class="mute small" id="screenSub">本地 CPU 跑完，每个扰动生成 200 个 token。格子里是 Stage-1 残差向量的余弦相似度，颜色越深越相似。</p>
+    <div class="heat" id="heat"></div>
+    <p class="small mute" id="screenNote" style="margin-top:12px"></p>
+  </div>
+  <div>
+    <h2>剂量：Panobinostat 0.05 → 0.5 → 5 µM</h2>
+    <p class="mute small">A549 细胞，HF Space 运行。Jaccard 是与 0.5 µM 预测基因集合的重叠程度；|残差| 是平均每个基因偏离数据集均值的幅度。</p>
+    <div class="dose" id="dose"></div>
+    <p class="small mute" style="margin-top:12px">三个浓度下 −MDM2、−SERPINE1、−NDRG1 始终排在前列。高剂量下，组蛋白 +H1-0 与 +HSP90AA1 重新进入上调前 10。模型对浓度有反应，但单个细胞、单次采样不能当作剂量曲线来解读。</p>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>工作原理：两段式，语言模型只负责“排序”，小网络负责“数值”</h2>
+  <div class="pipe">
+    <div class="st"><h3>对照细胞</h3><p>未处理细胞的表达谱，取表达量最高的 1000 个基因，按高低排成一句“细胞句子”。</p></div>
+    <div class="st"><h3>提示词</h3><p>固定前言 + <code>Drug name / SMILES / Concentration</code> 或 <code>Gene knockdown: 知识图谱句</code> + Source + Mean Global prediction。</p></div>
+    <div class="st m"><h3>CellGemma LM</h3><p>Gemma 4 E4B 微调，词表扩展了约 2 万个人类基因 token。输出 <code>+GYPB −VIM +BLVRB …</code></p></div>
+    <div class="st"><h3>ExpressionDecoder</h3><p>数据集专属 MLP（12 → 32×3 → 1），输入方向、名次和基线表达，输出连续的残差。</p></div>
+    <div class="st"><h3>预测表达</h3><p>基线 + 残差 = 预测表达；减去对照即得 LFC。均覆盖约 1.8–2 万个基因。</p></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>它能做什么，不能做什么</h2>
+  <div class="grid3">
+    <div><h3>适合</h3><ul>
+      <li>虚拟药物筛选：给 SMILES 和浓度，预测单细胞转录组变化</li>
+      <li>靶点优先级：批量预测 CRISPR 敲低，并按反应相似度聚类（见上方热图）</li>
+      <li>作用机制探索：看哪些通路的基因成组移动</li>
+      <li>组合扰动、细胞因子和临床治疗（parse / dong / tisch 解码器）</li>
+      <li>作为骨干模型，在自己的扰动数据上继续微调</li>
+    </ul></div>
+    <div><h3>不适合</h3><ul>
+      <li>对话或问答：模型严格非对话，提示词必须逐字遵循模板</li>
+      <li>跨数据集套用解码器：bulk L1000 与单细胞不能混用</li>
+      <li>当作实验结论：未见过的药物或细胞系属于外推，需要实验验证</li>
+      <li>细胞类型注释：只是预训练任务，未作为推理功能提供</li>
+    </ul></div>
+    <div><h3>13 个解码器</h3><ul>
+      <li>小分子：tahoe、sciplex、l1000、emeraldbay</li>
+      <li>CRISPR：k562、rpe1、hepg2、jurkat、norman、vcc</li>
+      <li>细胞因子 / 临床：parse、dong、tisch</li>
+      <li>样例对照细胞只提供 tahoe（A549）和 k562 各 100 个；其他数据集需要自备对照细胞</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap two">
+  <div>
+    <h2>怎么跑</h2>
+    <p><b>不需要 GPU：调用官方 Space。</b>只支持 tahoe 药物和 k562 敲低两种场景，免费账号每天有 ZeroGPU 配额。</p>
+<pre>pip install gradio_client
+python space_client.py panobinostat 400   # 或 myc_kd、gata1_kd ...</pre>
+    <p><b>本地运行。</b>≥18 GB 显存跑 bf16；16 GB 的 T4 可用 4-bit（官方注明尚未评测精度）。纯 CPU 也能跑：权重以 mmap 方式按需读入，15 GB 内存足够，但每个预测要 1–2 分钟。</p>
+<pre>pip install -U transformers torch accelerate safetensors huggingface_hub rdkit
+hf download google/cellgemma-e4b --local-dir ./model
+python local_run.py k562 crispr GATA1 "" 0.5 200
+python local_run.py tahoe drug Vorinostat "ONC(=O)CCCCCCC(=O)Nc1ccccc1" 5 200</pre>
+  </div>
+  <div>
+    <h2>本次运行记录</h2>
+    <div class="scroll"><table><thead><tr><th>途径</th><th>硬件</th><th>速度</th></tr></thead><tbody id="runs"></tbody></table></div>
+    <p class="small mute" style="margin-top:12px">提示词约 4,500 个 token（两份 1000 基因列表，加上敲低时的知识图谱句子）。官方完整预测设 <code>max_new_tokens=8192</code>，Space 上限为 1024，这里取 64–400，只看排名最前的基因。解码均为贪心（temperature 0）。</p>
+    <p class="small mute">链接：<a href="https://huggingface.co/google/cellgemma-e4b">模型卡</a> · <a href="https://huggingface.co/spaces/google/cellgemma">官方 Space</a> · <a href="https://gemma.ai/models/cellgemma/inference/">推理指南</a> · <a href="https://colab.research.google.com/github/google-gemma/docs/blob/main/docs/notebooks/cellgemma-inference.ipynb">Colab</a></p>
+  </div>
+</div></section>
+
+<script>
+{
+const NOTES={
+ space_panobinostat:"HDAC 抑制剂：组蛋白基因 +H1-0、+H3-3B 上调，p53 抑制因子 −MDM2 下调，与染色质松开后的已知反应一致。",
+ space_dasatinib:"SRC/ABL 激酶抑制剂：内吞受体 −LRP1 与 −PRKCA 下调，核糖体蛋白基因成组上调。",
+ space_trametinib:"MEK 抑制剂：Rho-GAP（−ARHGAP26、−ARHGAP5）和整合素 −ITGA2 等运动相关基因下调。",
+ space_myc_kd:"核糖体生物合成基因（−WDR43、−RRP1B、−TSR1）下调，红系分化基因（+ALAS2、+GYPB、+HBZ）上调。MYC 缺失会推动 K562 向红系分化，这一点有文献支持。",
+ space_dnmt1_kd:"去甲基化后原本沉默的基因（+MDK、+LGALS1、+S100A4、+ID1）上调，核仁 / 线粒体合成基因下调。",
+ space_gata1_kd:"红系主调控因子被敲低：珠蛋白 −HBZ、−HBG1、−HBG2 下调，髓系 / 免疫基因 +TYROBP、+CSF3R、+AIF1 上调。这是生物学上最清晰的一例。"
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D=null,cur=null;
+function rows(list,side,max){return list.map((e,i)=>`<div class="row" data-side="${side}" data-i="${i}"><span class="gn">${esc(e.g)}</span><span><div class="bar" style="width:${(Math.abs(e.lfc)/max*100).toFixed(1)}%"></div></span><span class="v">${e.lfc>0?"+":""}${e.lfc.toFixed(2)}</span></div>`).join("")}
+function show(id){
+  const it=D.all.find(x=>x.id===id); if(!it) return; cur=it;
+  document.querySelectorAll("#picker button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+  $("tTitle").textContent=`${it.label} · ${it.cell}`;
+  $("tMeta").textContent=`${it.source} · ${it.secs} s · 预测 ${it.n_up} 个上调 / ${it.n_dn} 个下调`;
+  const n=NOTES[it.id]; $("tNote").hidden=!n; $("tNote").textContent=n||"";
+  const max=Math.max(...it.up.map(e=>Math.abs(e.lfc)),...it.dn.map(e=>Math.abs(e.lfc)),.01);
+  $("upRows").innerHTML=rows(it.up,"up",max); $("dnRows").innerHTML=rows(it.dn,"dn",max);
+  $("tokens").innerHTML=it.order.map(t=>`<span class="${t[0]==="+"?"p":t[0]==="-"?"m":""}">${esc(t)}</span>`).join("");
+  $("desc").textContent="把鼠标移到基因上可查看说明以及对照与预测的表达值。";
+  try{history.replaceState(null,"","#"+id)}catch(e){}
+}
+function hover(ev){
+  const r=ev.target.closest(".row"); if(!r||!cur) return;
+  const e=(r.dataset.side==="up"?cur.up:cur.dn)[+r.dataset.i];
+  $("desc").textContent=`${e.g}${e.nick?" · "+e.nick:""}：对照 ${e.c.toFixed(2)} → 预测 ${e.p.toFixed(2)}（log1p 归一化表达），其中模型残差 ${e.res>0?"+":""}${e.res.toFixed(2)}。${e.desc||""}`;
+}
+function picker(){
+  const grp=(t,list)=>list.length?`<h3>${t}</h3>`+list.map(x=>`<button data-id="${esc(x.id)}" aria-pressed="false">${esc(x.label)}<i>${x.source.startsWith("HF")?"GPU":"CPU"}</i></button>`).join(""):"";
+  $("picker").innerHTML=grp("药物 · A549",D.all.filter(x=>x.kind==="drug"))+grp("CRISPR 敲低 · K562",D.all.filter(x=>x.kind==="crispr"));
+  $("picker").onclick=ev=>{const b=ev.target.closest("button"); if(b) show(b.dataset.id)};
+}
+function order(m){ // greedy nearest-neighbour chain so similar knockdowns sit together
+  const n=m.length; if(!n) return [];
+  let best=[0,1,-2]; for(let i=0;i<n;i++)for(let j=i+1;j<n;j++) if(m[i][j]>best[2]) best=[i,j,m[i][j]];
+  const o=[best[0],best[1]], used=new Set(o);
+  while(o.length<n){let b=-1,bv=-2; for(let k=0;k<n;k++) if(!used.has(k)&&m[o[o.length-1]][k]>bv){bv=m[o[o.length-1]][k];b=k} o.push(b);used.add(b)}
+  return o;
+}
+function heat(){
+  const S=D.screen, n=S.genes.length;
+  if(!n){$("heat").innerHTML='<p class="mute">筛选结果尚未生成。</p>';return}
+  const o=order(S.matrix);
+  $("heat").style.gridTemplateColumns=`4.6em repeat(${n},minmax(0,1fr))`;
+  let h='<div class="lab"></div>'+o.map(i=>`<div class="top">${esc(S.genes[i])}</div>`).join("");
+  let pairs=[];
+  o.forEach(i=>{h+=`<div class="lab">${esc(S.genes[i])}</div>`;o.forEach(j=>{const v=S.matrix[i][j];if(i<j)pairs.push([v,S.genes[i],S.genes[j]]);
+    const a=Math.max(0,Math.min(1,v)); const bg=i===j?"var(--soft)":`color-mix(in srgb,var(--up) ${Math.round(a*100)}%,var(--bg))`;
+    h+=`<div style="background:${bg};color:${a>.55&&i!==j?"#fff":"var(--mute)"}" title="${esc(S.genes[i])} vs ${esc(S.genes[j])}: ${v}">${i===j?"":v.toFixed(2).replace(/^0/,"")}</div>`})});
+  $("heat").innerHTML=h;
+  pairs.sort((a,b)=>b[0]-a[0]);
+  const t=pairs.slice(0,3).map(p=>`${p[1]}–${p[2]} ${p[0].toFixed(2)}`).join("，");
+  const selfHit=S.items.filter(x=>x.self_rank===1).map(x=>x.label.split(" ")[0]);
+  $("screenNote").textContent=`最相似的三对：${t}。合理的一面：${selfHit.join("、")} 敲低时，被敲的基因本身排在下调第 1 位；MAX 与 MYC 是结合伴侣，反应相似。需警惕的一面：K562 本身几乎没有功能性 TP53，但 TP53 敲低仍被预测出强烈的“红系上调”反应，与 CDK4、EZH2 高度相似，说明模型对缺乏特异信号的基因会退回到 K562 的通用敲低反应。每个基因只取 1 个细胞、200 个 token，适合用来产生假设，不能当作结论。`;
+}
+function dose(){
+  $("dose").innerHTML=D.dose.map(d=>`<div class="c"><b>${d.conc} µM</b><div class="small mute">平均 |残差| ${d.mean_abs} · Jaccard ${d.jacc_to_mid}</div><ul>${d.up.slice(0,4).map(g=>`<li style="color:var(--up)">+${esc(g)}</li>`).join("")}${d.dn.slice(0,4).map(g=>`<li style="color:var(--dn)">−${esc(g)}</li>`).join("")}</ul></div>`).join("");
+}
+function runs(){
+  const c=D.check; const cpu=D.screen.items.length?Math.round(D.screen.items.reduce((s,x)=>s+x.secs,0)/D.screen.items.length):null;
+  $("runs").innerHTML=[
+    ["HF Space（官方）","ZeroGPU A10G","≈21 s / 400 token，含排队"],
+    ["本地 CPU bf16","4 核，15 GB 内存，无 GPU",`${Math.round(c.local_secs)} s / 64 token（含约 4,500 token 的提示词预填充）；与 GPU 相比，前 ${c.identical_prefix} 个 token 完全相同，前 ${c.local_tokens} 个基因中有 ${c.set_overlap} 个重合`],
+    ...(cpu?[["本地 CPU 筛选",`${D.screen.items.length} 个敲低 + 2 个药物`,`平均约 ${cpu} s / 200 token`]]:[])
+  ].map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`).join("");
+}
+fetch("data.json").then(r=>r.json()).then(d=>{
+  D=d; D.all=[...d.items,...d.screen.items.filter(s=>!d.items.some(i=>i.label===s.label))];
+  picker(); heat(); dose(); runs();
+  const h=(location.hash||"").slice(1); show(D.all.some(x=>x.id===h)?h:"space_gata1_kd");
+  ["upRows","dnRows"].forEach(k=>$(k).addEventListener("mouseover",hover));
+  ["upRows","dnRows"].forEach(k=>$(k).addEventListener("click",hover));
+}).catch(()=>{$("tTitle").textContent="数据加载失败，请刷新页面。"});
+}
+</script>
