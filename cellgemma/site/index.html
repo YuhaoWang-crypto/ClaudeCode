@@ -102,8 +102,8 @@ th{font-weight:600;border-bottom-color:var(--ink)}
     <div><b>8B / 4.5B</b><span>总参数 / 有效参数，基座为 Gemma 4 E4B</span></div>
     <div><b>15.6 GB</b><span>bf16 权重，Apache 2.0，无需申请权限</span></div>
     <div><b>≈21 s</b><span>HF Space GPU，生成 400 个 token</span></div>
-    <div><b>≈80 s</b><span>本机 4 核 CPU，无 GPU，生成 200 个 token</span></div>
-    <div><b>13</b><span>附带的数据集专属 Stage-2 解码器</span></div>
+    <div><b>≈56 s</b><span>本机 4 核 CPU，批量 6，每个敲低</span></div>
+    <div><b id="heroAuroc">0.73</b><span>71 个敲低还原已知功能组的 AUROC</span></div>
   </div>
 </div></section>
 
@@ -178,7 +178,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
   <div class="grid3">
     <div><h3>适合</h3><ul>
       <li>虚拟药物筛选：给 SMILES 和浓度，预测单细胞转录组变化</li>
-      <li>靶点优先级：批量预测 CRISPR 敲低，并按反应相似度聚类（见上方热图）</li>
+      <li>靶点优先级：批量预测 CRISPR 敲低，并按反应相似度聚类——71 个敲低的检验里，核糖体、蛋白酶体、细胞周期被清晰还原</li>
       <li>作用机制探索：看哪些通路的基因成组移动</li>
       <li>组合扰动、细胞因子和临床治疗（parse / dong / tisch 解码器）</li>
       <li>作为骨干模型，在自己的扰动数据上继续微调</li>
@@ -187,6 +187,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
       <li>对话或问答：模型严格非对话，提示词必须逐字遵循模板</li>
       <li>跨数据集套用解码器：bulk L1000 与单细胞不能混用</li>
       <li>当作实验结论：未见过的药物或细胞系属于外推，需要实验验证</li>
+      <li>指望所有通路都还原：信号通路（BCR-ABL）、血红素合成、抑癌基因在上面的检验中基本没有被区分出来</li>
       <li>细胞类型注释：只是预训练任务，未作为推理功能提供</li>
     </ul></div>
     <div><h3>13 个解码器</h3><ul>
@@ -270,14 +271,16 @@ function big(S){
     $("hmHint").textContent=a===b?`${a} · ${S.group[a]}`:`${a} × ${b}：相似度 ${c.dataset.v}（${S.group[a]===S.group[b]?"同组 · "+S.group[a]:S.group[a]+" vs "+S.group[b]}）`});
   $("legend").innerHTML=S.groups.map(r=>`<span><em style="background:${gcol[r.group]}"></em>${esc(r.group)} (${r.n})</span>`).join("");
   $("aurocV").textContent=S.auroc.toFixed(2);
+  if($("heroAuroc")) $("heroAuroc").textContent=S.auroc.toFixed(2);
   $("aurocNull").innerHTML=`打乱功能组标签后的中位数 <b>${S.null_median.toFixed(2)}</b>，本结果的经验 p 值 <b>${S.p<0.005?"&lt;0.005":S.p.toFixed(3)}</b>。0.5 表示模型完全没有分辨出功能组。`;
-  const sr=Object.values(S.self_rank).filter(v=>v);
-  $("selfStat").innerHTML=`被敲基因本身出现在下调前 10 的有 <b>${S.self_top10}/${S.n}</b> 个；共 <b>${sr.length}</b> 个出现在下调列表中。这说明模型多数时候“知道”自己在敲谁，但并非总是如此。`;
+  if(S.auroc_merged) $("aurocNull").innerHTML+=` 若把核糖体大小亚基合并、并把 CDKN1A（p21，本就抑制 CDK）归入细胞周期，AUROC 升至 <b>${S.auroc_merged.toFixed(2)}</b>——部分“失误”来自我这份清单的分组划得过细。`;
+  const sh=S.self_rank_hist||{};
+  $("selfStat").innerHTML=`被敲基因本身出现在自己下调列表里的只有 <b>${sh.present||0}/${S.n}</b> 个（排名第 1 的 <b>${sh.top1||0}</b> 个，前 10 的 <b>${S.self_top10}</b> 个）。模型只输出约 200 个基因，未出现不等于预测不下调，但它显然不会机械地把被敲基因放在首位。`;
   $("grpTable").innerHTML=S.groups.map(r=>{const d=(r.within-r.between);
     return `<tr><td>${esc(r.group)}</td><td>${r.n}</td><td>${r.within.toFixed(2)}</td><td>${r.between.toFixed(2)}</td><td style="color:${d>0?"var(--up)":"var(--dn)"};font-variant-numeric:tabular-nums">${d>0?"+":""}${d.toFixed(2)}</td></tr>`}).join("");
   const best=S.groups[0], worst=S.groups[S.groups.length-1];
   const sameNN=Object.values(S.nn).filter(x=>x.same).length;
-  $("bigNote").textContent=`最内聚的是${best.group}（组内 ${best.within} vs 组外 ${best.between}），最松散的是${worst.group}（${worst.within} vs ${worst.between}）。${sameNN}/${S.n} 个基因的最相似邻居来自同一功能组。每个基因只用 1 个对照细胞、${400} 个 token，适合产生假设而非下结论。`;
+  $("bigNote").textContent=`信号集中在大而同质的复合体：${best.group}（组内 ${best.within} vs 组外 ${best.between}）最内聚，核糖体、蛋白酶体、细胞周期都被清晰还原。而${worst.group}（${worst.within} vs ${worst.between}）、血红素合成与 BCR-ABL 信号几乎没有被还原——组内并不比组外更像。${sameNN}/${S.n} 个基因的最相似邻居来自同一功能组。每个基因只用 1 个对照细胞、400 个 token，适合产生假设而非下结论。`;
   $("bigTitle").textContent=S.auroc>=0.65?`大规模虚拟筛选：71 个敲低中，模型确实把同一复合体的基因聚到了一起（AUROC ${S.auroc.toFixed(2)}）`
     :S.auroc>=0.55?`大规模虚拟筛选：71 个敲低，功能组只被部分还原（AUROC ${S.auroc.toFixed(2)}）`
     :`大规模虚拟筛选：71 个敲低，预测相似度几乎没有还原已知功能组（AUROC ${S.auroc.toFixed(2)}）`;

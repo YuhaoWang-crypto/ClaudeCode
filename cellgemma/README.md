@@ -28,12 +28,29 @@ pip install -U transformers torch accelerate safetensors huggingface_hub rdkit
 hf download google/cellgemma-e4b --local-dir ./model
 python local_run.py k562 crispr GATA1 "" 0.5 200
 python local_run.py tahoe drug Vorinostat "ONC(=O)CCCCCCC(=O)Nc1ccccc1" 5 200
-python local_screen.py     # 10 个敲低 + 2 个药物的小规模虚拟筛选
+python local_screen.py     # 10 个敲低 + 2 个药物的小规模筛选
+python big_screen.py       # 71 个基因的大规模筛选（批量，可断点续跑）
+python analyze_big.py      # 功能组还原度评估（AUROC + 零分布）
 python build_data.py       # 汇总 results/ 为 site/data.json
 ```
 
+`batched.py` 提供批量生成：CPU 上逐条解码受内存带宽限制，一次跑 6 个敲低把每个基因的耗时
+从约 360 秒降到约 56 秒，且 MYC 的输出与单条运行逐 token 完全一致。
+
 本地脚本复用官方 Space 的 `engine.py`（`hf download google/cellgemma --repo-type space`），
 把 `hf_hub_download` 指向本地目录，并把设备改成 CPU bf16（Space 在 CPU 上默认 fp32，需约 32 GB 内存）。
+
+## 大规模虚拟筛选（71 个敲低）
+
+在 K562 中逐个敲低 71 个基因，覆盖 13 个已知功能组，检验模型是否把功能相关的基因聚到一起：
+
+- **AUROC 0.728**（同组相似度高于异组的概率），打乱标签的零分布中位数 0.497，经验 p < 0.005
+- 把核糖体大小亚基合并、CDKN1A（p21）归入细胞周期后升至 **0.775**——部分“失误”来自分组划得过细
+- 清晰还原：核糖体大亚基（组内 0.44 vs 组外 0.09）、核糖体小亚基（0.38 vs 0.08）、蛋白酶体（0.31 vs 0.03）、细胞周期（0.21 vs 0.09）
+- 基本未还原：血红素合成（0.08 vs 0.08）、BCR-ABL 信号（0.09 vs 0.08）、抑癌基因（0.04 vs 0.07，组内反而低于组外）
+- 被敲基因出现在自己下调列表中的只有 24/71（排名第 1 的 6 个）。模型只输出约 200 个基因，未出现不等于预测不下调
+
+`analyze_big.py` 生成 `site/screen.json`，页面据此渲染 71×71 热图。
 
 ## 这次跑出的结果
 

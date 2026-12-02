@@ -52,6 +52,27 @@ for _ in range(200):
 null.sort()
 p = sum(1 for v in null if v >= auroc) / len(null)
 
+
+def auroc_of(lab):
+    w, t = [], []
+    for i, a in enumerate(genes):
+        for b in genes[i + 1:]:
+            (w if lab[a] == lab[b] else t).append(M[a][b])
+    if not w or not t:
+        return float("nan")
+    return (sum(1 for x in w for y in t if x > y) + 0.5 * sum(1 for x in w for y in t if x == y)) / (len(w) * len(t))
+
+
+# Sensitivity: the panel splits the ribosome by subunit and files CDKN1A (p21) under tumour
+# suppressors, but p21 inhibits CDKs. Merging those boundaries is a fairer grouping.
+merged = dict(group)
+for g in genes:
+    if merged[g] in ("核糖体大亚基", "核糖体小亚基"):
+        merged[g] = "核糖体"
+if "CDKN1A" in merged:
+    merged["CDKN1A"] = "细胞周期"
+auroc_merged = auroc_of(merged)
+
 # Per-group cohesion and self-knockdown check
 groups = sorted({group[g] for g in genes})
 rows = []
@@ -74,7 +95,11 @@ hits = [g for g in genes if self_rank[g] and self_rank[g] <= 10]
 nn = {g: max((b for b in genes if b != g), key=lambda b: M[g][b]) for g in genes}
 
 out = dict(genes=genes, group=group, matrix=[[M[a][b] for b in genes] for a in genes],
-           auroc=round(auroc, 3), null_median=round(null[len(null) // 2], 3), p=p,
+           auroc=round(auroc, 3), auroc_merged=round(auroc_merged, 3),
+           null_median=round(null[len(null) // 2], 3), p=p,
+           self_rank_hist=dict(top1=sum(1 for g in genes if self_rank[g] == 1),
+                               top3=sum(1 for g in genes if self_rank[g] and self_rank[g] <= 3),
+                               present=sum(1 for g in genes if self_rank[g])),
            groups=rows, self_rank=self_rank, self_top10=len(hits), n=len(genes),
            nn={g: dict(gene=nn[g], sim=M[g][nn[g]], same=group[nn[g]] == group[g]) for g in genes},
            top_pairs=sorted([(M[a][b], a, b, group[a] == group[b])
