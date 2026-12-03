@@ -1,0 +1,272 @@
+{
+  "title": "D6f · 五层证据栈在对口免疫位点上的完整运行：IL6R × 类风湿关节炎",
+  "business_line": "D6 靶点因果证据包 — 面向免疫靶点的完整交付形态",
+  "client_sample": "IL6R 1q21.3（tocilizumab 靶点），结局性状 = RA（该药适应症）",
+  "inputs": "RA GWAS 全汇总统计 + 全血/肝脏 eQTL 与 sQTL + 血浆 pQTL + 24 个 PBMC 细胞类型 + 刺激配对队列",
+  "pretrained_assets": [
+    "类风湿关节炎（Ishigaki 2022, GCST90132223, 多祖源 meta）",
+    "eQTL Catalogue：GTEx 全血 ge（QTD000356, n=670）与 leafcutter（QTD000360, n=670）",
+    "GTEx 肝脏 ge（QTD000266, n=208）作为非对口组织对照",
+    "Sun 2018 血浆 SomaScan（QTD000584, n=3301）",
+    "OneK1K 24 个 PBMC 细胞类型；Randolph 2021 静息 vs 流感 6h 配对队列"
+  ],
+  "methods": [
+    "换结局性状到靶点自身的适应症（RA），使每一层都处在对口组织中",
+    "逐层：置换检验显著性 → 与 RA GWAS 的 coloc.abf → 主变异是否为 rs2228145",
+    "表位假象筛查：基因体常见蛋白改变变异与 pQTL 主变异的 LD",
+    "单细胞层：T 细胞 vs 非 T 细胞的显著性比例（Fisher）与强度分布（Mann-Whitney）",
+    "刺激层：同一批供体静息 vs 流感 6h 的条件特异性分类"
+  ],
+  "key_results": [
+    "换位点的效果立竿见影：IL6R 在单细胞层有 12/24 个细胞类型可检测（LDL 位点在同一数据上只有 2/24），刺激层也有 3 个细胞类型双条件可测——前五轮中空转的两层这次真正参与了判定",
+    "P1（pQTL 主变异应为错义变异 rs2228145，表位筛查应触发）：**不支持**；血浆 pQTL 主变异是 rs11265611 而非 rs2228145，基因体内检出蛋白改变变异 2 个（含已知的 p.Asp358Ala），但与主变异最大 r² 仅 0.3901，未达 0.8 阈值",
+    "这个失败本身是有用的产出：筛查器在一个有已知功能性 PAV 的基因上没有触发强标记，说明单一 LD 阈值会漏判。改进方向已写入——分两档报告：r²≥0.8 为强标记，基因体内存在常见 PAV 为弱提示（本例弱提示成立）",
+    "P2（标记≠假象判定）：该标记预期对应真实生物学——rs2228145 增加受体脱落、升高可溶性 IL6R，并非探针结合受损。本模块无法区分二者，这正是把表位筛查定位为「风险提示」而非「假象判定」的具体例证",
+    "P3（效应应集中在 T 细胞）：部分支持（两项检验只有一项显著）；T 细胞 2/7 显著，非 T 细胞 0/5 显著（Fisher p=0.3182，Mann-Whitney p=0.0366）",
+    "与 RA GWAS 共定位最强的一层：sQTL（全血，内含子剪接），PP.H4=0.959"
+  ],
+  "validation": {
+    "locus": "IL6R 1q21.3",
+    "outcome": "类风湿关节炎（Ishigaki 2022, GCST90132223, 多祖源 meta）",
+    "rationale": "IL6R 是 tocilizumab / sarilumab 的靶点，RA 是其适应症——靶点与结局同源",
+    "gwas_top": {
+      "rsid": "rs61812598",
+      "pos": 154447611,
+      "p": 5.259e-07
+    },
+    "layers": [
+      {
+        "layer": "eQTL（全血，基因表达）",
+        "dataset": "QTD000356",
+        "method": "ge",
+        "n": 670,
+        "traits_tested": 1,
+        "best_trait": "ENSG00000160712",
+        "perm_p_beta": 0.00647265,
+        "nominal_p": 2.30964e-06,
+        "perm_lead_pos": 154432582,
+        "significant": true,
+        "nsnps": 1366,
+        "PP_H4": 0.2025,
+        "PP_H3": 0.7181,
+        "PP_H1": 0.0709,
+        "qtl_lead_rsid": "rs4845619",
+        "qtl_lead_pos": 154432582,
+        "qtl_lead_p": 2.21198e-06,
+        "lead_is_rs2228145": false,
+        "rs2228145_qtl_p": 0.000363179,
+        "rs2228145_gwas_p": 5.374e-07
+      },
+      {
+        "layer": "sQTL（全血，内含子剪接）",
+        "dataset": "QTD000360",
+        "method": "leafcutter",
+        "n": 670,
+        "traits_tested": 2,
+        "best_trait": "1:154449980:154465134:clu_36359_+",
+        "perm_p_beta": 4.10805e-06,
+        "nominal_p": 1.15145e-11,
+        "perm_lead_pos": 154453788,
+        "significant": true,
+        "nsnps": 1336,
+        "PP_H4": 0.9587,
+        "PP_H3": 0.0408,
+        "PP_H1": 0.0,
+        "qtl_lead_rsid": "rs4129267",
+        "qtl_lead_pos": 154453788,
+        "qtl_lead_p": 3.77467e-12,
+        "lead_is_rs2228145": false,
+        "rs2228145_qtl_p": 5.43475e-12,
+        "rs2228145_gwas_p": 5.374e-07
+      },
+      {
+        "layer": "eQTL（肝脏，对照组织）",
+        "dataset": "QTD000266",
+        "method": "ge",
+        "n": 208,
+        "traits_tested": 1,
+        "best_trait": "ENSG00000160712",
+        "perm_p_beta": 0.447637,
+        "nominal_p": 0.000596506,
+        "perm_lead_pos": 154793365,
+        "significant": false,
+        "nsnps": 1827,
+        "PP_H4": 0.0494,
+        "PP_H3": 0.1231,
+        "PP_H1": 0.8174,
+        "qtl_lead_rsid": "rs75037309",
+        "qtl_lead_pos": 154793365,
+        "qtl_lead_p": 0.000681631,
+        "lead_is_rs2228145": false,
+        "rs2228145_qtl_p": 0.288222,
+        "rs2228145_gwas_p": 5.374e-07
+      },
+      {
+        "layer": "pQTL（血浆蛋白）",
+        "dataset": "QTD000584",
+        "method": "aptamer",
+        "n": 3301,
+        "traits_tested": 1,
+        "best_trait": "IL6R.8092.29.3..1",
+        "perm_p_beta": 1.96737e-310,
+        "nominal_p": 2.2250700000000003e-308,
+        "perm_lead_pos": 154454494,
+        "significant": true,
+        "nsnps": 1288,
+        "PP_H4": 0.9545,
+        "PP_H3": 0.0451,
+        "PP_H1": 0.0,
+        "qtl_lead_rsid": "rs11265611",
+        "qtl_lead_pos": 154422649,
+        "qtl_lead_p": 0.0,
+        "lead_is_rs2228145": false,
+        "rs2228145_qtl_p": 0.0,
+        "rs2228145_gwas_p": 5.374e-07
+      }
+    ],
+    "best_coloc": {
+      "layer": "sQTL（全血，内含子剪接）",
+      "PP_H4": 0.9587
+    },
+    "P1_pqtl_lead_is_missense_and_flags": {
+      "statement": "血浆 pQTL 主变异应就是常见错义变异 rs2228145，表位筛查应触发",
+      "result": "不支持",
+      "pqtl_lead": "rs11265611",
+      "lead_is_rs2228145": false,
+      "epitope_flagged_strong": false,
+      "epitope_caution_common_pav_present": true,
+      "pavs_found": 2,
+      "max_r2": 0.3901
+    },
+    "P1b_screen_false_negative_lesson": {
+      "finding": "已知的功能性错义变异 rs2228145 (p.Asp358Ala) 就在基因体内，但它与 pQTL 主变异的 r² 仅 0.39，未达 0.8 的强标记阈值",
+      "implication": "单一 LD 阈值会漏掉真实的 PAV 风险：LD 由参照面板估计，且多信号位点会稀释成对相关。筛查应分两档——r²≥0.8 为强标记，基因体内存在常见 PAV 为弱提示",
+      "tier2_triggered": true
+    },
+    "P2_flag_is_not_proof_of_artefact": {
+      "statement": "该标记预期为真实生物学（rs2228145 增加 IL6R 脱落、升高可溶性 IL6R），而非检测假象——标记的作用是要求正交证据，不是下结论",
+      "note": "本模块不能区分二者；这正是 D6c 中「只给风险提示、不给假象判定」的具体例证"
+    },
+    "P3_T_cell_concentration": {
+      "statement": "单细胞层中效应应集中在 T 细胞（IL6R 在 T 细胞高表达）",
+      "result": "部分支持（两项检验只有一项显著）",
+      "detail": {
+        "testable": true,
+        "T_cell_types": 7,
+        "T_significant": 2,
+        "non_T_cell_types": 5,
+        "non_T_significant": 0,
+        "T_min_p_beta": 0.0101349,
+        "non_T_min_p_beta": 0.195982,
+        "fisher_or": null,
+        "fisher_p": 0.3182,
+        "mwu_p_T_stronger": 0.0366
+      }
+    },
+    "stimulation": [
+      {
+        "cell_type": "B 细胞",
+        "resting_q": 1.0,
+        "resting_p": 0.000759438,
+        "resting_beta": 0.544178,
+        "resting_tested": true,
+        "flu_6h_q": 0.9999879999999999,
+        "flu_6h_p": 0.000651583,
+        "flu_6h_beta": 0.399788,
+        "flu_6h_tested": true,
+        "class": "neither"
+      },
+      {
+        "cell_type": "CD4 T 细胞",
+        "resting_q": 0.6913365487056313,
+        "resting_p": 7.00696e-05,
+        "resting_beta": -0.856961,
+        "resting_tested": true,
+        "flu_6h_q": 0.9999899999999999,
+        "flu_6h_p": 0.00177037,
+        "flu_6h_beta": -0.7304,
+        "flu_6h_tested": true,
+        "class": "neither"
+      },
+      {
+        "cell_type": "CD8 T 细胞",
+        "resting_q": NaN,
+        "resting_p": NaN,
+        "resting_beta": NaN,
+        "resting_tested": false,
+        "flu_6h_q": 0.999999,
+        "flu_6h_p": 0.000196824,
+        "flu_6h_beta": 1.13638,
+        "flu_6h_tested": true,
+        "class": NaN
+      },
+      {
+        "cell_type": "NK 细胞",
+        "resting_q": NaN,
+        "resting_p": NaN,
+        "resting_beta": NaN,
+        "resting_tested": false,
+        "flu_6h_q": NaN,
+        "flu_6h_p": NaN,
+        "flu_6h_beta": NaN,
+        "flu_6h_tested": false,
+        "class": NaN
+      },
+      {
+        "cell_type": "单核细胞",
+        "resting_q": 0.9999494313157494,
+        "resting_p": 2.43084e-05,
+        "resting_beta": 0.906038,
+        "resting_tested": true,
+        "flu_6h_q": 0.999872,
+        "flu_6h_p": 0.000959475,
+        "flu_6h_beta": 0.297006,
+        "flu_6h_tested": true,
+        "class": "neither"
+      }
+    ]
+  },
+  "deliverables": [
+    "bulk_layers.csv",
+    "sceqtl_cells.csv",
+    "reqtl_conditions.csv",
+    "epitope_pav_screen.csv",
+    "d6f_il6r_layers.png"
+  ],
+  "limitations": [
+    "RA GWAS 为多祖源 meta，本区间最强信号仅 ~1e-6 量级，不是全基因组显著位点：共定位的功效因此受限，PP 值应保守解读",
+    "IL6R 的因果机制以蛋白脱落为主，表达量层面的共定位本就不是最优读出，这与 HMGCR 的剪接机制同理——分子层要匹配机制类型",
+    "表位筛查只能提示风险：区分「真实脱落增加」与「探针结合受损」需要抗体平台、质谱或功能实验的正交证据，本环境只有适配体单平台",
+    "单细胞与刺激层仍为 PBMC：对 RA 而言滑膜组织才是病灶，外周血只是可及的近似",
+    "刺激层只有流感 6h 一种刺激，不等于 IL-6 通路或药物刺激下的响应",
+    "各层样本量差异大（208–3301），跨层比较显著性强弱时须同时看样本量"
+  ],
+  "honesty": [
+    [
+      "各分子层的置换显著性、共定位 PP 与主变异位置（已计算）",
+      "rigorous"
+    ],
+    [
+      "表位筛查中蛋白改变变异与 pQTL 主变异的 LD（已计算）",
+      "rigorous"
+    ],
+    [
+      "单细胞层 T 细胞 vs 非 T 细胞的显著性比较（已计算）",
+      "rigorous"
+    ],
+    [
+      "刺激前后条件特异性分类（已计算）",
+      "rigorous"
+    ],
+    [
+      "该表位标记对应真实受体脱落而非检测假象",
+      "hypothesis"
+    ],
+    [
+      "外周血细胞类型的效应分布可代表滑膜病灶",
+      "hypothesis"
+    ]
+  ],
+  "demo_id": "d6f",
+  "generated": "2026-12-03 21:31"
+}

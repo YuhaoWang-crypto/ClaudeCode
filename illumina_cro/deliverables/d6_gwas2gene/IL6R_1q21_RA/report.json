@@ -1,0 +1,201 @@
+{
+  "locus": "IL6R 1q21.3",
+  "outcome": "类风湿关节炎（Ishigaki 2022, GCST90132223, 多祖源 meta）",
+  "rationale": "IL6R 是 tocilizumab / sarilumab 的靶点，RA 是其适应症——靶点与结局同源",
+  "gwas_top": {
+    "rsid": "rs61812598",
+    "pos": 154447611,
+    "p": 5.259e-07
+  },
+  "layers": [
+    {
+      "layer": "eQTL（全血，基因表达）",
+      "dataset": "QTD000356",
+      "method": "ge",
+      "n": 670,
+      "traits_tested": 1,
+      "best_trait": "ENSG00000160712",
+      "perm_p_beta": 0.00647265,
+      "nominal_p": 2.30964e-06,
+      "perm_lead_pos": 154432582,
+      "significant": true,
+      "nsnps": 1366,
+      "PP_H4": 0.2025,
+      "PP_H3": 0.7181,
+      "PP_H1": 0.0709,
+      "qtl_lead_rsid": "rs4845619",
+      "qtl_lead_pos": 154432582,
+      "qtl_lead_p": 2.21198e-06,
+      "lead_is_rs2228145": false,
+      "rs2228145_qtl_p": 0.000363179,
+      "rs2228145_gwas_p": 5.374e-07
+    },
+    {
+      "layer": "sQTL（全血，内含子剪接）",
+      "dataset": "QTD000360",
+      "method": "leafcutter",
+      "n": 670,
+      "traits_tested": 2,
+      "best_trait": "1:154449980:154465134:clu_36359_+",
+      "perm_p_beta": 4.10805e-06,
+      "nominal_p": 1.15145e-11,
+      "perm_lead_pos": 154453788,
+      "significant": true,
+      "nsnps": 1336,
+      "PP_H4": 0.9587,
+      "PP_H3": 0.0408,
+      "PP_H1": 0.0,
+      "qtl_lead_rsid": "rs4129267",
+      "qtl_lead_pos": 154453788,
+      "qtl_lead_p": 3.77467e-12,
+      "lead_is_rs2228145": false,
+      "rs2228145_qtl_p": 5.43475e-12,
+      "rs2228145_gwas_p": 5.374e-07
+    },
+    {
+      "layer": "eQTL（肝脏，对照组织）",
+      "dataset": "QTD000266",
+      "method": "ge",
+      "n": 208,
+      "traits_tested": 1,
+      "best_trait": "ENSG00000160712",
+      "perm_p_beta": 0.447637,
+      "nominal_p": 0.000596506,
+      "perm_lead_pos": 154793365,
+      "significant": false,
+      "nsnps": 1827,
+      "PP_H4": 0.0494,
+      "PP_H3": 0.1231,
+      "PP_H1": 0.8174,
+      "qtl_lead_rsid": "rs75037309",
+      "qtl_lead_pos": 154793365,
+      "qtl_lead_p": 0.000681631,
+      "lead_is_rs2228145": false,
+      "rs2228145_qtl_p": 0.288222,
+      "rs2228145_gwas_p": 5.374e-07
+    },
+    {
+      "layer": "pQTL（血浆蛋白）",
+      "dataset": "QTD000584",
+      "method": "aptamer",
+      "n": 3301,
+      "traits_tested": 1,
+      "best_trait": "IL6R.8092.29.3..1",
+      "perm_p_beta": 1.96737e-310,
+      "nominal_p": 2.2250700000000003e-308,
+      "perm_lead_pos": 154454494,
+      "significant": true,
+      "nsnps": 1288,
+      "PP_H4": 0.9545,
+      "PP_H3": 0.0451,
+      "PP_H1": 0.0,
+      "qtl_lead_rsid": "rs11265611",
+      "qtl_lead_pos": 154422649,
+      "qtl_lead_p": 0.0,
+      "lead_is_rs2228145": false,
+      "rs2228145_qtl_p": 0.0,
+      "rs2228145_gwas_p": 5.374e-07
+    }
+  ],
+  "best_coloc": {
+    "layer": "sQTL（全血，内含子剪接）",
+    "PP_H4": 0.9587
+  },
+  "P1_pqtl_lead_is_missense_and_flags": {
+    "statement": "血浆 pQTL 主变异应就是常见错义变异 rs2228145，表位筛查应触发",
+    "result": "不支持",
+    "pqtl_lead": "rs11265611",
+    "lead_is_rs2228145": false,
+    "epitope_flagged_strong": false,
+    "epitope_caution_common_pav_present": true,
+    "pavs_found": 2,
+    "max_r2": 0.3901
+  },
+  "P1b_screen_false_negative_lesson": {
+    "finding": "已知的功能性错义变异 rs2228145 (p.Asp358Ala) 就在基因体内，但它与 pQTL 主变异的 r² 仅 0.39，未达 0.8 的强标记阈值",
+    "implication": "单一 LD 阈值会漏掉真实的 PAV 风险：LD 由参照面板估计，且多信号位点会稀释成对相关。筛查应分两档——r²≥0.8 为强标记，基因体内存在常见 PAV 为弱提示",
+    "tier2_triggered": true
+  },
+  "P2_flag_is_not_proof_of_artefact": {
+    "statement": "该标记预期为真实生物学（rs2228145 增加 IL6R 脱落、升高可溶性 IL6R），而非检测假象——标记的作用是要求正交证据，不是下结论",
+    "note": "本模块不能区分二者；这正是 D6c 中「只给风险提示、不给假象判定」的具体例证"
+  },
+  "P3_T_cell_concentration": {
+    "statement": "单细胞层中效应应集中在 T 细胞（IL6R 在 T 细胞高表达）",
+    "result": "部分支持（两项检验只有一项显著）",
+    "detail": {
+      "testable": true,
+      "T_cell_types": 7,
+      "T_significant": 2,
+      "non_T_cell_types": 5,
+      "non_T_significant": 0,
+      "T_min_p_beta": 0.0101349,
+      "non_T_min_p_beta": 0.195982,
+      "fisher_or": null,
+      "fisher_p": 0.3182,
+      "mwu_p_T_stronger": 0.0366
+    }
+  },
+  "stimulation": [
+    {
+      "cell_type": "B 细胞",
+      "resting_q": 1.0,
+      "resting_p": 0.000759438,
+      "resting_beta": 0.544178,
+      "resting_tested": true,
+      "flu_6h_q": 0.9999879999999999,
+      "flu_6h_p": 0.000651583,
+      "flu_6h_beta": 0.399788,
+      "flu_6h_tested": true,
+      "class": "neither"
+    },
+    {
+      "cell_type": "CD4 T 细胞",
+      "resting_q": 0.6913365487056313,
+      "resting_p": 7.00696e-05,
+      "resting_beta": -0.856961,
+      "resting_tested": true,
+      "flu_6h_q": 0.9999899999999999,
+      "flu_6h_p": 0.00177037,
+      "flu_6h_beta": -0.7304,
+      "flu_6h_tested": true,
+      "class": "neither"
+    },
+    {
+      "cell_type": "CD8 T 细胞",
+      "resting_q": NaN,
+      "resting_p": NaN,
+      "resting_beta": NaN,
+      "resting_tested": false,
+      "flu_6h_q": 0.999999,
+      "flu_6h_p": 0.000196824,
+      "flu_6h_beta": 1.13638,
+      "flu_6h_tested": true,
+      "class": NaN
+    },
+    {
+      "cell_type": "NK 细胞",
+      "resting_q": NaN,
+      "resting_p": NaN,
+      "resting_beta": NaN,
+      "resting_tested": false,
+      "flu_6h_q": NaN,
+      "flu_6h_p": NaN,
+      "flu_6h_beta": NaN,
+      "flu_6h_tested": false,
+      "class": NaN
+    },
+    {
+      "cell_type": "单核细胞",
+      "resting_q": 0.9999494313157494,
+      "resting_p": 2.43084e-05,
+      "resting_beta": 0.906038,
+      "resting_tested": true,
+      "flu_6h_q": 0.999872,
+      "flu_6h_p": 0.000959475,
+      "flu_6h_beta": 0.297006,
+      "flu_6h_tested": true,
+      "class": "neither"
+    }
+  ]
+}

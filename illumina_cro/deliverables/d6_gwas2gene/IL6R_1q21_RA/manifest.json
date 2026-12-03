@@ -1,0 +1,45 @@
+{
+  "package": "d6_gwas2gene/IL6R_1q21_RA",
+  "locus": "IL6R 1q21.3",
+  "outcome": "类风湿关节炎（Ishigaki 2022, GCST90132223, 多祖源 meta）",
+  "generated": "2026-12-03 21:33",
+  "intended_use": "RESEARCH_USE_ONLY",
+  "files": [
+    {
+      "name": "bulk_layers.csv",
+      "bytes": 992,
+      "sha256": "d991181489c1aa4c2c639c800aa36ece72c4e2a1ece965a5a4e01774ee97e021"
+    },
+    {
+      "name": "epitope_pav_screen.csv",
+      "bytes": 249,
+      "sha256": "785b2649ea29af10d04928205a718e765ac295a8ab2726113c05edd59384eb98"
+    },
+    {
+      "name": "layers_overview.png",
+      "bytes": 116633,
+      "sha256": "85546664dd64ee4b36fbba9e2b29c1609595e963dd5a2dc50078a87537965db6"
+    },
+    {
+      "name": "report.html",
+      "bytes": 15965,
+      "sha256": "92c5d47826cbb6aeed5a6199b426c66e28158c1224a036f833f281cb8145da91"
+    },
+    {
+      "name": "report.json",
+      "bytes": 6191,
+      "sha256": "c2e269e68e4f119f266aa79aab4c3b6ff03a4a3f35d65171995b9481004421ae"
+    },
+    {
+      "name": "reqtl_conditions.csv",
+      "bytes": 497,
+      "sha256": "2cfa755e94f397bd019448f7b5583e60fbc73780b0f88274a8e6f75c1f3345ec"
+    },
+    {
+      "name": "sceqtl_cells.csv",
+      "bytes": 1305,
+      "sha256": "9f96e5bb5623128ed945c6087e020137f7ba7f79abb68e81bb5851323d61cf3f"
+    }
+  ],
+  "reproduce": "python3 -m illumina_cro.d6f_immune_locus"
+}

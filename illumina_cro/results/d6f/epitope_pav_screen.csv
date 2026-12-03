@@ -1,0 +1,3 @@
+gene,pav_pos,ref,alt,eur_af,consequence,hgvsp,r2_with_pqtl_lead,epitope_risk
+IL6R,154454494,A,C,0.2914,missense_variant,ENSP00000357470.3:p.Asp358Ala,0.3901,False
+IL6R,154454574,G,A,0.0597,missense_variant,ENSP00000357470.3:p.Val385Ile,0.0001,False

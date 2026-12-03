@@ -161,6 +161,32 @@ The layer is therefore positioned as a screen, not a verdict.
 python3 -m illumina_cro.d6e_reqtl
 ```
 
+`d6f_immune_locus.py` runs the whole five-layer stack on a locus where every layer is on-tissue:
+**IL6R 1q21.3 against rheumatoid arthritis** — the target of tocilizumab against the drug's own
+indication. Changing the locus is what makes the stack earn its keep: IL6R is detectable in 12 of
+24 PBMC cell types where the LDL genes managed 2. Three predictions were stated before the run and
+came back differently, which is the point:
+
+- **Mechanism read**: expression colocalises weakly with RA (PP.H4 0.20) while **splicing reaches
+  0.959 and plasma protein 0.955**. The causal mechanism runs through splicing and receptor
+  shedding, not transcript abundance — the same lesson as HMGCR, now with the positive result.
+  GTEx liver, included as a deliberately off-tissue control, is non-significant.
+- **P1 failed.** The pQTL lead is rs11265611, not the missense rs2228145, and the epitope screen
+  did not fire: the known functional p.Asp358Ala sits at r²=0.39 with the lead, under the 0.8
+  threshold. A screen that can return negatives had its threshold tested and found leaky, so it
+  now reports two tiers — r²≥0.8 as a strong flag, any common PAV in the gene body as a weak
+  caution (which does fire here).
+- **P3 partially supported**: T cells 2/7 significant vs non-T 0/5; Fisher p=0.32 (ns) but
+  Mann-Whitney on the strength distribution p=0.037. Two tests agreeing in direction with only one
+  crossing threshold is reported as partial, not as support.
+
+The stimulation layer returns nothing at FDR<0.05 (n=89) and is reported as a power limit, not a
+biological result.
+
+```bash
+python3 -m illumina_cro.d6f_immune_locus
+```
+
 Raw downloads cache in `illumina_cro/cache/` (git-ignored, ~8 GB when every demo has run).
 Each demo writes `illumina_cro/results/<id>/summary.json` carrying its assets, methods,
 validation metrics, deliverables, limitations, and per-claim honesty labels

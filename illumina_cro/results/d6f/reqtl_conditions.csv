@@ -1,0 +1,6 @@
+cell_type,resting_q,resting_p,resting_beta,resting_tested,flu_6h_q,flu_6h_p,flu_6h_beta,flu_6h_tested,class
+B 细胞,1.0,0.000759438,0.544178,True,0.9999879999999999,0.000651583,0.399788,True,neither
+CD4 T 细胞,0.6913365487056313,7.00696e-05,-0.856961,True,0.9999899999999999,0.00177037,-0.7304,True,neither
+CD8 T 细胞,,,,False,0.999999,0.000196824,1.13638,True,
+NK 细胞,,,,False,,,,False,
+单核细胞,0.9999494313157494,2.43084e-05,0.906038,True,0.999872,0.000959475,0.297006,True,neither
