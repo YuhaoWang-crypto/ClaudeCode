@@ -44,6 +44,15 @@ question) is in [`REPORT.md`](REPORT.md).
 
 ## `illumina_cro/` — open-asset replacements for Illumina's post-sequencing analysis lines
 
+**Start here:** `python3 -m illumina_cro.build_overview` renders the single overview page that
+indexes everything — the five published reports, the nine business lines, the five molecular
+evidence layers, the two client deliverable templates, and two tables that matter more than any
+metric: the **prediction ledger** (eight predictions stated before their runs: 3 held, 2 partial,
+1 not supported, 2 unresolvable) and the **silent-failure bugs** (five defects that returned wrong
+answers without erroring — a cached empty fetch, two coloc windows that excluded their own peak,
+a star-allele reference fallback, and a verdict that filed "could not be tested" under "not
+supported").
+
 Nine runnable demos, one per Illumina post-sequencing business line. Each follows the same
 pattern: pre-computed public references and pre-trained models are the fixed asset, ONE client
 sample is projected onto them, and the result is checked against public ground truth.
