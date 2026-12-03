@@ -154,7 +154,7 @@ th{font-weight:600;border-bottom-color:var(--ink)}
 
 <section class="band rule" id="repSec" hidden><div class="wrap">
   <h2 id="repTitle">换一个对照细胞，预测会变多少？</h2>
-  <p class="mute" id="repSub" style="max-width:74ch">同样的敲低，换成另一个未处理的 K562 细胞再跑一遍。对照细胞之间本就不同——进入提示词的那 1000 个基因列表两两只有约 52–58% 重合——所以这是在问：模型给出的是扰动的结果，还是这个细胞的结果？</p>
+  <p class="mute" id="repSub" style="max-width:74ch">同样的敲低，换成别的未处理 K562 细胞各跑一遍，共 3 个对照细胞、每个基因两两比较 3 对。对照细胞之间本就不同——进入提示词的那 1000 个基因列表两两只有约 52–58% 重合——所以这是在问：模型给出的是扰动的结果，还是这个细胞的结果？</p>
   <div class="bigGrid">
     <div>
       <div class="repScale" id="repScale"></div>
@@ -327,7 +327,7 @@ function rep(R,S){
   $("repNote").textContent=(cmp?`同一个基因换细胞后的相似度（${R.within_mean}）低于同一细胞里两个不同${best.group}基因之间的相似度（${best.within}）。也就是说，对单个基因的精细预测而言，“换哪个细胞”比“敲哪个基因”影响更大。`:"")+
     `各重复独立算出的 AUROC 为 ${Object.values(R.per_cell_auroc).join(" / ")}，把重复平均后为 ${R.auroc_avg}——功能组层面的结论不随细胞改变，变的是单个基因的细节。`;
   $("repTable").innerHTML=[
-    ["两次输出重合的基因",`${R.n_shared} / 约 200`],
+    ["任意两次输出重合的基因",`${R.n_shared} / 约 200`],
     ["重合基因上的相似度",R.shared_mean],
     ["方向一致（全部重合基因）",Math.round(R.sign_mean*100)+"%"],
     ["方向一致（幅度最大的一半）",Math.round(R.sign_big*100)+"%"],
