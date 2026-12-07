@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两份比值报告的整合评估</title>
+<meta name="claude:search" content="A Chinese-language integrated assessment comparing two independent validation reports on five dimensionless biology ratios: one built on controlled single-system experiments, one on large cross-system databases. It shows a joint verdict table, side-by-side evidence per ratio, an independent replication with a mortality extension, and a methods review. Also known as a meta-review or evidence synthesis memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, an internal evidence memo; conclusion first, calm.
+   IDEA: an engineering datasheet / test certificate: each ratio is a part under test with pass/fail stamps.
+   PICTURE: the verdict matrix: 5 ratios x (direction, threshold-at-1) as stamped cells with the decisive number.
+   COLOUR and TYPE: cobalt #1240e0 title strip, white, black, pale #eef2ff zones; Space Grotesk + Inter + Noto Sans SC.
+   LAYOUT: narrow title strip, dense matrix, then one panel per ratio with figure full width. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#4a5064,#9aa3bd);
+--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--coL:light-dark(#1240e0,#7d9bff);
+--ok:light-dark(#0f7b4f,#4fd39a);--okb:light-dark(#e3f6ec,#0f2a1f);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fde8e6,#2e1414);
+--mid:light-dark(#8a5a00,#ffc768);--midb:light-dark(#fff3d6,#2d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff}
+.strip h1{font-size:clamp(28px,4.2vw,46px)}
+.strip p{margin:.6em 0 0;max-width:62ch;color:#dfe6ff}
+.meta{font-size:13px;color:#b9c7ff;margin-top:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--coL);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px;background:var(--zone)}
+nav.scroll a:focus-visible,nav.scroll a:hover{outline:2px solid var(--coL)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,48px);align-items:start}
+.lead ul{margin:0;padding-left:1.2em}.lead li{margin-bottom:.7em}
+.lead h2{font-size:clamp(22px,2.4vw,30px);margin-bottom:14px}
+.mx{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mx .r{display:grid;grid-template-columns:minmax(0,1.3fr) 88px 88px minmax(0,1.6fr);gap:0;border-top:1px solid var(--line)}
+.mx .r:first-child{border-top:0}
+.mx .r>div{padding:12px 12px}
+.mx .h{background:var(--zone);font-size:13px;color:var(--mute);font-weight:600}
+.mx .n b{display:block;font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-size:17px}
+.mx .n span{font-size:13px;color:var(--mute)}
+.st{display:inline-block;font-weight:700;font-size:13px;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okb)}.no{color:var(--no);background:var(--nob)}.mid{color:var(--mid);background:var(--midb)}
+.k{font-size:14px}.k em{font-style:normal;font-weight:700;color:var(--coL);white-space:nowrap}
+.rec{font-size:12.5px;color:var(--mute);display:block;margin-top:2px}
+@media(max-width:720px){.lead{grid-template-columns:minmax(0,1fr)}
+ .mx .r{grid-template-columns:minmax(0,1fr) 78px 78px}.mx .r>div:nth-child(4){grid-column:1/-1;padding-top:0}.mx .h>div:nth-child(4){display:none}}
+section.rt{border-top:1px solid var(--line)}
+.rt .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:6px}
+.rt .no-tag{font-family:"Space Grotesk",sans-serif;color:var(--coL);font-size:15px;font-weight:600}
+.rt h2{font-size:clamp(22px,2.6vw,32px)}
+.rt .claim{color:var(--mute);margin:.2em 0 1em;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--zone);border-radius:8px;padding:16px 18px}
+.box h3{font-size:15px;margin-bottom:8px;color:var(--coL)}
+.box ol,.box ul{margin:0;padding-left:1.2em}.box li{margin-bottom:.55em;font-size:15px}
+.verdict{margin-top:14px;padding:12px 16px;border-left:4px solid var(--co);background:var(--zone);border-radius:0 8px 8px 0;font-size:15px}
+.lim{font-size:14px;color:var(--mute);margin-top:10px}
+figure{margin:20px 0 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto}
+figure img{display:block;width:100%;height:auto;min-width:640px}
+figcaption{font-size:13px;color:#4a5064;padding:6px 4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);background:var(--zone)}
+pre{overflow-x:auto;background:var(--zone);padding:14px;border-radius:8px;font-size:13.5px;margin:0}
+code{overflow-wrap:anywhere}
+.copy{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--coL);cursor:pointer;margin-bottom:8px}
+.copy:focus-visible{outline:2px solid var(--coL)}
+.src li{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip band"><div class="wrap">
+<h1>两份报告、十组数据：比值只在体系内有边界，“1”不是天然临界点</h1>
+<p>报告 A 用 5 个受控实验在体系内标定分母、做留出预测；报告 B 用 5 个大型数据库检验跨体系的普适性。两者数据完全不同，结论高度一致。我们还逐数字复现了 A 的比值5，并把它延伸到死亡结局。</p>
+<div class="meta">整合评估 · 2026-12-07 · A = 上传的《五个生物学比值的公开数据验证》· B = 仓库 ratio_demos/REPORT_zh.md</div>
+</div></header>
+
+<nav class="scroll" aria-label="章节">
+<a href="#summary">结论</a><a href="#pos">两份报告的定位</a><a href="#r4">比值4</a><a href="#r1">比值1</a><a href="#r2">比值2</a><a href="#r3">比值3</a><a href="#r5">比值5</a><a href="#review">对 A 的审阅</a><a href="#next">建议</a>
+</nav>
+
+<section class="band" id="summary"><div class="wrap lead">
+<div>
+<h2>四个要点</h2>
+<ul>
+<li><b>最强的交叉印证在比值4。</b>A 和 B 都发现单看蛋白浓度几乎无效（AUC 0.509 / 0.50），起作用的是溶液条件（PEG / 拥挤剂）。</li>
+<li><b>两份报告互补。</b>A 补上了 B 做不到的分母实验（共享蛋白酶排队、脉冲对照）；B 补上了 A 缺的跨体系检验和长期结局。</li>
+<li><b>独立复现：</b>A 的比值5 数字完全一致；但同一指标<b>不预测</b>17.8 年随访的死亡（HR 0.92/SD，p=0.41）。</li>
+<li><b>口径修正：</b>A 中比值4、比值2 的“1”是构造出来的；比值2 相对平凡基线的提升不显著（p≈0.24）。</li>
+</ul>
+</div>
+<div class="mx" role="table" aria-label="联合判定表">
+<div class="r h" role="row"><div>比值</div><div>体系内</div><div>跨体系</div><div>“1”的地位 · 置信度</div></div>
+<div class="r" role="row"><div class="n"><b>4 相分离凝聚数</b><span>PhaseScan + LLPSDB</span></div><div><span class="st ok">有边界</span></div><div><span class="st no">不通用</span></div><div class="k">定义出的 50% 点 · <em>高</em><span class="rec">首批试点</span></div></div>
+<div class="r" role="row"><div class="n"><b>1 蛋白稳态拥堵数</b><span>Cookson ClpXP + eSOL/PaxDb</span></div><div><span class="st mid">非线性</span></div><div><span class="st no">平滑</span></div><div class="k">理论上有意义（ρ→1），未测到 · <em>中高</em><span class="rec">首批试点</span></div></div>
+<div class="r" role="row"><div class="n"><b>2 免疫清零数</b><span>Eggebø 共培养 + TCGA/模型</span></div><div><span class="st mid">恒等式</span></div><div><span class="st no">梯度</span></div><div class="k">净增长平衡线 · <em>中</em><span class="rec">排序分数</span></div></div>
+<div class="r" role="row"><div class="n"><b>5 生理韧性数</b><span>NHANES 运动 + 血检</span></div><div><span class="st no">无增益</span></div><div><span class="st no">梯度</span></div><div class="k">不可达、无拐点 · <em>中偏低</em><span class="rec">等纵向数据</span></div></div>
+<div class="r" role="row"><div class="n"><b>3 信息过滤数</b><span>Msn2 脉冲 + GEO 时序</span></div><div><span class="st mid">启动子特异</span></div><div><span class="st no">不通用</span></div><div class="k">一阶 50% 尺度 · <em>低</em><span class="rec">仅作叙事</span></div></div>
+</div>
+</div></section>
+
+<section class="band rt" id="pos"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">两份报告的定位：一个问“能否标定”，一个问“能否通用”</h2>
+<table class="stack"><thead><tr><th>维度</th><th>报告 A（受控实验版）</th><th>报告 B（数据库版）</th></tr></thead><tbody>
+<tr><td>数据</td><td>PhaseScan、Cookson ClpXP、Eggebø 共培养、Hansen &amp; O'Shea Msn2、NHANES 运动试验</td><td>LLPSDB、eSOL+PaxDb、TCGA+Kuznetsov、GEO 时序+半衰期、NHANES 血检+死亡链接</td></tr>
+<tr><td>比值怎么定义</td><td>分母在体系内标定（Ĉ₅₀、g₀、静息心率）</td><td>代理量构造（sticker、转录组评分、z 分数）</td></tr>
+<tr><td>检验什么</td><td>冻结参数后的留出预测力，与简单基线比较</td><td>响应形状：双峰、断点、跨体系塌缩</td></tr>
+<tr><td>盲区</td><td>每个比值只有一个体系；结局多为短期</td><td>分母只能代理；缺少受控剂量梯度</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band rt" id="r4"><div class="wrap">
+<div class="hd"><span class="no-tag">比值4</span><h2>相分离：两份报告互相印证，可信度最高</h2></div>
+<div class="cols">
+<div class="box"><h3>A · PhaseScan FUS + PEG</h3><ul>
+<li>R = C/Ĉ₅₀(PEG)，在 30、60 分钟两次采集上留出 AUC 0.939。</li>
+<li>R&lt;0.5 时阳性 2.7%；R≥2 时阳性 88%。</li>
+<li>只用 FUS 浓度 AUC 0.509；只用 PEG 0.873。</li>
+</ul></div>
+<div class="box"><h3>B · LLPSDB 266 个蛋白</h3><ul>
+<li>全局公式 AUC 0.53–0.59，跨体系塌缩需跨越 48 个数量级。</li>
+<li>体系内浓度序列 80% 单调（零假设 35%）；sticker 更多的突变体更易相分离（73:26）。</li>
+<li>只用浓度 AUC 0.50；拥挤剂是最强的单一因素；盐效应方向 75:73 对半。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>联合判定：</b>“体系内标定的 c/c_sat”可交付；跨蛋白的通用公式不可行。<span class="lim">对 A 的意见：R=1 由 Ĉ₅₀ 的定义决定；相对“只用 PEG”的增量为 +0.066；需核对 30/60 分钟采集与训练集是否为独立的液滴群体；Ĉ₅₀ 不是热力学 C_sat。</span></div>
+</div></section>
+
+<section class="band rt" id="r1"><div class="wrap">
+<div class="hd"><span class="no-tag">比值1</span><h2>蛋白稳态：机制成立，尖锐拐点两边都没测出来</h2></div>
+<div class="cols">
+<div class="box"><h3>A · Cookson 共享 ClpXP</h3><ul>
+<li>竞争底物升高后，固定底物残留升高 3.25–11.45 倍。</li>
+<li>留出 MAE：直线 36.0k、二次 11.3k、折线 10.7k。非线性成立，但 11 个剂量点无法分辨拐点。</li>
+</ul></div>
+<div class="box"><h3>B · eSOL + PaxDb</h3><ul>
+<li>单蛋白溶解度呈双峰；负荷→溶解度在群体层面平滑。</li>
+<li>高丰度且不溶的蛋白只有期望值的 0.34 倍：进化上避开了“分子 &gt; 分母”的区域。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>联合判定：</b>A 直接操纵了分母，正好补上 B 缺的伴侣蛋白实验。排队论下 ρ→1 是五个比值中“1”最有理论依据的一个，但两份数据都没在 ρ≈1 附近加密采样。下一步：按 ClpXP 容量（约 7,600 分子/细胞/分钟）设计加密滴定。</div>
+</div></section>
+
+<section class="band rt" id="r2"><div class="wrap">
+<div class="hd"><span class="no-tag">比值2</span><h2>免疫清零：“1”是净增长平衡线，不是清除开关</h2></div>
+<div class="cols">
+<div class="box"><h3>A · Eggebø 共培养</h3><ul>
+<li>早期“R&gt;1”与“面积下降”是代数恒等。</li>
+<li>跨窗口命中：主图 14/18，扩展实验 22/24。</li>
+<li>有 4 条轨迹早期下降、后期回升。</li>
+</ul></div>
+<div class="box"><h3>我们的复核 + B</h3><ul>
+<li>全部预测“增长”的基线命中 10/18、20/24。对不一致轨迹做精确检验：主图 p≈0.39，扩展实验 p≈0.69，合并 p≈0.24，<b>均不显著</b>；且样本是技术重复。</li>
+<li>B：Kuznetsov 模型中三个带瘤平衡点比值都等于 1；TCGA 风险平滑（HR 0.70/SD）。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>联合判定：</b>A 的 k/g=1 与 B 的零增长线是同一件事。A 中“早降后升”的轨迹，正是 Kuznetsov 模型里阻尼振荡、趋向休眠的动力学。比值2 可用于短期方向判断和预后排序，但“&gt;1 即清除”被两份报告共同否定。</div>
+</div></section>
+
+<section class="band rt" id="r3"><div class="wrap">
+<div class="hd"><span class="no-tag">比值3</span><h2>信息过滤：两份报告都否定了原分母</h2></div>
+<div class="cols">
+<div class="box"><h3>A · 酵母 Msn2 脉冲</h3><ul>
+<li>总时长同为 40 分钟、拆成 8 个脉冲后，各启动子保留 18%–98%。</li>
+<li>R=2.31 时一阶模型预测应达 80%，实测只有 20%–56%。</li>
+<li>按启动子分别插值，误差 3.82，远低于共用曲线的 8.85。</li>
+</ul></div>
+<div class="box"><h3>B · 哺乳动物内源基因</h3><ul>
+<li>mRNA 半衰期决定时序（ρ≈−0.4）。</li>
+<li>Hill n≈1.4–2.1，相当于约 25 分钟的转导延迟。</li>
+<li>29%–65% 的基因在持续刺激下回落（带通）。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>联合判定：</b>“刺激时长 / 半衰期”不是决定性比值，起决定作用的是启动子或最慢的环节，而且具有基因特异性。不产品化，只作“时间尺度匹配”叙事。</div>
+</div></section>
+
+<section class="band rt" id="r5"><div class="wrap">
+<div class="hd"><span class="no-tag">比值5</span><h2>生理韧性：比值形式没有增益，“1”实际上不可达</h2></div>
+<div class="cols">
+<div class="box"><h3>A 的结果与我们的复现</h3><ul>
+<li>预测下一分钟心率的误差：基础模型 7.09 → 加 f₁ 5.91 → 加心率下降值 5.83 次/分。</li>
+<li><b>逐数字复现</b>：样本量 2,596/2,513、三个 MAE 和配对区间 1.18 [1.03–1.33]、0.080 [0.023–0.137] 全部一致。</li>
+</ul></div>
+<div class="box"><h3>延伸到死亡结局（18–49 岁，n=3,852，112 例死亡，中位随访 17.8 年）</h3><ul>
+<li>f₁ HR 0.92/SD（0.76–1.12，p=0.41），样条 p=0.66；心率下降值 HR 0.93，同样不显著。</li>
+<li>f₁ 的实际范围是 0.05–0.27，只有 1 人达到 1。</li>
+<li>B：40–84 岁人群中，血检比值 HR 0.66/SD，平滑无拐点。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>联合判定：</b>长期风险梯度成立（B），短期恢复可预测但用比值没有好处（A）。文献中，临床人群心率恢复 ≤12 次/分预测死亡（Cole 1999 NEJM），这个阈值是在差值上定义的经验值，不是比值=1。<span class="lim">本队列年轻、死亡数少，不能排除中等效应。</span></div>
+<figure><img src="r5b_hrr_bridge.png" alt="复现柱状图、f1 分布与按 f1 五分位的死亡率" loading="lazy"><figcaption>A 复现结果与原报告并列 · B1 f₁ 分布，红线为 1 · B2 按 f₁ 五分位的死亡率</figcaption></figure>
+</div></section>
+
+<section class="band rt" id="review"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">对报告 A 的方法学意见</h2>
+<div class="cols">
+<div class="box"><h3>优点</h3><ul>
+<li>留出单位设计得好：整组采集、诱导条件、未来时间窗、脉冲条件、不同年份。</li>
+<li>都和简单基线做了比较，局限写得诚实。</li>
+<li>可精确复现：比值5 被逐数字复现。</li>
+</ul></div>
+<div class="box"><h3>需要注意</h3><ol>
+<li>比值4、比值2 中的“1”是构造量。对外应说“体系内标定的比值在留出数据上有预测力”，而不是“验证了阈值 1”。</li>
+<li>比值2 的提升相对平凡基线不显著，样本是技术重复。</li>
+<li>比值4 应报告相对“只用 PEG”的增量，并核对采集之间的独立性。</li>
+<li>比值1 只有 11 个剂量点，无法分辨拐点。</li>
+<li>比值5 的结局接近同义反复，且不关联长期死亡。</li>
+<li>每个比值只取一个体系，本身不能支持普适性；这部分由 B 补足，结果是否定的。</li>
+</ol></div>
+</div>
+</div></section>
+
+<section class="band rt" id="next"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">合并后的建议</h2>
+<table class="stack"><thead><tr><th>事项</th><th>内容</th></tr></thead><tbody>
+<tr><td>对外口径</td><td>“每个比值都是体系内标定后的无量纲坐标；1 是定义出的参照点（半数响应、净增长平衡），预测力靠留出数据证明；跨体系只作连续风险或排序。”</td></tr>
+<tr><td>比值4 服务包</td><td>A 的 PhaseScan 式条件扫描 + B 的 LLPSDB 体系内先验 + 粗粒化 MD 相图 = 条件依赖的 c_sat 标定服务</td></tr>
+<tr><td>比值1 服务包</td><td>B 的 eSOL/PaxDb 超饱和筛查（gatY、gatZ、fbaB…）+ A 的共享通道滴定，用于表达宿主和构建体设计</td></tr>
+<tr><td>补实验优先级</td><td>比值1 在容量附近加密滴定 &gt; 比值2 延长共培养并加多供者 &gt; 比值5 老年纵向队列 &gt; 比值3 按启动子设计脉冲</td></tr>
+</tbody></table>
+<p class="lim">复核脚本：ratio_demos/r5b_hrr_bridge.py（结果 ratio_demos/results/r5b.json）。比值2 的检验使用不一致轨迹的精确二项检验：主图 8 对 4、扩展实验 4 对 2（假设下降轨迹全部判对）、合并 12 对 6。</p>
+</div></section>
+</body>
+</html>
