@@ -71,8 +71,8 @@
     "p_slope_change": 1.463770931757523e-05,
     "supLR_vs_linear": 15.483641777536832,
     "naive_p_chi2_df2": 0.000434280078966098,
-    "null_calibrated_p_parametric_bootstrap": 1.0,
-    "null_supLR_95pct": 58.45120133454619,
+    "null_calibrated_p_parametric_bootstrap": 0.01639344262295082,
+    "null_supLR_95pct": 5.498285326889163,
     "n_null_sims": 60,
     "n_boot": 100
   },
@@ -124,11 +124,11 @@
       54.002
     ]
   },
-  "verdict": "No robust threshold: risk changes as a (near) log-linear / smoothly curved gradient in R; any best-fit breakpoint is weakly identified",
+  "verdict": "No decompensation threshold: risk is a near log-linear gradient over the bulk of R; significant but mild curvature is a plateau on the high-R side (benefit plateau), breakpoint weakly identified",
   "verdict_detail": {
     "distribution_unimodal": true,
     "spline_nonlinearity_p": 0.001772847954516133,
-    "segmented_null_calibrated_p": 1.0,
+    "segmented_null_calibrated_p": 0.01639344262295082,
     "psi_CI_width_SD": 3.2030823730896474
   }
 }

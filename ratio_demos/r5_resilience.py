@@ -292,10 +292,11 @@ def main():
     # ---------- verdict ----------
     sc = res["segmented_cox"]
     kink = (sc["null_calibrated_p_parametric_bootstrap"] < 0.05) and (sc["psi_boot_CI95"][1] - sc["psi_boot_CI95"][0] < 1.0)
+    where = "low-R (decompensation) side" if sc["psi_percentile"] < 50 else "high-R side (benefit plateau)"
     res["verdict"] = (
-        "Threshold-like kink supported" if kink else
-        "No robust threshold: risk changes as a (near) log-linear / smoothly curved gradient in R; "
-        "any best-fit breakpoint is weakly identified")
+        f"Threshold-like kink supported on the {where}" if kink else
+        "No decompensation threshold: risk is a near log-linear gradient over the bulk of R; "
+        f"significant but mild curvature is a plateau on the {where}, breakpoint weakly identified")
     res["verdict_detail"] = {
         "distribution_unimodal": bool(res["distribution"]["gmm2_ashman_D"] < 2),
         "spline_nonlinearity_p": res["spline_cox"]["p_nonlinear"],
@@ -313,7 +314,7 @@ def main():
         dens = np.exp(g.score_samples(xs[:, None]))
         a.plot(xs, dens, color=col, lw=1.5, label=f"GMM k={k+1} (BIC {bic[k]:.0f})")
     a.set_xlabel("R = z(repair − damage)  [SD units]"); a.set_ylabel("density")
-    a.set_title(f"(a) Distribution of R, n={n}\nunimodal; Ashman D(k=2)={res['distribution']['gmm2_ashman_D']:.2f} (<2 = no separated modes)", fontsize=10)
+    a.set_title(f"(a) Distribution of R, n={n}\nleft-skewed unimodal: GMM BIC prefers k>1 (skew), but Ashman D(k=2)={res['distribution']['gmm2_ashman_D']:.2f} <2 = no separated modes", fontsize=10)
     a.legend(fontsize=8)
 
     a = ax[0, 1]

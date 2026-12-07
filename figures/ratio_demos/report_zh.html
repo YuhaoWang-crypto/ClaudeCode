@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五个比值的公开数据实证</title>
+<meta name="claude:search" content="A Chinese-language research report testing five dimensionless biology ratios (proteostasis, immune clearance, signal duration, phase separation, physiological resilience) against public databases. It opens with a verdict scorecard, then gives one section per ratio with key numbers and a figure. Also known as a data validation memo or evidence review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, an internal evidence memo; conclusion first, calm.
+   IDEA: an engineering datasheet / test certificate: each ratio is a part under test with pass/fail stamps.
+   PICTURE: the verdict matrix: 5 ratios x (direction, threshold-at-1) as stamped cells with the decisive number.
+   COLOUR and TYPE: cobalt #1240e0 title strip, white, black, pale #eef2ff zones; Space Grotesk + Inter + Noto Sans SC.
+   LAYOUT: narrow title strip, dense matrix, then one panel per ratio with figure full width. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#4a5064,#9aa3bd);
+--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--coL:light-dark(#1240e0,#7d9bff);
+--ok:light-dark(#0f7b4f,#4fd39a);--okb:light-dark(#e3f6ec,#0f2a1f);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fde8e6,#2e1414);
+--mid:light-dark(#8a5a00,#ffc768);--midb:light-dark(#fff3d6,#2d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff}
+.strip h1{font-size:clamp(28px,4.2vw,46px)}
+.strip p{margin:.6em 0 0;max-width:62ch;color:#dfe6ff}
+.meta{font-size:13px;color:#b9c7ff;margin-top:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--coL);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px;background:var(--zone)}
+nav.scroll a:focus-visible,nav.scroll a:hover{outline:2px solid var(--coL)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,48px);align-items:start}
+.lead ul{margin:0;padding-left:1.2em}.lead li{margin-bottom:.7em}
+.lead h2{font-size:clamp(22px,2.4vw,30px);margin-bottom:14px}
+.mx{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mx .r{display:grid;grid-template-columns:minmax(0,1.3fr) 88px 88px minmax(0,1.6fr);gap:0;border-top:1px solid var(--line)}
+.mx .r:first-child{border-top:0}
+.mx .r>div{padding:12px 12px}
+.mx .h{background:var(--zone);font-size:13px;color:var(--mute);font-weight:600}
+.mx .n b{display:block;font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-size:17px}
+.mx .n span{font-size:13px;color:var(--mute)}
+.st{display:inline-block;font-weight:700;font-size:13px;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okb)}.no{color:var(--no);background:var(--nob)}.mid{color:var(--mid);background:var(--midb)}
+.k{font-size:14px}.k em{font-style:normal;font-weight:700;color:var(--coL);white-space:nowrap}
+.rec{font-size:12.5px;color:var(--mute);display:block;margin-top:2px}
+@media(max-width:720px){.lead{grid-template-columns:minmax(0,1fr)}
+ .mx .r{grid-template-columns:minmax(0,1fr) 78px 78px}.mx .r>div:nth-child(4){grid-column:1/-1;padding-top:0}.mx .h>div:nth-child(4){display:none}}
+section.rt{border-top:1px solid var(--line)}
+.rt .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:6px}
+.rt .no-tag{font-family:"Space Grotesk",sans-serif;color:var(--coL);font-size:15px;font-weight:600}
+.rt h2{font-size:clamp(22px,2.6vw,32px)}
+.rt .claim{color:var(--mute);margin:.2em 0 1em;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--zone);border-radius:8px;padding:16px 18px}
+.box h3{font-size:15px;margin-bottom:8px;color:var(--coL)}
+.box ol,.box ul{margin:0;padding-left:1.2em}.box li{margin-bottom:.55em;font-size:15px}
+.verdict{margin-top:14px;padding:12px 16px;border-left:4px solid var(--co);background:var(--zone);border-radius:0 8px 8px 0;font-size:15px}
+.lim{font-size:14px;color:var(--mute);margin-top:10px}
+figure{margin:20px 0 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto}
+figure img{display:block;width:100%;height:auto;min-width:640px}
+figcaption{font-size:13px;color:#4a5064;padding:6px 4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);background:var(--zone)}
+pre{overflow-x:auto;background:var(--zone);padding:14px;border-radius:8px;font-size:13.5px;margin:0}
+code{overflow-wrap:anywhere}
+.copy{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--coL);cursor:pointer;margin-bottom:8px}
+.copy:focus-visible{outline:2px solid var(--coL)}
+.src li{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip band"><div class="wrap">
+<h1>五个“脑洞比值”：方向全部成立，“跨过 1 即相变”无一成立</h1>
+<p>用 eSOL、PaxDb、TCGA、BioModels、GEO、LLPSDB、NHANES 等公开数据，把五个比值逐一跑成可复现的 demo。相变只在单一体系内部出现；一旦跨蛋白、跨肿瘤、跨人群，得到的都是平滑梯度。</p>
+<div class="meta">ComputaBio BD 内部评估 · 2026-12-07 · 代码见仓库 ratio_demos/</div>
+</div></header>
+
+<nav class="scroll" aria-label="章节">
+<a href="#summary">结论</a><a href="#r1">比值1 蛋白稳态</a><a href="#r2">比值2 免疫清零</a><a href="#r3">比值3 信息过滤</a><a href="#r4">比值4 相分离</a><a href="#r5">比值5 生理韧性</a><a href="#cross">横向结论</a><a href="#next">下一步</a><a href="#repro">复现</a>
+</nav>
+
+<section class="band" id="summary"><div class="wrap lead">
+<div>
+<h2>三句话结论</h2>
+<ul>
+<li><b>相变只在单一体系内出现。</b>同一实验只改浓度，LLPS 有清晰阈值；单个蛋白的溶解度结局是双峰的。跨体系放到一条轴上，就只剩梯度。</li>
+<li><b>“1”在代理量里不是特殊点。</b>Kuznetsov 模型中，休眠态和逃逸态的比值<b>都等于 1</b>，所以“比值 = 1”是零增长线，不是开关。</li>
+<li><b>产品化排序：</b>比值4、比值1 做逐体系计算服务（首批试点）；比值2 做 IO 排序分数；比值5 等纵向数据；比值3 只做叙事。</li>
+</ul>
+</div>
+<div class="mx" role="table" aria-label="五个比值判定表">
+<div class="r h" role="row"><div>比值 · 数据</div><div>方向</div><div>1 处相变</div><div>决定性数字 · 建议</div></div>
+<div class="r" role="row"><div class="n"><b>1 蛋白稳态拥堵数</b><span>eSOL 3,144 蛋白 + PaxDb</span></div><div><span class="st ok">成立</span></div><div><span class="st mid">仅单蛋白</span></div><div class="k">高丰度且不溶的蛋白仅为期望的 <em>0.34×</em>（p=2e-4）<span class="rec">首批试点</span></div></div>
+<div class="r" role="row"><div class="n"><b>2 免疫清零数</b><span>Kuznetsov + TCGA SKCM 453 例</span></div><div><span class="st ok">成立</span></div><div><span class="st no">不成立</span></div><div class="k">“比值&gt;1⇒清除”准确率 <em>67%</em>；TCGA HR <em>0.70/SD</em>，无断点<span class="rec">IO 排序分数</span></div></div>
+<div class="r" role="row"><div class="n"><b>3 信息过滤数</b><span>GSE100816 + 3 套半衰期</span></div><div><span class="st ok">成立</span></div><div><span class="st no">不成立</span></div><div class="k">Hill <em>n≈1.4–2.1</em>，开关需 n≈8；是时间尺度<span class="rec">仅作叙事</span></div></div>
+<div class="r" role="row"><div class="n"><b>4 相分离凝聚数</b><span>LLPSDB 2,559 条件 · 266 蛋白</span></div><div><span class="st ok">成立</span></div><div><span class="st mid">仅体系内</span></div><div class="k">体系内单调 <em>80%</em>（零假设 35%）；盐效应方向 <em>75:73</em><span class="rec">首批试点</span></div></div>
+<div class="r" role="row"><div class="n"><b>5 生理韧性数</b><span>NHANES 18,015 人 · 5,487 死亡</span></div><div><span class="st ok">成立</span></div><div><span class="st no">不成立</span></div><div class="k">HR <em>0.66/SD</em>；死亡率对数线性，低端无拐点<span class="rec">等纵向数据</span></div></div>
+</div>
+</div></section>
+
+<section class="band rt" id="r1"><div class="wrap">
+<div class="hd"><span class="no-tag">比值1</span><h2>蛋白稳态拥堵数：细胞把高产蛋白压在极限之下</h2></div>
+<p class="claim">（合成 × 错折叠）/ 清除容量。eSOL 在无伴侣蛋白、无蛋白酶的 PURE 体系测溶解度，分母≈0，只读出分子；体内负荷用 PaxDb 丰度。分子代理为 Wilkinson-Harrison 判别值 + 疏水 APR 残基数，均未在 eSOL 上训练。</p>
+<div class="cols">
+<div class="box"><h3>发现</h3><ol>
+<li>溶解度<b>双峰</b>（dip p&lt;1e-3，两组均值 0.23 / 0.81）：单个蛋白要么溶、要么聚。</li>
+<li>负荷→溶解度在群体层面<b>平滑</b>：ρ=−0.44；CV R² 线性 0.201、logistic 0.211、分段 0.210。按负荷十档，可溶比例从 0.83 平滑降到 0.14。</li>
+<li><b>life on the edge</b>：2,001 个胞质蛋白中，丰度与溶解度 ρ=0.34；“丰度前 10% 且不溶”的蛋白 22 个，期望 64 个（p=2e-4）。</li>
+<li>超饱和尾部候选：gatY、gatZ、yeeX、fbaB、tnaA。它们体内丰度高、PURE 中不溶，最可能依赖伴侣蛋白，需要与 GroEL 底物清单比对。</li>
+</ol></div>
+<div><div class="verdict"><b>判定：</b>方向成立；相变只在单蛋白层面成立，全局是梯度。进化上，细胞让高合成量的蛋白保持在“分子 &lt; 分母”的一侧，这是比值1最有力的群体证据。</div>
+<p class="lim">局限：eSOL 2012 伴侣蛋白挽救数据所在站点本次无法访问，“分母增大使阈值右移”的核心检验尚未完成；体外溶解度不含降解；已排除 946 个膜/分泌蛋白。</p></div>
+</div>
+<figure><img src="r1_proteostasis.png" alt="比值1 四联图：溶解度分布、负荷与溶解度、丰度与溶解度、超饱和分布" loading="lazy"><figcaption>T1a 双峰分布 · T1b 负荷-溶解度平滑下降 · T2 高丰度蛋白避开不溶区 · T3 超饱和尾部</figcaption></figure>
+</div></section>
+
+<section class="band rt" id="r2"><div class="wrap">
+<div class="hd"><span class="no-tag">比值2</span><h2>免疫清零数：比值 = 1 是零增长线，不是开关</h2></div>
+<p class="claim">杀伤 × 效应 T × 浸润 / 肿瘤增殖。Kuznetsov 1994 模型的参数与 BIOMD0000000762 核对，误差 &lt;0.1%；TCGA SKCM 用转录组代理量。</p>
+<div class="cols">
+<div class="box"><h3>模型</h3><ul>
+<li>双稳：休眠 y=8.2、鞍点 y=268、逃逸 y=447。<b>三个带瘤平衡点上比值都 = 1。</b></li>
+<li>70×70 初值网格上，“比值&gt;1⇒清除”准确率只有 67%；比值&lt;1 的初值中 88% 仍被控制。结局由一条依赖肿瘤负荷的弯曲分界线决定。</li>
+</ul></div>
+<div class="box"><h3>数据（453 例，213 例死亡）</h3><ul>
+<li>R = log2(CYT × CD8 / 增殖)：HR 0.70/SD（p=5e-7），校正纯度后仍为 0.70。</li>
+<li>非线性 LRT p=0.93，断点 Davies p≤0.84；log2 比值 = 0 只落在第 25 百分位。</li>
+<li>Hugo 2016 抗 PD-1（n=26）：AUC 0.47，功效不足。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>判定：</b>方向成立，“1”不成立。适合包装成排序分数，并用双稳态仿真做差异化讲解。<span class="lim">R 与纯度相关 r=−0.68；表达量不是速率。</span></div>
+<figure><img src="r2_immune.png" alt="比值2 六联图：Kuznetsov 结局图、双稳态轨迹、零增长线、TCGA 样条、KM 曲线、ICB 队列" loading="lazy"><figcaption>上：Kuznetsov 模型 · 下：TCGA SKCM 样条与 KM、Hugo 2016 ICB 队列</figcaption></figure>
+</div></section>
+
+<section class="band rt" id="r3"><div class="wrap">
+<div class="hd"><span class="no-tag">比值3</span><h2>信息过滤数：mRNA 半衰期决定时序，但只是时间尺度</h2></div>
+<p class="claim">信号持续时间 / 周转半衰期。GSE100816（NIH3T3 OptoSOS，持续刺激 0/30/60/120 min）中 678 个诱导基因×条件，配三套 mRNA 半衰期（Eisen 2020 重拟合、Schwanhäusser 2011、Sharova 2009）。</p>
+<div class="cols">
+<div class="box"><h3>发现</h3><ol>
+<li>半衰期越短，响应越快：与 30 min 达峰比例 ρ=−0.39 到 −0.43，三套来源一致。</li>
+<li>Hill n≈2.1（NIH3T3）/ 1.4（Sharova），而“在 1 处相变”约需 n≈8。这点陡度相当于约 25 min 的转导延迟。</li>
+<li>持续刺激下 29% 的基因在 120 min 已回落，在最短半衰期四分位中达 65%，即带通现象。</li>
+<li>仿真：线性系统在比值=1 处到达 50%，曲线平滑；正反馈系统的开关位置在比值≈2.7。</li>
+</ol></div>
+<div><div class="verdict"><b>判定：</b>比值3 是特征时间尺度，不是相变。分母应改为“最慢的可逆环节”（通常是 mRNA 或启动子）。</div>
+<p class="lim">局限：4 个时间点、每点 1 个文库；没有脉冲对照；样本的比值区间较窄（0.03–0.5），Hill 曲线在其外是外推。</p></div>
+</div>
+<figure><img src="r3_duration.png" alt="比值3 四联图：半衰期与早期诱导、一阶预测、Hill 拟合、反馈仿真" loading="lazy"><figcaption>A 时序随半衰期变化 · B 一阶预测对照 · C Hill 拟合 · D 只有反馈能产生开关</figcaption></figure>
+</div></section>
+
+<section class="band rt" id="r4"><div class="wrap">
+<div class="hd"><span class="no-tag">比值4</span><h2>相分离凝聚数：体系内是真相变，跨体系没有统一边界</h2></div>
+<p class="claim">c · z · ε / k<sub>B</sub>T。LLPSDB v2.0 单蛋白、无核酸体系：2,559 个条件（1,615 相分离 / 944 不相分离）、266 个蛋白。z = 芳香族 Y/F/W + Arg 计数；浓度、盐、温度、拥挤剂从文本解析。</p>
+<div class="cols">
+<div class="box"><h3>全局：公式几乎无效</h3><ul>
+<li>原始公式 log c + log z − log T：AUC 0.53。</li>
+<li>按蛋白分组交叉验证：浓度 0.50 · 序列 0.51 · 两者 0.53 · 全模型 0.59。拥挤剂效应最强（p=4e-8）。</li>
+<li>样本外 log(c/ĉ<sub>sat</sub>) 轴上，从 10% 到 90% 需跨越 <b>48 个数量级</b>：不存在通用相边界。</li>
+</ul></div>
+<div class="box"><h3>体系内：相变真实存在</h3><ul>
+<li><b>浓度</b>：80 个浓度序列中 80% 单调，随机期望 35%（p=0.001），阈值区间中位宽度 0.65 个数量级。</li>
+<li><b>价态</b>：同条件下比较突变体，sticker 更多的变体相分离 73 例、相反 26 例（p=2.5e-6）。</li>
+<li><b>盐</b>：低盐时相分离 75 例、高盐时相分离 73 例，方向对半。统一的 ε 项不存在。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>判定：</b>c/c<sub>sat</sub> 跨过 1 在单体系内成立，价态方向正确，但 c<sub>sat</sub> 必须逐体系标定。产品形态是“给定蛋白 → 模拟相图 → 扫描磷酸化/突变”，不是通用打分。<span class="lim">数据库有文献偏倚，阴性条件常选在边界附近。</span></div>
+<figure><img src="r4_llps.png" alt="比值4 四联图：AUC 比较、无量纲塌缩、各蛋白浓度分布、体系内检验" loading="lazy"><figcaption>A/B 全局预测力 · C 塌缩失败 · D 各蛋白阈值不同 · E 体系内：浓度与价态成立，盐方向不普适</figcaption></figure>
+</div></section>
+
+<section class="band rt" id="r5"><div class="wrap">
+<div class="hd"><span class="no-tag">比值5</span><h2>生理韧性数：强风险梯度，没有失代偿拐点</h2></div>
+<p class="claim">修复 /（炎症 + 氧化损伤）。NHANES 1999–2010，40–84 岁，排除 CRP&gt;10 mg/L：18,015 人、5,487 例死亡、中位随访 12.3 年。修复 = z(白蛋白, log 淋巴细胞, 血红蛋白)；损伤 = z(log CRP, RDW, log 白细胞)。</p>
+<div class="cols">
+<div class="box"><h3>发现</h3><ol>
+<li>HR 0.66/SD（0.64–0.67），C 指数 0.779→0.799；加权 Poisson 得 RR 0.68/SD。修复项（0.77）和损伤项（1.42）都独立起作用。</li>
+<li>R 单峰分布（Ashman D=1.19），随年龄缓降（ρ=−0.20），55 岁后加快。</li>
+<li>死亡率从 55 降到 11 /千人年，对数尺度上近似直线。弱非线性（p=0.002）出现在<b>高端</b>的前 5%，不在低端。</li>
+<li>分段断点在第 95 百分位，零假设校准 p=0.016，但位置置信区间为 −1.8 到 1.4 SD，识别很弱。这是高端的“收益平台”，不是失代偿悬崖。</li>
+</ol></div>
+<div><div class="verdict"><b>判定：</b>比值5 是有效的连续风险梯度，但没有“跌破 1 即进入不可逆滑坡”的证据。</div>
+<p class="lim">局限：截面数据测不到恢复速率，无法检验临界慢化；“修复通量”在常规血检中不可测；Cox 未纳入 PSU/分层设计。</p></div>
+</div>
+<figure><img src="r5_resilience.png" alt="比值5 四联图：R 分布、R 随年龄、风险形状检验、分年龄死亡率" loading="lazy"><figcaption>a 单峰分布 · b 随年龄下降 · c 样条/分段 Cox · d 分年龄观察死亡率</figcaption></figure>
+</div></section>
+
+<section class="band rt" id="cross"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">横向结论：比值在什么条件下会“相变”</h2>
+<table class="stack"><thead><tr><th>条件</th><th>例子</th><th>是否出现阈值</th></tr></thead><tbody>
+<tr><td>同一体系，只改一个控制参数</td><td>比值4 浓度序列与突变序列；比值1 单蛋白结局</td><td><span class="st ok">出现</span></td></tr>
+<tr><td>不同个体或体系放在同一条轴上</td><td>比值1 群体、比值2 TCGA、比值4 跨蛋白、比值5 NHANES</td><td><span class="st no">平滑梯度</span></td></tr>
+<tr><td>线性动力学，没有反馈</td><td>比值3</td><td><span class="st no">只有特征尺度</span></td></tr>
+<tr><td>正反馈 / 双稳态</td><td>比值2 Kuznetsov、比值3 反馈仿真</td><td><span class="st mid">有开关，但 ≠ 1 且依赖初态</span></td></tr>
+</tbody></table>
+<div class="verdict"><b>对外统一表述：</b>“每个体系都有自己的临界点 ψ，在 ψ 附近响应陡变；ψ 需要逐体系标定（实验或模拟），跨体系的比值只能作为连续风险或排序分数。”这样一来，标定 ψ 的计算服务本身就成了价值所在。</div>
+</div></section>
+
+<section class="band rt" id="next"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">下一步</h2>
+<table class="stack"><thead><tr><th>比值</th><th>动作</th><th>目的</th></tr></thead><tbody>
+<tr><td>1</td><td>补齐 eSOL 2012 伴侣蛋白数据；用 Jain 2017 的 137 个临床抗体做可开发性版本</td><td>完成“分母增大使阈值右移”的检验</td></tr>
+<tr><td>4</td><td>FUS / hnRNPA1 / DDX4 三个体系，用粗粒化 MD 计算 c<sub>sat</sub>，与 LLPSDB 体系内阈值对比</td><td>对外 showcase</td></tr>
+<tr><td>2</td><td>用 Riaz 2017、IMvigor210 等更大的 ICB 队列复核</td><td>定位为排序分数</td></tr>
+<tr><td>5</td><td>联系 CHARLS / UK Biobank 等纵向数据合作方</td><td>检验恢复速率与临界慢化</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band rt" id="repro"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">复现</h2>
+<button class="copy" id="cp" type="button">复制命令</button>
+<pre id="cmd"><code>pip install numpy scipy pandas statsmodels scikit-learn matplotlib openpyxl xlrd diptest
+python3 ratio_demos/r1_proteostasis.py
+python3 ratio_demos/r2_immune.py
+python3 ratio_demos/r3_duration.py
+python3 ratio_demos/r4_llps.py
+python3 ratio_demos/r5_resilience.py</code></pre>
+<p class="lim">脚本自动下载公开数据，关键数字写入 ratio_demos/results/rN.json。比值2 约需 22 分钟，比值5 需十余分钟，其余各在 1 分钟以内。</p>
+<h3 style="font-size:16px;margin:18px 0 6px">数据来源</h3>
+<ul class="src">
+<li>eSOL（Niwa 2009，GraphSol 镜像）· PaxDb v5 E. coli · UniProt REST</li>
+<li>BioModels BIOMD0000000762 · UCSC Xena TCGA SKCM · TCGA-CDR · GDC ABSOLUTE · GEO GSE78220</li>
+<li>GEO GSE100816、GSE134660 · Schwanhäusser 2011 Table S3 · Sharova 2009 Table S2</li>
+<li>LLPSDB v2.0 · NHANES 1999–2010 · NCHS 2019 公开版 Linked Mortality Files</li>
+</ul>
+</div></section>
+
+<script>{
+const b=document.getElementById('cp');
+b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);b.textContent='已复制'}catch(e){b.textContent='请手动选择复制'}setTimeout(()=>{b.textContent='复制命令'},1800)});
+}</script>
+</body>
+</html>
