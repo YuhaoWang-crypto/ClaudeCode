@@ -1,0 +1,327 @@
+{
+  "question": "Is tau_signal/tau_turnover = 1 a phase transition or a characteristic scale?",
+  "data": {
+    "induction": "GSE100816 (Wilson 2017) NIH3T3 OptoSOS; sustained PDGF or light; FPKM at 0/30/60/120 min; 1 library per time point; 3 unstimulated controls",
+    "half_life_primary": "GSE134660 (Eisen 2020) NIH3T3 5EU labelling, re-fit here with global scale; genes failing the accumulation QC (incl. IEGs, induced by the labelling medium change) dropped",
+    "half_life_sensitivity": [
+      "Schwanhausser 2011 Nature Table S3 (NIH3T3, 4sU)",
+      "Sharova 2009 DNA Res Table S2 (mESC, actinomycin D; cell-type mismatch but covers IEGs)"
+    ]
+  },
+  "halflife_cross_dataset_spearman": {
+    "eisen_rep1_vs_rep2": 0.945135150865419,
+    "eisen_vs_schwanhausser": 0.6298137973366771,
+    "eisen_vs_sharova": 0.6162463256776528,
+    "schwanhausser_vs_sharova": 0.5015037050916297
+  },
+  "induced_gene_conditions": 678,
+  "shape_counts_all_induced": {
+    "monotone": 416,
+    "transient": 195,
+    "intermediate": 67
+  },
+  "by_source": {
+    "Eisen2020_NIH3T3_refit_QC": {
+      "label": "Eisen2020_NIH3T3_refit_QC",
+      "n_induced_with_hl": 371,
+      "median_hl_h_induced": 5.84621757946339,
+      "shape_counts": {
+        "monotone": 274,
+        "transient": 68,
+        "intermediate": 29
+      },
+      "spearman_hl_vs_early_fraction": {
+        "rho": -0.42643941976635097,
+        "p": 7.957533598727354e-18
+      },
+      "spearman_hl_vs_peak_time": {
+        "rho": 0.4275007297322183,
+        "p": 6.470231725575727e-18
+      },
+      "by_hl_quartile": [
+        {
+          "bin": "(1.564, 4.013]",
+          "n": 93,
+          "median_hl_h": 3.3757200164333496,
+          "frac_transient": 0.3763440860215054,
+          "median_early_frac": 0.1973743301447097
+        },
+        {
+          "bin": "(4.013, 5.846]",
+          "n": 94,
+          "median_hl_h": 4.958181354462886,
+          "frac_transient": 0.2765957446808511,
+          "median_early_frac": 0.10770810193824132
+        },
+        {
+          "bin": "(5.846, 9.072]",
+          "n": 92,
+          "median_hl_h": 7.202913936264244,
+          "frac_transient": 0.05434782608695652,
+          "median_early_frac": 0.03982327900706473
+        },
+        {
+          "bin": "(9.072, 27.812]",
+          "n": 92,
+          "median_hl_h": 12.270479228867009,
+          "frac_transient": 0.021739130434782608,
+          "median_early_frac": 0.027676184040432927
+        }
+      ],
+      "n_monotone_gene_cond": 274,
+      "fits_monotone": {
+        "first_order_fixed": {
+          "params": {
+            "alpha": 1.0
+          },
+          "aic": -1316.6720669747403,
+          "rmse": 0.3002415551977942
+        },
+        "first_order_free_alpha": {
+          "params": {
+            "alpha": 0.0010000001429402924
+          },
+          "aic": -1356.3005858690517,
+          "rmse": 0.28905156835056234
+        },
+        "first_order_plus_delay": {
+          "params": {
+            "delay_min": 24.997708144699978
+          },
+          "aic": -1562.0913198859294,
+          "rmse": 0.23956860843992292
+        },
+        "two_stage_linear_cascade": {
+          "params": {
+            "tau_up_half_min": 31.331885926780565
+          },
+          "aic": -1545.117744559678,
+          "rmse": 0.243307647073688
+        },
+        "hill": {
+          "params": {
+            "K": 0.404439203919666,
+            "n": 2.0632047087057193
+          },
+          "aic": -1584.9717829581496,
+          "rmse": 0.23419139038736955
+        }
+      },
+      "best_model_by_aic": "hill",
+      "hill_n_95ci": [
+        1.8483266509352887,
+        2.3138085863525357
+      ],
+      "hill_K_95ci": [
+        0.32468347595798297,
+        0.5716129717112172
+      ]
+    },
+    "Schwanhausser2011_NIH3T3": {
+      "label": "Schwanhausser2011_NIH3T3",
+      "n_induced_with_hl": 247,
+      "median_hl_h_induced": 6.33,
+      "shape_counts": {
+        "monotone": 192,
+        "transient": 35,
+        "intermediate": 20
+      },
+      "spearman_hl_vs_early_fraction": {
+        "rho": -0.3891386354649049,
+        "p": 2.353789448069196e-10
+      },
+      "spearman_hl_vs_peak_time": {
+        "rho": 0.45836739616590644,
+        "p": 3.103565949716271e-14
+      },
+      "by_hl_quartile": [
+        {
+          "bin": "(2.749, 4.925]",
+          "n": 62,
+          "median_hl_h": 4.285,
+          "frac_transient": 0.3870967741935484,
+          "median_early_frac": 0.19367549239248943
+        },
+        {
+          "bin": "(4.925, 6.33]",
+          "n": 64,
+          "median_hl_h": 5.65,
+          "frac_transient": 0.15625,
+          "median_early_frac": 0.04707971266066311
+        },
+        {
+          "bin": "(6.33, 8.63]",
+          "n": 59,
+          "median_hl_h": 7.74,
+          "frac_transient": 0.0,
+          "median_early_frac": 0.018262315232979116
+        },
+        {
+          "bin": "(8.63, 21.24]",
+          "n": 62,
+          "median_hl_h": 11.27,
+          "frac_transient": 0.016129032258064516,
+          "median_early_frac": 0.014111076978928994
+        }
+      ],
+      "n_monotone_gene_cond": 192,
+      "fits_monotone": {
+        "first_order_fixed": {
+          "params": {
+            "alpha": 1.0
+          },
+          "aic": -905.3248029918838,
+          "rmse": 0.3068450125777587
+        },
+        "first_order_free_alpha": {
+          "params": {
+            "alpha": 0.0010000000002394365
+          },
+          "aic": -934.0385107309594,
+          "rmse": 0.29481586297191714
+        },
+        "first_order_plus_delay": {
+          "params": {
+            "delay_min": 26.618920682037295
+          },
+          "aic": -1099.8541340068198,
+          "rmse": 0.2375659356326436
+        },
+        "two_stage_linear_cascade": {
+          "params": {
+            "tau_up_half_min": 38.33672948226897
+          },
+          "aic": -1083.8161713354525,
+          "rmse": 0.2425791314863241
+        },
+        "hill": {
+          "params": {
+            "K": 0.34550761486554876,
+            "n": 2.1280721857717135
+          },
+          "aic": -1094.070779462936,
+          "rmse": 0.2387391304841339
+        }
+      },
+      "best_model_by_aic": "first_order_plus_delay",
+      "hill_n_95ci": [
+        1.825339397060583,
+        2.542471404994575
+      ],
+      "hill_K_95ci": [
+        0.2529907888084717,
+        0.6020513246244241
+      ]
+    },
+    "Sharova2009_mESC_ActD": {
+      "label": "Sharova2009_mESC_ActD",
+      "n_induced_with_hl": 562,
+      "median_hl_h_induced": 4.067,
+      "shape_counts": {
+        "monotone": 331,
+        "transient": 178,
+        "intermediate": 53
+      },
+      "spearman_hl_vs_early_fraction": {
+        "rho": -0.42176549802449154,
+        "p": 1.2023539885305457e-25
+      },
+      "spearman_hl_vs_peak_time": {
+        "rho": 0.4190234012410436,
+        "p": 2.650655127264359e-25
+      },
+      "by_hl_quartile": [
+        {
+          "bin": "(0.495, 2.449]",
+          "n": 141,
+          "median_hl_h": 1.756,
+          "frac_transient": 0.6453900709219859,
+          "median_early_frac": 0.4929937492927181
+        },
+        {
+          "bin": "(2.449, 4.067]",
+          "n": 142,
+          "median_hl_h": 3.0854999999999997,
+          "frac_transient": 0.31690140845070425,
+          "median_early_frac": 0.15895802407496817
+        },
+        {
+          "bin": "(4.067, 6.642]",
+          "n": 138,
+          "median_hl_h": 5.259,
+          "frac_transient": 0.18115942028985507,
+          "median_early_frac": 0.07354375251919991
+        },
+        {
+          "bin": "(6.642, 24.0]",
+          "n": 141,
+          "median_hl_h": 8.99,
+          "frac_transient": 0.12056737588652482,
+          "median_early_frac": 0.0896462684247648
+        }
+      ],
+      "n_monotone_gene_cond": 331,
+      "fits_monotone": {
+        "first_order_fixed": {
+          "params": {
+            "alpha": 1.0
+          },
+          "aic": -1546.5449045585935,
+          "rmse": 0.3104924016127685
+        },
+        "first_order_free_alpha": {
+          "params": {
+            "alpha": 0.00100000000000063
+          },
+          "aic": -1606.3009599100096,
+          "rmse": 0.296342500971724
+        },
+        "first_order_plus_delay": {
+          "params": {
+            "delay_min": 20.92690482133995
+          },
+          "aic": -1718.4577083856834,
+          "rmse": 0.2722730296116272
+        },
+        "two_stage_linear_cascade": {
+          "params": {
+            "tau_up_half_min": 18.57865818747769
+          },
+          "aic": -1704.1501857460928,
+          "rmse": 0.2752312447065567
+        },
+        "hill": {
+          "params": {
+            "K": 3.2040584594128396,
+            "n": 1.3924535718489013
+          },
+          "aic": -1691.1923246283563,
+          "rmse": 0.27751860175970283
+        }
+      },
+      "best_model_by_aic": "first_order_plus_delay",
+      "hill_n_95ci": [
+        1.279891483914265,
+        1.556705390081806
+      ],
+      "hill_K_95ci": [
+        1.1054324367546569,
+        99.99999999987251
+      ]
+    }
+  },
+  "protein_halflife_variant": {
+    "n": 255,
+    "spearman_prot_hl_vs_early_fraction": -0.31556206140678883,
+    "p": 2.6544528882642383e-07,
+    "ols_joint_n": 247,
+    "coef_log_mrna_hl": -0.22961398695058188,
+    "p_log_mrna_hl": 2.450795880599339e-09,
+    "coef_log_prot_hl": -0.06481908520921448,
+    "p_log_prot_hl": 1.3272122273820603e-06
+  },
+  "simulation": {
+    "bistable_switch_at_R3": 2.7347457627118645,
+    "note": "linear system: 50% at R3=1, smooth; bistable: step at R3 set by feedback params; IFFL: saturates"
+  }
+}
