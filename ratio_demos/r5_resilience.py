@@ -19,7 +19,7 @@ Models (all adjusted for age, sex):
   M3 survey-weighted Poisson (piecewise-exponential approx) for weights
 Plus: distribution of R (GMM BIC 1 vs 2 comps), R vs age, Harrell's C.
 
-Run from repo root:  python3 ratio_demos/r5_resilience.py
+Run from repo root (≈12 min: bootstrap + parametric null):  python3 ratio_demos/r5_resilience.py
 """
 import json
 import os
@@ -233,7 +233,7 @@ def main():
     # Simulate event times from the fitted linear model using the Breslow baseline,
     # censor at each subject's observed follow-up, refit linear & best-segmented.
     bh = f0.baseline_cumulative_hazard[0]
-    bt, bH = bh[0], bh[2]
+    bt, bH = bh[0], bh[1]          # (times, cumulative hazard, survival)
     lp = f0.model.exog @ f0.params
     supLR_null = []
     Bn = 60
