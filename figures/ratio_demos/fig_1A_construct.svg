@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1005" width="1400" height="1005"
+     style="font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;background:#ffffff">
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#2b2f3a"/>
+  </marker>
+  <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#e63946"/>
+  </marker>
+  <symbol id="prom" overflow="visible">
+    <path d="M0,0 V-30 H34" fill="none" stroke="currentColor" stroke-width="3"/>
+    <path d="M28,-37 L43,-30 L28,-23 Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="rbs" overflow="visible">
+    <path d="M-10,0 A10,10 0 0 1 10,0 Z" fill="currentColor" stroke="#1b1f2a" stroke-width="1.3"/>
+  </symbol>
+  <symbol id="term" overflow="visible">
+    <path d="M0,0 V-30 M-12,-30 H12" stroke="currentColor" stroke-width="3" fill="none"/>
+  </symbol>
+  <style>
+    .lbl{font-weight:600;font-size:15px;fill:#1b1f2a}
+    .sub{font-weight:500;font-size:12.5px;fill:#5b6170}
+    .mid{text-anchor:middle}
+    .gene{font-weight:700;font-size:13px;fill:#fff;text-anchor:middle}
+    .tagt{font-weight:600;font-size:11px;fill:#3a2b00;text-anchor:middle}
+    .tab{font-weight:700;font-size:15px;text-anchor:middle}
+    .tabs{font-weight:500;font-size:11.5px;text-anchor:middle;fill:#5b6170}
+    .big{font-weight:800;font-size:27px;fill:#1240e0}
+    .hd{font-weight:700;font-size:17px;fill:#1b1f2a}
+    .bb{stroke:#2b2f3a;stroke-width:3;fill:none}
+    .cds{stroke:#13203a;stroke-width:1.4}
+  </style>
+</defs>
+
+<!-- title strip -->
+<rect x="0" y="0" width="1400" height="64" fill="#1240e0"/>
+<text x="40" y="40" fill="#fff" font-weight="800" font-size="24">实验 1A 构建图谱 · 共享 ClpXP 的致密滴定</text>
+<text x="1360" y="40" fill="#cdd9ff" font-size="13" text-anchor="end">升级 Cookson 2011 · 把清除容量 μ 做成自变量</text>
+
+<!-- ============ Panel A ============ -->
+<text x="40" y="104" class="hd">A · 构建（质粒 + 基因组）</text>
+
+<!-- glyph legend -->
+<g>
+  <use href="#prom" x="690" y="110" color="#6b7280"/><text x="700" y="114" class="sub">启动子</text>
+  <use href="#rbs" x="800" y="110" color="#ffd166"/><text x="812" y="114" class="sub">RBS</text>
+  <path d="M880,97 L928,97 L944,110 L928,123 L880,123 Z" fill="#6b7280" class="cds"/><text x="952" y="114" class="sub">CDS</text>
+  <use href="#term" x="1040" y="110" color="#2b2f3a"/><text x="1052" y="114" class="sub">终止子</text>
+  <rect x="1150" y="98" width="46" height="24" rx="5" fill="#ffb703" stroke="#cc8e00"/><text x="1205" y="114" class="sub">ssrA 降解标签</text>
+</g>
+
+<!-- Row 1 : LOAD -->
+<rect x="40" y="140" width="190" height="52" rx="9" fill="#fde8e6"/>
+<text x="135" y="164" class="tab" fill="#b3261e">负荷模块 λ</text>
+<text x="135" y="182" class="tabs">可调底物</text>
+<line x1="250" y1="165" x2="815" y2="165" class="bb"/>
+<path d="M330,151 L273,151 L255,165 L273,179 L330,179 Z" fill="#9aa3b2" class="cds"/>
+<text x="293" y="169" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">araC</text>
+<use href="#prom" x="352" y="165" color="#e76f51"/><text x="372" y="190" class="sub mid">P_BAD</text>
+<use href="#rbs" x="405" y="165" color="#ffd166"/>
+<path d="M420,148 L578,148 L600,165 L578,182 L420,182 Z" fill="#e63946" class="cds"/>
+<text x="500" y="170" class="gene">mScarlet</text>
+<rect x="606" y="152" width="74" height="26" rx="5" fill="#ffb703" stroke="#cc8e00"/>
+<text x="643" y="169" class="tagt">ssrA(LAA)</text>
+<use href="#term" x="700" y="165" color="#2b2f3a"/>
+<circle cx="878" cy="162" r="15" fill="#fff" stroke="#e76f51" stroke-width="3"/>
+<path d="M878,162 L888,153" stroke="#e76f51" stroke-width="3" stroke-linecap="round"/>
+<path d="M866,176 A15,15 0 0 1 866,148" stroke="#e76f51" stroke-width="2" fill="none" stroke-dasharray="2 3"/>
+<text x="908" y="160" class="lbl">阿拉伯糖诱导梯度</text>
+<text x="908" y="180" class="sub">20–24 档，围绕容量加密 → 可调 λ</text>
+
+<!-- Row 2 : PROBE -->
+<rect x="40" y="230" width="190" height="52" rx="9" fill="#e3f6ec"/>
+<text x="135" y="254" class="tab" fill="#0f7b4f">探针模块</text>
+<text x="135" y="272" class="tabs">恒定诱导</text>
+<line x1="250" y1="255" x2="815" y2="255" class="bb"/>
+<use href="#prom" x="352" y="255" color="#6b7280"/><text x="382" y="280" class="sub mid">P_const (J23)</text>
+<use href="#rbs" x="405" y="255" color="#ffd166"/>
+<path d="M420,238 L578,238 L600,255 L578,272 L420,272 Z" fill="#2a9d8f" class="cds"/>
+<text x="500" y="260" class="gene">sfGFP</text>
+<rect x="606" y="242" width="74" height="26" rx="5" fill="#ffb703" stroke="#cc8e00"/>
+<text x="643" y="259" class="tagt">ssrA(LAA)</text>
+<use href="#term" x="700" y="255" color="#2b2f3a"/>
+<text x="850" y="250" class="lbl">恒定表达（固定基线）</text>
+<text x="850" y="270" class="sub">读出残留 = 队长（流式 / 显微，单细胞）</text>
+
+<!-- Row 3 : CAPACITY -->
+<rect x="40" y="320" width="190" height="52" rx="9" fill="#e7ecff"/>
+<text x="135" y="344" class="tab" fill="#1240e0">容量模块 μ</text>
+<text x="135" y="362" class="tabs">分母轴 · 新增</text>
+<rect x="250" y="306" width="104" height="22" rx="6" fill="#fff" stroke="#b3261e"/>
+<text x="302" y="321" fill="#b3261e" font-size="11.5" font-weight="700" text-anchor="middle">ΔclpX 背景</text>
+<line x1="250" y1="345" x2="815" y2="345" class="bb"/>
+<use href="#prom" x="400" y="345" color="#f3722c"/><text x="420" y="370" class="sub mid">P_rhaBAD</text>
+<use href="#rbs" x="455" y="345" color="#ffd166"/>
+<path d="M470,328 L618,328 L640,345 L618,362 L470,362 Z" fill="#1240e0" class="cds"/>
+<text x="548" y="350" class="gene">clpX</text>
+<use href="#term" x="700" y="345" color="#2b2f3a"/>
+<circle cx="878" cy="342" r="15" fill="#fff" stroke="#f3722c" stroke-width="3"/>
+<path d="M878,342 L888,333" stroke="#f3722c" stroke-width="3" stroke-linecap="round"/>
+<text x="908" y="340" class="lbl">鼠李糖诱导 · 低 / 中 / 高 3 档</text>
+<text x="908" y="360" class="sub">设定清除最大通量 μ（= 决定性自变量）</text>
+
+<!-- Row 4 : REPORTER (genomic) -->
+<rect x="40" y="415" width="190" height="52" rx="9" fill="#e0f3f8"/>
+<text x="135" y="439" class="tab" fill="#118ab2">基因组报告</text>
+<text x="135" y="457" class="tabs">聚集读出</text>
+<text x="250" y="408" class="sub">基因组位点（染色体融合）</text>
+<line x1="250" y1="440" x2="815" y2="440" class="bb"/>
+<use href="#prom" x="378" y="440" color="#6b7280"/><text x="398" y="465" class="sub mid">P_ibpA</text>
+<use href="#rbs" x="405" y="440" color="#ffd166"/>
+<path d="M420,423 L560,423 L560,457 L420,457 Z" fill="#118ab2" class="cds"/>
+<text x="490" y="445" class="gene">ibpA</text>
+<path d="M560,423 L698,423 L720,440 L698,457 L560,457 Z" fill="#48cae4" class="cds"/>
+<text x="632" y="445" class="gene" fill="#073b4c">mCerulean</text>
+<use href="#term" x="740" y="440" color="#2b2f3a"/>
+<text x="850" y="434" class="lbl">聚集焦点计数</text>
+<text x="850" y="454" class="sub">IbpA-mCerulean 焦点数 → 不可逆结局</text>
+
+<!-- aux clients note -->
+<text x="250" y="500" class="sub">＋ 模型易聚集底物：luc-ssrA（萤火虫荧光素酶活性丧失 = 错折叠累积）　＋ 生长速率（适应度代价）</text>
+<line x1="40" y1="522" x2="1360" y2="522" stroke="#d5dcf3" stroke-width="1.5"/>
+
+<!-- ============ Panel B ============ -->
+<text x="40" y="556" class="hd">B · 功能接线：所有 ssrA 底物共享一台 ClpXP（＝ 收费站队列）</text>
+
+<!-- rho box -->
+<rect x="40" y="574" width="265" height="74" rx="10" fill="#f4f6ff" stroke="#1240e0" stroke-width="1.5"/>
+<text x="62" y="614" class="big">ρ = λ / μ</text>
+<text x="62" y="637" class="sub">队长 ρ/(1−ρ) → ∞  当 ρ→1</text>
+
+<!-- decisive test callout -->
+<rect x="40" y="662" width="265" height="86" rx="10" fill="#fff8e6" stroke="#f3a712" stroke-width="1.5"/>
+<text x="56" y="686" class="lbl" fill="#8a5a00">决定性检验</text>
+<text x="56" y="707" class="sub">拐点 ψ 是否随 μ 右移？</text>
+<text x="56" y="726" class="sub">ψ 动 → 比值成立；</text>
+<text x="56" y="743" class="sub">ψ 不动 → 只是负荷阈值。</text>
+
+<!-- critical slowing callout -->
+<rect x="40" y="762" width="265" height="92" rx="10" fill="#eef7f3" stroke="#2a9d8f" stroke-width="1.5"/>
+<text x="56" y="786" class="lbl" fill="#0f7b4f">临界慢化（对接 m16–m19）</text>
+<text x="56" y="807" class="sub">阶跃-恢复测 τ、lag-1 自相关、</text>
+<text x="56" y="824" class="sub">方差，是否在 ψ 处取峰。</text>
+<text x="56" y="843" class="sub">＋ 迟滞：负荷上扫 vs 下扫。</text>
+
+<!-- substrate sources -->
+<g>
+  <circle cx="352" cy="610" r="8" fill="#e63946"/><circle cx="370" cy="622" r="8" fill="#e63946"/><circle cx="356" cy="634" r="8" fill="#e63946"/>
+  <text x="361" y="590" class="sub mid">mScarlet-ssrA</text>
+  <text x="361" y="660" class="sub mid" fill="#b3261e">可调 λ（粗）</text>
+  <path d="M392,622 L612,650" stroke="#e63946" stroke-width="11" opacity="0.45" marker-end="url(#ahr)"/>
+</g>
+<g>
+  <circle cx="352" cy="712" r="7" fill="#2a9d8f"/><circle cx="369" cy="722" r="7" fill="#2a9d8f"/>
+  <text x="361" y="693" class="sub mid">sfGFP-ssrA</text>
+  <text x="361" y="748" class="sub mid" fill="#0f7b4f">固定（细）</text>
+  <path d="M392,715 L612,688" stroke="#2a9d8f" stroke-width="3.5" marker-end="url(#ah)"/>
+</g>
+
+<!-- ClpXP machine -->
+<ellipse cx="690" cy="638" rx="78" ry="18" fill="#1240e0"/>
+<rect x="612" y="638" width="156" height="118" fill="#1240e0"/>
+<ellipse cx="690" cy="756" rx="78" ry="18" fill="#0d2aa0"/>
+<text x="690" y="692" fill="#fff" font-weight="800" font-size="21" text-anchor="middle">ClpXP</text>
+<text x="690" y="716" fill="#cdd9ff" font-size="13" text-anchor="middle">清除容量 μ</text>
+<path d="M690,774 L690,812" stroke="#2b2f3a" stroke-width="3" marker-end="url(#ah)"/>
+<text x="690" y="830" class="sub mid">降解 / 周转</text>
+
+<!-- capacity dial into machine -->
+<circle cx="690" cy="566" r="15" fill="#fff" stroke="#f3722c" stroke-width="3"/>
+<path d="M690,566 L700,557" stroke="#f3722c" stroke-width="3" stroke-linecap="round"/>
+<text x="712" y="556" class="sub">鼠李糖 → ClpX = μ（3 档）</text>
+<path d="M690,582 L690,618" stroke="#f3722c" stroke-width="3" marker-end="url(#ah)"/>
+
+<!-- readout boxes -->
+<path d="M768,658 L892,628" stroke="#2b2f3a" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="900" y="596" width="460" height="62" rx="10" fill="#f7f9ff" stroke="#d5dcf3"/>
+<text x="918" y="622" class="lbl">① 残留 sfGFP（流式 / 显微，单细胞）</text>
+<text x="918" y="644" class="sub">预期：ρ≈1 陡升；单细胞方差 / 双峰（dip 检验）取峰</text>
+
+<path d="M768,700 L892,700" stroke="#2b2f3a" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="900" y="672" width="460" height="62" rx="10" fill="#f7f9ff" stroke="#d5dcf3"/>
+<text x="918" y="698" class="lbl">② IbpA-mCerulean 焦点 · 荧光素酶失活</text>
+<text x="918" y="720" class="sub">预期：ρ&gt;1 跃升，下扫不回落（迟滞 / 不可逆）</text>
+
+<path d="M768,744 L892,774" stroke="#2b2f3a" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="900" y="748" width="460" height="56" rx="10" fill="#f7f9ff" stroke="#d5dcf3"/>
+<text x="918" y="772" class="lbl">③ 生长速率</text>
+<text x="918" y="792" class="sub">预期：ρ&gt;1 后下降（适应度代价）</text>
+
+<!-- option (ii) dashed -->
+<rect x="340" y="862" width="1020" height="46" rx="10" fill="#faf5ff" stroke="#7b2cbf" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="360" y="890" class="sub" fill="#5a1a94">分母轴 选项 (ii)：负荷 / 探针改用 ssrA(DAS+4) 弱标签 ＋ 可调 sspB 适配子（P_tet–sspB，aTc 诱导）调节有效 μ —— 与选项 (i) 二选一或并用。</text>
+
+<!-- footnote -->
+<text x="40" y="938" class="sub">ρ=1 锚点：无标签对照标定绝对合成速率；报告 A 估计 ClpXP 容量 ≈ 7,600 带标签分子 / 细胞 / 分钟（需现测校准）。</text>
+<text x="40" y="958" class="sub">设计矩阵：负荷 20–24 档 × 容量 3 档 × 2 温度（30 / 37℃，改 p_misfold）× 3 生物学重复。分析复用 r1_proteostasis.py（分段回归估 ψ）与 m16–m19（临界慢化）。</text>
+<text x="40" y="988" class="sub" fill="#9aa3b2">ComputaBio · 比值1 补充实验 1A · 2026-12</text>
+</svg>
