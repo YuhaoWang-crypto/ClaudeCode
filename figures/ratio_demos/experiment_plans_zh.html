@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>比值1与比值4的补充实验方案</title>
+<meta name="claude:search" content="A Chinese-language wet-lab and in-silico experiment plan for two biology ratios: proteostasis congestion (a dense E. coli ClpXP titration that makes clearance capacity an independent axis) and phase separation (measuring true saturation concentration and the sign of the salt term). Each plan states a falsifiable hypothesis, held-out design, analysis tied to existing code, and go/no-go criteria. Also known as an experimental protocol or study design memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, an internal evidence memo; conclusion first, calm.
+   IDEA: an engineering datasheet / test certificate: each ratio is a part under test with pass/fail stamps.
+   PICTURE: the verdict matrix: 5 ratios x (direction, threshold-at-1) as stamped cells with the decisive number.
+   COLOUR and TYPE: cobalt #1240e0 title strip, white, black, pale #eef2ff zones; Space Grotesk + Inter + Noto Sans SC.
+   LAYOUT: narrow title strip, dense matrix, then one panel per ratio with figure full width. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#4a5064,#9aa3bd);
+--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--coL:light-dark(#1240e0,#7d9bff);
+--ok:light-dark(#0f7b4f,#4fd39a);--okb:light-dark(#e3f6ec,#0f2a1f);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fde8e6,#2e1414);
+--mid:light-dark(#8a5a00,#ffc768);--midb:light-dark(#fff3d6,#2d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff}
+.strip h1{font-size:clamp(28px,4.2vw,46px)}
+.strip p{margin:.6em 0 0;max-width:62ch;color:#dfe6ff}
+.meta{font-size:13px;color:#b9c7ff;margin-top:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--coL);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px;background:var(--zone)}
+nav.scroll a:focus-visible,nav.scroll a:hover{outline:2px solid var(--coL)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(20px,3vw,48px);align-items:start}
+.lead ul{margin:0;padding-left:1.2em}.lead li{margin-bottom:.7em}
+.lead h2{font-size:clamp(22px,2.4vw,30px);margin-bottom:14px}
+.mx{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mx .r{display:grid;grid-template-columns:minmax(0,1.3fr) 88px 88px minmax(0,1.6fr);gap:0;border-top:1px solid var(--line)}
+.mx .r:first-child{border-top:0}
+.mx .r>div{padding:12px 12px}
+.mx .h{background:var(--zone);font-size:13px;color:var(--mute);font-weight:600}
+.mx .n b{display:block;font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-size:17px}
+.mx .n span{font-size:13px;color:var(--mute)}
+.st{display:inline-block;font-weight:700;font-size:13px;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okb)}.no{color:var(--no);background:var(--nob)}.mid{color:var(--mid);background:var(--midb)}
+.k{font-size:14px}.k em{font-style:normal;font-weight:700;color:var(--coL);white-space:nowrap}
+.rec{font-size:12.5px;color:var(--mute);display:block;margin-top:2px}
+@media(max-width:720px){.lead{grid-template-columns:minmax(0,1fr)}
+ .mx .r{grid-template-columns:minmax(0,1fr) 78px 78px}.mx .r>div:nth-child(4){grid-column:1/-1;padding-top:0}.mx .h>div:nth-child(4){display:none}}
+section.rt{border-top:1px solid var(--line)}
+.rt .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:6px}
+.rt .no-tag{font-family:"Space Grotesk",sans-serif;color:var(--coL);font-size:15px;font-weight:600}
+.rt h2{font-size:clamp(22px,2.6vw,32px)}
+.rt .claim{color:var(--mute);margin:.2em 0 1em;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--zone);border-radius:8px;padding:16px 18px}
+.box h3{font-size:15px;margin-bottom:8px;color:var(--coL)}
+.box ol,.box ul{margin:0;padding-left:1.2em}.box li{margin-bottom:.55em;font-size:15px}
+.verdict{margin-top:14px;padding:12px 16px;border-left:4px solid var(--co);background:var(--zone);border-radius:0 8px 8px 0;font-size:15px}
+.lim{font-size:14px;color:var(--mute);margin-top:10px}
+figure{margin:20px 0 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto}
+figure img{display:block;width:100%;height:auto;min-width:640px}
+figcaption{font-size:13px;color:#4a5064;padding:6px 4px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);background:var(--zone)}
+pre{overflow-x:auto;background:var(--zone);padding:14px;border-radius:8px;font-size:13.5px;margin:0}
+code{overflow-wrap:anywhere}
+.copy{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--coL);cursor:pointer;margin-bottom:8px}
+.copy:focus-visible{outline:2px solid var(--coL)}
+.src li{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip band"><div class="wrap">
+<h1>比值1 与比值4 的补充实验方案：把“只差一步”的检验补上</h1>
+<p>承接整合评估的首批试点。比值1 补“分母（清除容量）”这一轴，比值4 把分母换成真实 c_sat。每个方案都给出可证伪的假设、留出设计、与 demo 代码对接的分析、以及 Go/No-Go 判据。</p>
+<div class="meta">实验方案 · 2026-12-07 · 标注：✅ 已有证据的事实 · ⚠️ 待本实验检验的假设</div>
+</div></header>
+
+<nav class="scroll" aria-label="章节">
+<a href="#why">为什么是这两个</a><a href="#r1">比值1 方案</a><a href="#r1a">1A 致密滴定</a><a href="#r1b">1B 生物药版</a><a href="#r4">比值4 方案</a><a href="#r4a">4A 真实 c_sat</a><a href="#r4b">4B 盐符号</a><a href="#common">通用方法学</a><a href="#product">接入产品</a>
+</nav>
+
+<section class="band" id="why"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">为什么是这两个</h2>
+<div class="cols">
+<div class="box"><h3>比值1 缺的是“分母”</h3><p style="margin:0;font-size:15px">报告 A 证明了排队拥堵真实存在，但只有 11 个剂量点，分辨不出拐点；报告 B 从未直接改变分母。排队论里 ρ→1 队长发散，是五个比值中“1”最有理论依据的一个，却恰恰没人在 ρ≈1 加密采样、也没人把容量当自变量扫一遍。</p></div>
+<div class="box"><h3>比值4 缺的是“真实 c_sat”</h3><p style="margin:0;font-size:15px">报告 A 的留出 AUC 0.939 很漂亮，但分母 Ĉ₅₀ 是成像分类边界，不是热力学 c_sat；报告 B 发现盐效应方向对半（75:73），说明统一的 ε 项不存在，但没定位 ε 翻号的物理分界。</p></div>
+</div>
+</div></section>
+
+<section class="band rt" id="r1"><div class="wrap">
+<div class="hd"><span class="no-tag">方案一</span><h2>比值1 蛋白稳态拥堵数</h2></div>
+<p class="claim">ρ =（合成 × 错折叠）/ 清除最大通量。排队论预测：ρ→1 时稳态队长 ρ/(1−ρ) 发散，并伴随临界慢化。</p>
+<div class="box"><h3>要回答的三个问题</h3><ol>
+<li>负荷在预测容量附近加密扫描，拥堵读数是<b>平滑</b>还是在 ρ≈1 出现<b>拐点</b>？</li>
+<li>把分母（蛋白酶/伴侣蛋白容量）当自变量，拐点位置会不会<b>随容量右移</b>？这是“比值”而非“单看负荷”的决定性检验。</li>
+<li>ρ≈1 附近是否出现<b>临界慢化</b>（恢复变慢、涨落增大），可直接对接本仓库 m16–m19 引擎与 network-biomarker skill？</li>
+</ol></div>
+</div></section>
+
+<section class="band rt" id="r1a"><div class="wrap">
+<h3 style="font-size:19px;color:var(--coL);margin-bottom:10px">1A · 大肠杆菌共享 ClpXP 的致密滴定（主实验，升级 Cookson 2011）</h3>
+<div class="cols">
+<div class="box"><h3>体系（✅ 成熟元件）</h3><ul>
+<li><b>负荷底物</b>：mScarlet-ssrA(LAA)，诱导梯度作为可调 λ。</li>
+<li><b>固定探针</b>：sfGFP-ssrA(LAA)，恒定诱导，残留 = 拥堵程度。</li>
+<li><b>分母轴（新增）</b>：(i) ΔclpX + 可诱导 clpX 设 3 档 μ；或 (ii) ssrA(DAS+4) + 可调 sspB 适配子调递送通量。</li>
+<li><b>聚集读出</b>：IbpA-mCerulean 焦点；并行萤火虫荧光素酶活性丧失。</li>
+</ul></div>
+<div class="box"><h3>设计</h3><ul>
+<li>负荷 <b>20–24 档</b>，log 空间围绕预测容量加密（ρ≈0.7–1.3 内至少 10 档）。</li>
+<li>× 3 档分母 × 3 重复 × 2 温度（30/37℃，改 p_misfold）。</li>
+<li><b>迟滞</b>：负荷上扫 vs 下扫，检验纤维成核后是否不随 ρ 回落而溶解。</li>
+<li>绝对速率标定：无标签对照 → 分子/细胞/分钟；A 给的容量 ≈ <b>7,600 分子/细胞/分钟</b>作 ρ=1 锚点（⚠️ 需现测校准）。</li>
+</ul></div>
+</div>
+<table class="stack" style="margin-top:16px"><thead><tr><th>读出</th><th>对应比值的哪一项</th><th>期望（若 ρ→1 成立）</th></tr></thead><tbody>
+<tr><td>sfGFP-ssrA 残留</td><td>队长</td><td>ρ≈1 陡升</td></tr>
+<tr><td>单细胞残留的双峰/方差</td><td>临界涨落</td><td>ρ≈1 方差峰值、dip 显著</td></tr>
+<tr><td>IbpA 焦点、荧光素酶失活</td><td>不可逆结局</td><td>ρ&gt;1 跃升，下扫不回落</td></tr>
+<tr><td>生长速率</td><td>适应度代价</td><td>ρ&gt;1 后下降</td></tr>
+</tbody></table>
+<div class="verdict"><b>决定性分析（复用 r1_proteostasis.py + m16–m19）：</b>把拐点 ψ 对分母水平 μ 作图。⚠️ 若 ψ 随 μ 右移（理想 ψ≈μ）则比值成立；若 ψ 不动，则只是“负荷阈值”，分母无意义。临界慢化：阶跃-恢复实验测 τ、lag-1 自相关、方差是否在 ψ 处取峰。</div>
+<div class="cols" style="margin-top:14px">
+<div class="box" style="background:var(--okb)"><h3 style="color:var(--ok)">✅ Go</h3><p style="margin:0;font-size:15px">出现可复现拐点，且 2× 容量变化使 ψ 右移 ≥0.3 个数量级 → 比值1 作为“负荷/容量”评分可交付，拐点可标定。</p></div>
+<div class="box" style="background:var(--nob)"><h3 style="color:var(--no)">❌ No-Go（相变）</h3><p style="margin:0;font-size:15px">残留随负荷单调平滑、ψ 不随容量移动 → 仍可作连续风险评分，但不再称“跨过 1 即拥堵雪崩”。</p></div>
+</div>
+<p class="lim">周期：构建 2–3 周 + 滴定读出 2 周 + 分析 1 周。风险：速率标定误差（无标签对照）、内源竞争（ΔsspB 隔离）、焦点阈值主观（自动分割 + 盲法）。</p>
+</div></section>
+
+<section class="band rt" id="r1b"><div class="wrap">
+<h3 style="font-size:19px;color:var(--coL);margin-bottom:10px">1B · 生物药可开发性版本（对接 CRO 主业） · 1C · 纯计算补课</h3>
+<div class="cols">
+<div class="box"><h3>1B 哺乳动物版</h3><ul>
+<li>CHO/HEK 瞬转一个难表达/易聚集抗体，启动子强度做负荷梯度。</li>
+<li>分母轴：共表达/敲低 BiP、PDI，或 XBP1s/ATF6、HSF1 激活。</li>
+<li>读出：分泌滴度 vs 包涵体、SEC-HPLC %HMW、活力、UPR（XBP1 剪接、CHOP）。</li>
+<li>外部基准（✅）：Jain 2017 的 137 个临床抗体多项生物物理测定，检验评分能否排序真实可开发性。</li>
+</ul></div>
+<div class="box"><h3>1C 低成本先导</h3><ul>
+<li>基因组重算超饱和度 S（demo 已出候选：gatY、gatZ、yeeX、fbaB、tnaA…）。</li>
+<li>⚠️ 验证高-S 蛋白是否富集于 GroEL 专性底物（Kerner 2005、Fujiwara 2010）与 Walther 2015 衰老聚集名单。</li>
+<li>补齐 eSOL 2012 伴侣蛋白数据，完成“分母增大使阈值右移”的离线检验，作 1A 先导。</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band rt" id="r4"><div class="wrap">
+<div class="hd"><span class="no-tag">方案二</span><h2>比值4 相分离凝聚数</h2></div>
+<p class="claim">R = c·z·ε / k_BT；真正无量纲的判据是 c/c_sat(T, 盐, 价态)。</p>
+<div class="box"><h3>要回答的三个问题</h3><ol>
+<li>分母换成<b>真实 c_sat</b>（平衡稀相浓度）而非成像 Ĉ₅₀，相边界是否依然干净、价态依赖是否可量化（c_sat ∝ exp(−z·ε/kT)）？</li>
+<li>盐（ε）的符号在<b>静电驱动</b> vs <b>π/疏水驱动</b>体系间是否系统性翻号？翻号分界在哪？（解释 B 的 75:73）</li>
+<li>“加两个磷酸位点突然打开”能否被<b>预测-再验证</b>：先 MD 算相图，再实测 c_sat 位移？</li>
+</ol></div>
+</div></section>
+
+<section class="band rt" id="r4a"><div class="wrap">
+<h3 style="font-size:19px;color:var(--coL);margin-bottom:10px">4A · 测真实 c_sat 及其随价态的移动（主实验）</h3>
+<div class="cols">
+<div class="box"><h3>方法（✅ 标准）</h3><ul>
+<li>审阅动机：A 的 Ĉ₅₀ 是成像分类边界，本实验测热力学 c_sat。</li>
+<li>形成凝聚体 → 离心分相 → 测上清（稀相）浓度 = c_sat，扫温度与盐。</li>
+<li>真实无量纲坐标 = c/c_sat。</li>
+</ul></div>
+<div class="box"><h3>价态与磷酸化梯度</h3><ul>
+<li>价态系列：RGG/LC 改芳香族数 z=2,3,4,5；或 1–5 个 SH3–PRM（Li 2012）。⚠️ 假设 ln c_sat 随 z 线性下降，斜率 = 单位 sticker 的 ε。</li>
+<li>磷酸化：真实激酶或 S/T→E 模拟，构造 0–4 个位点系列。<b>先冻结 MD 预测，再实测 c_sat 对照</b>——把叙事变成预测-验证闭环。</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band rt" id="r4b"><div class="wrap">
+<h3 style="font-size:19px;color:var(--coL);margin-bottom:10px">4B · 测 ε 符号翻号（解释 B 的 75:73） · 4C · in-silico 相图服务</h3>
+<div class="cols">
+<div class="box"><h3>4B 盐符号</h3><ul>
+<li>各选 3 个静电驱动（RGG–RNA、电荷分块、两组分复合凝聚）与 3 个 π/疏水驱动（FUS LC、hnRNPA1 LCD）。</li>
+<li>匹配盐梯度 0–500 mM NaCl，测 c_sat。</li>
+<li>⚠️ 假设：静电驱动 c_sat 随盐<b>升高</b>（屏蔽），π/疏水驱动 c_sat 随盐<b>下降/非单调</b>（盐析）。成立则确定 ε 符号规则。</li>
+</ul></div>
+<div class="box"><h3>4C 最终交付物</h3><ul>
+<li>粗粒化 MD：Mpipi、CALVADOS、HPS-Urry 交叉验证。</li>
+<li>用 4A/4B 实测 c_sat 校准 + 盲测；通过后提供磷酸/突变的 in-silico 相图扫描。</li>
+<li>内部基准：LLPSDB 体系内阈值（r4_llps.py）、Farahi 2021 的 46–89 个人源 driver。</li>
+</ul></div>
+</div>
+<div class="cols" style="margin-top:14px">
+<div class="box" style="background:var(--okb)"><h3 style="color:var(--ok)">✅ Go</h3><p style="margin:0;font-size:15px">真实 c_sat 下体系内分离度 ≥ 成像版；ln c_sat–z 斜率显著；盐符号按驱动力类别分裂显著；MD 盲测秩相关 ρ≥0.7 → “条件依赖 c_sat 标定 + 磷酸/突变扫描”可作付费服务。</p></div>
+<div class="box" style="background:var(--nob)"><h3 style="color:var(--no)">❌ No-Go</h3><p style="margin:0;font-size:15px">真实 c_sat 与成像边界严重不一致、或 MD 无预测力 → 退回“仅体系内经验边界”，不承诺跨条件预测。</p></div>
+</div>
+<p class="lim">周期：表达纯化 3–4 周 + 相图 3–4 周 + MD 2–3 周（可并行）。风险：c_sat 对纯度/标签敏感（双版对照）、老化污染平衡（控时 + ATP 对照）、磷酸化不均一（质谱定量每位点占比）。</p>
+</div></section>
+
+<section class="band rt" id="common"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">通用方法学（防止“挑阈值”）</h2>
+<table class="stack"><thead><tr><th>原则</th><th>做法</th></tr></thead><tbody>
+<tr><td>预注册断点分析</td><td>先定好 logistic / 分段 / 线性的比较与 bootstrap 流程（已在 demo 代码里），再看数据</td></tr>
+<tr><td>留出检验</td><td>比值4 用部分条件训练 c_sat、另一批留出；比值1 用部分容量档标定、另一档留出</td></tr>
+<tr><td>对比简单基线</td><td>永远报告“只用负荷 / 只用浓度 / 只用温度”的基线，比值的价值 = 增量</td></tr>
+<tr><td>诚实标注</td><td>“1”写成“体系内标定的参照点（ρ=1 / 半数响应 / 净增长平衡）”，预测力用留出数据证明</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band rt" id="product"><div class="wrap">
+<h2 style="font-size:clamp(22px,2.6vw,32px);margin-bottom:14px">两方案如何接入产品线</h2>
+<table class="stack"><thead><tr><th>方案</th><th>读出 → 服务</th><th>复用的 demo 资产</th></tr></thead><tbody>
+<tr><td>1A/1B</td><td>负荷/容量评分 → 表达宿主选择、构建体与可开发性打分</td><td>r1_proteostasis.py、m16–m19 临界慢化引擎、network-biomarker skill</td></tr>
+<tr><td>1C</td><td>超饱和候选清单 → 聚集风险预筛</td><td>r1_proteostasis.py 的 S 分数</td></tr>
+<tr><td>4A/4C</td><td>条件依赖 c_sat 标定 + 磷酸/突变 in-silico 相图</td><td>r4_llps.py 体系内阈值与价态检验</td></tr>
+<tr><td>4B</td><td>驱动力分类 → ε 符号规则</td><td>r4_llps.py 的盐效应分析</td></tr>
+</tbody></table>
+<p class="lim">湿实验产生的新数据（残留-负荷曲线、c_sat 表）按相同列结构导入，即可复用现有的分段回归、data-collapse 与临界慢化代码：python3 ratio_demos/r1_proteostasis.py · python3 ratio_demos/r4_llps.py</p>
+</div></section>
+</body>
+</html>
