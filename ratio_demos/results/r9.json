@@ -1,0 +1,25 @@
+{
+  "ratio": 9,
+  "name": "resistance-mutation supply number",
+  "model": "Luria-Delbruck existence probability (exact) + fluctuation MC + combination rule",
+  "data_source": "none (population genetics); maps to fluctuation assays, ctDNA burden, mutation-rate DBs",
+  "params": {
+    "example_mu_per_bp": 1e-09,
+    "L_sites": 10,
+    "mu_eff": 1e-08
+  },
+  "watershed_N_monotherapy": 100000000.0,
+  "watershed_N_combination": 9999999999999998.0,
+  "mc": {
+    "N": 10000000.0,
+    "mu_eff": 5e-07,
+    "phi": 5.0,
+    "mean_mutants": 73.9867,
+    "var_mutants": 5412116.040423111,
+    "var_over_mean": 73149.85045181244,
+    "P_ge1_mc": 0.9927,
+    "P_ge1_analytic": 0.9932620530009145
+  },
+  "finding": "Existence of pre-existing resistance is a sharp watershed P=1-exp(-N mu L), centred at phi=1 (P=0.63). The Luria-Delbruck count is heavy-tailed (var/mean ~ 73150 in MC, not 1), so 'on average low' does not protect you -- jackpot cultures dominate. Monotherapy fails above N~1/muL=1e+08 cells (a 1 cm3 tumor ~1e9 exceeds it); a 2-drug combination pushes the watershed to N~1/(muL)^2=1e+16, essentially eliminating pre-existing resistance. This is the quantitative single-vs-combination rule.",
+  "verdict_threshold_at_1": "REAL probabilistic watershed"
+}
