@@ -66,3 +66,41 @@ ATM 作为 top-1 激酶的位点共 5,906 个，全量分页导出约 16 秒。
 ## 4. 许可
 
 AlphaFold Kinome 数据采用 **CC BY-NC 4.0**，**禁止商业使用**。AlphaFold DB 中的其他数据为 CC BY 4.0。
+
+## 5. 注释你自己的磷酸化蛋白组数据：`annotate.py`
+
+```bash
+pip install pandas matplotlib openpyxl      # openpyxl 只在读 xlsx 时需要
+python annotate.py "Phospho (STY)Sites.txt" --fc-col "log2FC" --out results/
+```
+
+**自动识别以下输入格式**：
+- MaxQuant `Phospho (STY)Sites.txt`：自动去掉 REV/CON，并按 Localization prob ≥ 0.75 过滤
+- Spectronaut：`PTM.CollapseKey`，或 `PG.UniProtIds` + `PTM.SiteAA` + `PTM.SiteLocation`
+- DIA-NN site report：`Protein` + `Residue` + `Site`
+- 任意表中形如 `P04637_S15`、`sp|P04637|P53_HUMAN_S15`、`P04637;S15` 的位点 ID 列
+
+如果识别不了，可以手动指定列：`--site-col`，或 `--protein-col` + `--pos-col` [`--aa-col`]。
+
+**输出**（写到 `--out` 指定的目录）：
+
+| 文件 | 内容 |
+|---|---|
+| `annotated.tsv` | 原表全部列，加上 AFK_status、AFK_ETD10、AFK_tier、top-3 激酶及其 P，以及 top-10 激酶串 |
+| `site_kinase_long.tsv` | 长表：每个位点 × top-10 激酶 |
+| `kinase_summary.tsv` | 在测到的位点中，各激酶作为 top-1 / top-K 候选的次数 |
+| `ksea.tsv` / `ksea.png` | 给了 `--fc-col` 才会生成。用 AFK 指派的底物集做 KSEA z-score（Casado 2013），并做 BH 校正 |
+| `summary.md` | 汇总报告 |
+
+KSEA 底物集的定义：激酶在该位点的排名 ≤ `--ksea-topk`（默认 3），且位点可信度 ≥ `--ksea-min-tier`（默认 medium）。每个激酶至少要有 `--ksea-min-sub` 个位点（默认 5）。
+查询结果缓存在 `~/.cache/afk/sites.sqlite`，重复运行不会重新联网。并行 8 线程时速度约 30 位点/秒，1 万个位点约 6 分钟。
+同一位点出现多行时（例如不同 multiplicity），计算 KSEA 前会对 FC 取平均。
+
+注意事项：
+- AFK 不覆盖 Tyr 位点，这类行会被标记出来。
+- 非经典异构体（如 `Q9H4X1-2`）直接按原 accession 查询，AFK 对部分异构体有预测。
+- 如果 AFK 返回的残基和输入不一致，标记为 `residue mismatch`，通常是编号体系不同。
+
+### 阳性对照（`make_demo.py` 生成的模拟数据，FC 为人为设定）
+模拟场景是 DNA 损伤加 AKT 抑制：19 个文献 ATM/ATR 位点上调，11 个 AKT 位点下调，另有约 780 个背景位点。
+KSEA 结果：**ATM (z=+6.5)、ATR (+6.0)、PRKDC (+4.3)** 上调，**AKT2 (−5.9)、AKT3、SGK1、AKT1 (−4.7)** 下调，FDR 均 < 1e-3。其他激酶的 FDR 都 > 0.4。结果见 `demo/results/`。
