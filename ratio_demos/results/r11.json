@@ -1,0 +1,41 @@
+{
+  "ratio": 11,
+  "name": "ribosome translation-jam number",
+  "model": "open-boundary TASEP (exact) + random-sequential Monte-Carlo confirmation",
+  "data_source": "none (exactly-solvable non-equilibrium model); maps to Ribo-seq/disome-seq, 5'UTR libraries",
+  "transition_phi": 1.0,
+  "mc_vs_exact": {
+    "0.2": {
+      "phi": 0.4,
+      "J_exact": 0.16000000000000003,
+      "J_mc": 0.15466666666666667,
+      "mean_density_mc": 0.19009333333333336
+    },
+    "0.35": {
+      "phi": 0.7,
+      "J_exact": 0.22749999999999998,
+      "J_mc": 0.22083333333333333,
+      "mean_density_mc": 0.32629833333333336
+    },
+    "0.5": {
+      "phi": 1.0,
+      "J_exact": 0.25,
+      "J_mc": 0.25,
+      "mean_density_mc": 0.47939500000000007
+    },
+    "0.7": {
+      "phi": 1.4,
+      "J_exact": 0.25,
+      "J_mc": 0.253,
+      "mean_density_mc": 0.4929516666666667
+    },
+    "0.9": {
+      "phi": 1.8,
+      "J_exact": 0.25,
+      "J_mc": 0.25466666666666665,
+      "mean_density_mc": 0.4942133333333334
+    }
+  },
+  "finding": "Open TASEP has an exact LD->MC phase transition at phi=1 (alpha=1/2). Below it, protein throughput rises as alpha(1-alpha) and density = alpha; at phi=1 throughput locks to the hard plateau J=1/4 and density jumps to 1/2 -- extra initiation yields ZERO extra protein but maximal ribosome crowding (collision/RQC). Monte-Carlo matches the exact currents. This is the over-cranked-5'UTR design rule and a genuine non-equilibrium threshold at 1.",
+  "verdict_threshold_at_1": "REAL (exact non-equilibrium phase transition)"
+}
