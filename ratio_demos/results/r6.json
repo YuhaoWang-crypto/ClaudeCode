@@ -1,0 +1,22 @@
+{
+  "ratio": 6,
+  "name": "metabolic overflow number",
+  "model": "two-pathway proteome-allocation economy (respiration hard-cap then fermentation)",
+  "data_source": "MODEL only. Basan et al. 2015 Nature (nature15765) source data is behind the publisher (Springer ESM 403 in sandbox); not overlaid. Reproduces their central, well-replicated result: a positive critical growth rate lambda_c.",
+  "params": {
+    "J_maint": 0.3,
+    "c_E": 1.0,
+    "sigma_r": 1.0,
+    "Phi_r_max": 1.0,
+    "cap": 1.0
+  },
+  "lambda_c": 0.7,
+  "breakpoint_fit": {
+    "sse_single_line": 0.026880000000000008,
+    "sse_hinge": 3.4666738998970245e-33,
+    "breakpoint": 0.7,
+    "slope_above": 0.4
+  },
+  "finding": "The hard respiratory-proteome cap makes acetate overflow a broken line: identically 0 below lambda_c (phi<1) and linear above (phi>1). A hinge model fits essentially exactly (SSE 3.47e-33 vs single-line SSE 2.69e-02) with breakpoint 0.700, matching the imposed lambda_c=0.700. This is the hard-capacity archetype: '1' is a real kink, unlike the smooth cross-system ratios 1-5.",
+  "verdict_threshold_at_1": "REAL kink (hard proteome capacity); empirical overlay pending publisher access"
+}

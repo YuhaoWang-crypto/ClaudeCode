@@ -1,0 +1,56 @@
+{
+  "ratio": 12,
+  "name": "multivalent super-selectivity",
+  "model": "Martinez-Veracoechea & Frenkel 2011 mean-field; theta=(Q-1)/(Q-1+W), Q=(1+a)^k",
+  "data_source": "none (first-principles statistical mechanics)",
+  "valencies": [
+    1,
+    2,
+    5,
+    15,
+    40
+  ],
+  "critical_sigma": {
+    "1": 10000.00000000001,
+    "2": 99.00499987500629,
+    "5": 5.309699631223474,
+    "15": 0.8478621158460911,
+    "40": 0.2589285589542753
+  },
+  "peak_selectivity_alpha": {
+    "1": 0.9999999998995008,
+    "2": 1.8360128631614998,
+    "5": 3.41854297672495,
+    "15": 5.0493160441546365,
+    "40": 5.817054507049221
+  },
+  "therapeutic_window_10x": {
+    "1": {
+      "theta_low": 0.24025307335204232,
+      "theta_high": 0.7597469266479582,
+      "window_ratio": 3.162277660168378
+    },
+    "2": {
+      "theta_low": 0.09443382283883847,
+      "theta_high": 0.907958008227998,
+      "window_ratio": 9.614754342599541
+    },
+    "5": {
+      "theta_low": 0.013516232887854425,
+      "theta_high": 0.994420443607438,
+      "window_ratio": 73.57230759918438
+    },
+    "15": {
+      "theta_low": 0.0034151925225109564,
+      "theta_high": 0.9999676266065555,
+      "window_ratio": 292.7997821544034
+    },
+    "40": {
+      "theta_low": 0.002224045943015882,
+      "theta_high": 0.9999995939646731,
+      "window_ratio": 449.63081680257
+    }
+  },
+  "finding": "Bound fraction is a sharp step in receptor density; the step sharpens and peak selectivity alpha grows monotonically with valency. sigma/sigma*=1 is a genuine on/off boundary (unlike smooth ratios 1-5). A 10x tumor/healthy antigen contrast is amplified from ~3.2x (k=1) to ~450x (k=40) bound-fraction window.",
+  "verdict_threshold_at_1": "REAL (tunable by valency and single-bond affinity)"
+}

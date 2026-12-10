@@ -1,0 +1,40 @@
+{
+  "ratio": 7,
+  "name": "ternary hook-window ratio",
+  "model": "three-body mass-action equilibrium (POI + PROTAC + E3)",
+  "data_source": "none (analytic); parameterisable from PROTAC-DB 3.0 Kd/cooperativity",
+  "params": {
+    "Kd1_nM": 100.0,
+    "Kd2_nM": 100.0,
+    "T0_nM": 10.0,
+    "E0_nM": 10.0
+  },
+  "scenarios": {
+    "alpha=1 (ideal)": {
+      "alpha": 1.0,
+      "D0_peak_nM": 109.66045981392851,
+      "freeD_peak_nM": 99.67628555900683,
+      "phi_at_peak_freeD": 0.9967628555900683,
+      "max_TDE_nM": 0.23822976897289905,
+      "max_ternary_fraction_of_target": 0.023822976897289905
+    },
+    "alpha=5 (positive coop.)": {
+      "alpha": 5.0,
+      "D0_peak_nM": 109.66045981392851,
+      "freeD_peak_nM": 99.67508804118589,
+      "phi_at_peak_freeD": 0.9967508804118589,
+      "max_TDE_nM": 1.0102029603608922,
+      "max_ternary_fraction_of_target": 0.10102029603608922
+    },
+    "alpha=30 (strong coop.)": {
+      "alpha": 30.0,
+      "D0_peak_nM": 109.66045981392851,
+      "freeD_peak_nM": 99.67143017159933,
+      "phi_at_peak_freeD": 0.9967143017159933,
+      "max_TDE_nM": 3.3333288202560687,
+      "max_ternary_fraction_of_target": 0.33333288202560685
+    }
+  },
+  "finding": "Ternary complex is bell-shaped in dose (the hook effect): beyond the optimum, more PROTAC destroys ternary. In the ideal symmetric non-cooperative limit the peak sits at free-D ratio phi ~ 1 (phi_peak=1.00). Positive cooperativity alpha raises and widens the productive window. '1' is a true analytic optimum, not a fitted boundary.",
+  "verdict_threshold_at_1": "REAL analytic optimum (ideal symmetric limit)"
+}

@@ -1,0 +1,27 @@
+{
+  "ratio": 18,
+  "name": "gut colonization resistance",
+  "model": "Monod chemostat; transcritical bifurcation at phi = mu_max/(D+d) = 1",
+  "data_source": "none (textbook ecological ODE); maps to HMP/FMT engraftment, LBP dosing",
+  "params": {
+    "S_in": 1.0,
+    "Ks": 0.1,
+    "Y": 0.5,
+    "mu_max": 1.0,
+    "d_kill": 0.05
+  },
+  "below_phi0.8_final_X": {
+    "0.0001": 2.304918202512701e-22,
+    "0.01": 3.018930303537576e-20,
+    "0.1": 6.757209903601077e-19,
+    "0.3": 9.691393315643388e-19
+  },
+  "above_phi1.4_final_X": {
+    "0.0001": 0.3487500001734744,
+    "0.01": 0.348750000241243,
+    "0.1": 0.34874999984720184,
+    "0.3": 0.3487499994187751
+  },
+  "finding": "Below phi=1 every inoculum (1e-4..0.3) decays to extinction; above phi=1 every inoculum converges to the same X*>0. Long-run fate is set by phi, not by dose size -- a strict washout threshold at 1.",
+  "verdict_threshold_at_1": "REAL (transcritical bifurcation)"
+}
