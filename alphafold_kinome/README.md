@@ -104,3 +104,9 @@ KSEA 底物集的定义：激酶在该位点的排名 ≤ `--ksea-topk`（默认
 ### 阳性对照（`make_demo.py` 生成的模拟数据，FC 为人为设定）
 模拟场景是 DNA 损伤加 AKT 抑制：19 个文献 ATM/ATR 位点上调，11 个 AKT 位点下调，另有约 780 个背景位点。
 KSEA 结果：**ATM (z=+6.5)、ATR (+6.0)、PRKDC (+4.3)** 上调，**AKT2 (−5.9)、AKT3、SGK1、AKT1 (−4.7)** 下调，FDR 均 < 1e-3。其他激酶的 FDR 都 > 0.4。结果见 `demo/results/`。
+
+## 6. 真实数据盲测（Hijazi 2020，MCF-7 + 6 种激酶抑制剂）
+
+详见 `validation/hijazi2020/RESULTS.md`。一句话总结：**MEK→ERK、CDK1/2/9→CDK1/2 能找回，而且比 PhosphoSitePlus 更好或相当；PI3K/AKT→AKT 和 CDK4/6 找不回，PhosphoSitePlus 在这几项上更好；所有结果都没有达到 FDR 显著**。
+根据这次盲测，默认设置改为 `--ksea-topk 1`，并新增 `--fc-clip`、`--ksea-stat rank` 两个选项。FC 重尾时程序会自动给出警告。
+实际使用时，建议把 AFK 和 PhosphoSitePlus/OmniPath 等文献底物集**互补使用**：AFK 用来覆盖文献没有记载的位点和激酶，文献底物集用来检验经典通路。

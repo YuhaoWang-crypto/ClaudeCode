@@ -228,18 +228,27 @@ def bh(p):
     return q.reindex(p.index)
 
 
-def ksea(site_fc, assign, min_sub=5):
-    """site_fc: Series key->log2FC. assign: DataFrame(key, kinase, kinase_acc)."""
+def ksea(site_fc, assign, min_sub=5, stat="mean"):
+    """site_fc: Series key->log2FC. assign: DataFrame(key, kinase, kinase_acc).
+
+    stat="mean": Casado 2013 KSEA z = (mean_k - mean_all) * sqrt(m) / sd_all
+    stat="rank": Mann-Whitney-style rank-sum z (robust to heavy-tailed FCs)
+    """
     mu, sd = site_fc.mean(), site_fc.std(ddof=1)
+    rk, n = site_fc.rank(), len(site_fc)
     rows = []
     for (kin, kacc), g in assign.groupby(["kinase", "kinase_acc"]):
         fc = site_fc.reindex(g["key"].unique()).dropna()
         m = len(fc)
-        if m < min_sub:
+        if m < min_sub or m >= n:
             continue
-        z = (fc.mean() - mu) * math.sqrt(m) / sd
+        if stat == "rank":
+            z = ((rk.loc[fc.index].sum() - m * (n + 1) / 2)
+                 / math.sqrt(m * (n - m) * (n + 1) / 12))
+        else:
+            z = (fc.mean() - mu) * math.sqrt(m) / sd
         rows.append({"kinase": kin, "kinase_acc": kacc, "n_sites": m,
-                     "mean_log2FC": fc.mean(), "z": z,
+                     "mean_log2FC": fc.mean(), "median_log2FC": fc.median(), "z": z,
                      "p": math.erfc(abs(z) / math.sqrt(2))})
     res = pd.DataFrame(rows)
     if res.empty:
@@ -294,8 +303,12 @@ def main():
     p.add_argument("--min-loc", type=float, default=0.75,
                    help="MaxQuant localisation prob filter (default 0.75; 0 = off)")
     p.add_argument("--top", type=int, default=3, help="kinases listed per row (default 3)")
-    p.add_argument("--ksea-topk", type=int, default=3,
-                   help="assign a site to kinases ranked <= K (default 3)")
+    p.add_argument("--fc-clip", type=float,
+                   help="clip |log2FC| at this value before KSEA (tames imputation outliers)")
+    p.add_argument("--ksea-stat", choices=["mean", "rank"], default="mean",
+                   help="mean = classic KSEA z; rank = rank-sum z (robust)")
+    p.add_argument("--ksea-topk", type=int, default=1,
+                   help="assign a site to kinases ranked <= K (default 1; see validation/)")
     p.add_argument("--ksea-min-tier", default="medium", choices=TIERS)
     p.add_argument("--ksea-min-sub", type=int, default=5)
     p.add_argument("--workers", type=int, default=8)
@@ -357,13 +370,12 @@ def main():
 
     # kinase summary over measured sites
     trusted = long["tier"].isin(TIERS[TIERS.index(a.ksea_min_tier):])
-    summ = (long.assign(top1=long["rank"] == 1, topK=long["rank"] <= a.ksea_topk)
+    summ = (long.assign(top1=long["rank"] == 1, topK=long["rank"] <= 3)
             .assign(top1_trusted=lambda d: d.top1 & trusted,
                     topK_trusted=lambda d: d.topK & trusted)
             .groupby(["kinase", "kinase_acc", "kinase_group", "kinase_family"])
             [["top1", "topK", "top1_trusted", "topK_trusted"]].sum().astype(int)
-            .rename(columns={"topK": f"top{a.ksea_topk}",
-                             "topK_trusted": f"top{a.ksea_topk}_trusted"})
+            .rename(columns={"topK": "top3", "topK_trusted": "top3_trusted"})
             .sort_values("top1_trusted", ascending=False).reset_index())
     summ.to_csv(f"{a.out}/kinase_summary.tsv", sep="\t", index=False)
 
@@ -377,7 +389,7 @@ def main():
                 .to_frame("rows")), "",
              f"## Most frequent predicted top-1 kinases (tier ≥ {a.ksea_min_tier})\n",
              md(summ.head(15)[["kinase", "kinase_family", "top1_trusted",
-                               f"top{a.ksea_topk}_trusted"]], index=False), ""]
+                               "top3_trusted"]], index=False), ""]
 
     # KSEA
     if a.fc_col:
@@ -386,15 +398,23 @@ def main():
             fc = fc.where(fc > 0).apply(math.log2)
         okm = (df["AFK_status"] == "ok") & fc.notna() & fc.apply(math.isfinite)
         site_fc = fc[okm].groupby(df.loc[okm, "AFK_site"]).mean()
+        rsd = 1.4826 * (site_fc - site_fc.median()).abs().median()
+        tail = (site_fc - site_fc.median()).abs().gt(6 * rsd).mean()
+        if tail > 0.01 and not a.fc_clip and a.ksea_stat == "mean":
+            lines += [f"> ⚠️ {tail:.1%} of sites have |log2FC| > 6 robust SD (often imputation "
+                      "artefacts). Consider `--fc-clip 2` or `--ksea-stat rank`.\n"]
+        if a.fc_clip:
+            site_fc = site_fc.clip(-a.fc_clip, a.fc_clip)
         assign = long[(long["rank"] <= a.ksea_topk) & trusted][["key", "kinase", "kinase_acc"]]
-        kres = ksea(site_fc, assign, a.ksea_min_sub)
+        kres = ksea(site_fc, assign, a.ksea_min_sub, a.ksea_stat)
         if not kres.empty:
             kres.to_csv(f"{a.out}/ksea.tsv", sep="\t", index=False)
             plot_ksea(kres, f"{a.out}/ksea.png")
             lines += [f"## KSEA (fold change `{a.fc_col}`; {len(site_fc)} sites; substrate set "
                       f"= kinase rank ≤ {a.ksea_topk} & tier ≥ {a.ksea_min_tier}; "
-                      f"≥ {a.ksea_min_sub} sites)\n",
-                      md(kres.head(20).round({"mean_log2FC": 3, "z": 2})
+                      f"≥ {a.ksea_min_sub} sites; stat = {a.ksea_stat}"
+                      + (f"; FC clipped at ±{a.fc_clip}" if a.fc_clip else "") + ")\n",
+                      md(kres.head(20).round({"mean_log2FC": 3, "median_log2FC": 3, "z": 2})
                          .assign(p=lambda d: d.p.map("{:.2e}".format),
                                  FDR=lambda d: d.FDR.map("{:.2e}".format)), index=False), "", "![ksea](ksea.png)", ""]
     lines += ["\n_AlphaFold Kinome data: CC BY-NC 4.0, non-commercial use only. Predictions "
