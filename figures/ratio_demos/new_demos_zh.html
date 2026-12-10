@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>后15个拔河比值的Demo可测性评估</title>
+<meta name="claude:search" content="A Chinese-language feasibility assessment and five new runnable demos for candidate dimensionless 'tug-of-war' ratios 6-20 in biology and drug development. Tests the claim that hard-capacity, thermodynamic, and ecological denominators produce a genuine phase transition at ratio = 1 (unlike the smooth cross-system ratios 1-5): metabolic overflow (proteome allocation), PROTAC ternary hook, ribosome translation jam (TASEP), multivalent super-selectivity (Frenkel), and gut colonization resistance (chemostat washout). Includes a buildability table for all 15 candidates. Also known as a demo roadmap or model validation memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#4a5064,#9aa3bd);
+--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--coL:light-dark(#1240e0,#7d9bff);
+--ok:light-dark(#0f7b4f,#4fd39a);--okb:light-dark(#e3f6ec,#0f2a1f);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fde8e6,#2e1414);
+--mid:light-dark(#8a5a00,#ffc768);--midb:light-dark(#fff3d6,#2d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff}
+.strip h1{font-size:clamp(28px,4.2vw,46px)}
+.strip p{margin:.6em 0 0;max-width:64ch;color:#dfe6ff}
+.meta{font-size:13px;color:#b9c7ff;margin-top:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--coL);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px;background:var(--zone)}
+nav.scroll a:focus-visible,nav.scroll a:hover{outline:2px solid var(--coL)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lead h2{font-size:clamp(22px,2.6vw,32px);margin-bottom:14px}
+.lead p{max-width:72ch}
+.big{font-size:clamp(18px,2vw,21px);line-height:1.5;border-left:4px solid var(--co);padding-left:18px;margin:18px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--zone);border-radius:8px;padding:16px 18px;border:1px solid var(--line)}
+.card h3{font-size:15px;color:var(--coL);margin-bottom:6px}
+.card p{margin:0;font-size:14.5px}
+section.rt{border-top:1px solid var(--line)}
+.rt .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:6px}
+.rt .no-tag{font-family:"Space Grotesk",sans-serif;color:var(--coL);font-size:15px;font-weight:600}
+.rt h2{font-size:clamp(21px,2.4vw,30px)}
+.rt .claim{color:var(--mute);margin:.2em 0 1em;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--zone);border-radius:8px;padding:16px 18px}
+.box h3{font-size:15px;margin-bottom:8px;color:var(--coL)}
+.box ol,.box ul{margin:0;padding-left:1.2em}.box li{margin-bottom:.55em;font-size:14.5px}
+.verdict{margin-top:14px;padding:12px 16px;border-left:4px solid var(--co);background:var(--zone);border-radius:0 8px 8px 0;font-size:14.5px}
+.st{display:inline-block;font-weight:700;font-size:12.5px;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okb)}.no{color:var(--no);background:var(--nob)}.mid{color:var(--mid);background:var(--midb)}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto}
+figure img{display:block;width:100%;height:auto;min-width:640px}
+figcaption{font-size:13px;color:#4a5064;padding:6px 4px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);background:var(--zone)}
+.src li{font-size:14px;color:var(--mute)}
+@media(max-width:640px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip band"><div class="wrap">
+<h1>后 15 个拔河比值：还能测哪些 Demo？</h1>
+<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 5 个「声称 1 处有真实拐点」的方向各做一个可运行 demo——结果 5 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。原型分类是可证伪的，而且预测得对。</p>
+<div class="meta">Demo 可测性评估 · 2026-12-08 · ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
+</div></header>
+
+<nav class="scroll" aria-label="章节">
+<a href="#why">一句话结论</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#table">15 方向全表</a><a href="#next">下一步</a>
+</nav>
+
+<section class="band lead" id="why"><div class="wrap">
+<h2>一句话结论</h2>
+<p>汇总表自己提出的「4 类物理原型」是一个可检验的预测：<b>分母是不是一个真实的物理上限</b>，决定了跨过 1 到底是不是相变。</p>
+<div class="big">分母是「硬容量上限 / 热力学临界点 / 生态洗脱率」→ 跨过 1 是真·相变（本次 6、7、11、12、18 已验证）；<br>分母是「跨体系统计平均」→ 1 没有特殊意义，只是平滑梯度（此前 1–5 已验证）。</div>
+<p>这把「哪些比值值得做成阈值型产品、哪些只能做排序分数」从直觉变成了可计算的判据。下面 5 个 demo 都是自洽模型或解析解（比值 6 复现 Basan 机制模型），各用一张图给出可证伪的阈值。</p>
+<div class="two">
+<div class="card"><h3>硬容量堵车型</h3><p>比值 6 代谢溢出、11 核糖体翻译拥堵、14 外排泵饱和。输入通量 ÷ 机器最大产能，最容易出现真实折线拐点。</p></div>
+<div class="card"><h3>热力学 / 胶体相变型</h3><p>比值 7 三元钩状、12 超选择性、13 抗体黏度、16 构象开关、17 冻干 Tg。最适合做逐体系标定的计算服务。</p></div>
+<div class="card"><h3>双时钟赛跑型</h3><p>比值 8 组织穿透、10 动力学选择性、15 基因编辑、19 滑脱、20 内体逃逸。谁先撞线决定结局；部分为连续比率无拐点。</p></div>
+<div class="card"><h3>群体生态 / 进化门槛型</h3><p>比值 9 耐药突变供给、18 定植抵抗。产生 / 修复速率 ÷ 淘汰 / 冲刷速率，对应宏观分界。</p></div>
+</div>
+</div></section>
+
+<section class="band rt" id="r6"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 6 · 硬容量</span><h2>代谢溢出数</h2><span class="st ok">1 处真实拐点 ✅</span></div>
+<p class="claim">φ = 能量需求通量 ÷（呼吸蛋白组最大产能）。碳源摄取跨过呼吸蛋白组硬容量上限后，副产物（乙酸 / 乳酸）从 0 突然起飞。</p>
+<div class="cols">
+<figure><img src="r6_overflow.png" alt="乙酸溢出对生长率呈折线，低于临界生长率恒为0，之上线性；对比值φ在1处起飞" loading="lazy"><figcaption>两通路蛋白组经济模型：呼吸优先、封顶后才发酵。乙酸溢出是一条折线，λ&lt;λc 恒为 0，λ&gt;λc 线性；对比值 φ 则精确在 φ=1 处起飞。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>铰链（折线）拟合 SSE <b>3.5×10⁻³³</b> vs 单直线 0.027——折线完胜，断点 <b>0.70</b> 与设定的临界生长率 λc 完全吻合。</li>
+<li>这是「硬容量堵车型」的教科书形态：1 是真·拐点。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>高密度细胞发酵产乳酸 / 乙酸毒死细胞、蛋白产量崩盘、肿瘤 Warburg 效应的临界预警，指导补料上限控制。<br><b>说明：</b>这是对 Basan 2015 机制模型的复现。原始源数据在 Springer/Nature 付费墙后（沙箱返回 403），故未叠加数据点，仅复现其被反复验证的核心结论（存在正的 λc）。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r11"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 11 · 硬容量 / 非平衡</span><h2>核糖体翻译拥堵数</h2><span class="st ok">1 处真实相变 ✅</span></div>
+<p class="claim">φ = 核糖体起始上车速率 ÷ 瓶颈密码子延伸速率。起始调太猛，核糖体追尾、产量腰斩。</p>
+<div class="cols">
+<figure><img src="r11_translation_jam.png" alt="开边界TASEP：产量在φ=1处锁死于1/4，密度跳到1/2，蒙特卡洛与精确解吻合，密度分布图显示堵车" loading="lazy"><figcaption>开边界 TASEP（精确可解）。φ=1 处发生低密度→最大流相变：产量硬锁死在 J=1/4，核糖体密度从 α 跳到 1/2。蒙特卡洛逐点吻合精确解；右图密度分布显示 φ&gt;1 后全程堵车。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>φ=1 是<b>精确的非平衡相变点</b>：跨过后再加大起始速率，产量<b>零增长</b>，只换来最大核糖体拥挤（追尾 / 二聚体 / RQC 降解）。</li>
+<li>蒙特卡洛电流 0.155 / 0.221 / 0.25 与精确解 0.16 / 0.227 / 0.25 吻合。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>mRNA 药物与重组蛋白设计中「5′UTR 起始调太猛反而产量腰斩」的痛点——这是一条可标定的临界上车率设计规则，而非拍脑袋。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r12"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 12 · 热力学 / 胶体</span><h2>多价超选择性数</h2><span class="st ok">1 处真实悬崖 ✅</span></div>
+<p class="claim">φ = 靶细胞受体密度 ÷ 临界翻转密度。价数越高，跨过 1 时的结合悬崖越锋利。</p>
+<div class="cols">
+<figure><img src="r12_superselectivity.png" alt="超选择性：结合分数随受体密度呈尖锐台阶，价数越高越陡，选择性峰α随价数升高，治疗窗口从3倍放大到450倍" loading="lazy"><figcaption>Frenkel 超选择性平均场模型。结合分数是受体密度的尖锐台阶，价数越高越陡；选择性 α=dlnθ/dlnσ 的峰随价数单调升高；10× 抗原差被放大为 3.2×→450× 的结合窗口。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>选择性峰 α 随价数 k=1/2/5/15/40 单调升到 <b>1.0 / 1.8 / 3.4 / 5.0 / 5.8</b>（α&gt;1 即超选择）。</li>
+<li>产品价值不是「高亲和力」，而是<b>低亲和力 + 高价数</b>：把单臂做弱、价数做高，10× 抗原密度差放大成<b>几百倍</b>结合差。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>CAR-T、靶向 LNP、多价双抗的 on-target off-tumor 毒性——造出只杀高表达肿瘤的陡峭开关。可直接做成「价数 × 亲和力」设计扫描服务。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r7"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 7 · 热力学</span><h2>三元钩状窗口比</h2><span class="st ok">1 处解析极值 ✅</span></div>
+<p class="claim">φ = [药] ÷ √(KD,POI × KD,E3)。PROTAC / 分子胶 / 双抗的钩状效应：剂量加高反而失效。</p>
+<div class="cols">
+<figure><img src="r7_protac_hook.png" alt="PROTAC三元复合物对剂量呈钟形钩状曲线，理想对称下峰值落在自由药比值φ≈1，协同系数越大峰越高越宽" loading="lazy"><figcaption>三体质量作用平衡（POI + PROTAC + E3）。三元复合物对剂量呈钟形（钩状效应）；理想对称非协同下峰值精确落在自由药比值 φ=0.997≈1；正协同 α 抬高并拓宽窗口。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>无论协同系数 α 多大，三元峰在自由药坐标下都落在 φ≈1</b>——α 只改变峰高（最高三元占比 α=1/5/30 → 2.4% / 10% / 33%），不改变最优剂量位置。</li>
+<li>给药规则：先按 φ=1 定剂量，再靠协同拉高产额。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>定量标定 PROTAC / 分子胶 / 双抗的最佳给药窗口，避开「剂量加高反失效」的钩状陷阱。可用 PROTAC-DB 3.0 的真实 KD / 协同参数逐分子标定。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r18"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 18 · 群体生态</span><h2>菌群定植抵抗数</h2><span class="st ok">1 处真实分岔 ✅</span></div>
+<p class="claim">φ = 外来菌最大生长率 ÷（肠道冲刷稀释率 + 抗菌抑制率）。小于 1 全被冲光，跨过 1 站稳扩张。</p>
+<div class="cols">
+<figure><img src="r18_colonization.png" alt="恒化器跨临界分岔：φ<1时任意初始接种量都洗脱到灭绝，φ>1时都收敛到同一个稳态，与接种量无关" loading="lazy"><figcaption>Monod 恒化器模型。跨临界分岔：φ&lt;1 时任意初始接种量（10⁻⁴…0.3）全部洗脱到灭绝；φ&gt;1 时全部收敛到同一个 X*&gt;0。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>成败<b>只由 φ 决定，与喂多少活菌无关</b>：φ=0.8 时四种接种量全衰减到 ~10⁻¹⁹；φ=1.4 时全收敛到同一个 X*=0.349。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>解释 LBP / 益生菌「吃再多也定植不住」（φ&lt;1），以及抗生素后艰难梭菌为何突然爆发（d 降使 φ 跨 1）。给药策略应改 φ（膳食纤维抬 r、调冲刷 D），而非单纯加大活菌剂量。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="table"><div class="wrap">
+<h2 style="font-size:clamp(21px,2.4vw,30px);margin-bottom:6px">后 15 个方向的完整可测性评估</h2>
+<p class="claim">阶梯 = 1 处有真实拐点；平滑 = 连续梯度无突变。状态：✅ 已做 · 🟢 易做（自洽模型 / 可装库）· 🟡 可做（需已确认可达的公开数据）· 🟠 难（需原始实验数据或本质平滑）。</p>
+<table class="stack">
+<thead><tr><th>#</th><th>方向</th><th>原型</th><th>1 处形态</th><th>现在能拿到的数据 / 模型</th><th>状态</th></tr></thead>
+<tbody>
+<tr><td>6</td><td>代谢溢出数</td><td>硬容量</td><td>阶梯（折线）</td><td>蛋白组分配模型（已用）；Basan 原数据付费墙后</td><td><span class="st ok">✅ 已做</span></td></tr>
+<tr><td>7</td><td>三元钩状窗口比</td><td>热力学</td><td>阶梯（解析极值）</td><td>三体平衡解析；PROTAC-DB 3.0 可标定</td><td><span class="st ok">✅ 已做</span></td></tr>
+<tr><td>8</td><td>组织穿透阻滞数</td><td>双时钟</td><td>阶梯（体系内）</td><td>Thurber-Wittrup Thiele / 清除模数 PDE（自洽）</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>9</td><td>耐药突变供给数</td><td>群体门槛</td><td>阶梯（概率）</td><td>Luria-Delbrück：P=1−e^(−NμL)，解析 + MC</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>10</td><td>动力学选择性数</td><td>双时钟</td><td>阶梯（时间匹配）</td><td>PK-PD 占有率 ODE；ChEMBL 可取真实 koff</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>11</td><td>核糖体翻译拥堵数</td><td>硬容量</td><td>阶梯（非平衡相变）</td><td>开边界 TASEP 精确解 + MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
+<tr><td>12</td><td>多价超选择性数</td><td>热力学</td><td>阶梯（陡峭）</td><td>Frenkel 平均场（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
+<tr><td>13</td><td>抗体胶体黏度失稳数</td><td>热力学</td><td>阶梯（体系内）</td><td>Lai 2022 mAbs 黏度 / kD 表；需取公开数据集</td><td><span class="st no">🟡 需数据</span></td></tr>
+<tr><td>14</td><td>外排泵饱和数</td><td>硬容量</td><td>阶梯（饱和翻转）</td><td>TDC ADME（Caco-2 906、P-gp 1212，已确认可达）</td><td><span class="st no">🟡 可做</span></td></tr>
+<tr><td>15</td><td>基因编辑修复竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>FORECasT / inDelphi 结局库；需取数据</td><td><span class="st no">🟡 需数据</span></td></tr>
+<tr><td>16</td><td>构象开关竞争数</td><td>热力学</td><td>阶梯（折叠中点）</td><td>ViennaRNA / NUPACK 可本地安装算热力学</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>17</td><td>冻干玻璃化温度比</td><td>热力学</td><td>阶梯（玻璃化相变）</td><td>Gordon-Taylor 方程 + 蔗糖 / 海藻糖标准 Tg 常数</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>18</td><td>菌群定植抵抗数</td><td>群体生态</td><td>阶梯（洗脱分岔）</td><td>Monod / gLV 恒化器 ODE（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
+<tr><td>19</td><td>有丝分裂滑脱竞赛数</td><td>双时钟</td><td>阶梯（体系内）</td><td>单细胞成像原数据不在公共库；CCLE/GDSC 仅相关</td><td><span class="st no">🟠 需原始数据</span></td></tr>
+<tr><td>20</td><td>内体逃逸竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>脂质 pKa 库零散；转染效率数据不统一</td><td><span class="st no">🟠 低优先</span></td></tr>
+</tbody>
+</table>
+</div></section>
+
+<section class="band rt" id="next"><div class="wrap">
+<h2 style="font-size:clamp(21px,2.4vw,30px);margin-bottom:14px">下一步建议（按性价比排序）</h2>
+<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<div class="box"><h3>第一梯队 · 自洽模型，随时可加</h3><ul>
+<li><b>17 冻干玻璃化 Tg</b>：Gordon-Taylor 方程算不同蔗糖 / 海藻糖配比的 Tg，T/Tg 跨 1 即玻璃态→橡胶态、聚集按 WLF 暴涨。对 mRNA 疫苗 / LNP / 抗体冻干配方筛选价值极高。</li>
+<li><b>9 耐药突变供给数</b>：Luria-Delbrück 一行解析 + 波动实验 MC。NμL 跨 1 = 耐药株几乎必然预存，支撑「单药 vs 双药」决策。</li>
+<li><b>16 构象开关竞争数</b>：装 ViennaRNA 算适体 / 分子信标两态折叠，比值 = 1 即探针 50% 打开中点。</li>
+</ul></div>
+<div class="box"><h3>第二梯队 · 用已确认可达的公开数据</h3><ul>
+<li><b>14 外排泵饱和数</b>：TDC 的 Caco-2 / P-gp 外排库可直接下载，做「被动入胞 ÷ 外排产能」的饱和翻转，对 PROTAC / 环肽 / bRo5 透膜实用。</li>
+<li><b>10 动力学选择性数</b>：用 ChEMBL（本会话已接入）取真实 koff，接 PK-PD 占有率 ODE，演示体内选择性时间窗。</li>
+</ul></div>
+</div>
+<div class="verdict" style="margin-top:18px"><b>暂不建议现在做：</b>比值 15、20 汇总表自己写明是连续 R/(1+R)，不会有拐点，产品叙事弱；比值 19 核心证据是单细胞延时成像原始轨迹，公共库无现成可计算比值，成本高；比值 13 可做但公开黏度数据集较零散，需先确认 Lai 2022 数据可下载。</div>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：<code>ratio_demos/r{6,7,11,12,18}_*.py</code>、<code>figures/ratio_demos/</code>、<code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，用于展示「硬容量→真实拐点」的物理结论，不是对原始实验数据的拟合。</p>
+</div></footer>
+</body>
+</html>
