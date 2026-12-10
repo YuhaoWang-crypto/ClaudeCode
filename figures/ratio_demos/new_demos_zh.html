@@ -64,18 +64,18 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <body>
 <header class="strip band"><div class="wrap">
 <h1>后 15 个拔河比值：还能测哪些 Demo？</h1>
-<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 5 个「声称 1 处有真实拐点」的方向各做一个可运行 demo——结果 5 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。原型分类是可证伪的，而且预测得对。</p>
+<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 8 个「声称 1 处有真实拐点」的方向各做一个可运行 demo（首批 6、7、11、12、18，第一梯队再补 9、16、17）——结果 8 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。原型分类是可证伪的，而且预测得对。</p>
 <div class="meta">Demo 可测性评估 · 2026-12-08 · ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#table">15 方向全表</a><a href="#next">下一步</a>
+<a href="#why">一句话结论</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#table">15 方向全表</a><a href="#next">下一步</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
 <h2>一句话结论</h2>
 <p>汇总表自己提出的「4 类物理原型」是一个可检验的预测：<b>分母是不是一个真实的物理上限</b>，决定了跨过 1 到底是不是相变。</p>
-<div class="big">分母是「硬容量上限 / 热力学临界点 / 生态洗脱率」→ 跨过 1 是真·相变（本次 6、7、11、12、18 已验证）；<br>分母是「跨体系统计平均」→ 1 没有特殊意义，只是平滑梯度（此前 1–5 已验证）。</div>
+<div class="big">分母是「硬容量上限 / 热力学临界点 / 生态洗脱率 / 概率供给」→ 跨过 1 是真·相变（本次 6、7、9、11、12、16、17、18 已验证）；<br>分母是「跨体系统计平均」→ 1 没有特殊意义，只是平滑梯度（此前 1–5 已验证）。</div>
 <p>这把「哪些比值值得做成阈值型产品、哪些只能做排序分数」从直觉变成了可计算的判据。下面 5 个 demo 都是自洽模型或解析解（比值 6 复现 Basan 机制模型），各用一张图给出可证伪的阈值。</p>
 <div class="two">
 <div class="card"><h3>硬容量堵车型</h3><p>比值 6 代谢溢出、11 核糖体翻译拥堵、14 外排泵饱和。输入通量 ÷ 机器最大产能，最容易出现真实折线拐点。</p></div>
@@ -159,6 +159,51 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div>
 </div></section>
 
+<section class="band rt" id="r17"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 17 · 热力学 · 第一梯队新增</span><h2>冻干玻璃化温度比</h2><span class="st ok">1 处真实相变 ✅</span></div>
+<p class="claim">φ = 储存 / 冻干温度 ÷ 制剂玻璃化转变温度 Tg（开尔文）。小于 1 是玻璃态极稳定，跨过 1 进入橡胶态、聚集速率暴涨。</p>
+<div class="cols">
+<figure><img src="r17_lyo_tg.png" alt="Gordon-Taylor方程：残余水分降低Tg；WLF迁移率在T/Tg=1处暴涨约6e8倍；海藻糖比蔗糖容忍更多残水" loading="lazy"><figcaption>Gordon-Taylor 方程 + 通用 WLF（文献常数）。残余水分塑化 Tg；T/Tg 跨 1 从玻璃态→橡胶态，分子迁移率在 ±5% Tg 内暴涨约 6×10⁸ 倍；右图给出「储存温度→最大残水上限」设计图。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>海藻糖比蔗糖能容忍更多残余水分：25°C 下临界残水 <b>9.6% vs 6.1%</b>，40°C 下 7.5% vs 4.0%。</li>
+<li>这正是 mRNA / LNP 冻干首选海藻糖的物理原因——它的 Gordon-Taylor 曲线把 Tg 抬得更高。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>mRNA 疫苗 / LNP / 抗体 / ADC 冻干饼塌陷与长期储存聚集，在早期辅料筛选时锁死安全温区（给定储存温度的最大残水上限）。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r9"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 9 · 群体门槛 · 第一梯队新增</span><h2>耐药突变供给数</h2><span class="st ok">1 处概率分水岭 ✅</span></div>
+<p class="claim">φ = 病灶 / 菌群总数 N × 突变率 μ × 耐药位点数 L = 治疗前已预存的耐药细胞期望数。</p>
+<div class="cols">
+<figure><img src="r9_resistance_supply.png" alt="Luria-Delbrück：存在概率P=1-e^(-φ)在φ=1陡升；突变数呈重尾jackpot分布；双药联用把分水岭从1e8推到1e16" loading="lazy"><figcaption>Luria-Delbrück 精确解 + 波动实验 MC。存在概率 P=1−e^(−φ) 在 φ=1 处陡升（P=0.63）；中图是重尾「jackpot」分布（方差/均值 ≈ 73000）；右图双药联用把分水岭从 N≈10⁸ 推到 ≈10¹⁶。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>MC 与解析吻合（P≥1：0.993 vs 0.993）；突变数<b>重尾</b>——「平均很低」不安全，jackpot 培养主导。</li>
+<li>单药在 N≈1×10⁸ 以上失效（1 cm³ 肿瘤 ~10⁹ 已超线）；双药把分水岭推到 ≈1×10¹⁶，基本消除预存耐药。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>靶向药 / 抗生素 / 抗病毒药给药前「是否已潜伏耐药株」的定量判断，直接支撑「单药 vs 双药联用」决策。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r16"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 16 · 热力学 · 第一梯队新增</span><h2>构象开关竞争数</h2><span class="st ok">1 处严格中点 ✅</span></div>
+<p class="claim">φ = 目标结合驱动力 ÷ 探针自折叠锁定力。比值 = 1 正好是探针 50% 打开的开关中点。</p>
+<div class="cols">
+<figure><img src="r16_conformational_switch.png" alt="ViennaRNA真实自由能：θ=φ/(1+φ)中点在φ=1；强茎锁把匹配靶压在φ=165开、错配φ=0.15关；茎太强信号归零" loading="lazy"><figcaption>ViennaRNA 2.8 真实自由能 + 两态模型。单碱基错配使结合减弱 ΔΔG=+4.3 kcal/mol；θ=φ/(1+φ) 的 50% 中点严格在 φ=1；强茎锁把匹配靶压在 φ=165（开）、错配压在 φ=0.15（关）；右图显示茎太强则信号归零。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>最灵敏的探针<b>不是结合最强的</b>，而是把自折叠锁调到让真靶落在 φ&gt;1（开）、错配落在 φ&lt;1（关）的那一个。</li>
+<li>茎太弱→真假都开（无区分）；茎太强→真靶也关（无信号）；最优折中在两者之间。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>适体传感器 / 分子信标 / CRISPR 探针的「灵敏度 vs 特异性」两难——用茎强度把真目标卡在 &gt;1、错配卡在 &lt;1，最大化单碱基区分度。</div>
+</div>
+</div>
+</div></section>
+
 <section class="band rt" id="table"><div class="wrap">
 <h2 style="font-size:clamp(21px,2.4vw,30px);margin-bottom:6px">后 15 个方向的完整可测性评估</h2>
 <p class="claim">阶梯 = 1 处有真实拐点；平滑 = 连续梯度无突变。状态：✅ 已做 · 🟢 易做（自洽模型 / 可装库）· 🟡 可做（需已确认可达的公开数据）· 🟠 难（需原始实验数据或本质平滑）。</p>
@@ -168,15 +213,15 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <tr><td>6</td><td>代谢溢出数</td><td>硬容量</td><td>阶梯（折线）</td><td>蛋白组分配模型（已用）；Basan 原数据付费墙后</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>7</td><td>三元钩状窗口比</td><td>热力学</td><td>阶梯（解析极值）</td><td>三体平衡解析；PROTAC-DB 3.0 可标定</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>8</td><td>组织穿透阻滞数</td><td>双时钟</td><td>阶梯（体系内）</td><td>Thurber-Wittrup Thiele / 清除模数 PDE（自洽）</td><td><span class="st mid">🟢 易做</span></td></tr>
-<tr><td>9</td><td>耐药突变供给数</td><td>群体门槛</td><td>阶梯（概率）</td><td>Luria-Delbrück：P=1−e^(−NμL)，解析 + MC</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>9</td><td>耐药突变供给数</td><td>群体门槛</td><td>阶梯（概率）</td><td>Luria-Delbrück 精确解 + 波动 MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>10</td><td>动力学选择性数</td><td>双时钟</td><td>阶梯（时间匹配）</td><td>PK-PD 占有率 ODE；ChEMBL 可取真实 koff</td><td><span class="st mid">🟢 易做</span></td></tr>
 <tr><td>11</td><td>核糖体翻译拥堵数</td><td>硬容量</td><td>阶梯（非平衡相变）</td><td>开边界 TASEP 精确解 + MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>12</td><td>多价超选择性数</td><td>热力学</td><td>阶梯（陡峭）</td><td>Frenkel 平均场（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>13</td><td>抗体胶体黏度失稳数</td><td>热力学</td><td>阶梯（体系内）</td><td>Lai 2022 mAbs 黏度 / kD 表；需取公开数据集</td><td><span class="st no">🟡 需数据</span></td></tr>
 <tr><td>14</td><td>外排泵饱和数</td><td>硬容量</td><td>阶梯（饱和翻转）</td><td>TDC ADME（Caco-2 906、P-gp 1212，已确认可达）</td><td><span class="st no">🟡 可做</span></td></tr>
 <tr><td>15</td><td>基因编辑修复竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>FORECasT / inDelphi 结局库；需取数据</td><td><span class="st no">🟡 需数据</span></td></tr>
-<tr><td>16</td><td>构象开关竞争数</td><td>热力学</td><td>阶梯（折叠中点）</td><td>ViennaRNA / NUPACK 可本地安装算热力学</td><td><span class="st mid">🟢 易做</span></td></tr>
-<tr><td>17</td><td>冻干玻璃化温度比</td><td>热力学</td><td>阶梯（玻璃化相变）</td><td>Gordon-Taylor 方程 + 蔗糖 / 海藻糖标准 Tg 常数</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>16</td><td>构象开关竞争数</td><td>热力学</td><td>阶梯（折叠中点）</td><td>ViennaRNA 2.8 真实自由能（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
+<tr><td>17</td><td>冻干玻璃化温度比</td><td>热力学</td><td>阶梯（玻璃化相变）</td><td>Gordon-Taylor + WLF（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>18</td><td>菌群定植抵抗数</td><td>群体生态</td><td>阶梯（洗脱分岔）</td><td>Monod / gLV 恒化器 ODE（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>19</td><td>有丝分裂滑脱竞赛数</td><td>双时钟</td><td>阶梯（体系内）</td><td>单细胞成像原数据不在公共库；CCLE/GDSC 仅相关</td><td><span class="st no">🟠 需原始数据</span></td></tr>
 <tr><td>20</td><td>内体逃逸竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>脂质 pKa 库零散；转染效率数据不统一</td><td><span class="st no">🟠 低优先</span></td></tr>
@@ -187,10 +232,9 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <section class="band rt" id="next"><div class="wrap">
 <h2 style="font-size:clamp(21px,2.4vw,30px);margin-bottom:14px">下一步建议（按性价比排序）</h2>
 <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-<div class="box"><h3>第一梯队 · 自洽模型，随时可加</h3><ul>
-<li><b>17 冻干玻璃化 Tg</b>：Gordon-Taylor 方程算不同蔗糖 / 海藻糖配比的 Tg，T/Tg 跨 1 即玻璃态→橡胶态、聚集按 WLF 暴涨。对 mRNA 疫苗 / LNP / 抗体冻干配方筛选价值极高。</li>
-<li><b>9 耐药突变供给数</b>：Luria-Delbrück 一行解析 + 波动实验 MC。NμL 跨 1 = 耐药株几乎必然预存，支撑「单药 vs 双药」决策。</li>
-<li><b>16 构象开关竞争数</b>：装 ViennaRNA 算适体 / 分子信标两态折叠，比值 = 1 即探针 50% 打开中点。</li>
+<div class="box"><h3>第一梯队 · 自洽模型 <span class="st ok">✅ 已完成</span></h3><ul>
+<li><b>17 冻干玻璃化 Tg</b>、<b>9 耐药突变供给数</b>、<b>16 构象开关竞争数</b> 均已做完（见上方对应小节），脚本 <code>ratio_demos/r{9,16,17}_*.py</code>。</li>
+<li>三者分别对接：mRNA/LNP 冻干配方筛选、单药 vs 双药联用决策、适体 / 分子信标探针设计。</li>
 </ul></div>
 <div class="box"><h3>第二梯队 · 用已确认可达的公开数据</h3><ul>
 <li><b>14 外排泵饱和数</b>：TDC 的 Caco-2 / P-gp 外排库可直接下载，做「被动入胞 ÷ 外排产能」的饱和翻转，对 PROTAC / 环肽 / bRo5 透膜实用。</li>
