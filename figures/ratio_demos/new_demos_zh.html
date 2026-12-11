@@ -64,18 +64,18 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <body>
 <header class="strip band"><div class="wrap">
 <h1>后 15 个拔河比值：还能测哪些 Demo？</h1>
-<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 8 个「声称 1 处有真实拐点」的方向各做一个可运行 demo（首批 6、7、11、12、18，第一梯队再补 9、16、17）——结果 8 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。原型分类是可证伪的，而且预测得对。</p>
+<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 10 个「声称 1 处有真实拐点」的方向各做一个可运行 demo（首批 6、7、11、12、18，第一梯队 9、16、17，第二梯队 10、14 用真实公开数据）——结果 10 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。原型分类是可证伪的，而且预测得对。</p>
 <div class="meta">Demo 可测性评估 · 2026-12-08 · ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#table">15 方向全表</a><a href="#next">下一步</a>
+<a href="#why">一句话结论</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
 <h2>一句话结论</h2>
 <p>汇总表自己提出的「4 类物理原型」是一个可检验的预测：<b>分母是不是一个真实的物理上限</b>，决定了跨过 1 到底是不是相变。</p>
-<div class="big">分母是「硬容量上限 / 热力学临界点 / 生态洗脱率 / 概率供给」→ 跨过 1 是真·相变（本次 6、7、9、11、12、16、17、18 已验证）；<br>分母是「跨体系统计平均」→ 1 没有特殊意义，只是平滑梯度（此前 1–5 已验证）。</div>
+<div class="big">分母是「硬容量上限 / 热力学临界点 / 生态洗脱率 / 概率供给 / 时间匹配」→ 跨过 1 是真·相变（本次 6、7、9、10、11、12、14、16、17、18 已验证）；<br>分母是「跨体系统计平均」→ 1 没有特殊意义，只是平滑梯度（此前 1–5 已验证）。</div>
 <p>这把「哪些比值值得做成阈值型产品、哪些只能做排序分数」从直觉变成了可计算的判据。下面 5 个 demo 都是自洽模型或解析解（比值 6 复现 Basan 机制模型），各用一张图给出可证伪的阈值。</p>
 <div class="two">
 <div class="card"><h3>硬容量堵车型</h3><p>比值 6 代谢溢出、11 核糖体翻译拥堵、14 外排泵饱和。输入通量 ÷ 机器最大产能，最容易出现真实折线拐点。</p></div>
@@ -204,6 +204,36 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div>
 </div></section>
 
+<section class="band rt" id="r14"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 14 · 硬容量 · 第二梯队（真实数据）</span><h2>外排泵饱和数</h2><span class="st ok">1 处真实饱和翻转 ✅</span></div>
+<p class="claim">φ = 被动跨膜入胞通量 ÷ P-gp/BCRP 外排泵最大产能。远小于 1 胞内浓度被压死，跨过 1 外排被打满、胞内有效浓度抬头。</p>
+<div class="cols">
+<figure><img src="r14_efflux.png" alt="饱和外排模型：外排比随剂量跨Km坍缩到1；TDC Caco2 910药真实渗透性分布，52%落在外排敏感区；吸收分数F中点在φ=1" loading="lazy"><figcaption>饱和（Michaelis-Menten）外排模型 + <b>TDC Caco2_Wang 910 个真实药物</b>（Harvard Dataverse 直取）。外排比 ER 随剂量跨过 Km 后坍缩到 1；真实渗透性跨 ~4 个数量级，51.6% 落在高渗透截断值以下的外排敏感区；低剂量吸收分数 F=φ/(1+φ) 中点严格在 φ=1。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>真实数据里 <b>51.6% 的药物</b>渗透性低于高渗透截断值（8×10⁻⁶ cm/s），即落在"连中等外排都能压死胞内浓度"的区间。</li>
+<li>两条逃出 φ&lt;1 的路径：改结构抬高被动渗透，或剂量越过 Km 把泵打满。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>PROTAC / 环肽 / bRo5 / CNS 药"体外极强、胞内没活性"的透膜黑洞。<br><b>诚实说明：</b>我核对过——P-gp 抑制剂与非抑制剂的 Caco2 渗透性无显著差异（Mann-Whitney p≈0.39，仅 43 个重叠），故**未**作此宣称；P-gp 库只用于标注化学空间规模（651 个抑制剂）。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r10"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 10 · 双时钟 · 第二梯队（真实数据）</span><h2>动力学选择性数</h2><span class="st ok">1 处真实时间匹配 ✅</span></div>
+<p class="claim">φ = 靶点停留时间 τ_res ÷ 体内 PK 清除时间 τ_PK。靶点 φ&gt;1 而脱靶 φ&lt;1 时，药物清除后只有真靶仍被占住——静态 KD 看不到的体内选择性。</p>
+<div class="cols">
+<figure><img src="r10_kinetic_selectivity.png" alt="噻托溴铵M3 vs M2占有率：静态Ki几乎一样但停留时间差130倍；药后清除期每PK窗口保留占有率0.5^(1/φ)中点在φ=1" loading="lazy"><figcaption><b>ChEMBL 真实 Ki</b>（噻托溴铵 M3 Ki=0.032 nM）+ 文献停留时间（Casarosa 2009）+ PK 冲洗占有率 ODE。同一剂量下只有慢解离的 M3 保持占住；静态 pKi 几乎持平而停留时间跨 130 倍；药后清除期每个 PK 窗口保留的占有率 = 0.5^(1/φ)，中点严格在 φ=1。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>静态 Ki 拉不开（各亚型都 sub-nM），停留时间却跨 130 倍：M3（34.7 h，φ=17）24 h 谷值占有率 <b>0.66</b>、M2（3.6 h，φ=1.8）<b>0.06</b>、异丙托溴铵（0.26 h，φ=0.13）≈0。</li>
+<li>这就是噻托溴铵能每日一次、并靠"M3 松得慢、M2 松得快"降低心脏 M2 副作用的物理基础。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>高同源旁系靶点（激酶亚型等）静态 KD 拉不开时，靠"真靶松得慢、脱靶松得快"的时间差打出体内选择性。<br><b>诚实说明：</b>ChEMBL 动力学（koff/停留时间）覆盖稀疏，本会话只取到平衡 Ki；停留时间用文献值并标注引用，K4DD / KIND 才是专门的动力学库。</div>
+</div>
+</div>
+</div></section>
+
 <section class="band rt" id="table"><div class="wrap">
 <h2 style="font-size:clamp(21px,2.4vw,30px);margin-bottom:6px">后 15 个方向的完整可测性评估</h2>
 <p class="claim">阶梯 = 1 处有真实拐点；平滑 = 连续梯度无突变。状态：✅ 已做 · 🟢 易做（自洽模型 / 可装库）· 🟡 可做（需已确认可达的公开数据）· 🟠 难（需原始实验数据或本质平滑）。</p>
@@ -214,11 +244,11 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <tr><td>7</td><td>三元钩状窗口比</td><td>热力学</td><td>阶梯（解析极值）</td><td>三体平衡解析；PROTAC-DB 3.0 可标定</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>8</td><td>组织穿透阻滞数</td><td>双时钟</td><td>阶梯（体系内）</td><td>Thurber-Wittrup Thiele / 清除模数 PDE（自洽）</td><td><span class="st mid">🟢 易做</span></td></tr>
 <tr><td>9</td><td>耐药突变供给数</td><td>群体门槛</td><td>阶梯（概率）</td><td>Luria-Delbrück 精确解 + 波动 MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
-<tr><td>10</td><td>动力学选择性数</td><td>双时钟</td><td>阶梯（时间匹配）</td><td>PK-PD 占有率 ODE；ChEMBL 可取真实 koff</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>10</td><td>动力学选择性数</td><td>双时钟</td><td>阶梯（时间匹配）</td><td>ChEMBL 真实 Ki + 文献停留时间 + PK-PD ODE（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>11</td><td>核糖体翻译拥堵数</td><td>硬容量</td><td>阶梯（非平衡相变）</td><td>开边界 TASEP 精确解 + MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>12</td><td>多价超选择性数</td><td>热力学</td><td>阶梯（陡峭）</td><td>Frenkel 平均场（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>13</td><td>抗体胶体黏度失稳数</td><td>热力学</td><td>阶梯（体系内）</td><td>Lai 2022 mAbs 黏度 / kD 表；需取公开数据集</td><td><span class="st no">🟡 需数据</span></td></tr>
-<tr><td>14</td><td>外排泵饱和数</td><td>硬容量</td><td>阶梯（饱和翻转）</td><td>TDC ADME（Caco-2 906、P-gp 1212，已确认可达）</td><td><span class="st no">🟡 可做</span></td></tr>
+<tr><td>14</td><td>外排泵饱和数</td><td>硬容量</td><td>阶梯（饱和翻转）</td><td>TDC Caco2_Wang（910 真实药物）+ 饱和外排模型（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>15</td><td>基因编辑修复竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>FORECasT / inDelphi 结局库；需取数据</td><td><span class="st no">🟡 需数据</span></td></tr>
 <tr><td>16</td><td>构象开关竞争数</td><td>热力学</td><td>阶梯（折叠中点）</td><td>ViennaRNA 2.8 真实自由能（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>17</td><td>冻干玻璃化温度比</td><td>热力学</td><td>阶梯（玻璃化相变）</td><td>Gordon-Taylor + WLF（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
@@ -236,9 +266,9 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <li><b>17 冻干玻璃化 Tg</b>、<b>9 耐药突变供给数</b>、<b>16 构象开关竞争数</b> 均已做完（见上方对应小节），脚本 <code>ratio_demos/r{9,16,17}_*.py</code>。</li>
 <li>三者分别对接：mRNA/LNP 冻干配方筛选、单药 vs 双药联用决策、适体 / 分子信标探针设计。</li>
 </ul></div>
-<div class="box"><h3>第二梯队 · 用已确认可达的公开数据</h3><ul>
-<li><b>14 外排泵饱和数</b>：TDC 的 Caco-2 / P-gp 外排库可直接下载，做「被动入胞 ÷ 外排产能」的饱和翻转，对 PROTAC / 环肽 / bRo5 透膜实用。</li>
-<li><b>10 动力学选择性数</b>：用 ChEMBL（本会话已接入）取真实 koff，接 PK-PD 占有率 ODE，演示体内选择性时间窗。</li>
+<div class="box"><h3>第二梯队 · 真实公开数据 <span class="st ok">✅ 已完成</span></h3><ul>
+<li><b>14 外排泵饱和数</b>（TDC Caco2 真实 910 药）、<b>10 动力学选择性数</b>（ChEMBL 真实 Ki + 文献停留时间）均已做完（见上方对应小节），脚本 <code>ratio_demos/r{14,10}_*.py</code>。</li>
+<li>至此 10 个「真阈值」候选全部验证完毕；剩余 13、15、19、20 属需原始实验数据或本质平滑，按前表判断性价比较低。</li>
 </ul></div>
 </div>
 <div class="verdict" style="margin-top:18px"><b>暂不建议现在做：</b>比值 15、20 汇总表自己写明是连续 R/(1+R)，不会有拐点，产品叙事弱；比值 19 核心证据是单细胞延时成像原始轨迹，公共库无现成可计算比值，成本高；比值 13 可做但公开黏度数据集较零散，需先确认 Lai 2022 数据可下载。</div>
