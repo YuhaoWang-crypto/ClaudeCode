@@ -1,0 +1,19 @@
+{
+  "ratio": 14,
+  "name": "efflux-pump saturation number",
+  "model": "saturable (Michaelis-Menten) efflux; ER=1+Pe(C)/Pp, F=phi/(phi+1)",
+  "data_source": "TDC ADME Caco2_Wang (n=910, logPapp) + Pgp_Broccatelli (n=1219) via Harvard Dataverse",
+  "caco2_logPapp": {
+    "n": 910,
+    "min": -7.7600002,
+    "median": -5.131223899999999,
+    "max": -3.51
+  },
+  "high_perm_cutoff_log10": -5.096910013008056,
+  "frac_efflux_vulnerable": 0.5164835164835165,
+  "pgp_inhibitors": 651,
+  "pgp_total": 1219,
+  "checked_pgp_vs_perm": "P-gp inhibitor vs non NOT different in Caco2 permeability (MWU p~0.39, 43 shared); not claimed",
+  "finding": "Saturable efflux makes the efflux ratio ER collapse to 1 as dose crosses Km (pump overwhelmed), and the low-dose absorbed fraction F=phi/(phi+1) has its 50% midpoint exactly at phi=1. Real TDC Caco2 data (910 drugs) spans ~4 log units of passive permeability, and 52% fall below the high-permeability cutoff (8e-6 cm/s) -- i.e. in the zone where even modest efflux capacity pins intracellular exposure. Two escape routes from phi<1: raise passive permeability (structure) or dose above Km (saturate the pump). Directly relevant to PROTAC / cyclic-peptide / bRo5 / CNS 'transmembrane black hole'.",
+  "verdict_threshold_at_1": "REAL saturation flip (within a compound; F midpoint at 1)"
+}

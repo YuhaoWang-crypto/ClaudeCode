@@ -1,0 +1,29 @@
+{
+  "ratio": 10,
+  "name": "kinetic-selectivity number",
+  "model": "receptor-occupancy ODE under an exp-decay PK pulse; phi = tau_res/tau_PK",
+  "data_source": "ChEMBL (real): tiotropium M3 Ki=0.032 nM (act 15247964, J Med Chem 2015). Residence times: Casarosa 2009 JPET; Disse 1999. ChEMBL koff coverage sparse; K4DD/KIND are the dedicated kinetic DBs.",
+  "tau_PK_h": 2.0,
+  "species": {
+    "Tiotropium @ M3 (target)": {
+      "t_half_h": 34.7,
+      "KD_nM": 0.032,
+      "phi": 17.35,
+      "trough_occ_24h": 0.6592249996641939
+    },
+    "Tiotropium @ M2 (off-target)": {
+      "t_half_h": 3.6,
+      "KD_nM": 0.05,
+      "phi": 1.8,
+      "trough_occ_24h": 0.05808694682396943
+    },
+    "Ipratropium @ M3 (fast ref)": {
+      "t_half_h": 0.26,
+      "KD_nM": 0.5,
+      "phi": 0.13,
+      "trough_occ_24h": 0.0007555151141074533
+    }
+  },
+  "finding": "Static affinity does not separate target from off-target (tiotropium is sub-nM at all muscarinic subtypes; M3 Ki=0.032 nM from ChEMBL). Kinetics do: M3 residence (34.7 h, phi=17.4) keeps trough occupancy at 24 h = 0.66, while M2 (3.6 h, phi=1.8) falls to 0.06 and fast ipratropium (0.26 h, phi=0.13) to 0.00. Sustained occupancy turns on as phi=tau_res/tau_PK crosses 1 -- the basis of once-daily dosing and in-vivo subtype selectivity beyond equilibrium KD.",
+  "verdict_threshold_at_1": "REAL time-matching threshold (residence vs PK window)"
+}
