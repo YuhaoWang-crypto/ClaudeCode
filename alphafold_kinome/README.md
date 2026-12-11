@@ -110,3 +110,16 @@ KSEA 结果：**ATM (z=+6.5)、ATR (+6.0)、PRKDC (+4.3)** 上调，**AKT2 (−5
 详见 `validation/hijazi2020/RESULTS.md`。一句话总结：**MEK→ERK、CDK1/2/9→CDK1/2 能找回，而且比 PhosphoSitePlus 更好或相当；PI3K/AKT→AKT 和 CDK4/6 找不回，PhosphoSitePlus 在这几项上更好；所有结果都没有达到 FDR 显著**。
 根据这次盲测，默认设置改为 `--ksea-topk 1`，并新增 `--fc-clip`、`--ksea-stat rank` 两个选项。FC 重尾时程序会自动给出警告。
 实际使用时，建议把 AFK 和 PhosphoSitePlus/OmniPath 等文献底物集**互补使用**：AFK 用来覆盖文献没有记载的位点和激酶，文献底物集用来检验经典通路。
+
+## 7. 与 PhosphoSitePlus 结合：`--ksea-sets kinase-fill`
+
+```bash
+python annotate.py sites.tsv --fc-col log2FC --fc-clip 2 --ksea-sets kinase-fill
+```
+
+- `afk`（默认）：只用 AFK 底物集。
+- `psp`：只用 PhosphoSitePlus 底物集。数据首次运行时经 OmniPath 自动下载并缓存，仅限人类数据。
+- `kinase-fill`：某个激酶在你的数据里有 ≥ `--ksea-min-sub` 个 PSP 位点时用 PSP，其余激酶用 AFK 补位。`ksea.tsv` 中的 `set_source` 列会标明每个激酶的底物集来自哪里。
+
+在 Hijazi 基准上对比了 6 种结合方式，**激酶级补位最好**。它的准确度与仅用 PSP 持平、略好，可检验的激酶从 28 个增加到 72 个。并集等直接混合的方式反而更差。详见 `validation/hijazi2020/RESULTS.md` 第二轮。
+PSP 数据许可为 CC BY-NC-SA 3.0，仅限学术用途。

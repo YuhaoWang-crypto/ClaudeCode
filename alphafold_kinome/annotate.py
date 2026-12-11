@@ -219,6 +219,48 @@ def fetch_all(keys, workers=8):
 # KSEA (Casado et al. 2013 z-score) on AFK substrate sets
 # --------------------------------------------------------------------------
 
+OMNIPATH = ("https://omnipathdb.org/enz_sub?genesymbols=yes&fields=sources"
+            "&license=academic&organisms={tax}")
+
+
+def load_psp(cache_dir=os.path.dirname(CACHE), taxid=9606):
+    """PhosphoSitePlus S/T kinase-substrate links via OmniPath (CC BY-NC-SA 3.0).
+
+    Returns DataFrame key ('ACC:pos'), kinase, kinase_acc. Cached on disk.
+    """
+    os.makedirs(cache_dir, exist_ok=True)
+    path = os.path.join(cache_dir, f"omnipath_enz_sub_{taxid}.tsv")
+    if not os.path.exists(path):
+        print("[afk] downloading PhosphoSitePlus links via OmniPath ...", file=sys.stderr)
+        req = urllib.request.Request(OMNIPATH.format(tax=taxid),
+                                     headers={"User-Agent": "afk-annotate"})
+        with urllib.request.urlopen(req, timeout=300, context=_ctx()) as r:
+            data = r.read()
+        with open(path, "wb") as f:
+            f.write(data)
+    o = pd.read_csv(path, sep="\t")
+    o = o[(o.modification == "phosphorylation") & o.residue_type.isin(["S", "T"])
+          & o.sources.str.split(";").apply(lambda x: "PhosphoSite" in x)]
+    return pd.DataFrame({"key": o.substrate + ":" + o.residue_offset.astype(str),
+                         "kinase": o.enzyme_genesymbol, "kinase_acc": o.enzyme}
+                        ).drop_duplicates(["key", "kinase_acc"])
+
+
+def build_sets(measured, afk_sets, psp=None, mode="afk", min_sub=5):
+    """Substrate sets for KSEA. mode: afk | psp | kinase-fill (PSP where a kinase has
+    >= min_sub measured PSP sites, AFK for every other kinase; validated on Hijazi 2020)."""
+    A = afk_sets[afk_sets.key.isin(measured)].assign(source="AFK")
+    if mode == "afk" or psp is None:
+        return A
+    P = psp[psp.key.isin(measured)].assign(source="PSP")
+    if mode == "psp":
+        return P
+    nP = P.groupby("kinase_acc").key.nunique()
+    keep = set(nP[nP >= min_sub].index)
+    return pd.concat([P[P.kinase_acc.isin(keep)], A[~A.kinase_acc.isin(keep)]],
+                     ignore_index=True)
+
+
 def bh(p):
     p = pd.Series(p, dtype=float)
     n = p.notna().sum()
@@ -311,6 +353,10 @@ def main():
                    help="assign a site to kinases ranked <= K (default 1; see validation/)")
     p.add_argument("--ksea-min-tier", default="medium", choices=TIERS)
     p.add_argument("--ksea-min-sub", type=int, default=5)
+    p.add_argument("--ksea-sets", choices=["afk", "psp", "kinase-fill"], default="afk",
+                   help="substrate sets: AFK only, PhosphoSitePlus only (via OmniPath), or "
+                        "kinase-fill = PSP for kinases with >= min-sub measured PSP sites, AFK "
+                        "for the rest (best in validation/hijazi2020; human only)")
     p.add_argument("--workers", type=int, default=8)
     a = p.parse_args()
 
@@ -396,7 +442,8 @@ def main():
         fc = pd.to_numeric(df[a.fc_col], errors="coerce")
         if a.fc_linear:
             fc = fc.where(fc > 0).apply(math.log2)
-        okm = (df["AFK_status"] == "ok") & fc.notna() & fc.apply(math.isfinite)
+        usable = df["AFK_status"].isin(["ok", "no AFK prediction (site absent from AFK atlas)"])
+        okm = usable & fc.notna() & fc.apply(math.isfinite)
         site_fc = fc[okm].groupby(df.loc[okm, "AFK_site"]).mean()
         rsd = 1.4826 * (site_fc - site_fc.median()).abs().median()
         tail = (site_fc - site_fc.median()).abs().gt(6 * rsd).mean()
@@ -405,18 +452,31 @@ def main():
                       "artefacts). Consider `--fc-clip 2` or `--ksea-stat rank`.\n"]
         if a.fc_clip:
             site_fc = site_fc.clip(-a.fc_clip, a.fc_clip)
-        assign = long[(long["rank"] <= a.ksea_topk) & trusted][["key", "kinase", "kinase_acc"]]
-        kres = ksea(site_fc, assign, a.ksea_min_sub, a.ksea_stat)
+        afk_sets = long[(long["rank"] <= a.ksea_topk) & trusted][["key", "kinase", "kinase_acc"]]
+        psp = load_psp() if a.ksea_sets != "afk" else None
+        assign = build_sets(set(site_fc.index), afk_sets, psp, a.ksea_sets, a.ksea_min_sub)
+        kres = ksea(site_fc, assign[["key", "kinase", "kinase_acc"]], a.ksea_min_sub, a.ksea_stat)
         if not kres.empty:
+            src = assign.drop_duplicates("kinase_acc").set_index("kinase_acc")["source"]
+            kres.insert(2, "set_source", kres.kinase_acc.map(src))
+            if psp is not None:
+                cov = (f"sites with PSP kinase: {site_fc.index.isin(psp.key).sum()}, "
+                       f"with AFK top-{a.ksea_topk} (tier ≥ {a.ksea_min_tier}): "
+                       f"{site_fc.index.isin(afk_sets.key).sum()} of {len(site_fc)}")
+                lines += [f"Substrate-set coverage — {cov}\n"]
             kres.to_csv(f"{a.out}/ksea.tsv", sep="\t", index=False)
             plot_ksea(kres, f"{a.out}/ksea.png")
-            lines += [f"## KSEA (fold change `{a.fc_col}`; {len(site_fc)} sites; substrate set "
-                      f"= kinase rank ≤ {a.ksea_topk} & tier ≥ {a.ksea_min_tier}; "
+            lines += [f"## KSEA (fold change `{a.fc_col}`; {len(site_fc)} sites; sets = "
+                      f"{a.ksea_sets}; AFK set = kinase rank ≤ {a.ksea_topk} & tier ≥ "
+                      f"{a.ksea_min_tier}; "
                       f"≥ {a.ksea_min_sub} sites; stat = {a.ksea_stat}"
                       + (f"; FC clipped at ±{a.fc_clip}" if a.fc_clip else "") + ")\n",
                       md(kres.head(20).round({"mean_log2FC": 3, "median_log2FC": 3, "z": 2})
                          .assign(p=lambda d: d.p.map("{:.2e}".format),
                                  FDR=lambda d: d.FDR.map("{:.2e}".format)), index=False), "", "![ksea](ksea.png)", ""]
+    if a.fc_col and a.ksea_sets != "afk":
+        lines += ["_PhosphoSitePlus links via OmniPath (PSP: CC BY-NC-SA 3.0; Hornbeck et al. "
+                  "2015; Türei et al. 2021)._"]
     lines += ["\n_AlphaFold Kinome data: CC BY-NC 4.0, non-commercial use only. Predictions "
               "are computational; validate key kinase–substrate links experimentally._"]
     with open(f"{a.out}/summary.md", "w") as f:
