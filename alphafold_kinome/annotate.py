@@ -247,14 +247,29 @@ def load_psp(cache_dir=os.path.dirname(CACHE), taxid=9606):
 
 
 def build_sets(measured, afk_sets, psp=None, mode="afk", min_sub=5):
-    """Substrate sets for KSEA. mode: afk | psp | kinase-fill (PSP where a kinase has
-    >= min_sub measured PSP sites, AFK for every other kinase; validated on Hijazi 2020)."""
+    """Substrate sets for KSEA.
+
+    afk          AFK only
+    psp          PhosphoSitePlus only (via OmniPath)
+    union        PSP_k U AFK_k for every kinase  (recommended; best on the
+                 benchmarKIN perturbation benchmark, 295 pairs - see validation/)
+    kinase-fill  PSP_k if it has >= min_sub measured sites, else AFK_k
+    """
     A = afk_sets[afk_sets.key.isin(measured)].assign(source="AFK")
     if mode == "afk" or psp is None:
         return A
     P = psp[psp.key.isin(measured)].assign(source="PSP")
     if mode == "psp":
         return P
+    if mode == "union":
+        U = pd.concat([P, A], ignore_index=True)
+        src = U.groupby("kinase_acc").source.agg(lambda s: "+".join(sorted(set(s))))
+        U = U.drop_duplicates(["key", "kinase_acc"])
+        # keep one display name per kinase (prefer the PSP gene symbol)
+        U["kinase"] = U.kinase_acc.map(U.sort_values("source", ascending=False)
+                                       .drop_duplicates("kinase_acc")
+                                       .set_index("kinase_acc").kinase)
+        return U.assign(source=U.kinase_acc.map(src))
     nP = P.groupby("kinase_acc").key.nunique()
     keep = set(nP[nP >= min_sub].index)
     return pd.concat([P[P.kinase_acc.isin(keep)], A[~A.kinase_acc.isin(keep)]],
@@ -353,10 +368,12 @@ def main():
                    help="assign a site to kinases ranked <= K (default 1; see validation/)")
     p.add_argument("--ksea-min-tier", default="medium", choices=TIERS)
     p.add_argument("--ksea-min-sub", type=int, default=5)
-    p.add_argument("--ksea-sets", choices=["afk", "psp", "kinase-fill"], default="afk",
-                   help="substrate sets: AFK only, PhosphoSitePlus only (via OmniPath), or "
-                        "kinase-fill = PSP for kinases with >= min-sub measured PSP sites, AFK "
-                        "for the rest (best in validation/hijazi2020; human only)")
+    p.add_argument("--ksea-sets", choices=["afk", "psp", "union", "kinase-fill"],
+                   default="afk",
+                   help="substrate sets: AFK only; PhosphoSitePlus only (via OmniPath, human); "
+                        "union = PSP U AFK per kinase (recommended for human data, see "
+                        "validation/benchmarkin); kinase-fill = PSP where >= min-sub sites, "
+                        "else AFK")
     p.add_argument("--workers", type=int, default=8)
     a = p.parse_args()
 

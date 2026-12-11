@@ -114,7 +114,7 @@ KSEA 结果：**ATM (z=+6.5)、ATR (+6.0)、PRKDC (+4.3)** 上调，**AKT2 (−5
 ## 7. 与 PhosphoSitePlus 结合：`--ksea-sets kinase-fill`
 
 ```bash
-python annotate.py sites.tsv --fc-col log2FC --fc-clip 2 --ksea-sets kinase-fill
+python annotate.py sites.tsv --fc-col log2FC --fc-clip 2 --ksea-sets union
 ```
 
 - `afk`（默认）：只用 AFK 底物集。
@@ -123,3 +123,11 @@ python annotate.py sites.tsv --fc-col log2FC --fc-clip 2 --ksea-sets kinase-fill
 
 在 Hijazi 基准上对比了 6 种结合方式，**激酶级补位最好**。它的准确度与仅用 PSP 持平、略好，可检验的激酶从 28 个增加到 72 个。并集等直接混合的方式反而更差。详见 `validation/hijazi2020/RESULTS.md` 第二轮。
 PSP 数据许可为 CC BY-NC-SA 3.0，仅限学术用途。
+
+### 更新（第三轮，benchmarKIN 295 个扰动实验–靶点对）
+在更大的基准上，**并集 `--ksea-sets union` 是最佳的结合方式**，推翻了第二轮基于 6 个比较得出的"激酶级补位"推荐。
+- 覆盖率：PSP 单独为 55%，并集为 77%。
+- 平均百分位：PSP 为 0.371，并集为 0.309。
+- 只看 PSP 能检验的靶点，并集也有 21/30 个靶点精度更高（p = 0.004）。
+- 对 PSP 无法检验的靶点，并集能检验 63/132 对，其中 43 对好于随机（p = 0.003）。
+单独使用时，AFK 与 PSP 精度相当。详见 `validation/benchmarkin/RESULTS.md`。

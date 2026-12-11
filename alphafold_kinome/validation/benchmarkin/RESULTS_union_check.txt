@@ -1,0 +1,15 @@
+C union      vs PSP [all      ] pairs 163: median 0.09 vs 0.16, better 118/163, p=2.84e-07 | targets 30: better 21/30, p=0.00403
+C union      vs PSP [hernandez] pairs  77: median 0.05 vs 0.11, better 66/77, p=1.71e-08 | targets 14: better 13/14, p=0.000244
+C union      vs PSP [hijazi   ] pairs  86: median 0.18 vs 0.21, better 52/86, p=0.0629 | targets 26: better 16/26, p=0.208
+E site-fill  vs PSP [all      ] pairs 163: median 0.09 vs 0.16, better 123/163, p=5.61e-08 | targets 30: better 23/30, p=0.00202
+E site-fill  vs PSP [hernandez] pairs  77: median 0.04 vs 0.11, better 67/77, p=6.79e-09 | targets 14: better 13/14, p=0.000244
+E site-fill  vs PSP [hijazi   ] pairs  86: median 0.15 vs 0.21, better 56/86, p=0.0271 | targets 26: better 17/26, p=0.199
+F Stouffer   vs PSP [all      ] pairs 163: median 0.09 vs 0.16, better 118/163, p=4.48e-08 | targets 30: better 23/30, p=0.00322
+F Stouffer   vs PSP [hernandez] pairs  77: median 0.04 vs 0.11, better 67/77, p=3.16e-09 | targets 14: better 14/14, p=0.000122
+F Stouffer   vs PSP [hijazi   ] pairs  86: median 0.17 vs 0.21, better 51/86, p=0.0372 | targets 26: better 18/26, p=0.143
+B AFK only   vs PSP [all      ] pairs 141: median 0.11 vs 0.15, better 84/141, p=0.0767 | targets 26: better 15/26, p=0.532
+B AFK only   vs PSP [hernandez] pairs  69: median 0.05 vs 0.09, better 50/69, p=0.00363 | targets 12: better 9/12, p=0.204
+B AFK only   vs PSP [hijazi   ] pairs  72: median 0.28 vs 0.21, better 34/72, p=1 | targets 21: better 11/21, p=0.946
+PSP-gap pairs, B AFK only: scored 48/132, median 0.39, better-than-chance 26/48
+PSP-gap pairs, C union: scored 63/132, median 0.28, better-than-chance 43/63
+PSP-gap pairs, E site-fill: scored 53/132, median 0.32, better-than-chance 33/53

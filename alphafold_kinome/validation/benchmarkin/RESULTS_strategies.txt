@@ -1,0 +1,27 @@
+## 1. Paired AFK vs PSP on pairs both can score
+  all       pairs n=141: median AFK 0.11 vs PSP 0.15; AFK better 84/141; paired Wilcoxon p=0.0767 | per-target n=26: AFK better 15/26, p=0.532
+  hernandez pairs n=69: median AFK 0.05 vs PSP 0.09; AFK better 50/69; paired Wilcoxon p=0.00363 | per-target n=12: AFK better 9/12, p=0.204
+  hijazi    pairs n=72: median AFK 0.28 vs PSP 0.21; AFK better 34/72; paired Wilcoxon p=1 | per-target n=21: AFK better 11/21, p=0.946
+
+## 2. Six strategies (mean percentile, untestable = 0.5; per-target averaged in [])
+  [all: 295 pairs, 51 targets]
+    A PSP only     coverage  55%  mean pct 0.371 [0.368]  top-10%  63
+    B AFK only     coverage  64%  mean pct 0.370 [0.380]  top-10%  78
+    C union        coverage  77%  mean pct 0.309 [0.312]  top-10% 100
+    D kinase-fill  coverage  61%  mean pct 0.370 [0.359]  top-10%  69
+    E site-fill    coverage  73%  mean pct 0.318 [0.315]  top-10%  96
+    F Stouffer     coverage  72%  mean pct 0.326 [0.337]  top-10%  97
+  [hernandez: 141 pairs, 19 targets]
+    A PSP only     coverage  55%  mean pct 0.341 [0.264]  top-10%  38
+    B AFK only     coverage  67%  mean pct 0.304 [0.245]  top-10%  55
+    C union        coverage  76%  mean pct 0.246 [0.168]  top-10%  65
+    D kinase-fill  coverage  56%  mean pct 0.335 [0.243]  top-10%  40
+    E site-fill    coverage  72%  mean pct 0.257 [0.162]  top-10%  61
+    F Stouffer     coverage  73%  mean pct 0.268 [0.186]  top-10%  63
+  [hijazi: 154 pairs, 44 targets]
+    A PSP only     coverage  56%  mean pct 0.398 [0.388]  top-10%  25
+    B AFK only     coverage  61%  mean pct 0.431 [0.435]  top-10%  23
+    C union        coverage  77%  mean pct 0.366 [0.361]  top-10%  35
+    D kinase-fill  coverage  66%  mean pct 0.402 [0.387]  top-10%  29
+    E site-fill    coverage  75%  mean pct 0.374 [0.366]  top-10%  35
+    F Stouffer     coverage  70%  mean pct 0.379 [0.382]  top-10%  34
