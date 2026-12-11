@@ -260,40 +260,60 @@ dim(20.05, 24.2, XE, 24.2, "25'8\"（A 南墙：门B 墙角 → 东墙）", off=
 # ------------------------------------------------------------- WC / D / E
 text((XW + XE) / 2, 1.6, "WC-2", size=11, weight=700)
 item(XE - 2.2, 3.0, 1.4, 1.4, "便器", fill="#fff", size=8)
-text(XE + EW / 2, 1.2, "WC-1", size=12, weight=700)
-item(65.0 + D, 2.4, 2.2, 2.4, "便器", fill="#fff", size=9)
-item(70.8 + D, 2.6, 2.6, 1.5, "洗手盆", fill="#d6ebf7", size=9)
-opening((XE, 20.3), (XE, 23.5))
+# WC-1: 6'11" (E-W) x 7'2" (N-S), at the east end; strip west of it not photographed
+W1 = XR - (6 + 11 / 12)
+poly([(XE, 0), (W1, 0), (W1, 7.0), (XE, 7.0)], fill=HATCH, sw=1.5)
+line(W1, 0, W1, 7.0, sw=4)
+text((XE + W1) / 2, 3.5, "未拍摄", size=8, fill="#666")
+text(W1 + 3.6, 1.0, "WC-1（无障碍）", size=11, weight=700)
+item(W1 + 0.4, 1.6, 1.6, 2.3, "便器", fill="#fff", size=8.5)
+line(W1 + 2.2, 0.25, W1 + 4.6, 0.25, stroke="#777", sw=3)       # grab bar
+text(W1 + 3.4, 0.75, "扶手", size=7.5, fill="#555")
+item(W1 + 0.15, 4.3, 1.5, 1.9, "洗手盆\n镜子", fill="#d6ebf7", size=7.5)
+text(XR - 0.9, 2.0, "拖把\n扫帚", size=7.5, fill="#555")
+dim(W1, 0, XR, 0, "6'11\"", off=-0.75, size=10)
+dim(XR, 0, XR, 7.0, "7'2\"", off=-0.75, size=10)
+# E <-> corridor: door with electronic lock, hinged at the SW corner, swings into E onto the south wall
+door((XE, 23.85), (XE, 20.85), (XE + 3.0, 23.85))
 text(XD + 3.7, 22.0, "D 连接走廊\n(煤渣砖墙·粘尘垫)", size=9.5, weight=700)
 rect(XD, 20.2, 0.9, 3.2, fill="#ddd", stroke="#888", dash="3 2")
 text(XD + 1.1, 20.9, "吊柜", size=8, anchor="start", fill="#555")
 dim(XD, 24.2, XE, 24.2, "16'4\"", off=-0.55)
 
-text(XE + EW / 2, 11.2, "E 办公室 / 休息区", size=15, weight=700, fill="#7a5200")
-door((66.2 + D, 7.0), (69.2 + D, 7.0), (66.2 + D, 10.0))           # E -> WC-1 (原图)
-item(64.4 + D, 16.8, 2.4, 1.8, "小冰箱", fill="#fff", size=9)
-item(68.0 + D, 13.0, 3.6, 2.2, "办公桌 / 抽屉柜", fill="#e9cfa1", size=9)
-item(72.4 + D, 12.0, 1.8, 3.4, "微波炉\n咖啡机", fill="#e9cfa1", size=8)
-door((65.0 + D, 24.2), (68.0 + D, 24.2), (65.0 + D, 27.2))         # exterior door (e-lock)
-text(64.6 + D, 27.6, "外门(电子锁)", size=9.5, anchor="end", weight=700)
-line(68.6 + D, 24.2, XR - 0.2, 24.2, stroke="#7fc4e8", sw=6)
-text(71.4 + D, 23.55, "外窗/窗帘", size=9)
-item(71.8 + D, 19.8, 2.4, 2.4, "饮水机\n+水桶", fill="#e9cfa1", size=8.5)
-door((XR, 8.0), (XR, 11.0), (XR + 3.0, 8.0))                       # glass door from original plan
-text(XR + 0.6, 12.4, "玻璃外门\n(原图标注,\n未拍摄)", size=8.5, anchor="start", fill="#555")
+text(XE + 5.6, 18.7, "E 办公室 / 休息区", size=14, weight=700, fill="#7a5200")
+door((XR - 0.3, 7.0), (XR - 3.1, 7.0), (XR - 0.3, 4.2))          # WC-1 door (NE corner), swings into WC-1
+text(XR - 1.7, 7.55, "厕所门", size=8, weight=700)
+item(XR - 5.2, 7.05, 1.8, 1.8, "小冰箱", fill="#fff", size=8.5)
+text(XE + 4.3, 7.5, "温控器", size=7.5, fill="#666")
+item(XE + 2.6, 10.9, 3.8, 2.0, "升降桌", fill="#f7f7f7", size=8.5)
+item(XE + 1.0, 13.3, 4.8, 2.1, "升降办公桌", fill="#f7f7f7", size=8.5)
+item(XE + 3.0, 15.5, 1.3, 1.6, "活动柜", fill="#fff", size=7.5)
+circle(XE + 4.4, 10.1, 0.55, "#555", stroke="#333")
+item(XE + 0.15, 17.4, 1.4, 1.4, "矮柜\n凳", fill="#fff", size=7.5)
+item(XR - 2.0, 12.2, 2.0, 8.6, "", fill="#f7f7f7")
+text(XR - 1.0, 16.5, "长桌\n微波炉\n咖啡机", size=8.5)
+line(XR, 8.6, XR, 20.0, stroke="#7fc4e8", sw=6)                   # east windows + curtains
+text(XR + 0.5, 14.0, "外窗/窗帘", size=9, anchor="start")
+circle(XR - 0.35, 21.2, 0.3, "#e74c3c")
+text(XR - 0.9, 21.2, "火警按钮", size=7.5, anchor="end")
+line(XE + 3.3, 24.2, XR - 0.4, 24.2, stroke="#7fc4e8", sw=6)        # south window + curtain
+text(XE + 7.9, 23.55, "外窗/窗帘", size=8.5)
+item(XE + 3.4, 22.7, 2.2, 1.3, "桶装水", fill="#d6ebf7", size=8)
+text(XE + 0.9, 20.6, "电子锁门\n(→走廊D)", size=8.5, anchor="start", weight=700)
 dim(XE, 7.0, XE, 24.2, "17'2\"", off=-0.55)
 dim(XE, 24.2, XR, 24.2, "10'4\"", off=1.15)
 
 # ------------------------------------------------------------- legend / notes
 LY = OY + 24.2 * S + 90
 notes = [
-    "本版修正（第 3 版）：A 与 E 之间只有一堵墙；按测距链 + 地砖重新核对 A 室长度",
+    "本版修正（第 4 版）：E 办公室按实拍照片重画；A 与 E 之间只有一堵墙；按测距链 + 地砖核对 A 室长度",
     "① A 北墙的 22'0\" 就是 吊柜 11'5\" + 10'7\"（照片中两段首尾相接）。上一版把它当成 22'0\" 再加 10'7\"，A 室被画长约 10'7\"，已改正。",
     "② A 南墙从门B 墙角到东墙 25'8\"（吊顶测线，越过门D），门D 东侧 6'6\" 到东南角；A 东墙 14'9\" 就是 E 西墙，中间没有夹层。",
     "③ 走廊 D 长 16'4\"：从 E 的开口向西，门D 距开口约 6'6\"，西端墙上有吊柜；走廊以西到 B 之间未拍摄。",
     "④ 地砖核对：地面为 12\"×12\" 地砖。5'4\" 测线约跨 5⅓ 块；岛台下 36\" 双门柜约 3 块宽；与测距一致。",
     "⑤ 北墙西端约 2'、WC-2 宽度（约 5'9\"）为推算，未直接测量；上一版的 6'8\" 找不到对应照片，已删除。",
-    "⑥ C、B 两室同上一版：C 北墙 5'9\" + 通风橱 3'11\" + 冻干机柜，西墙 34½\"/26\"/4'，东墙 32\"/3'10\"；B 东墙 8'11\"，南墙 6'1\" + 10'8\"，西墙 5'3\"。",
+    "⑥ E：东墙是外窗（带窗帘），没有外门；北墙东端是厕所 WC-1 的门（6'11\" × 7'2\"，有扶手）；西墙南端是带电子锁的门通走廊D，门向 E 内开靠南墙；南墙 10'4\"、西墙 17'2\"。",
+    "⑦ C、B 两室同上一版：C 北墙 5'9\" + 通风橱 3'11\" + 冻干机柜，西墙 34½\"/26\"/4'，东墙 32\"/3'10\"；B 东墙 8'11\"，南墙 6'1\" + 10'8\"，西墙 5'3\"。",
     "图例：虚线框 = 位置不完全确定；斜线 = 未拍摄区域；红色标注 = 实测尺寸（灰色为推算）；棕色弧线 = 门开启方向。",
 ]
 for i, n in enumerate(notes):
