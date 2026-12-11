@@ -69,7 +69,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -83,6 +83,12 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <div class="card"><h3>双时钟赛跑型</h3><p>比值 8 组织穿透、10 动力学选择性、15 基因编辑、19 滑脱、20 内体逃逸。谁先撞线决定结局；部分为连续比率无拐点。</p></div>
 <div class="card"><h3>群体生态 / 进化门槛型</h3><p>比值 9 耐药突变供给、18 定植抵抗。产生 / 修复速率 ÷ 淘汰 / 冲刷速率，对应宏观分界。</p></div>
 </div>
+</div></section>
+
+<section class="band rt" id="overview"><div class="wrap">
+<div class="hd"><span class="no-tag">总览</span><h2>10 个「真阈值」比值一页看</h2><span class="st ok">φ=1 处均为真拐点 ✅</span></div>
+<p class="claim">每个面板是该比值的特征响应曲线对无量纲比值 φ 作图，红色虚线统一标在 φ=1，按四类物理原型配色。曲线用各 demo 自己的模型方程，标量数字取自对应 <code>results/*.json</code>。</p>
+<figure><img src="onepager_10demos.png" alt="10个真阈值拔河比值一页式对比：2×5网格，每个面板是该比值在φ=1处的特征响应曲线，按硬容量（蓝）、热力学/胶体（紫）、双时钟竞速（青）、群体/概率边界（绿）四类原型配色" loading="lazy"><figcaption>与平滑的跨体系比值 1–5 不同，当分母是真实的物理上限 / 热力学 / 时间 / 群体边界时，跨过 1 就是真正的相变、拐点或分岔。数据来源：6 为 Basan 机制复现；14 用 TDC Caco2 真实数据；10 用 ChEMBL Ki + 文献滞留时间；16 用 ViennaRNA；其余为解析 / 一阶模型。</figcaption></figure>
 </div></section>
 
 <section class="band rt" id="r6"><div class="wrap">
