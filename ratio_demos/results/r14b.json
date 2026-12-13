@@ -1,0 +1,57 @@
+{
+  "ratio": 14,
+  "panel": "real-outcome overlay",
+  "data_source": "TDC ADME via Harvard Dataverse: Caco2_Wang, Bioavailability_Ma, HIA_Hou, PAMPA_NCATS; SMILES matched with RDKit canonicalisation",
+  "caco2_n": 905,
+  "bioavailability": {
+    "overlap_n": 103,
+    "pos_frac": 0.8640776699029126,
+    "pointbiserial_r": 0.37388357738214223,
+    "p_value": 0.00010013440732807244,
+    "logistic_midpoint_logPapp": -6.884031796374591,
+    "logistic_slope_k": 1.0389397303752146,
+    "bins": [
+      {
+        "lo": -7.389999900000001,
+        "hi": -5.6591999,
+        "n": 21,
+        "frac_pos": 0.5714285714285714
+      },
+      {
+        "lo": -5.6591999,
+        "hi": -4.97339984,
+        "n": 20,
+        "frac_pos": 0.85
+      },
+      {
+        "lo": -4.97339984,
+        "hi": -4.6900001,
+        "n": 22,
+        "frac_pos": 0.9545454545454546
+      },
+      {
+        "lo": -4.6900001,
+        "hi": -4.44363986,
+        "n": 21,
+        "frac_pos": 1.0
+      },
+      {
+        "lo": -4.44363986,
+        "hi": -3.7777722,
+        "n": 21,
+        "frac_pos": 0.9523809523809523
+      }
+    ]
+  },
+  "hia": {
+    "overlap_n": 38,
+    "pos_frac": 1.0,
+    "note": "overlap is all-positive; cannot test a threshold"
+  },
+  "pampa": {
+    "n": 2034,
+    "permeable_frac": 0.8549655850540806
+  },
+  "finding": "Real oral-bioavailability outcome (n=103 drugs overlapping Caco2) rises with measured permeability: fraction with good bioavailability climbs from 0.57 in the lowest-permeability quintile to ~1.00 (point-biserial r=0.37, p=1.0e-04). This is a REAL-DATA confirmation of ratio 14's direction -- but across a heterogeneous drug library it is a smooth sigmoid, not a sharp kink, exactly as the cross-system vs within-system distinction predicts. The sharp phi=1 flip lives WITHIN one compound (dose crossing its own Km); across compounds you see a gradient. HIA_Hou cannot test this (its 38-drug overlap with Caco2 is all-absorbed).",
+  "verdict": "real outcome variable added; direction confirmed (p~1e-4), cross-compound relationship smooth not threshold"
+}
