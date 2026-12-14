@@ -1,0 +1,67 @@
+{
+  "direction": 1,
+  "name": "GDSC cross-dataset replication of venetoclax/BCL2",
+  "data_source": "GDSC2 dose-response + Cell Model Passports RNA-seq (Sanger COG bucket); independent of BeatAML",
+  "sensitivity_metric": "LN_IC50 (lower = more sensitive)",
+  "pan_cancer": {
+    "n": 952,
+    "corr": {
+      "BCL2": {
+        "spearman_r": -0.48010980482151633,
+        "p": 4.76163164475353e-56
+      },
+      "MCL1": {
+        "spearman_r": 0.1211601913684744,
+        "p": 0.00017879241330417313
+      },
+      "BCL2L1": {
+        "spearman_r": 0.387674332371389,
+        "p": 1.67963278885329e-35
+      },
+      "BCL2_MCL1": {
+        "spearman_r": -0.4637104920584326,
+        "p": 6.323366304219569e-52
+      }
+    },
+    "roc_auc": {
+      "n_used": 636,
+      "BCL2": 0.7949547090700525,
+      "BCL2_MCL1_ratio": 0.7819904275938452,
+      "3_gene": 0.8420849649934734
+    }
+  },
+  "blood_lineage": {
+    "n": 112,
+    "corr": {
+      "BCL2": {
+        "spearman_r": -0.40960809102402024,
+        "p": 7.303487176252978e-06
+      },
+      "MCL1": {
+        "spearman_r": 0.4133751324016811,
+        "p": 5.8987041629947974e-06
+      },
+      "BCL2L1": {
+        "spearman_r": 0.2994157241944853,
+        "p": 0.001340898627163393
+      },
+      "BCL2_MCL1": {
+        "spearman_r": -0.5879830525848225,
+        "p": 9.347317804318026e-12
+      }
+    },
+    "roc_auc": {
+      "n_used": 76,
+      "BCL2": 0.7596952908587258,
+      "BCL2_MCL1_ratio": 0.8698060941828255,
+      "3_gene": 0.8933518005540165
+    }
+  },
+  "beataml_reference": {
+    "BCL2": -0.567,
+    "MCL1": 0.264,
+    "BCL2_MCL1": -0.528,
+    "note": "from d1.json (patients, metric=AUC)"
+  },
+  "finding": "Independent replication in GDSC. Pan-cancer (952 cell lines): BCL2 vs LN_IC50 r=-0.48 (p=5e-56) -- same direction as BeatAML (r=-0.57). MCL1 resistance r=+0.12. In the blood-lineage subset (112 lines), MCL1 resistance strengthens to r=+0.41 and the BCL2-MCL1 priming ratio becomes the single best predictor (r=-0.59, p=9e-12), beating BCL2 alone (-0.41) -- vindicating the tug-of-war ratio framing in the right lineage. Honest nuance: pan-cancer, BCL2L1 (BCL-xL) is a competing resistance axis (r=+0.39), so the predictor needs lineage context. The core BCL2->sensitivity / MCL1->resistance mechanism reproduces across assay, lab and sample type."
+}
