@@ -1,0 +1,56 @@
+{
+  "direction": 5,
+  "name": "RT-DC label-free mechanical phenotyping",
+  "data_source": "DCOR reference data (Rosendahl 2018, Nat Methods): calibration_beads / leukocytes / reticulocytes .rtdc",
+  "features": [
+    "area_um",
+    "deform=1-circ",
+    "inert_ratio_raw",
+    "bright_avg"
+  ],
+  "n_total": 17000,
+  "per_class": {
+    "beads": {
+      "n": 5000,
+      "area_um_median": 28.55320167541504,
+      "deform_median": 0.011010318994522095
+    },
+    "leukocytes": {
+      "n": 6000,
+      "area_um_median": 54.90999984741211,
+      "deform_median": 0.06768015027046204
+    },
+    "reticulocytes": {
+      "n": 6000,
+      "area_um_median": 35.95159912109375,
+      "deform_median": 0.255786269903183
+    }
+  },
+  "classifier": "RandomForest, 5-fold CV",
+  "area_deform_only": {
+    "accuracy": 0.9814117647058823,
+    "macro_roc_auc": 0.9972294204545454
+  },
+  "four_features": {
+    "accuracy": 0.9998823529411764,
+    "macro_roc_auc": 0.9999999161616161,
+    "confusion_matrix": [
+      [
+        4998,
+        0,
+        2
+      ],
+      [
+        0,
+        6000,
+        0
+      ],
+      [
+        0,
+        0,
+        6000
+      ]
+    ]
+  },
+  "finding": "Label-free mechanical features (size + deformation; no antibody, no stain) separate the three cell types almost perfectly: area+deform alone reach 98.1% 5-fold accuracy (macro ROC-AUC 0.997), and all four features 100.0% (ROC-AUC 1.000). The mechanical fingerprint is biologically ordered: rigid beads (deform 0.011), leukocytes (0.068), highly deformable reticulocytes (0.256). Real open RT-DC data is directly trainable. Honest note: these three reference classes are deliberately distinct, so near-perfect is expected; a clinically useful task (WBC subtypes, or disease vs healthy) is harder, but DCOR hosts 2700+ datasets to train it."
+}
