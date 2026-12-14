@@ -1,0 +1,40 @@
+{
+  "direction": 1,
+  "name": "Dynamic BH3 Profiling -> venetoclax response",
+  "data_source": "BeatAML (Bottomly 2022), public LFS companion files; ex-vivo drug AUC + matched RNA-seq",
+  "n_patients": 367,
+  "auc_median": 159.030075709421,
+  "correlations": {
+    "BCL2": {
+      "spearman_r": -0.56664052486892,
+      "p": 1.484030593741153e-32
+    },
+    "MCL1": {
+      "spearman_r": 0.2639203319560032,
+      "p": 2.897793637959285e-07
+    },
+    "BCL2L1": {
+      "spearman_r": -0.17157679371786458,
+      "p": 0.0009660504524293182
+    },
+    "BCL2_MCL1": {
+      "spearman_r": -0.528109442530898,
+      "p": 9.527701681710402e-28
+    },
+    "BCL2_BCL2L1": {
+      "spearman_r": -0.4330262431837698,
+      "p": 3.3160247180180468e-18
+    }
+  },
+  "classification_tertiles": {
+    "n_used": 246,
+    "auc_lo": 109.376815106294,
+    "auc_hi": 199.470468468949,
+    "models": {
+      "BCL2 alone": 0.8715711547359377,
+      "BCL2-MCL1 priming ratio": 0.8463216339480468,
+      "3-gene (BCL2+MCL1+BCL2L1)": 0.8689272258576244
+    }
+  },
+  "finding": "In 367 primary AML patients with matched ex-vivo venetoclax response and RNA-seq, BCL2 expression predicts sensitivity (Spearman r=-0.57, p=1e-32; lower AUC = more killing), and MCL1 predicts RESISTANCE (r=+0.26, p=3e-07) -- the textbook venetoclax escape axis. The BCL2-MCL1 priming ratio tracks sensitivity (r=-0.53). A 5-fold cross-validated logistic model separates sensitive vs resistant patients with ROC-AUC 0.87. Open data alone reproduces the mechanism and gives a usable predictor."
+}
