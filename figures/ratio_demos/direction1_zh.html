@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方向一 · BCL2/MCL1 预测 Venetoclax 响应：用公开数据验证</title>
+<meta name="claude:search" content="A Chinese-language one-page datasheet validating the Dynamic BH3 Profiling direction (apoptotic priming, Bcl-2 vs Mcl-1) for predicting venetoclax sensitivity, using open public data only. Two independent cohorts: BeatAML (Bottomly 2022, ~367 primary AML patients with ex-vivo venetoclax response and RNA-seq) and GDSC2 cancer cell lines + Cell Model Passports RNA-seq (952 lines). Shows BCL2 expression predicts sensitivity (Spearman r=-0.57 in patients, -0.48 in cell lines), MCL1 predicts resistance (the textbook venetoclax escape axis), and the BCL2/MCL1 priming ratio is the strongest predictor in the blood lineage (r=-0.59), lifting cross-validated ROC-AUC from 0.76 to 0.87. Honest caveat: BCL-xL (BCL2L1) is a competing resistance axis pan-cancer, so the predictor needs lineage context. A biomarker / companion-diagnostic feasibility memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#4a5064,#9aa3bd);
+--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf3,#26304f);--co:#1240e0;--coL:light-dark(#1240e0,#7d9bff);
+--ok:light-dark(#0f7b4f,#4fd39a);--okb:light-dark(#e3f6ec,#0f2a1f);--no:light-dark(#b3261e,#ff8a80);--nob:light-dark(#fde8e6,#2e1414);
+--mid:light-dark(#8a5a00,#ffc768);--midb:light-dark(#fff3d6,#2d2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk","Noto Sans SC",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff}
+.strip h1{font-size:clamp(26px,4vw,44px)}
+.strip p{margin:.6em 0 0;max-width:68ch;color:#dfe6ff}
+.meta{font-size:13px;color:#b9c7ff;margin-top:14px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--coL);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px;background:var(--zone)}
+nav.scroll a:focus-visible,nav.scroll a:hover{outline:2px solid var(--coL)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.lead h2{font-size:clamp(22px,2.6vw,32px);margin-bottom:14px}
+.lead p{max-width:74ch}
+.big{font-size:clamp(18px,2vw,21px);line-height:1.5;border-left:4px solid var(--co);padding-left:18px;margin:18px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--zone);border-radius:8px;padding:16px 18px;border:1px solid var(--line)}
+.card h3{font-size:15px;color:var(--coL);margin-bottom:6px}
+.card p{margin:0;font-size:14.5px}
+section.rt{border-top:1px solid var(--line)}
+.rt .hd{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:6px}
+.rt .no-tag{font-family:"Space Grotesk",sans-serif;color:var(--coL);font-size:15px;font-weight:600}
+.rt h2{font-size:clamp(21px,2.4vw,30px)}
+.rt .claim{color:var(--mute);margin:.2em 0 1em;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--zone);border-radius:8px;padding:16px 18px}
+.box h3{font-size:15px;margin-bottom:8px;color:var(--coL)}
+.box ol,.box ul{margin:0;padding-left:1.2em}.box li{margin-bottom:.55em;font-size:14.5px}
+.verdict{margin-top:14px;padding:12px 16px;border-left:4px solid var(--co);background:var(--zone);border-radius:0 8px 8px 0;font-size:14.5px}
+.st{display:inline-block;font-weight:700;font-size:12.5px;border-radius:4px;padding:3px 8px;white-space:nowrap}
+.ok{color:var(--ok);background:var(--okb)}.no{color:var(--no);background:var(--nob)}.mid{color:var(--mid);background:var(--midb)}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto}
+figure img{display:block;width:100%;height:auto;min-width:720px}
+figcaption{font-size:13px;color:#4a5064;padding:6px 4px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);background:var(--zone)}
+td b{color:var(--coL)}
+.src li{font-size:14px;color:var(--mute)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:var(--zone);padding:1px 5px;border-radius:4px}
+@media(max-width:640px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip band"><div class="wrap">
+<h1>方向一 · 凋亡预备度（Bcl-2÷Mcl-1）预测 Venetoclax 响应</h1>
+<p>「动态 BH3 谱」测的是线粒体凋亡预备度——由 BCL2 与 MCL1 的拔河决定。不用自己做 BH3 检测，仅凭<b>公开组学数据</b>就能复现这套机制并得到可用的预测器。这里用两套<b>相互独立</b>的公开数据交叉验证：BeatAML 原发患者 + GDSC 细胞系。</p>
+<div class="meta">真实公开数据验证 · 2026-12-14 · BeatAML（Bottomly 2022）+ GDSC2 / Cell Model Passports · ✅ 方向成立</div>
+</div></header>
+
+<nav class="scroll" aria-label="章节">
+<a href="#why">一句话结论</a><a href="#beataml">① BeatAML 患者</a><a href="#gdsc">② GDSC 复现</a><a href="#data">数据与复现</a><a href="#bd">产品含义</a><a href="#next">下一步</a>
+</nav>
+
+<section class="band lead" id="why"><div class="wrap">
+<h2>一句话结论</h2>
+<p>核心机制在两套独立体系里都成立：<b>BCL2 表达越高越敏感，MCL1 越高越耐药</b>（venetoclax 的教科书逃逸轴）。而「BCL2÷MCL1 凋亡预备度比值」在正确的血液谱系里是<b>最强的单一预测特征</b>，把分类 ROC-AUC 从 0.76 抬到 0.87。</p>
+<div class="big">不同实验室、不同检测（离体患者药敏 vs 细胞系 IC50）、不同样本（原发 AML vs 泛癌细胞系）——方向一致复现。这正是「凋亡预备度拔河比值」落到一个<b>极高 BD 价值</b>场景（venetoclax 精准选药 / 伴随诊断）的真实数据证据。</div>
+<div class="two">
+<div class="card"><h3>① BeatAML（患者，发现集）</h3><p>~367 例原发 AML，离体 venetoclax 响应 + 配套 RNA-seq。BCL2 r=−0.57（p=1e-32），交叉验证 ROC-AUC 0.87。</p></div>
+<div class="card"><h3>② GDSC（细胞系，独立复现）</h3><p>952 个泛癌细胞系 + Cell Model Passports RNA-seq。BCL2 r=−0.48（p=5e-56）；血液谱系里比值 r=−0.59、ROC-AUC 0.87。</p></div>
+</div>
+</div></section>
+
+<section class="band rt" id="beataml"><div class="wrap">
+<div class="hd"><span class="no-tag">① 发现集 · 原发患者</span><h2>BeatAML：BCL2 表达预测 venetoclax 敏感性</h2><span class="st ok">方向成立 ✅</span></div>
+<p class="claim">BeatAML（Bottomly 2022），~700 例原发 AML 患者的离体药敏 + 配套 RNA-seq；取 367 例同时有 venetoclax AUC 和表达的患者。AUC 越低 = 杀伤越强 = 越敏感。</p>
+<div class="cols">
+<figure><img src="d1_dbp_venetoclax.png" alt="BeatAML三面板：A BCL2表达越高venetoclax AUC越低（越敏感），367例，Spearman r=-0.57 p=1e-32；B 相关性条形图显示BCL2/BCL2L1负相关（促敏）、MCL1正相关（耐药轴）；C ROC曲线，BCL2单基因交叉验证AUC 0.87" loading="lazy"><figcaption>A：BCL2 越高越敏感（n=367，r=−0.57，p=1e-32）。B：MCL1 正相关 = venetoclax 经典逃逸通路，真实数据证实。C：5 折交叉验证分类敏感 vs 耐药，BCL2 单基因 ROC-AUC 0.87。</figcaption></figure>
+<div>
+<table class="stack"><thead><tr><th>特征</th><th>Spearman r</th><th>p</th></tr></thead><tbody>
+<tr><td><b>BCL2</b>（靶点）</td><td>−0.57</td><td>1e-32</td></tr>
+<tr><td><b>MCL1</b>（耐药轴）</td><td>+0.26</td><td>3e-7</td></tr>
+<tr><td>BCL2L1 (BCL-xL)</td><td>−0.17</td><td>1e-3</td></tr>
+<tr><td>BCL2÷MCL1 比值</td><td>−0.53</td><td>1e-27</td></tr>
+</tbody></table>
+<div class="verdict"><b>分类（5 折 CV，按 AUC 三分位取两端 n=246）：</b>BCL2 单基因 ROC-AUC <b>0.87</b>，比值 0.85，三基因 0.87。BeatAML 全是 AML，BCL2 已饱和，加 MCL1 不再提升——MCL1 的价值在机制与联用策略。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="gdsc"><div class="wrap">
+<div class="hd"><span class="no-tag">② 验证集 · 独立体系</span><h2>GDSC：跨数据集复现，比值在血液谱系胜出</h2><span class="st ok">独立复现 ✅</span></div>
+<p class="claim">GDSC2 药敏（Sanger）+ Cell Model Passports RNA-seq，952 个细胞系，按 <code>SANGER_MODEL_ID</code> 连接。完全独立于 BeatAML。LN_IC50 越低越敏感。诚实前提：GDSC 是泛癌，venetoclax 的在靶场景是血液谱系，故泛癌、血液谱系分别报告。</p>
+<div class="cols">
+<figure><img src="d1b_gdsc_replication.png" alt="GDSC三面板：A 泛癌952细胞系BCL2越高LN_IC50越低（越敏感），r=-0.48 p=5e-56，血液谱系高亮；B 三队列（BeatAML患者、GDSC泛癌、GDSC血液谱系）条形图方向一致，BCL2负、MCL1正、比值负，血液谱系比值最强；C 分类ROC-AUC柱状，血液谱系里BCL2÷MCL1比值0.87超过BCL2单基因0.76" loading="lazy"><figcaption>A：泛癌独立复现（n=952，r=−0.48，p=5e-56），血液谱系红点高亮。B：三个独立队列方向一致——BCL2 负（促敏）、MCL1 正（耐药）；血液谱系里比值最强。C：血液谱系里「凋亡预备度比值」ROC-AUC 0.87 超过 BCL2 单基因 0.76。</figcaption></figure>
+<div>
+<table class="stack"><thead><tr><th>特征 · Spearman r</th><th>泛癌 n=952</th><th>血液谱系 n=112</th></tr></thead><tbody>
+<tr><td><b>BCL2</b></td><td>−0.48 <span style="color:var(--mute)">(5e-56)</span></td><td>−0.41 <span style="color:var(--mute)">(7e-6)</span></td></tr>
+<tr><td><b>MCL1</b>（耐药轴）</td><td>+0.12</td><td><b>+0.41</b> <span style="color:var(--mute)">(6e-6)</span></td></tr>
+<tr><td>BCL2L1 (BCL-xL)</td><td>+0.39 <span style="color:var(--mute)">(2e-35)</span></td><td>+0.30</td></tr>
+<tr><td>BCL2÷MCL1 比值</td><td>−0.46</td><td><b>−0.59</b> <span style="color:var(--mute)">(9e-12)</span></td></tr>
+</tbody></table>
+<div class="verdict"><b>分类 ROC-AUC（5 折 CV，血液谱系 n=76）：</b>BCL2 单基因 0.76 → <b>BCL2÷MCL1 比值 0.87</b> → 三基因 0.89。换到混合谱系，<b>比值真正胜过单基因</b>——这正是拔河比值框架的价值所在。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="data"><div class="wrap">
+<div class="hd"><span class="no-tag">数据与复现</span><h2>全部真实公开数据，可一键复现</h2></div>
+<div class="two">
+<div class="box"><h3>数据来源（均为开源）</h3><ul class="src">
+<li><b>BeatAML</b>（Bottomly 2022, <i>Cancer Cell</i>）：论文配套 Git-LFS 文件，离体药敏 probit 拟合 + 归一化 RNA-seq。</li>
+<li><b>GDSC2</b> fitted dose response（Sanger COG bucket, release 8.5）：venetoclax LN_IC50 / AUC。</li>
+<li><b>Cell Model Passports</b> <code>rnaseq_all</code>（897 MB zip）：细胞系 TPM，脚本用 <code>funzip</code> 流式只抽 BCL2/MCL1/BCL2L1 三基因，40 秒、不落盘整文件。</li>
+</ul></div>
+<div class="box"><h3>复现脚本</h3><ul class="src">
+<li><code>ratio_demos/d1_dbp_venetoclax.py</code> → BeatAML，产出 <code>results/d1.json</code> + 图。</li>
+<li><code>ratio_demos/d1b_gdsc_replication.py</code> → GDSC，产出 <code>results/d1b.json</code> + 图。</li>
+<li>两脚本自动下载公开数据；281 MB / 897 MB 的大表都是<b>流式抽取</b>，无需整文件落盘。</li>
+</ul></div>
+</div>
+<div class="verdict"><b>一个诚实的重要细节：</b>泛癌里 <b>BCL-xL（BCL2L1）是竞争性耐药轴</b>（r=+0.39，实体瘤常依赖 BCL-xL），而在血液谱系不明显。所以预测器<b>必须带瘤种 / 谱系背景</b>——这是真实生物学，也是产品设计要点（按谱系切换分母）。</div>
+</div></section>
+
+<section class="band rt" id="bd"><div class="wrap">
+<div class="hd"><span class="no-tag">产品 / BD 含义</span><h2>为什么这个方向值得做</h2></div>
+<div class="two">
+<div class="card"><h3>可直接落地的预测器</h3><p>「组学 → venetoclax 响应 + 耐药机制」评分，对接方向一标的的临床精准选药 / 伴随诊断。双数据集互证，发现集 ROC-AUC 0.87，不靠自产数据起步。</p></div>
+<div class="card"><h3>MCL1 = 联用策略的靶</h3><p>两套数据都显示 MCL1 是主耐药轴，直接支撑「venetoclax + MCL1 抑制剂」联用逻辑；血液谱系里尤为显著。</p></div>
+<div class="card"><h3>与拔河比值项目同源</h3><p>BCL2÷MCL1 就是一个凋亡预备度拔河比值。这里用真实临床级数据证明：在正确谱系里，比值比单基因更强。</p></div>
+<div class="card"><h3>诚实的边界</h3><p>需谱系背景（泛癌有 BCL-xL 竞争）；细胞系离体 ≠ 患者临床缓解，仍需前瞻验证。但方向与机制已被公开数据坐实。</p></div>
+</div>
+</div></section>
+
+<section class="band rt" id="next"><div class="wrap">
+<div class="hd"><span class="no-tag">下一步</span><h2>还能加什么</h2></div>
+<ul class="box" style="list-style:none;padding-left:0">
+<li>▸ <b>加 BCL-xL / BAX-BAK 轴</b>，做谱系自适应的多基因预备度评分，解决泛癌 BCL-xL 竞争问题。</li>
+<li>▸ <b>接 DepMap CRISPR 依赖</b>（BCL2 family 基因效应）做第三套正交验证。</li>
+<li>▸ <b>其他 BH3 模拟药</b>（navitoclax=BCL2+BCL-xL、A-1331852=BCL-xL）验证「靶点表达 ↔ 对应抑制剂敏感性」的特异性映射。</li>
+<li>▸ <b>前瞻临床关联</b>：若能接入带缓解结局的真实世界数据，把离体 AUC 升级为临床应答预测。</li>
+</ul>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
+<p style="color:var(--mute);font-size:13px;margin:0">真实公开数据验证 · 所有脚本、结果 JSON 与图见仓库 <code>ratio_demos/</code> 与 <code>figures/ratio_demos/</code>。数字直接取自 <code>results/d1.json</code> 与 <code>results/d1b.json</code>。</p>
+</div></footer>
+</body>
+</html>
