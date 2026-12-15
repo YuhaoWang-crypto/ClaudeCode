@@ -1,0 +1,9 @@
+kingsbury2020_s005.docx
+Source: Kingsbury JS, Saini A, Auclair SM, et al. "A single molecular descriptor
+to predict solution behavior of therapeutic antibodies." PLOS ONE 2020;15(5):e0232713.
+DOI: 10.1371/journal.pone.0232713   License: Creative Commons Attribution (CC BY).
+Open-access supplementary file S3 (concentration-dependent viscosity measurements).
+Downloaded from PLOS: https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0232713.s005&type=supplementary
+Cached here so r13_viscosity_jamming.py is reproducible offline; the script
+re-downloads it from PLOS if absent. Used only for scientific validation of the
+"c/c* colloidal-jamming ratio" (ratio 13).
