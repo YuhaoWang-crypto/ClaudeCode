@@ -1,0 +1,24 @@
+{
+  "ratio": "15b",
+  "name": "repair competition cross-model replication + sequence predictor",
+  "real_targets_source": "Ensembl GRCh38 NGG sites in TP53/EGFR/BRCA1/KRAS/MYC",
+  "n_targets": 4000,
+  "models": {
+    "inDelphi": "Shen 2018 Nature (mESC)",
+    "Lindel": "Chen 2019 NAR (HEK293, independent)"
+  },
+  "lindel_theta_median": 0.6970670049445304,
+  "lindel_theta_modes": 1,
+  "indelphi_theta_median": 0.8040109393994377,
+  "indelphi_theta_modes": 1,
+  "cross_model_spearman": 0.7243014588676319,
+  "cross_model_p": 0.0,
+  "bae_vs_indelphi_spearman": 0.6224033570902943,
+  "bae_vs_lindel_spearman": 0.447765126011446,
+  "verdict": "Two independently-trained public models agree per-target (Spearman 0.72) on real genomic sites and both give a smooth unimodal MMEJ-fraction (no threshold); a model-independent sequence microhomology score predicts the competition. Ratio 15 is real, smooth and sequence-determined.",
+  "honest_notes": [
+    "theta_del is the MMEJ(MH) vs NHEJ(non-MH) DELETION competition; both models also model 1bp insertions separately (Lindel insertion mass reported but not in theta_del).",
+    "Both models use microhomology features internally, so the Bae-score correlation confirms sequence-determinability and shared mechanism, not an orthogonal signal.",
+    "inDelphi deletion core reimplemented from its source to avoid a numpy-2 aggregation bug; nets/weights are the published ones, unchanged."
+  ]
+}
