@@ -1,0 +1,19 @@
+Data for ratio 19 (mitotic-slippage competing clocks) real-data validation panel.
+
+gdsc2_antimitotic_ic50.csv
+  Source: GDSC2 (Genomics of Drug Sensitivity in Cancer), release 8.5,
+  GDSC2_fitted_dose_response_27Oct23. https://www.cancerrxgene.org/
+  Downloaded from the public Sanger COG bucket (cog.sanger.ac.uk).
+  Filtered to 6 antimitotic drugs (Paclitaxel, Docetaxel, Vinblastine,
+  Vinorelbine = microtubule; Alisertib = Aurora-A; BI-2536 = PLK1), one
+  median LN_IC50 per SANGER_MODEL_ID x drug. 5,495 rows.
+
+cmp_apoptotic_tpm.csv
+  Source: Cell Model Passports RNA-seq (rnaseq_all_20220624), Sanger.
+  https://cellmodelpassports.sanger.ac.uk/
+  Median TPM per model for MCL1 (labile death-clock buffer), BCL2L1/BCL-xL
+  (stable slippage-favouring buffer) and BCL2. 1,431 models.
+  (Extracted by streaming the public CMP RNA-seq archive; only these 3 genes kept.)
+
+Both are public, used only to validate the mitotic death-vs-slippage competing-clock
+axis (MCL1 - BCL-xL balance) against real antimitotic drug sensitivity.

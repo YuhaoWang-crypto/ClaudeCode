@@ -1,0 +1,35 @@
+{
+  "ratio": 20,
+  "name": "内体逃逸竞赛数 (endosomal-escape competing number)",
+  "ratio_def": "phi = k_escape / k_degradation; f_escape = phi/(1+phi) = R/(1+R)",
+  "threshold_type": "平滑（R/(1+R)）",
+  "escape_fraction": {
+    "at_phi_0.1": 0.09090909090909091,
+    "at_phi_1": 0.5,
+    "at_phi_10": 0.9090909090909091,
+    "note": "smooth logistic in log(phi); phi=1 is the 50% midpoint, NOT an inflection/threshold — same family as ratio 15"
+  },
+  "pKa_optimum": {
+    "model_optimal_pKa": 6.454887218045113,
+    "mechanism": "potency = f_protonated(endosome pH 5.5) x (1 - f_protonated(blood pH 7.4)); Henderson-Hasselbalch",
+    "real_lipids_apparent_pKa": {
+      "DLinDMA": 5.9,
+      "ALC-0315": 6.3,
+      "DLin-MC3-DMA": 6.44,
+      "SM-102": 6.6,
+      "DODAP": 6.5,
+      "DLin-KC2-DMA": 6.7
+    },
+    "note": "clinically successful ionizable lipids cluster at apparent pKa 6.0-6.7, matching the smooth model bell optimum ~6.2-6.5"
+  },
+  "refs": [
+    "Jayaraman et al 2012 Angew Chem Int Ed 51:8529 (apparent pKa vs in vivo potency, DLin-MC3-DMA)",
+    "Sabnis et al 2018 Mol Ther 26:1509; Hajj et al 2019; Carrasco et al 2021 (apparent pKa calculation)"
+  ],
+  "verdict": "反例对照已证实框架自洽：内体逃逸是平滑竞赛——生产性逃逸比例 f=φ/(1+φ)=R/(1+R) 随 φ 平滑上升并饱和，φ=1 只是 50% 中点而非拐点（与比值 15 同族，区别于比值 19 的 φ=1 命运翻转）。逃逸速率由离子化脂质在内体 pH 的质子化驱动；血液需中性、内体需带电的两头约束把净效能压成以表观 pKa≈6.2–6.5 为峰的平滑钟形，临床成功脂质（MC3 6.44、SM-102 ~6.6、ALC-0315 ~6.3）正落在此窗。",
+  "honest_notes": [
+    "这是机制模型 + 文献锚定，不是下载的数据集：如汇总表所述「脂质 pKa 库零散、转染效率数据不统一」，没有单一干净的公共 pKa-效能库（Zenodo LNP-Atlas / LNPCD 为毒性/配方数据，且本会话被其反爬墙挡下 403）。",
+    "脂质表观 pKa 为文献广泛引用值，随 TNS 测定与配方略有差异（故标注为代表值，非精确常数）；净效能钟形为模型预测，用于展示「平滑、有最优、无锐阈值」。",
+    "f=φ/(1+φ) 是定义恒等式（竞争动力学的稳态解），C 图的钟形则来自两个 Henderson-Hasselbalch 项之积——两者都平滑，共同支持汇总表把比值 20 归为「平滑」。"
+  ]
+}
