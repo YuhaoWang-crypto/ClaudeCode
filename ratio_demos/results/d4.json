@@ -1,0 +1,38 @@
+{
+  "direction": 4,
+  "name": "RNA velocity splicing ratio",
+  "dataset": "human bone marrow hematopoiesis (Setty 2019), scVelo reference",
+  "data_url": "https://ndownloader.figshare.com/files/27686835",
+  "n_cells_raw": 5780,
+  "n_cells_used": 5780,
+  "n_top_genes": 2000,
+  "velocity_mode": "deterministic steady-state (La Manno 2018 gamma model)",
+  "ratio_definition": "phi = u / (gamma * s); phi>1 induction, phi<1 repression, phi=1 steady state",
+  "validation_vs_palantir": {
+    "spearman_r": 0.731376971326836,
+    "p": 0.0
+  },
+  "validation_vs_lineage_ordinal": {
+    "spearman_r": 0.6614663931281329,
+    "p": 0.0
+  },
+  "mean_velocity_confidence": 0.776701893290073,
+  "root_cluster_by_velocity": "HSC_1",
+  "terminal_cluster_by_velocity": "Mono_1",
+  "per_cluster_mean_velocity_pseudotime": {
+    "HSC_1": 0.09572828157216791,
+    "HSC_2": 0.23100749177600793,
+    "Ery_1": 0.23481748226999916,
+    "Mono_1": 0.850571481720874,
+    "Precursors": 0.34994588999284637,
+    "CLP": 0.4626213390319074,
+    "Mono_2": 0.728470748867883,
+    "DCs": 0.5402792810705235,
+    "Ery_2": 0.330938129155141,
+    "Mega": 0.22033775243602816
+  },
+  "driver_gene": "EBF1",
+  "driver_gamma": 7.055913925170898,
+  "driver_velocity_r2": 0.9517204985022545,
+  "driver_frac_induction_phi_gt_1": 0.5852941176470589
+}
