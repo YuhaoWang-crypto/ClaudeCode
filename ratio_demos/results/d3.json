@@ -1,0 +1,30 @@
+{
+  "direction": 3,
+  "name": "patient-derived organoid molecular fidelity",
+  "dataset": "GDC HCMI-CMDC STAR-Counts RNA-seq (open access)",
+  "data_api": "https://api.gdc.cancer.gov/data/<file_id>",
+  "n_organoids": 125,
+  "n_pairs": 60,
+  "sites": [
+    "Colon",
+    "Pancreas",
+    "Esophagus",
+    "Brain",
+    "Skin"
+  ],
+  "n_genes_protein_coding": 19938,
+  "n_hvg": 2000,
+  "identity_classifier_balanced_accuracy_cv": 0.9119999999999999,
+  "fidelity_same_patient_median_r": 0.6190986163987007,
+  "fidelity_cross_patient_median_r": 0.2884673983439041,
+  "fidelity_mannwhitney_p": 5.392715965593258e-27,
+  "fidelity_nn_top1_recovery": 0.2833333333333333,
+  "fidelity_self_tumour_median_rank": 3.0,
+  "per_site_organoid_counts": {
+    "Colon": 25,
+    "Pancreas": 25,
+    "Esophagus": 25,
+    "Brain": 25,
+    "Skin": 25
+  }
+}
