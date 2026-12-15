@@ -64,12 +64,12 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <body>
 <header class="strip band"><div class="wrap">
 <h1>后 15 个拔河比值：还能测哪些 Demo？</h1>
-<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 10 个「声称 1 处有真实拐点」的方向各做一个可运行 demo（首批 6、7、11、12、18，第一梯队 9、16、17，第二梯队 10、14 用真实公开数据）——结果 10 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。我还补了一个<b>反例对照</b>——比值 15 基因编辑修复竞赛数（inDelphi 1,996 靶点真实数据），验证它确实如汇总表所归类的「平滑 R/(1+R) 无阈值」，反衬出前 10 个的真拐点不是人为挑出来的。原型分类是可证伪的，而且预测得对。<b>文末附录</b>把另一条线——5 个「测量平台方向」（动态 BH3 谱、RT-DC 力学、RNA 速率、类器官药敏、DOSI 临界慢化）——的开源数据可用性，以及其中方向 1、方向 5 用<b>真实公开数据</b>跑通的 demo 一并纳入评估。</p>
-<div class="meta">Demo 可测性评估 · 2026-12-08（附录更新 2026-12-14 · 比值 15 / 8 / 13 更新 2026-12-15）· ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
+<p>汇总表把 20 个比值归为 4 类物理原型。我把后 15 个（比值 6–20）<b>全部</b>各做了一个可运行 demo。其中 12 个「声称 1 处有真实拐点」的方向（6、7、8、9、10、11、12、13、14、16、17、18、19）全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像；多个用<b>真实公开数据</b>验证（10 ChEMBL、13 Kingsbury+Lai 黏度、14 TDC、19 GDSC×CMP 药敏）。另有 2 个<b>反例对照</b>——比值 15 基因编辑（inDelphi 1,996 靶点真实数据）与比值 20 内体逃逸（R/(1+R) 机制 + 文献 pKa），验证它们确实如汇总表所归类的「平滑无阈值」，反衬出真拐点不是人为挑出来的。原型分类是可证伪的，而且预测得对。<b>文末附录</b>把另一条线——5 个「测量平台方向」（动态 BH3 谱、RT-DC 力学、RNA 速率、类器官药敏、DOSI 临界慢化）——的开源数据可用性，以及其中方向 1、方向 5 用<b>真实公开数据</b>跑通的 demo 一并纳入评估。</p>
+<div class="meta">Demo 可测性评估 · 2026-12-08（附录更新 2026-12-14 · 比值 8 / 13 / 15 / 19 / 20 更新 2026-12-15 · 后 15 个全部做完）· ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r8">8 组织穿透</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#r13">13 黏度失稳</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r8">8 组织穿透</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#r13">13 黏度失稳</a><a href="#r19">19 有丝分裂滑脱</a><a href="#r20">20 内体逃逸</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -307,8 +307,8 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <tr><td>16</td><td>构象开关竞争数</td><td>热力学</td><td>阶梯（折叠中点）</td><td>ViennaRNA 2.8 真实自由能（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>17</td><td>冻干玻璃化温度比</td><td>热力学</td><td>阶梯（玻璃化相变）</td><td>Gordon-Taylor + WLF（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>18</td><td>菌群定植抵抗数</td><td>群体生态</td><td>阶梯（洗脱分岔）</td><td>Monod / gLV 恒化器 ODE（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
-<tr><td>19</td><td>有丝分裂滑脱竞赛数</td><td>双时钟</td><td>阶梯（体系内）</td><td>单细胞成像原数据不在公共库；CCLE/GDSC 仅相关</td><td><span class="st no">🟠 需原始数据</span></td></tr>
-<tr><td>20</td><td>内体逃逸竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>脂质 pKa 库零散；转染效率数据不统一</td><td><span class="st no">🟠 低优先</span></td></tr>
+<tr><td>19</td><td><a href="#r19">有丝分裂滑脱竞赛数</a></td><td>双时钟</td><td>阶梯（体系内）</td><td>双时钟模型 + GDSC×CMP 真实印证（6 药 r≈−0.29，全 p<1e-10）</td><td><span class="st ok">✅ 已做·体系内阈值</span></td></tr>
+<tr><td>20</td><td><a href="#r20">内体逃逸竞赛数</a></td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>机制模型 + 文献 pKa 锚定（临床脂质 6.0–6.7）</td><td><span class="st mid">✅ 已做·证实平滑</span></td></tr>
 </tbody>
 </table>
 </div></section>
@@ -325,7 +325,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <li>至此 10 个「真阈值」候选全部验证完毕；另加 <b>15 基因编辑修复竞赛数</b>（inDelphi 1,996 靶点真实数据）作为「平滑无阈值」反例对照已做完（见上方小节），印证原型分类可证伪。另加 <b>13 抗体胶体黏度失稳数</b>（Kingsbury 2020 + Lai 2021 两套真实公开黏度数据，62 抗体 419 实测点，见上方小节）作为「体系内阶梯阈值」的真实数据印证已做完。剩余 19、20 属需原始单细胞轨迹或本质平滑，按前表判断性价比较低。</li>
 </ul></div>
 </div>
-<div class="verdict" style="margin-top:18px"><b>暂不建议现在做：</b>比值 20 汇总表自己写明是连续 R/(1+R)，不会有拐点，产品叙事弱（比值 15 已用真实数据验证这一点，见上）；比值 19 核心证据是单细胞延时成像原始轨迹，公共库无现成可计算比值，成本高。（比值 13 原本列在此处待定，现已用 Kingsbury 2020 + Lai 2021 两套真实公开黏度数据做完，见上方小节。）</div>
+<div class="verdict" style="margin-top:18px"><b>全部 15 个候选方向现已各有一个可运行 demo。</b>最后收尾的两个也已做完：<b>比值 19 有丝分裂滑脱</b>——单细胞轨迹虽不在公共库，但用 Gascoigne-Taylor 双时钟模型复现了 φ=1 命运翻转，并用 GDSC×CMP 真实药敏印证死亡时钟轴（6 药 r≈−0.29、全 p<1e-10，见上方小节）；<b>比值 20 内体逃逸</b>——汇总表判定的「平滑 R/(1+R)」用机制模型 + 文献 pKa 锚定证实（第二个反例对照，临床脂质全落在 pKa 6.0–6.7，见上方小节）。<b>净结果</b>：12 个「真阈值」方向全部在 1 处出现硬阈值/相变/分岔，2 个（15、20）证实为平滑无阈值反例，分类完全自洽、可证伪。</div>
 </div></section>
 
 <section class="band lead" id="platforms"><div class="wrap">
@@ -454,6 +454,38 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div>
 </div></section>
 
+<section class="band rt" id="r19"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 19 · 双时钟 · 模型 + 真实数据印证</span><h2>有丝分裂滑脱竞赛数</h2><span class="st ok">体系内真实阈值 ✅</span></div>
+<p class="claim">药物诱导有丝分裂阻滞下，每个细胞里两条<b>独立时钟</b>赛跑：<b>滑脱时钟</b>（cyclin B1 缓慢降解到退出阈值以下→不分裂就退出、存活为四倍体）vs <b>死亡时钟</b>（阻滞期内易降解的抗凋亡缓冲 MCL1 被降解→有丝分裂内凋亡）。φ = 死亡时钟速率 ÷ 滑脱时钟速率，<b>先触发者定命运</b>。单细胞命运-计时原始轨迹不在公共库（如汇总表所述），故按汇总表指定用 Gascoigne-Taylor 双时钟模型复现阈值，并用<b>真实公开数据</b>（GDSC × Cell Model Passports）印证死亡时钟轴。</p>
+<div class="cols">
+<figure><img src="r19_mitotic_slippage.png" alt="A 双时钟模型群体死亡占比在φ=1翻转；B 单细胞两随机时钟赛跑先到者定命运；C GDSC×CMP真实数据MCL1-BCLxL死亡时钟平衡预测6种抗有丝分裂药敏，均r≈-0.29、p<1e-10" loading="lazy"><figcaption><b>双时钟竞赛（模型）+ 真实药敏印证</b>。A：群体「有丝分裂内死亡」占比随 φ 在 <b>φ=1 翻转</b>（死亡/滑脱分水岭，锐度由时钟噪声 CV 决定）——体系内阈值。B：单细胞命运 = 死亡时钟 T死亡 与滑脱时钟 T滑脱 谁先触发（对角线下方死亡先到）。C：<b>真实数据</b>——依赖易降解缓冲 MCL1（相对稳定的 BCL-xL）正是「死亡时钟」，在 GDSC×CMP 约 950 细胞系上，MCL1−BCL-xL 平衡一致预测 6 种抗有丝分裂药敏感性（紫杉醇/多西他赛/长春碱/长春瑞滨/Aurora-A/PLK1，均 r≈−0.29、全部 p<1e-10）。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>体系内阈值</b>：群体死亡占比在 φ=0.3 时 3.6%、φ=1 时 <b>49.5%</b>、φ=3 时 94.8%——命运在 φ=1 翻转，区别于比值 1–5 的平滑单调梯度。</li>
+<li><b>真实数据印证死亡时钟轴</b>：MCL1−BCL-xL 平衡（依赖易降解缓冲）预测抗有丝分裂药敏，<b>6 种药一致 r≈−0.29、全部 p<1e-10</b>（n≈950），与 Wertz 2011 机制一致。</li>
+<li>给出联用策略：MCL1 抑制剂加速死亡时钟（抬 φ）可把「滑脱逃逸」细胞推向死亡——抗有丝分裂药增敏的理性组合。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>抗有丝分裂药（紫杉烷/长春碱/Aurora/PLK 抑制剂）的<b>敏感性预测与增敏组合</b>——用 MCL1/BCL-xL 平衡标记「死亡时钟快」的肿瘤，并以 MCL1 抑制剂把 φ 推过 1。<br><b>诚实说明：</b>①单细胞命运-计时轨迹不在公共库（如汇总表所述），阈值用 Gascoigne-Taylor 双时钟模型复现（该模型经大量活成像实验验证）。②阈值锐度由时钟时间的细胞间变异(CV)决定——仍是以 φ=1 为中心的命运翻转。③真实数据是「死亡时钟轴 vs 药敏」的相关性（r≈−0.29，中等效应但跨 6 药高度一致、p<1e-10），不是直接测 φ。④该死亡时钟轴与方向1(BH3 预备度)同源于凋亡机制，但此处为抗有丝分裂药、泛癌、且以易降解 MCL1 vs 稳定 BCL-xL 的平衡为轴。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r20"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 20 · 双时钟 · 反例对照（机制模型 + 文献锚定）</span><h2>内体逃逸竞赛数</h2><span class="st mid">证实平滑 · 反例对照 ✅</span></div>
+<p class="claim">内体里货物（LNP/mRNA、siRNA）面临两条竞争去路：φ = 逃逸速率 ÷ 降解速率。生产性逃逸比例 f = φ/(1+φ) = <b>R/(1+R)</b>——正是汇总表给比值 20 指定的<b>平滑</b>形式（与比值 15 同族）。这是继比值 15 之后的<b>第二个反例对照</b>，证明原型分类自洽：有的比值是阈值、有的是平滑。逃逸速率由离子化脂质在内体 pH 的质子化驱动；血液需中性、内体需带电的两头约束把净效能压成以表观 pKa 为轴的平滑钟形。</p>
+<div class="cols">
+<figure><img src="r20_endosomal_escape.png" alt="A Henderson-Hasselbalch质子化窗口两头夹出最优pKa；B 逃逸比例R/(1+R)平滑无阈值φ=1仅为50%中点；C 净效能对pKa平滑钟形最优6.45，临床脂质MC3/SM-102/ALC-0315全落在6.0-6.7" loading="lazy"><figcaption><b>内体逃逸：平滑竞赛 + pKa 钟形最优</b>。A：Henderson-Hasselbalch——血液 pH 7.4 要近中性、内体 pH 5.5 要强质子化，两头夹出最优 pKa 窗口 ~6.2–6.5。B：<b>逃逸比例 f=φ/(1+φ)=R/(1+R) 平滑上升并饱和、无阈值</b>，φ=1 只是 50% 中点而非拐点（与比值 15 同族）。C：净效能对表观 pKa 呈<b>平滑钟形</b>，模型最优 pKa≈6.45；临床成功离子化脂质（DLin-MC3-DMA 6.44、SM-102 ~6.6、ALC-0315 ~6.3）全部落在 6.0–6.7 窗内（文献 pKa）。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>平滑、无阈值</b>：逃逸比例 φ=0.1→9%、φ=1→50%、φ=10→91%，是光滑 logistic——φ=1 为中点非拐点，证实汇总表「平滑」判定。</li>
+<li><b>pKa 钟形最优</b>：模型最优 pKa≈6.45，与 DLin-MC3-DMA（6.44）吻合；<b>临床脂质全落在 6.0–6.7</b>。</li>
+<li>给出设计规则：离子化脂质筛选的甜区是表观 pKa≈6.2–6.5，而非越易质子化越好。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>离子化脂质/递送载体的<b>pKa 甜区筛选</b>——把表观 pKa 调到 6.2–6.5，兼顾血液中性（低毒、长循环）与内体带电（高逃逸）。<br><b>诚实说明：</b>①如汇总表所述「脂质 pKa 库零散、转染效率数据不统一」——没有单一干净的公共 pKa-效能库（Zenodo LNP-Atlas / LNPCD 为毒性/配方数据，且本会话被其反爬墙挡下 403），故这是<b>机制模型 + 文献锚定</b>，不是下载的数据集。②脂质表观 pKa 为文献广泛引用值，随 TNS 测定/配方略有差异；净效能钟形为模型预测。③f=φ/(1+φ) 是竞争动力学稳态解的定义恒等式，钟形来自两个 Henderson-Hasselbalch 项之积——两者皆平滑，共同支持「平滑」归类。</div>
+</div>
+</div>
+</div></section>
+
 <section class="band rt" id="r14b"><div class="wrap">
 <div class="hd"><span class="no-tag">比值 14 补充</span><h2>外排 / 渗透：真实吸收结局叠加</h2><span class="st mid">真实数据印证方向 🟢</span></div>
 <p class="claim">前面比值 14 的外排比用的是饱和模型曲线。这里补一块真实结局：用 TDC ADME 库把 Caco2 渗透性对上真实口服<b>生物利用度</b>，检验「渗透性→吸收」方向是否被真实临床级数据支持。</p>
@@ -470,7 +502,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></section>
 
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,8,9,10,11,12,13,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点；15b <code>r15b_crossmodel_mh.py</code> 用 inDelphi + Lindel 两套独立公开模型在 4,000 个真实人类基因组靶点上交叉复现，并以纯序列 Bae 评分做预测器；13 <code>r13_viscosity_jamming.py</code> 用 Kingsbury 2020 + Lai 2021 两套真实公开黏度数据 62 抗体 419 点验证 c/c* 坍缩）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,8,9,10,11,12,13,14,15,16,17,18,19,20}*.py</code>（其中 15、20 为「平滑无阈值」反例对照：15 用 inDelphi 1,996 靶点真实数据，20 <code>r20_endosomal_escape.py</code> 为内体逃逸机制模型 + 文献 pKa 锚定；15b <code>r15b_crossmodel_mh.py</code> 用 inDelphi + Lindel 两套独立公开模型在 4,000 个真实人类基因组靶点上交叉复现，并以纯序列 Bae 评分做预测器；13 <code>r13_viscosity_jamming.py</code> 用 Kingsbury 2020 + Lai 2021 两套真实公开黏度数据 62 抗体 419 点验证 c/c* 坍缩；19 <code>r19_mitotic_slippage.py</code> 用 Gascoigne-Taylor 双时钟模型 + GDSC×CMP 真实药敏印证死亡时钟轴）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
 </div></footer>
 </body>
 </html>
