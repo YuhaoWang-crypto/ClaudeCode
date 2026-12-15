@@ -49,6 +49,23 @@ python run_all.py
 - **模块四**：D/R_F ≈ 0.74 → 刷状构象；末端 N 位于刷层外缘附近，NH₃⁺ SASA 约为
   自由基团的 54% → 末端氨基充分暴露，为偶联转铁蛋白提供空间条件。
 
+## 真实轨迹实跑验证（GromacsAdapter 零改动）
+
+`proof_gromacs.py` 用一段**真实 GROMACS `.gro/.xtc`**（MDAnalysis 自带的 YiiP
+POPE/POPG 膜蛋白体系，43 480 原子/5 帧/276 磷脂）经 `GromacsBilayerAdapter`
+读入，**不改动任何分析代码**地调用 m1–m4 所依赖的同一批算子
+（`demo/voronoi.py`、`demo/geometry.py`，脚本打印其 sha256 以供核对）：
+
+```bash
+pip install MDAnalysis MDAnalysisTests
+python proof_gromacs.py        # 输出 + figures/gromacs_poc.png
+```
+
+实跑结果（真实坐标，算子零改动）：Voronoi 分叶 APL 0.82/0.86 nm²、P–P 膜厚
+3.68 nm、蛋白–磷脂最小距离 0.50 nm、SASA 能区分埋藏 P(0.007) 与暴露头基
+(0.374 nm²)。说明"换数据源即可"：真实脂质体 `.tpr/.xtc` 就位后，差别只是体系含
+EGCG/DDAB/CHEMS/RNA，可直接走完整 m1–m4。
+
 ## v2 升级（内化自参考 Demo 对比）
 
 | 项 | v1 | v2（本版） |

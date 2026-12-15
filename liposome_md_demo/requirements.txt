@@ -1,5 +1,7 @@
 numpy>=1.24
 scipy>=1.10
 matplotlib>=3.6
-# For production: swap demo/synth.load_group() for MDAnalysis Universe loaders
-# MDAnalysis>=2.6
+# Production / real-trajectory adapter (demo/gromacs_adapter.py, proof_gromacs.py):
+MDAnalysis>=2.6
+# proof_gromacs.py uses a real .gro/.xtc shipped with the test data:
+MDAnalysisTests>=2.6
