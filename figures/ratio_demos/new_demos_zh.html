@@ -69,7 +69,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r8">8 组织穿透</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -240,6 +240,22 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div>
 </div></section>
 
+<section class="band rt" id="r8"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 8 · 双时钟 · 机制模型复现</span><h2>组织穿透阻滞数</h2><span class="st ok">1 处真实阈值 ✅</span></div>
+<p class="claim">φ = 局部靶点结合 / 内吞消耗速率 ÷ 抗体组织扩散速率，即 Thurber-Wittrup 的<b>希勒 / 清除模数</b>（抗体「结合位点屏障」）。φ≪1 抗体穿透全瘤；φ≫1 被锁死在血管旁 1–2 层细胞。按汇总表指定的方法（Thurber &amp; Wittrup 2007 PDE）做机制复现，并用<b>真实公开发表的抗 HER2 亲和力变体</b>（Rudnick 2011）锚定亲和力轴。</p>
+<div class="cols">
+<figure><img src="r8_tissue_penetration.png" alt="反应扩散模型：Φ≪1抗体穿透全瘤、Φ≫1锁死外层；核心可达浓度Φ/sinh(Φ)跨过比值=1骤降；有效覆盖在中等亲和力处最优，真实抗HER2变体标注" loading="lazy"><figcaption><b>Thurber-Wittrup 反应扩散模型</b>。A：肿瘤内抗体浓度径向分布——Φ≪1 近乎均匀（穿透全瘤），Φ≫1 陡降（锁死在血管化外缘）。B：核心可达浓度 Φ/sinh(Φ) 跨过 <b>比值=1</b> 骤降（Φ=1/3/10 → 0.85 / 0.30 / 4×10⁻⁴），体系内真实阈值。C：<b>亲和力悖论</b>——有效覆盖=核心穿透×滞留，在<b>中等</b>亲和力处最优（本参数下 Kd≈190 nM），真实抗 HER2 亲和力变体（Rudnick 2011，0.1–7.3 nM）全落在「亲和力过高、穿透受限」一侧。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>真实穿透阈值</b>：核心可达浓度 Φ/sinh(Φ) 在 φ=1 附近骤降——φ=1 时 0.85、φ=3 时 0.30、φ=10 时几乎为 0（锁死在血管旁）。</li>
+<li><b>亲和力悖论</b>：有效覆盖在中等亲和力处最优，比最高亲和力（0.1 nM）高约 <b>1.6×</b>——亲和力太高反而被外层细胞吃光、渗不进核心。</li>
+<li>直接给出<b>最优亲和力上限</b>与剂量设计规则：实体瘤 ADC/单抗不是越紧越好。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>实体瘤 ADC/双抗/单抗的「亲和力悖论」定量化——指导最优亲和力上限、剂量与抗原选择（高抗原密度 + 高亲和力最易被锁死）。<br><b>诚实说明：</b>①这是对 Thurber-Wittrup 机制模型的<b>复现</b>（如汇总表所指定），穿透曲线为模型推导（该模型已被文献实验验证），不是下载的穿透数据集。②亲和力变体 Kd 为真实发表值（Rudnick 2011）+ 临床曲妥珠单抗，用于锚定横轴；覆盖曲线是模型预测，最优 Kd 的具体位置随抗原密度/剂量而移。③ChEMBL 对治疗性单抗胞外域 Kd 收录稀疏（其 HER2 Kd 条目是小分子激酶抑制剂），故生物药格式用文献亲和力。</div>
+</div>
+</div>
+</div></section>
+
 <section class="band rt" id="r15"><div class="wrap">
 <div class="hd"><span class="no-tag">比值 15 · 双时钟 · 真实数据</span><h2>基因编辑修复竞赛数</h2><span class="st mid">证实平滑连续 · 无阈值 ✅</span></div>
 <p class="claim">φ = MMEJ 微同源删除速率 ÷ NHEJ（非同源短删除 + 1bp 模板插入）速率。Cas9 切口后，修复结局是两条通路的赛跑，宏观占比 θ = φ/(1+φ)。<b>这是一个「反例对照」demo：</b>汇总表把它归为平滑 R/(1+R)，我用真实数据验证它确实平滑——正好反衬前 10 个「硬容量 / 热力学」比值的真拐点不是人为挑出来的。</p>
@@ -280,7 +296,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <tbody>
 <tr><td>6</td><td>代谢溢出数</td><td>硬容量</td><td>阶梯（折线）</td><td>蛋白组分配模型（已用）；Basan 原数据付费墙后</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>7</td><td>三元钩状窗口比</td><td>热力学</td><td>阶梯（解析极值）</td><td>三体平衡解析；PROTAC-DB 3.0 可标定</td><td><span class="st ok">✅ 已做</span></td></tr>
-<tr><td>8</td><td>组织穿透阻滞数</td><td>双时钟</td><td>阶梯（体系内）</td><td>Thurber-Wittrup Thiele / 清除模数 PDE（自洽）</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>8</td><td>组织穿透阻滞数</td><td>双时钟</td><td>阶梯（体系内）</td><td>Thurber-Wittrup Thiele / 清除模数 PDE（已用）+ 真实抗 HER2 亲和力(Rudnick 2011)</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>9</td><td>耐药突变供给数</td><td>群体门槛</td><td>阶梯（概率）</td><td>Luria-Delbrück 精确解 + 波动 MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>10</td><td>动力学选择性数</td><td>双时钟</td><td>阶梯（时间匹配）</td><td>ChEMBL 真实 Ki + 文献停留时间 + PK-PD ODE（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>11</td><td>核糖体翻译拥堵数</td><td>硬容量</td><td>阶梯（非平衡相变）</td><td>开边界 TASEP 精确解 + MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
@@ -438,7 +454,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></section>
 
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点；15b <code>r15b_crossmodel_mh.py</code> 用 inDelphi + Lindel 两套独立公开模型在 4,000 个真实人类基因组靶点上交叉复现，并以纯序列 Bae 评分做预测器）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,8,9,10,11,12,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点；15b <code>r15b_crossmodel_mh.py</code> 用 inDelphi + Lindel 两套独立公开模型在 4,000 个真实人类基因组靶点上交叉复现，并以纯序列 Bae 评分做预测器）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
 </div></footer>
 </body>
 </html>
