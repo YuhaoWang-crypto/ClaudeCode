@@ -14,7 +14,21 @@ Observables (computed per frame from coordinates):
 from __future__ import annotations
 import numpy as np
 from . import config as C, synth, stats
-from .geometry import min_distance, count_pairs_within, radius_of_gyration, rmsd_to_ref
+from .geometry import min_distance, radius_of_gyration, rmsd_to_ref
+
+
+def _dedup_ion_pairs(ddab_N, phosO, cutoff):
+    """Count DISTINCT (DDAB, nucleotide) ion pairs. phosO: (n_nt, 2, 3) carries
+    OP1/OP2; a nucleotide counts once however many of its oxygens are in range
+    (scheme 3.2 de-duplication)."""
+    if ddab_N.shape[0] == 0:
+        return 0
+    n_nt = phosO.shape[0]
+    flat = phosO.reshape(n_nt * 2, 3)
+    d2 = ((ddab_N[:, None, :] - flat[None, :, :]) ** 2).sum(-1)   # (nddab, 2*nt)
+    close = d2 <= cutoff * cutoff
+    nt_close = close.reshape(ddab_N.shape[0], n_nt, 2).any(axis=2)  # (nddab, nt)
+    return int(nt_close.sum())      # distinct (DDAB, nucleotide) pairs
 
 
 def _analyse(tr: synth.Trajectory):
@@ -34,10 +48,7 @@ def _analyse(tr: synth.Trajectory):
         mindist[k] = min_distance(beads, cloud)
         pu = tr.phos_up_t[tr.geo_frames[k]]
         normdist[k] = beads[:, 2].mean() - pu
-        if tr.ddab_N.shape[1] > 0:
-            ionpairs[k] = count_pairs_within(tr.ddab_N[k], tr.rna_phosO[k], C.IONPAIR_NM)
-        else:
-            ionpairs[k] = 0
+        ionpairs[k] = _dedup_ion_pairs(tr.ddab_N[k], tr.rna_phosO[k], C.IONPAIR_NM)
         rg[k] = radius_of_gyration(beads)
         rmsd[k] = rmsd_to_ref(beads, ref)
 
@@ -49,7 +60,7 @@ def _analyse(tr: synth.Trajectory):
     enrich = np.nan
     if tr.ddab_N.shape[1] > 0:
         x0, y0 = tr.Lx * 0.5, tr.Ly * 0.5
-        rloc = 1.5  # nm footprint radius
+        rloc = 2.5  # nm RNA-footprint radius
         locs = []
         for k in np.where(mask)[0]:
             d = np.sqrt((tr.ddab_N[k][:, 0] - x0) ** 2 + (tr.ddab_N[k][:, 1] - y0) ** 2)
@@ -86,6 +97,9 @@ def run():
         out[f"rmsd_nm_{g}"] = stats.replicate_mean_sd([r["mean_rmsd"] for r in res[g]])
     out["enrichment_B"] = stats.replicate_mean_sd([r["enrich"] for r in res["B"]])
 
+    out["caveat"] = ("Removing 30 DDAB shifts net membrane charge -60 -> -90, so "
+                     "B vs C compares with-DDAB vs without-DDAB formulations, not a "
+                     "constant-charge single-factor isolation (scheme 1.2 / 3.2).")
     out["normdist_ttest"] = stats.welch_t([r["mean_norm"] for r in res["B"]],
                                           [r["mean_norm"] for r in res["C"]])
     out["ionpairs_ttest"] = stats.welch_t([r["mean_ionpairs"] for r in res["B"]],

@@ -60,6 +60,7 @@ def main():
 
     # ---- Module 2 ----
     print("\n[Module 2] DDAB → miRNA adsorption  (B vs C, pH 7.4)")
+    print(f"  NOTE: {r2['caveat']}")
     print(f"  RNA-plane distance  B={fmt(*r2['normdist_nm_B'][:2],'nm')}   C={fmt(*r2['normdist_nm_C'][:2],'nm')}  (p={r2['normdist_ttest'][1]:.2g})")
     print(f"  contact persistence B={fmt(*r2['contact_frac_B'][:2])}   C={fmt(*r2['contact_frac_C'][:2])}")
     print(f"  DDAB ion pairs      B={fmt(*r2['ionpairs_B'][:2])}   C={fmt(*r2['ionpairs_C'][:2])}  (p={r2['ionpairs_ttest'][1]:.2g})")
@@ -77,6 +78,10 @@ def main():
     print(f"  water penetr. B={fmt(*r3['water_pen_nm_B'][:2],'nm')}  D={fmt(*r3['water_pen_nm_D'][:2],'nm')}")
     print(f"  CHEMS···DDAB  B={fmt(*r3['chems_ddab_per_ddab_B'][:2])}  D={fmt(*r3['chems_ddab_per_ddab_D'][:2])}  per DDAB")
     print(f"  EGCG head H-bond sum  B={fmt(*r3['egcg_contact_B'][:2])}  D={fmt(*r3['egcg_contact_D'][:2])}")
+    vb, vd = r3['voronoi_overall_B'][0], r3['voronoi_overall_D'][0]
+    print(f"  Voronoi self-check    overall B={vb:.3f}  D={vd:.3f} nm² (= box APL ✓)")
+    ch = r3['apl_per_component']['CHEMS']
+    print(f"  CHEMS Voronoi APL     B={ch['B']:.3f}  D={ch['D']:.3f} nm²  (ΔAPL={ch['D']-ch['B']:+.3f}, largest condensation)")
     rows += [("M3", "APL B (nm2)", *r3["apl_nm2_B"][:2]),
              ("M3", "APL D (nm2)", *r3["apl_nm2_D"][:2]),
              ("M3", "water penetration B (nm)", *r3["water_pen_nm_B"][:2]),

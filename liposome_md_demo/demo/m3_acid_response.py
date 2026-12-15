@@ -15,6 +15,22 @@ from __future__ import annotations
 import numpy as np
 from . import config as C, synth, stats
 from .geometry import count_pairs_within
+from .voronoi import periodic_cell_areas
+
+
+def _voronoi_apl(tr: synth.Trajectory):
+    """Per-component and overall APL from periodic 2-D Voronoi tessellation of
+    the labelled headgroup lattice. Returns (overall_mean, {component: mean})."""
+    mask = tr.vor_frames >= C.EQUIL_DISCARD_FRAMES
+    per_comp = {name: [] for name in C.COMPOSITION}
+    overall = []
+    for k in np.where(mask)[0]:
+        areas = periodic_cell_areas(tr.vor_pts[k], tr.Lx, tr.Ly)
+        overall.append(np.nanmean(areas))
+        for name in C.COMPOSITION:
+            sel = tr.vor_labels == name
+            per_comp[name].append(np.nanmean(areas[sel]))
+    return float(np.mean(overall)), {n: float(np.mean(v)) for n, v in per_comp.items()}
 
 
 def _water_penetration(tr: synth.Trajectory):
@@ -65,14 +81,21 @@ def run():
         out[f"chems_ddab_per_ddab_{g}"] = stats.replicate_mean_sd([_chems_ddab_pairs(tr) for tr in grp])
         out[f"egcg_contact_{g}"] = stats.replicate_mean_sd([_egcg_contact_freq(tr) for tr in grp])
 
-    # per-component APL (mean over replicates & frames)
-    comp = {}
-    for name in C.COMPOSITION:
-        comp[name] = {
-            "B": float(np.mean([np.mean(tr.apl_comp[name][tr.analysis]) for tr in B])),
-            "D": float(np.mean([np.mean(tr.apl_comp[name][tr.analysis]) for tr in D])),
-        }
+    # per-component APL from REAL periodic 2-D Voronoi tessellation.
+    comp = {name: {} for name in C.COMPOSITION}
+    vor_overall = {}
+    for g, grp in (("B", B), ("D", D)):
+        overalls, percomps = [], []
+        for tr in grp:
+            o, pc = _voronoi_apl(tr)
+            overalls.append(o); percomps.append(pc)
+        vor_overall[g] = stats.replicate_mean_sd(overalls)
+        for name in C.COMPOSITION:
+            comp[name][g] = float(np.mean([pc[name] for pc in percomps]))
     out["apl_per_component"] = comp
+    # algorithm self-check: Voronoi overall mean should equal Lx*Ly/256 (box APL)
+    out["voronoi_overall_B"] = vor_overall["B"]
+    out["voronoi_overall_D"] = vor_overall["D"]
 
     # key between-group test
     out["apl_ttest"] = stats.welch_t([np.mean(tr.apl_t[tr.analysis]) for tr in B],

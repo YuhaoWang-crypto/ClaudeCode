@@ -36,18 +36,33 @@ python run_all.py
 
 ## 关键结果（合成数据，用于验证流水线）
 
-- **模块一**：EGCG 质心位于磷酸平面下约 0.43 nm、没食子酰基更深约 0.80 nm →
-  定位在极性界面；主要氢键给体/受体为 P=O、C=O、水；载药后 SCD 升高、APL 降低
-  （p < 0.01）。流水线能分辨 A/B 差异。
-- **模块二**：B 组 RNA 稳定吸附（距膜 ~1.1 nm、离子对 ~15、接触持续≈1）；
-  去除 DDAB 的 C 组 RNA 在 ~150 ns 内脱附至 ~3.9 nm、离子对为 0、RMSD 翻倍。
-  B/C 差异显著（p < 1e-5）。
-- **模块三**：pH 4.5（D）相对 pH 7.4（B）APL 由 0.51→0.59 nm²（p < 0.001）、
-  膜变薄、水渗透加深、CHEMS···DDAB 离子对塌缩、EGCG 头基氢键下降 →
-  与"酸促释前兆"一致。
-- **模块四**：D/R_F ≈ 0.71 → 刷状构象；末端 N 高度中位数位于刷层外缘附近，
-  NH₃⁺ 溶剂可及面积约为自由基团的 54% → 末端氨基充分暴露，为偶联转铁蛋白提供
-  空间条件。
+- **模块一**：EGCG 质心位于磷平面下约 0.21 nm、没食子酰基更深约 0.44 nm、取向
+  约 126° → 定位在极性界面；主要氢键给体/受体为 P=O、C=O、水；载药后 APL 轻度
+  扩张、|SCD| 轻度下降（Sirk 2009 界面型多酚温和流化，p < 0.05）。
+- **模块二**：B 组 RNA 稳定吸附（距膜 ~1.1 nm、**去重离子对 ~13**、接触≈100%）；
+  去 DDAB 的 C 组在 ~150 ns 内脱附至 ~3.9 nm、离子对为 0、RMSD 增大。B/C 显著
+  （p < 0.01）。**注**：去 DDAB 使膜电荷 −60→−90，B/C 比的是"含/不含 DDAB 配方"。
+- **模块三**：pH 4.5（D）相对 pH 7.4（B），CHEMS 质子化去电荷排斥 →
+  **膜收缩**：整体 APL 0.562→0.520 nm²（p < 0.01）、CHEMS 局部 Voronoi APL
+  0.61→0.42（ΔAPL 最大）、P–P 膜厚 4.02→4.37 nm 增厚、水渗透加深、CHEMS···DDAB
+  离子对塌缩 → Hafez–Cullis 酸促释早期前兆。
+- **模块四**：D/R_F ≈ 0.74 → 刷状构象；末端 N 位于刷层外缘附近，NH₃⁺ SASA 约为
+  自由基团的 54% → 末端氨基充分暴露，为偶联转铁蛋白提供空间条件。
+
+## v2 升级（内化自参考 Demo 对比）
+
+| 项 | v1 | v2（本版） |
+|---|---|---|
+| APL | 盒面积/标量近似 | **周期性 2D Voronoi**（`voronoi.py`，3×3 镜像+鞋带），整体均值=盒面积/256 自洽校验，分组分 CHEMS 收缩可见 |
+| 离子对 | 原始计数 | **按 (DDAB, 核苷酸) 去重**（OP1/OP2 不重复计，方案 3.2） |
+| 酸响应方向 | 膜变薄/APL 增大（反了） | **Hafez–Cullis**：质子化→收缩（APL↓、膜厚↑、\|SCD\|↑） |
+| 载药方向 | 凝聚/有序 | **Sirk**：界面多酚温和流化（APL↑、\|SCD\|↓） |
+| 真实轨迹接入 | 代码注释 | `TrajectoryAdapter`（`SyntheticAdapter`/`GromacsAdapter` + CHARMM36 选择式） |
+| 交付形态 | 静态 PNG + 仓库 | 静态 PNG **＋ 交互式自包含 HTML**（`build_artifact.py`）＋ 两层验证策略（`STRATEGY.md`） |
+
+交互式报告：`artifact/index.html`（纯内联、可切换均值/分重复、Voronoi 柱状图、
+CSV 复制）。生成：`python build_artifact.py`。
+上机路线与 128 脂质缩微 PoC：见 `STRATEGY.md`。
 
 ## Demo 能证明什么 / 不能证明什么
 
@@ -62,14 +77,18 @@ python run_all.py
 ```
 demo/
   config.py            组成、分子数、分组、常数、配色
-  synth.py             合成轨迹生成器（内置地面真值物理）← 生产时替换为 MDAnalysis 读取器
+  synth.py             合成轨迹生成器 + TrajectoryAdapter（Synthetic/Gromacs）
   geometry.py          密度剖面、距离、Shrake–Rupley SASA 等通用算子
+  voronoi.py           周期性 2D Voronoi 分组分 APL（3×3 镜像 + 鞋带）
   stats.py             n=3 均值±SD、Flyvbjerg–Petersen 块平均、Welch t 检验
   m1_egcg_loading.py   模块一
-  m2_rna_adsorption.py 模块二
-  m3_acid_response.py  模块三
+  m2_rna_adsorption.py 模块二（含离子对去重）
+  m3_acid_response.py  模块三（含 Voronoi APL）
   m4_peg_exposure.py   模块四
-  figures.py           出图（带 SYNTHETIC 水印）
-run_all.py             一键运行
-results/ figures/      输出
+  figures.py           静态出图（带 SYNTHETIC 水印）
+  artifact_template.html  交互式报告模板（内联 SVG 图）
+run_all.py             一键运行分析 + 静态图
+build_artifact.py      生成交互式自包含 HTML（artifact/index.html）
+STRATEGY.md            两层验证策略与 128 脂质上机 PoC
+results/ figures/ artifact/   输出
 ```

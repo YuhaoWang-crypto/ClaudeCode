@@ -83,9 +83,12 @@ class Trajectory:
     # ---- ground-truth knobs -------------------------------------------------
     def _apl_base(self):
         # pH 7.4 ~ 0.520 nm^2; pH 4.5 CHEMS protonation expands to ~0.605 nm^2
-        base = 0.520 if self.pH > 6 else 0.605
+        # Hafez-Cullis [6,7]: protonating anionic CHEMS removes headgroup charge
+        # repulsion -> membrane CONDENSES at low pH (smaller APL, early precursor
+        # of the lamellar->H_II destabilisation that drives release).
+        base = 0.548 if self.pH > 6 else 0.507
         if self.has_egcg:
-            base -= 0.015          # EGCG condensing effect
+            base += 0.010          # Sirk [8]: interfacial EGCG mildly expands APL
         return base
 
     def _build(self):
@@ -99,21 +102,23 @@ class Trajectory:
         area = C.LIPIDS_PER_LEAFLET * apl0
         self.Lx = self.Ly = float(np.sqrt(area))
 
-        # per-component APL (CHEMS expands most in acidic D)
+        # per-component target APL. CHEMS CONDENSES most on protonation (acid).
         self.apl_comp = {}
-        comp_factor = {"DPPC": 1.00, "Cholesterol": 0.62, "CHEMS": 1.05,
-                       "DDAB": 1.10, "OleylAlcohol": 1.15, "DSPE_PEG2000_NH2": 1.25}
+        comp_factor = {"DPPC": 0.93, "Cholesterol": 0.61, "CHEMS": 1.00,
+                       "DDAB": 1.08, "OleylAlcohol": 1.11, "DSPE_PEG2000_NH2": 1.25}
+        self.apl_comp_target = {}
         for i, (name, fac) in enumerate(comp_factor.items()):
             extra = 0.0
             if name == "CHEMS" and self.pH < 6:
-                extra = 0.06                      # protonated CHEMS takes more area
-            self.apl_comp[name] = _ou(_rng(g, r, 100 + i), N, apl0 * fac + extra,
-                                      0.008, 25)
+                extra = -0.055                    # protonated CHEMS loses hydration shell
+            tgt = apl0 * fac + extra
+            self.apl_comp_target[name] = tgt
+            self.apl_comp[name] = _ou(_rng(g, r, 100 + i), N, tgt, 0.008, 25)
 
-        # ---- bilayer thickness (P-P) ----
-        pp = 3.95 if self.pH > 6 else 3.70        # acidic -> thinner
+        # ---- bilayer thickness (P-P): acid condensation THICKENS the bilayer ----
+        pp = 4.04 if self.pH > 6 else 4.39        # acidic -> thicker (condensed)
         if self.has_egcg:
-            pp += 0.03
+            pp -= 0.02                            # mild EGCG fluidisation
         pp += rep_shift
         self.ppthick_t = _ou(_rng(g, r, 2), N, pp, 0.03, 20)
         half = pp / 2.0
@@ -137,17 +142,20 @@ class Trajectory:
         # ---- PEG brush ----
         self._build_peg()
 
+        # ---- labelled headgroup lattice for 2-D Voronoi APL ----
+        self._build_voronoi()
+
     # ---- SCD ----
     def _build_scd(self):
         g, r = self.group, self.rep
         nC = 14
         carbons = np.arange(nC)
-        # plateau order; acidic/disordered D lower, EGCG slightly higher
+        # plateau order; acid condensation RAISES |SCD|, EGCG mildly lowers it
         plateau = 0.205
         if self.pH < 6:
-            plateau -= 0.045
+            plateau += 0.040
         if self.has_egcg:
-            plateau += 0.012
+            plateau -= 0.008
         plateau += (r - 1) * 0.002
         shape = plateau * (1.0 - 0.6 * (carbons / nC) ** 2)   # drop toward tail end
         rng = _rng(g, r, 5)
@@ -160,9 +168,10 @@ class Trajectory:
         af = self.analysis
         nf = self.N - af.start
         rng = _rng(g, r, 6)
-        # depth below the upper phosphate plane (nm): COM ~0.45, gallate deeper
-        depth_com = 0.35 if self.pH < 6 else 0.45      # acidic -> shallower (release precursor)
-        depth_gal = 0.70 if self.pH < 6 else 0.78
+        # depth below the upper phosphate plane (nm). Acid: CHEMS H-bonds weaken,
+        # EGCG moves OUTWARD toward water (negative depth) -> early dissociation.
+        depth_com = -0.034 if self.pH < 6 else 0.216
+        depth_gal = 0.150 if self.pH < 6 else 0.396
         # EGCG initial placement differs per replicate (scheme 3.1): seed start depth
         start = {1: 0.9, 2: 0.2, 3: 0.6}[r]
         com_depth = _ou(rng, nf, depth_com, 0.08, 20, x0=start)
@@ -174,7 +183,7 @@ class Trajectory:
         self.egcg_depth_gal = gal_depth
         # orientation: vector COM->gallate vs outward (+z) normal.
         # gallate points inward -> angle near 180 deg. lateral tilt adds spread.
-        lateral = np.abs(_ou(_rng(g, r, 8), nf, 0.35, 0.1, 15))
+        lateral = np.abs(_ou(_rng(g, r, 8), nf, 0.29, 0.1, 15))
         dz = -(gal_depth - com_depth)                  # negative (gallate deeper)
         self.egcg_orient_deg = np.degrees(np.arctan2(lateral, dz))
 
@@ -218,11 +227,14 @@ class Trajectory:
         self.geo_frames = np.arange(0, N, thin)
         nf = len(self.geo_frames)
         self.rna_beads = np.empty((nf, n_beads, 3))
-        self.rna_phosO = np.empty((nf, C.MIRNA_NT, 3))   # one charged O per nt
+        # TWO non-bridging phosphate oxygens per nt (OP1/OP2): the demo must
+        # de-duplicate these by (DDAB, nucleotide) per scheme 3.2.
+        self.rna_phosO = np.empty((nf, C.MIRNA_NT, 2, 3))
         n_head = C.COMPOSITION["DPPC"][2] + C.COMPOSITION["DSPE_PEG2000_NH2"][2]
         self.head_xyz = np.empty((nf, n_head, 3))
         n_ddab_up = self.n_ddab // 2
         self.ddab_N = np.empty((nf, n_ddab_up, 3))
+        self.ddab_nt_target = np.full(n_ddab_up, -1)   # which nt each DDAB pairs
         n_chems_up = C.COMPOSITION["CHEMS"][2]
         self.chems_O = np.empty((nf, n_chems_up, 3))
 
@@ -230,32 +242,38 @@ class Trajectory:
         # RMSD reflects conformational drift (not frame-to-frame reshuffling).
         rngH = _rng(g, r, 11)
         if self.n_ddab > 0:
-            rg_rna, wobble = 1.55, 0.22          # adsorbed: compact, restrained
+            rg_rna, wobble = 1.82, 0.23          # adsorbed: compact, restrained
         else:
-            rg_rna, wobble = 1.70, 0.42          # desorbed (C): expanded, mobile
+            rg_rna, wobble = 2.17, 0.37          # desorbed (C): expanded, mobile
         base = _coil(rngH, n_beads, center=(0, 0, 0), rg=rg_rna)
         x0, y0 = self.Lx * 0.5, self.Ly * 0.5
+        # fix which nucleotides accept a DDAB ion pair (same across frames)
+        if n_ddab_up > 0:
+            n_pair = min(8, n_ddab_up, C.MIRNA_NT)
+            self.ddab_nt_target[:n_pair] = rngH.choice(C.MIRNA_NT, n_pair, replace=False)
 
         for k, fr in enumerate(self.geo_frames):
             pu = self.phos_up_t[fr]
             com_z = pu + norm[fr]
             beads = base + rngH.normal(0, wobble, base.shape) + np.array([x0, y0, com_z])
             self.rna_beads[k] = beads
-            phosO = beads[::2][:C.MIRNA_NT] + rngH.normal(0, 0.06, (C.MIRNA_NT, 3))
-            self.rna_phosO[k] = phosO
+            po = beads[::2][:C.MIRNA_NT]          # one backbone P site per nt
+            # two OP oxygens straddling each P
+            self.rna_phosO[k, :, 0] = po + rngH.normal(0, 0.05, (C.MIRNA_NT, 3)) + [0.12, 0, 0]
+            self.rna_phosO[k, :, 1] = po + rngH.normal(0, 0.05, (C.MIRNA_NT, 3)) - [0.12, 0, 0]
 
-            # DDAB N+: a fraction sits directly on RNA phosphate oxygens (ion
-            # pairs) when the RNA is adsorbed; the rest spread near the footprint.
+            # DDAB N+: ion-paired ones sit on their target nt's OP oxygen; the
+            # rest spread across the footprint (so enrichment stays ~3-4x).
             if n_ddab_up > 0:
                 dN = np.empty((n_ddab_up, 3))
-                if self.n_ddab > 0:              # (always true here; C has 0)
-                    n_pair = min(int(0.6 * n_ddab_up), C.MIRNA_NT)
-                    tgt = phosO[rngH.choice(C.MIRNA_NT, n_pair, replace=False)]
-                    dN[:n_pair] = tgt + rngH.normal(0, 0.12, (n_pair, 3))
-                    rest = n_ddab_up - n_pair
-                    dN[n_pair:] = np.column_stack([
-                        rngH.normal([x0, y0], self.Lx * 0.18, size=(rest, 2)),
-                        pu + rngH.normal(0.05, 0.12, rest)])
+                for j in range(n_ddab_up):
+                    nt = self.ddab_nt_target[j]
+                    if nt >= 0:
+                        dN[j] = self.rna_phosO[k, nt, rngH.integers(2)] + rngH.normal(0, 0.10, 3)
+                    else:
+                        dN[j] = [rngH.normal(x0, self.Lx * 0.22),
+                                 rngH.normal(y0, self.Ly * 0.22),
+                                 pu + rngH.normal(0.05, 0.12)]
                 self.ddab_N[k] = dN
 
             # CHEMS carboxyl O: charged CHEMS (pH 7.4) ion-pairs with DDAB N+;
@@ -307,6 +325,43 @@ class Trajectory:
         self.peg_anchor_z = pu
 
 
+    # ---- labelled lattice for Voronoi APL ----
+    def _build_voronoi(self):
+        g, r = self.group, self.rep
+        rng = _rng(g, r, 14)
+        n = C.LIPIDS_PER_LEAFLET            # 256 upper-leaflet lipids
+        side = int(round(np.sqrt(n)))       # 16 x 16
+        cell = self.Lx / side
+        xs = (np.arange(side) + 0.5) * cell
+        grid = np.array([(x, y) for x in xs for y in xs])
+
+        # desired per-lipid target area + component label, in composition order
+        targets, comp_labels = [], []
+        for name, spec in C.COMPOSITION.items():
+            cnt = spec[2]
+            targets += [self.apl_comp_target[name]] * cnt
+            comp_labels += [name] * cnt
+        targets = np.array(targets)
+        comp_labels = np.array(comp_labels, dtype=object)
+
+        # Each lipid gets a PERSISTENT local-density displacement (so its cell is
+        # consistently small or large across frames) plus small per-frame wobble.
+        base_disp = rng.normal(0, cell * 0.36, grid.shape)
+        anchor = grid + base_disp
+        d2 = ((anchor[:, None, :] - anchor[None, :, :]) ** 2).sum(-1)
+        np.fill_diagonal(d2, np.inf)
+        proxy = np.sort(d2, axis=1)[:, :4].mean(axis=1)      # ~local area
+        # rank-match component labels to target areas: condensed lipids -> denser
+        labels = np.empty(n, dtype=object)
+        labels[np.argsort(proxy)] = comp_labels[np.argsort(targets)]
+        self.vor_labels = labels
+
+        self.vor_frames = self.geo_frames
+        self.vor_pts = np.empty((len(self.vor_frames), n, 2))
+        for k in range(len(self.vor_frames)):
+            self.vor_pts[k] = (anchor + rng.normal(0, cell * 0.08, grid.shape)) % self.Lx
+
+
 def _coil(rng, n, center, rg):
     """A compact random-coil bead cloud with target radius of gyration ~rg."""
     step = rg * 0.9 / np.sqrt(n / 6)
@@ -332,7 +387,39 @@ def _peg_chain(rng, nmono, anchor_xy, z0, brush_h, a):
     return beads
 
 
+class SyntheticAdapter:
+    """Default data source: synthetic trajectories with known ground truth."""
+    mode = "synthetic"
+
+    def load_group(self, group):
+        return [Trajectory(group, rep) for rep in (1, 2, 3)]
+
+
+class GromacsAdapter:
+    """Production seam. Implement load_group() to return objects exposing the
+    same attributes Trajectory does, read from real .tpr/.xtc via MDAnalysis.
+    CHARMM36/CGenFF atom selections are declared here so the m1..m4 modules stay
+    engine-agnostic. Not active in the demo environment (no GROMACS output)."""
+    mode = "gromacs"
+    SELECTIONS = {
+        "DPPC_PO":   "resname DPPC and name P O11 O12 O13 O14",
+        "DPPC_CO":   "resname DPPC and name O22 O32",
+        "CHEMS":     "resname CHEMS CHEMH and name O3 O4",      # protonation states
+        "DDAB_N":    "resname DDAB and name N",
+        "EGCG":      "resname EGCG",
+        "RNA_phosO": "nucleic and name OP1 OP2",
+        "PEG_term":  "resname PEG and name N*",                 # terminal -NH3+
+    }
+
+    def load_group(self, group):                               # pragma: no cover
+        raise NotImplementedError(
+            "Attach MDAnalysis Universes here: Universe(tpr, xtc) per replicate.")
+
+
+ADAPTER = SyntheticAdapter()
+
+
 def load_group(group: str):
-    """Return the 3 replicate trajectories for a group (the pipeline entry point).
-    In production, replace the body with MDAnalysis.Universe loaders."""
-    return [Trajectory(group, rep) for rep in (1, 2, 3)]
+    """Pipeline entry point. Swap ADAPTER for GromacsAdapter() to run on real
+    trajectories with no change to the m1..m4 analysis modules."""
+    return ADAPTER.load_group(group)
