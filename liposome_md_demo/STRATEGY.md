@@ -25,11 +25,45 @@ CGenFF/CHARMM36 参数稳定性、退火相态收敛，并实测单卡 ns/day �
 | 体系规模 | 每叶 64 脂质（共 128）：DPPC 28、Chol 7–8、CHEMS 11、DDAB 4、油醇 8、PEG 5–6 |
 | 先跑组别 | B 与 D 组各 20 ns（覆盖"载药 + 两种 CHEMS 质子化态"两大最敏感因素） |
 | 验证目标 | ① 自定义小分子（EGCG/CHEMS/DDAB/油醇）参数稳定性与 CGenFF penalty；② 退火（升温 > Tm≈41 ℃ 再降至 310.15 K）后 APL/SCD 收敛；③ 单卡 ns/day |
-| 交付物 | CHARMM36/CGenFF 拓扑校验表、20 ns 平衡轨迹、算力周期测算（→ 正式报价） |
+| 交付物 | CHARMM36/CGenFF 拓扑校验表、20 ns 平衡轨迹、算力周期测算（→ 正式报价）、**真实轨迹验收报告**（下节脚本产出） |
 
 **接入方式**：`demo/synth.py` 内 `GromacsAdapter` 已声明各组分的 CHARMM36 原子
 选择式；真实 `.tpr/.xtc`（采样间隔 ≤ 100 ps）就位后，把 `ADAPTER` 换成
 `GromacsAdapter()` 即可，`m1–m4` 四个分析模块零改动。
+
+### 层级 2 验收脚本（真实轨迹，零改动已验证）
+
+上机产出 `.gro/.xtc` 后，**第一步**即运行真实轨迹验收，确认分析链路在真数据上
+成立、再谈科学结论。该链路已在一段真实 GROMACS 膜轨迹上跑通（见
+`proof_gromacs.py`）：
+
+- **输入**：真实 GROMACS `.gro/.xtc`（旁证用 MDAnalysis 自带 YiiP POPE/POPG 膜，
+  43 480 原子/5 帧/276 磷脂）→ `demo/gromacs_adapter.py` 的 `GromacsBilayerAdapter`。
+- **计算**：**不改一行**地调用 m1–m4 共用算子 `demo/voronoi.py`、`demo/geometry.py`
+  （脚本打印其 sha256 供核对）。
+- **旁证结果**：分叶 Voronoi APL 0.82/0.86 nm²、P–P 膜厚 3.68 nm、蛋白–磷脂最小
+  距离 0.50 nm、SASA 区分埋藏 P(0.007) 与暴露头基(0.374 nm²)——全部由未改动算子
+  在真实坐标上算出。
+
+**在 128 脂质 B/D 轨迹上的验收判据**（对应方案 4.1「与已发表 DPPC/胆固醇数据比较」）：
+
+| 检查项 | 算子 | 通过判据 |
+|---|---|---|
+| 空白/对照膜 APL | `voronoi.periodic_cell_areas` | 与同温同配方已发表值相符（量级、趋势）；整体 Voronoi 均值 = 盒面积/脂质数自洽 |
+| 膜厚 D_PP | `geometry.density_profile` | 磷-磷双峰间距落在合理区间（DPPC ~3.8–4.4 nm） |
+| 尾链有序 \|SCD\| | 模块一/三 SCD | 平台段 \|SCD\| 与文献 DPPC/Chol 数据同量级 |
+| PEG 末端 SASA | `geometry.sasa_atom` | 刷状区末端氨基 SASA 显著 > 0（可区分埋藏/暴露） |
+| 退火收敛 | 时间序列 | APL/SCD 后半段平稳、块平均统计低效因子收敛 |
+
+任一项不达标 → 回到力场/参数或延长平衡，**不进入 2.4 μs 全量采样**。
+
+运行：
+
+```bash
+pip install MDAnalysis MDAnalysisTests
+python proof_gromacs.py            # 真实轨迹旁证（输出 + figures/gromacs_poc.png）
+# 128 脂质轨迹就位后，将 proof 中的 GRO/XTC 路径指向该轨迹即可复用同一验收口径
+```
 
 ## 体系搭建关键量（正式体系，需在层级 2 前锁定）
 
