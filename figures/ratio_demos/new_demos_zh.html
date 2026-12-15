@@ -65,11 +65,11 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <header class="strip band"><div class="wrap">
 <h1>后 15 个拔河比值：还能测哪些 Demo？</h1>
 <p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 10 个「声称 1 处有真实拐点」的方向各做一个可运行 demo（首批 6、7、11、12、18，第一梯队 9、16、17，第二梯队 10、14 用真实公开数据）——结果 10 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。我还补了一个<b>反例对照</b>——比值 15 基因编辑修复竞赛数（inDelphi 1,996 靶点真实数据），验证它确实如汇总表所归类的「平滑 R/(1+R) 无阈值」，反衬出前 10 个的真拐点不是人为挑出来的。原型分类是可证伪的，而且预测得对。<b>文末附录</b>把另一条线——5 个「测量平台方向」（动态 BH3 谱、RT-DC 力学、RNA 速率、类器官药敏、DOSI 临界慢化）——的开源数据可用性，以及其中方向 1、方向 5 用<b>真实公开数据</b>跑通的 demo 一并纳入评估。</p>
-<div class="meta">Demo 可测性评估 · 2026-12-08（附录更新 2026-12-14 · 比值 15 更新 2026-12-15）· ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
+<div class="meta">Demo 可测性评估 · 2026-12-08（附录更新 2026-12-14 · 比值 15 / 8 / 13 更新 2026-12-15）· ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r8">8 组织穿透</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r8">8 组织穿透</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#r13">13 黏度失稳</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -301,7 +301,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <tr><td>10</td><td>动力学选择性数</td><td>双时钟</td><td>阶梯（时间匹配）</td><td>ChEMBL 真实 Ki + 文献停留时间 + PK-PD ODE（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>11</td><td>核糖体翻译拥堵数</td><td>硬容量</td><td>阶梯（非平衡相变）</td><td>开边界 TASEP 精确解 + MC（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>12</td><td>多价超选择性数</td><td>热力学</td><td>阶梯（陡峭）</td><td>Frenkel 平均场（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
-<tr><td>13</td><td>抗体胶体黏度失稳数</td><td>热力学</td><td>阶梯（体系内）</td><td>Lai 2022 mAbs 黏度 / kD 表；需取公开数据集</td><td><span class="st no">🟡 需数据</span></td></tr>
+<tr><td>13</td><td><a href="#r13">抗体胶体黏度失稳数</a></td><td>热力学</td><td>阶梯（体系内）</td><td>Kingsbury 2020 (PLOS 开放) + Lai 2021 共 62 抗体 419 实测点；坍缩 R²=0.98</td><td><span class="st ok">✅ 已做·体系内阈值</span></td></tr>
 <tr><td>14</td><td>外排泵饱和数</td><td>硬容量</td><td>阶梯（饱和翻转）</td><td>TDC Caco2_Wang（910 真实药物）+ 饱和外排模型（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>15</td><td>基因编辑修复竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>inDelphi 真实结局库（Shen 2018，1,996 靶点）</td><td><span class="st ok">✅ 已做·证实平滑</span></td></tr>
 <tr><td>16</td><td>构象开关竞争数</td><td>热力学</td><td>阶梯（折叠中点）</td><td>ViennaRNA 2.8 真实自由能（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
@@ -322,10 +322,10 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </ul></div>
 <div class="box"><h3>第二梯队 · 真实公开数据 <span class="st ok">✅ 已完成</span></h3><ul>
 <li><b>14 外排泵饱和数</b>（TDC Caco2 真实 910 药）、<b>10 动力学选择性数</b>（ChEMBL 真实 Ki + 文献停留时间）均已做完（见上方对应小节），脚本 <code>ratio_demos/r{14,10}_*.py</code>。</li>
-<li>至此 10 个「真阈值」候选全部验证完毕；另加 <b>15 基因编辑修复竞赛数</b>（inDelphi 1,996 靶点真实数据）作为「平滑无阈值」反例对照已做完（见上方小节），印证原型分类可证伪。剩余 13、19、20 属需原始实验数据或本质平滑，按前表判断性价比较低。</li>
+<li>至此 10 个「真阈值」候选全部验证完毕；另加 <b>15 基因编辑修复竞赛数</b>（inDelphi 1,996 靶点真实数据）作为「平滑无阈值」反例对照已做完（见上方小节），印证原型分类可证伪。另加 <b>13 抗体胶体黏度失稳数</b>（Kingsbury 2020 + Lai 2021 两套真实公开黏度数据，62 抗体 419 实测点，见上方小节）作为「体系内阶梯阈值」的真实数据印证已做完。剩余 19、20 属需原始单细胞轨迹或本质平滑，按前表判断性价比较低。</li>
 </ul></div>
 </div>
-<div class="verdict" style="margin-top:18px"><b>暂不建议现在做：</b>比值 20 汇总表自己写明是连续 R/(1+R)，不会有拐点，产品叙事弱（比值 15 已用真实数据验证这一点，见上）；比值 19 核心证据是单细胞延时成像原始轨迹，公共库无现成可计算比值，成本高；比值 13 可做但公开黏度数据集较零散，需先确认 Lai 2022 数据可下载。</div>
+<div class="verdict" style="margin-top:18px"><b>暂不建议现在做：</b>比值 20 汇总表自己写明是连续 R/(1+R)，不会有拐点，产品叙事弱（比值 15 已用真实数据验证这一点，见上）；比值 19 核心证据是单细胞延时成像原始轨迹，公共库无现成可计算比值，成本高。（比值 13 原本列在此处待定，现已用 Kingsbury 2020 + Lai 2021 两套真实公开黏度数据做完，见上方小节。）</div>
 </div></section>
 
 <section class="band lead" id="platforms"><div class="wrap">
@@ -438,6 +438,22 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div>
 </div></section>
 
+<section class="band rt" id="r13"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 13 · 热力学 · 双数据集实测</span><h2>抗体胶体黏度失稳数</h2><span class="st ok">体系内真实阈值 ✅</span></div>
+<p class="claim">φ = 制剂浓度 c ÷ 临界阻滞（拥挤）浓度 c*。浓缩抗体黏度服从 η = η₀·exp(c/c*)，在线性轴上一旦 c 逼近 c* 便呈「曲棍球杆」式<b>指数飙升</b>——这是汇总表给比值 13 指定的<b>体系内阶梯阈值</b>。用<b>两个独立实验室的真实公开数据</b>验证：Kingsbury 2020（PLOS ONE 开放获取，脚本实时下载）35 个设计抗体 + Lai 2021（Mol Pharm SI 表 S2）27 个 FDA 上市 mAb，共 <b>419 个实测浓度-黏度点</b>。</p>
+<div class="cols">
+<figure><img src="r13_viscosity_jamming.png" alt="A 实测浓度-黏度曲线按c*着色指数上升越过20cP可注射线；B 两数据集419点以φ=c/c*坍缩到y=x，R²=0.983；C 150mg/mL预测黏度对c*，c*≈47以下越过20cP失稳" loading="lazy"><figcaption><b>c/c* 胶体阻滞比值（两个独立实验室，62 个抗体）</b>。A：Kingsbury 35 个抗体的实测 η(c) 曲线（对数轴，颜色=c*），单参数指数拟合，越过 20 cP 可注射上限。B：<b>主曲线坍缩</b>——Kingsbury+Lai 的 419 个实测点以拥挤比值 φ=c/c* 坍缩到 y=x（R²=0.983、斜率=1.00、Pearson=0.991），同一单参数定律跨两个实验室通用。C：<b>体系内阈值</b>——150 mg/mL（临床皮下目标）处预测黏度对 c*，c*≈47 mg/mL 以下即越过 20 cP 失稳；Kingsbury 设计抗体 94% 越线、Lai FDA mAb 44% 越线。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>单参数即可刻画</b>：单条指数 η₀·exp(c/c*) 拟合每条真实曲线，<b>中位 R²=0.978</b>——c/c* 比值抓住了整条浓度响应。</li>
+<li><b>跨实验室通用</b>：62 个抗体、419 点坍缩到 y=x，<b>R²=0.983</b>——同一定律在两个独立数据集成立，不是单库假象。</li>
+<li><b>c* 单独定可成药性</b>：c*≈47 mg/mL 是 150 mg/mL 处越过 20 cP 的临界线；c* 高者天然可成药、低者失稳。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>把高浓度抗体制剂的<b>可注射性风险</b>定量化——从低浓度几个点拟合 c*，即可外推 150 mg/mL 皮下剂型是否越过 20 cP，用于候选分子早筛与配方（盐/pH/辅料调 c*）决策。<br><b>诚实说明：</b>①Kingsbury 是刻意工程的「设计抗体」（偏高黏、c* 偏低），Lai 是已上市 FDA mAb（天然可成药、c* 偏高），两者 c* 区间重叠、形式一致。②坍缩 R² 有一部分是<b>定义性</b>的（每条曲线各自拟合 η₀、c*）；真正非平凡的是单参数指数能很好拟合每条真实曲线（中位 R²=0.978）且形式跨实验室通用。③89% 的曲线为<b>超指数</b>（Ross-Minton 型），纯指数低估最高浓度处的飙升，故此阈值是保守下界。④c* 随配方可调，非分子固有常数（此处均为 pH≈6）。</div>
+</div>
+</div>
+</div></section>
+
 <section class="band rt" id="r14b"><div class="wrap">
 <div class="hd"><span class="no-tag">比值 14 补充</span><h2>外排 / 渗透：真实吸收结局叠加</h2><span class="st mid">真实数据印证方向 🟢</span></div>
 <p class="claim">前面比值 14 的外排比用的是饱和模型曲线。这里补一块真实结局：用 TDC ADME 库把 Caco2 渗透性对上真实口服<b>生物利用度</b>，检验「渗透性→吸收」方向是否被真实临床级数据支持。</p>
@@ -454,7 +470,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></section>
 
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,8,9,10,11,12,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点；15b <code>r15b_crossmodel_mh.py</code> 用 inDelphi + Lindel 两套独立公开模型在 4,000 个真实人类基因组靶点上交叉复现，并以纯序列 Bae 评分做预测器）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,8,9,10,11,12,13,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点；15b <code>r15b_crossmodel_mh.py</code> 用 inDelphi + Lindel 两套独立公开模型在 4,000 个真实人类基因组靶点上交叉复现，并以纯序列 Bae 评分做预测器；13 <code>r13_viscosity_jamming.py</code> 用 Kingsbury 2020 + Lai 2021 两套真实公开黏度数据 62 抗体 419 点验证 c/c* 坍缩）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
 </div></footer>
 </body>
 </html>
