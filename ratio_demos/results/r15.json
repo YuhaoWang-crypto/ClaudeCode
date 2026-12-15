@@ -1,0 +1,22 @@
+{
+  "ratio": 15,
+  "name": "gene-editing repair-competition number (MMEJ vs NHEJ)",
+  "dataset": "Shen et al. 2018 Nature inDelphi, Supplementary Fig.1b: 1,996 Cas9 target sites",
+  "data_url": "https://www.nature.com/articles/s41586-018-0686-x",
+  "n_targets": 1996,
+  "ratio_definition": "phi = MMEJ / NHEJ = del_mh / (del_nomh + ins_1bp); outcome theta = phi/(1+phi)",
+  "theta_median": 0.644090030017149,
+  "theta_p5_p95": [
+    0.4281774973443126,
+    0.8008319205546166
+  ],
+  "distribution_modes": 1,
+  "distribution_is_unimodal_smooth": true,
+  "competition_mh_vs_ins1bp_spearman": -0.4263479071514134,
+  "competition_mh_vs_ins1bp_p": 5.711028890063699e-89,
+  "competition_mh_vs_delnomh_spearman": -0.6490301788361418,
+  "note_identity": "theta = phi/(1+phi) is the definitional identity, NOT a fit; panel C shows continuous target coverage across phi=1, not a goodness-of-fit.",
+  "frac_targets_within_half_log_of_one": 0.8567134268537074,
+  "compositional_caveat": "all_del vs all_ins Spearman approx -0.996 is a near-tautological closure artifact (channels sum to ~1); the cited competition uses two mechanistically distinct channels del_mh vs ins_1bp (r=-0.43).",
+  "verdict": "SMOOTH: repair competition resolves as a continuous logistic (no threshold); ratio=1 is the 50% midpoint densely sampled by real targets. Confirms the table's R/(1+R) classification with real data."
+}
