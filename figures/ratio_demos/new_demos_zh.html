@@ -69,7 +69,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -282,8 +282,8 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 
 <section class="band lead" id="platforms"><div class="wrap">
 <h2>附录 · 测量平台方向：用真实公开数据验证</h2>
-<p>除了 20 个「拔河比值」，上传材料里还有另一条线——<b>5 个测量平台方向</b>（怎么把细胞 / 患者的状态量出来）。它们不是比值，而是「测哪个量、用什么公开数据训练预测模型」。这里评估每个方向<b>现在就能拿到的开源数据</b>，并把其中数据最成熟的两条（方向 1、方向 5）用真实公开数据各跑了一个最小可用 demo。</p>
-<div class="big">结论：<b>方向 1（BCL2/MCL1 → venetoclax 响应）与方向 5（RT-DC 力学表型）无需自产数据即可开训</b>——方向 1 在 BeatAML 患者与 GDSC 细胞系两套独立体系互证（ROC-AUC 0.87），方向 5 在 DCOR 开箱数据上无标记分型准确率 98%+。</div>
+<p>除了 20 个「拔河比值」，上传材料里还有另一条线——<b>5 个测量平台方向</b>（怎么把细胞 / 患者的状态量出来）。它们不是比值，而是「测哪个量、用什么公开数据训练预测模型」。这里评估每个方向<b>现在就能拿到的开源数据</b>，并把其中数据最成熟的三条（方向 1、方向 4、方向 5）用真实公开数据各跑了一个最小可用 demo。</p>
+<div class="big">结论：<b>方向 1（BCL2/MCL1 → venetoclax 响应）、方向 4（RNA 速度）、方向 5（RT-DC 力学表型）无需自产数据即可开训</b>——方向 1 在 BeatAML 患者与 GDSC 细胞系两套独立体系互证（ROC-AUC 0.87），方向 4 的速度伪时间复现独立发表的 Palantir 排序（r=0.73），方向 5 在 DCOR 开箱数据上无标记分型准确率 98%+。</div>
 </div></section>
 
 <section class="band rt" id="platform-table"><div class="wrap">
@@ -293,7 +293,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <thead><tr><th>方向</th><th>读信号的数据</th><th>映射结局的数据</th><th>就绪度</th><th>状态</th></tr></thead>
 <tbody>
 <tr><td>5 RT-DC 力学表型</td><td>DCOR：2,769 个公开 RT-DC 数据集（dclab / ShapeOut 全套）</td><td>血液病 / 感染 / 细胞系已有标注</td><td>★★★★★ 开箱即用</td><td><span class="st ok">✅ 已跑通</span></td></tr>
-<tr><td>4 RNA 速率</td><td>CELLxGENE（百万级细胞 API）、HCA、UCSC Cell Browser、GEO</td><td>scVelo 标准集（胰腺 / 齿状回）</td><td>★★★★★ 数据过剩</td><td><span class="st mid">🟢 易做</span></td></tr>
+<tr><td>4 RNA 速率</td><td>CELLxGENE（百万级细胞 API）、HCA、scVelo 参考集、GEO</td><td>scVelo 标准集（骨髓造血 / 胰腺 / 齿状回）</td><td>★★★★★ 数据过剩</td><td><span class="st ok">✅ 已跑通</span></td></tr>
 <tr><td>1 动态 BH3 谱</td><td>BH3 原始读数零散（Letai / Montero 论文附件，无大库）</td><td>BeatAML / Vizome（~500 AML）、GDSC、DepMap PRISM+CCLE</td><td>★★★★☆ 结局侧很强</td><td><span class="st ok">✅ 已跑通</span></td></tr>
 <tr><td>3 类器官药敏</td><td>time-lapse 影像稀缺（IDR 部分、LIVECell / CTC 可预训练）</td><td>HCMI（NCI 类器官 + 组学）、Vlachogiannis 2018 附件</td><td>★★★☆☆ 组学全、影像缺</td><td><span class="st no">🟡 需影像</span></td></tr>
 <tr><td>2 DOSI 临界慢化</td><td>MIMIC-IV / eICU / PhysioNet（ICU 高频生命体征，须 DUA）</td><td>急性恶化 / 脓毒症有标注；衰老纵向开源薄</td><td>★★★☆☆ ICU 强、衰老弱</td><td><span class="st no">🟡 需认证</span></td></tr>
@@ -343,6 +343,22 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div>
 </div></section>
 
+<section class="band rt" id="dir4"><div class="wrap">
+<div class="hd"><span class="no-tag">方向 4 · RNA 速度</span><h2>剪接比值预测细胞分化方向</h2><span class="st ok">速度伪时间 vs 独立排序 r=0.73 ✅</span></div>
+<p class="claim">RNA 速度也是一个拔河比值：每个基因的剪接动力学是「转录（前体 mRNA u 累积）÷ 降解（成熟 mRNA s × 降解率 γ）」的竞赛。φ = u/(γ·s)：φ&gt;1 该基因正被诱导（未来表达↑）、φ&lt;1 正被抑制（未来↓）、φ=1 是稳态分水岭。聚合所有基因的 φ 给每个细胞一个指向<b>未来状态</b>的方向——这正是 RNA 速度能从单张快照预测分化走向的原理。</p>
+<div class="cols">
+<figure><img src="d4_rna_velocity.png" alt="RNA速度三面板：A t-SNE速度流场从HSC向各谱系扇出，B EBF1相图以u=γs对角线分出诱导(蓝)与抑制(红)，C 速度伪时间vs独立Palantir伪时间散点Spearman r=0.73" loading="lazy"><figcaption>人骨髓造血真实数据（Setty 2019, <i>Nat Biotech</i>，scVelo/CellRank 参考集，5,780 细胞）。稳态模型 φ=u/(γ·s)；仅用剪接比值导出速度，再与<b>完全不用剪接信息</b>的已发表 Palantir 伪时间对照。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>验证 1（跨方法）：</b>仅凭剪接比值导出的速度伪时间，复现独立发表的 Palantir 伪时间，Spearman r=<b>0.73</b>（p&lt;1e-300，n=5,780）——两套完全不同的方法得到同一分化排序。</li>
+<li><b>验证 2（对已知生物学）：</b>速度伪时间 vs 已知谱系次序（干 → 祖 → 成熟）r=<b>0.66</b>；速度<b>独立地把 HSC 正确识别为根</b>（伪时间最低），流场从 HSC 扇出到红系 / 单核 / 巨核 / 淋巴各谱系。</li>
+<li>驱动基因 EBF1（淋巴系定向经典因子）拟合 r²=0.95，相图上 59% 细胞在 φ=1 线上方（诱导）、41% 下方（抑制），干净地分出转录方向。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>从单张 scRNA-seq 快照推断分化 / 重编程 / 耐药演化的<b>方向与驱动基因</b>，无需时间序列采样。数据侧过剩（CELLxGENE 百万级细胞），是这几个方向里最快能端到端跑通的。<br><b>诚实说明：</b>φ=1 是方向分水岭（up/down 翻转），<b>不是</b>锐利相变——与比值 1–5「跨体系平均」一类同属平滑过渡，价值在方向预测而非阈值报警；朴素选「动态范围最大」的基因会选中 MALAT1 等技术假象，本 demo 已排除并改用经典谱系驱动基因。</div>
+</div>
+</div>
+</div></section>
+
 <section class="band rt" id="r14b"><div class="wrap">
 <div class="hd"><span class="no-tag">比值 14 补充</span><h2>外排 / 渗透：真实吸收结局叠加</h2><span class="st mid">真实数据印证方向 🟢</span></div>
 <p class="claim">前面比值 14 的外排比用的是饱和模型曲线。这里补一块真实结局：用 TDC ADME 库把 Caco2 渗透性对上真实口服<b>生物利用度</b>，检验「渗透性→吸收」方向是否被真实临床级数据支持。</p>
@@ -359,7 +375,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></section>
 
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,16,17,18}*.py</code>；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、DCOR、TDC 等真实公开数据。</p>
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,16,17,18}*.py</code>；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、scVelo 骨髓造血参考集、DCOR、TDC 等真实公开数据。</p>
 </div></footer>
 </body>
 </html>
