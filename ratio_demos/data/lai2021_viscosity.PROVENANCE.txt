@@ -1,0 +1,9 @@
+lai2021_viscosity.csv
+Source: Lai PK, Fernando A, Cloutier TK, et al. "Machine Learning Applied to
+Determine the Molecular Descriptors Responsible for the Viscosity Behavior of
+Concentrated Therapeutic Antibodies." Mol. Pharm. 2021;18(3):1167-1175.
+DOI: 10.1021/acs.molpharmaceut.0c01073  (Supporting Information, Table S2)
+27 FDA-approved mAbs, concentration-dependent viscosity, pH 6.0, 10 mM histidine-HCl.
+These are published numeric measurements (facts). Transcription originally via the
+open educational repo github.com/bhartimittal2976/antibody-developability.
+Used here only for scientific validation of the "c/c* colloidal-jamming ratio".
