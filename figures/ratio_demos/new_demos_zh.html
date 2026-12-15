@@ -69,7 +69,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -282,8 +282,8 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 
 <section class="band lead" id="platforms"><div class="wrap">
 <h2>附录 · 测量平台方向：用真实公开数据验证</h2>
-<p>除了 20 个「拔河比值」，上传材料里还有另一条线——<b>5 个测量平台方向</b>（怎么把细胞 / 患者的状态量出来）。它们不是比值，而是「测哪个量、用什么公开数据训练预测模型」。这里评估每个方向<b>现在就能拿到的开源数据</b>，并把其中数据较成熟的四条（方向 1、方向 3、方向 4、方向 5）用真实公开数据各跑了一个最小可用 demo。</p>
-<div class="big">结论：<b>方向 1、方向 3、方向 4、方向 5 都能用公开数据直接开训或验证</b>——方向 1（BCL2/MCL1→venetoclax）在 BeatAML 患者与 GDSC 细胞系互证（ROC-AUC 0.87）；方向 3（类器官）在 HCMI 开放组学上证实类器官保留肿瘤身份（分类 91%）且匹配本人亲本肿瘤（p=5e-27）；方向 4（RNA 速度）复现独立的 Palantir 排序（r=0.73）；方向 5（RT-DC）无标记分型准确率 98%+。</div>
+<p>除了 20 个「拔河比值」，上传材料里还有另一条线——<b>5 个测量平台方向</b>（怎么把细胞 / 患者的状态量出来）。它们不是比值，而是「测哪个量、用什么公开数据训练预测模型」。这里评估每个方向<b>现在就能拿到的开源数据</b>，并给<b>全部 5 个方向</b>各跑了一个用真实公开数据的最小可用 demo。</p>
+<div class="big">结论：<b>五个测量方向现在都能用公开数据直接开训或验证</b>——方向 1（BCL2/MCL1→venetoclax）在 BeatAML 患者与 GDSC 细胞系互证（ROC-AUC 0.87）；方向 2（DOSI 临界慢化）在 Fantasia 心电上证实韧性随年龄下降的恢复变慢信号（弛豫时间 τ 翻 3 倍、AUC 0.89）；方向 3（类器官）在 HCMI 开放组学上证实类器官保留肿瘤身份（分类 91%）且匹配本人亲本肿瘤（p=5e-27）；方向 4（RNA 速度）复现独立的 Palantir 排序（r=0.73）；方向 5（RT-DC）无标记分型准确率 98%+。</div>
 </div></section>
 
 <section class="band rt" id="platform-table"><div class="wrap">
@@ -296,10 +296,10 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <tr><td>4 RNA 速率</td><td>CELLxGENE（百万级细胞 API）、HCA、scVelo 参考集、GEO</td><td>scVelo 标准集（骨髓造血 / 胰腺 / 齿状回）</td><td>★★★★★ 数据过剩</td><td><span class="st ok">✅ 已跑通</span></td></tr>
 <tr><td>1 动态 BH3 谱</td><td>BH3 原始读数零散（Letai / Montero 论文附件，无大库）</td><td>BeatAML / Vizome（~500 AML）、GDSC、DepMap PRISM+CCLE</td><td>★★★★☆ 结局侧很强</td><td><span class="st ok">✅ 已跑通</span></td></tr>
 <tr><td>3 类器官药敏</td><td>HCMI（805 例，GDC 开放组学，已用）；time-lapse 影像仍稀缺（IDR 部分、LIVECell / CTC）</td><td>HCMI 组学 + 配对亲本肿瘤；药敏表需按研究各取（Vlachogiannis 2018 等）</td><td>★★★★☆ 组学已验证、影像 / 药敏缺</td><td><span class="st ok">✅ 组学已跑通</span></td></tr>
-<tr><td>2 DOSI 临界慢化</td><td>MIMIC-IV / eICU / PhysioNet（ICU 高频生命体征，须 DUA）</td><td>急性恶化 / 脓毒症有标注；衰老纵向开源薄</td><td>★★★☆☆ ICU 强、衰老弱</td><td><span class="st no">🟡 需认证</span></td></tr>
+<tr><td>2 DOSI 临界慢化</td><td>PhysioNet Fantasia（开放 2h 心电，无需认证，已用）；MIMIC-IV / eICU 高频体征须 DUA</td><td>年龄分组（韧性梯度）；急性恶化 / 脓毒症须 DUA；衰老纵向开源薄</td><td>★★★★☆ CSD 已验证、ICU / 纵向需认证</td><td><span class="st ok">✅ 开放数据已跑通</span></td></tr>
 </tbody>
 </table>
-<div class="verdict"><b>判读：</b>方向 4、5 数据过剩、端到端一天能跑通；方向 1 的结局侧（药敏 + 组学）非常强，适合先做「组学 → 药物响应」预测器；方向 3、2 组学 / 急性数据可用，但各缺一块（连续影像、纵向衰老 + 认证门槛）。</div>
+<div class="verdict"><b>判读：</b>五个方向现在都已用公开数据跑出至少一个真实 demo（见下）。方向 4、5 数据过剩、端到端一天能跑通；方向 1 的结局侧（药敏 + 组学）非常强；方向 3 组学已验证，连续影像 / 系统药敏仍缺；方向 2 用开放的 Fantasia 心电验证了临界慢化信号，但 ICU 高频与纵向衰老数据仍需 DUA 认证。</div>
 </div></section>
 
 <section class="band rt" id="dir1"><div class="wrap">
@@ -339,6 +339,22 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <li>RandomForest 5 折 CV：仅「大小 + 变形」两特征 → 准确率 <b>98.1%</b>，macro ROC-AUC 0.997；4 特征 → ~100%。</li>
 </ul></div>
 <div class="verdict"><b>能解决什么：</b>无标记、低成本的细胞分型 / 质检（血液病、感染、细胞治疗产品放行）。DCOR 2,769 套数据够训练更难的任务（白细胞亚型、疾病 vs 健康）。<br><b>诚实说明：</b>这三类参考样本故意选得很分开，接近满分是意料之中；真正有临床价值的细分任务准确率会更低。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="dir2"><div class="wrap">
+<div class="hd"><span class="no-tag">方向 2 · DOSI 临界慢化</span><h2>生理韧性随年龄下降的动力学信号</h2><span class="st ok">弛豫时间翻 3 倍 · AUC 0.89 ✅</span></div>
+<p class="claim">DOSI 测的是<b>韧性</b>——身体受扰后恢复有多快。动力学系统的「临界慢化」预言：当稳定域收窄，恢复变慢，波动信号会出现<b>滞后1自相关升高、弛豫时间 τ 变长</b>。这也是一个拔河比值：韧性 φ = 恢复速率 / 扰动速率，φ 下降时偏差清除变慢、跨时间相关（AC1→1、τ→∞）。无需 DUA 的开放数据——PhysioNet <b>Fantasia</b>（20 名年轻 21–34 岁 + 20 名年老 68–85 岁健康人，连续 2 小时心电）——正好提供一条韧性梯度。</p>
+<div class="cols">
+<figure><img src="d2_dosi_resilience.png" alt="DOSI三面板：A 年轻vs年老RR间期序列(年轻高变异)，B 韧性指标指纹violin(弛豫τ/AC1/SDNN/RMSSD年轻年老差异显著)，C AC1 vs SDNN散点按年龄分离+ROC AUC 0.88" loading="lazy"><figcaption>PhysioNet Fantasia 开放数据（仅取心搏标注，不下原始心电）。每人提取 RR 间期序列、去慢趋势后算临界慢化 / 韧性指标。年龄分组作为韧性梯度的代理。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>临界慢化核心指标：</b>弛豫时间 τ 从年轻中位 4.8 个心搏 → 年老 <b>14.0</b>（p=3e-5，AUC <b>0.89</b>）；滞后1自相关 AC1 从 0.81 → <b>0.93</b>（p=3e-5）——恢复显著变慢，正是临界慢化的教科书信号。</li>
+<li><b>变异度：</b>SDNN 62→35 ms、RMSSD 48→25 ms（均 p&lt;1e-3），年老 HRV 下降。</li>
+<li>多变量韧性分类器留一法 LOO-CV ROC-AUC <b>0.88</b>。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>把「生理韧性」做成可量化、可追踪的早预警指标（术后恶化、脓毒症、衰弱 / 衰老评估）——临界慢化指标在失代偿前上升，是动力学层面的领先信号。<br><b>诚实说明：</b>这是<b>横断面</b>的年龄对比（年轻 vs 年老），不是对同一个体逼近临界点的<b>纵向</b>追踪——DOSI 最强的主张（恢复时间在 ~120–150 岁发散）需要纵向队列（UK Biobank 类、须授权）。DFA α1 与样本熵在本数据组间不显著（如实报告）；这里验证的是 CSD 信号的存在与方向，不是纵向临界点。</div>
 </div>
 </div>
 </div></section>
@@ -390,7 +406,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></section>
 
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,16,17,18}*.py</code>；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、DCOR、TDC 等真实公开数据。</p>
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,16,17,18}*.py</code>；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
 </div></footer>
 </body>
 </html>
