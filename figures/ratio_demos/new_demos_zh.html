@@ -64,12 +64,12 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <body>
 <header class="strip band"><div class="wrap">
 <h1>后 15 个拔河比值：还能测哪些 Demo？</h1>
-<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 10 个「声称 1 处有真实拐点」的方向各做一个可运行 demo（首批 6、7、11、12、18，第一梯队 9、16、17，第二梯队 10、14 用真实公开数据）——结果 10 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。原型分类是可证伪的，而且预测得对。<b>文末附录</b>把另一条线——5 个「测量平台方向」（动态 BH3 谱、RT-DC 力学、RNA 速率、类器官药敏、DOSI 临界慢化）——的开源数据可用性，以及其中方向 1、方向 5 用<b>真实公开数据</b>跑通的 demo 一并纳入评估。</p>
-<div class="meta">Demo 可测性评估 · 2026-12-08（附录更新 2026-12-14）· ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
+<p>汇总表把 20 个比值归为 4 类物理原型。我挑了后 15 个里 10 个「声称 1 处有真实拐点」的方向各做一个可运行 demo（首批 6、7、11、12、18，第一梯队 9、16、17，第二梯队 10、14 用真实公开数据）——结果 10 个全部在 1 处出现真实的硬阈值 / 相变 / 分岔，与前 5 个跨体系比值的「平滑无拐点」正好镜像。我还补了一个<b>反例对照</b>——比值 15 基因编辑修复竞赛数（inDelphi 1,996 靶点真实数据），验证它确实如汇总表所归类的「平滑 R/(1+R) 无阈值」，反衬出前 10 个的真拐点不是人为挑出来的。原型分类是可证伪的，而且预测得对。<b>文末附录</b>把另一条线——5 个「测量平台方向」（动态 BH3 谱、RT-DC 力学、RNA 速率、类器官药敏、DOSI 临界慢化）——的开源数据可用性，以及其中方向 1、方向 5 用<b>真实公开数据</b>跑通的 demo 一并纳入评估。</p>
+<div class="meta">Demo 可测性评估 · 2026-12-08（附录更新 2026-12-14 · 比值 15 更新 2026-12-15）· ✅ 已做 · 🟢 易做 · 🟡 需公开数据 · 🟠 难 / 本质平滑</div>
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r15">15 基因编辑(平滑)</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -240,6 +240,22 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div>
 </div></section>
 
+<section class="band rt" id="r15"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 15 · 双时钟 · 真实数据</span><h2>基因编辑修复竞赛数</h2><span class="st mid">证实平滑连续 · 无阈值 ✅</span></div>
+<p class="claim">φ = MMEJ 微同源删除速率 ÷ NHEJ（非同源短删除 + 1bp 模板插入）速率。Cas9 切口后，修复结局是两条通路的赛跑，宏观占比 θ = φ/(1+φ)。<b>这是一个「反例对照」demo：</b>汇总表把它归为平滑 R/(1+R)，我用真实数据验证它确实平滑——正好反衬前 10 个「硬容量 / 热力学」比值的真拐点不是人为挑出来的。</p>
+<div class="cols">
+<figure><img src="r15_repair_competition.png" alt="inDelphi 1996靶点：MMEJ结局占比单峰连续分布中位0.64；del_mh与ins_1bp竞争r=-0.43；真实靶点连续铺满φ/(1+φ)曲线平滑跨过比值=1" loading="lazy"><figcaption><b>inDelphi 真实数据</b>（Shen 2018, <i>Nature</i>，1,996 个 Cas9 靶点的实测修复结局）。A：MMEJ 结局占比呈<b>单峰连续</b>分布（中位 0.64）——若是阈值开关应双峰，实测没有。B：MMEJ 删除与 1bp 插入<b>此消彼长</b>（Spearman r=−0.43，p=6e-89；与非同源删除 r=−0.65），是真实的通路竞争。C：真实靶点<b>连续铺满</b> θ=φ/(1+φ) 曲线，86% 落在 比值=1 的 ±0.5 log 内，平滑跨越、无断点。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li>1,996 个真实靶点的 MMEJ 占比<b>单峰连续</b>（中位 0.64，5–95% 区间 0.43–0.80），无双峰、无突变。</li>
+<li><b>真竞争</b>：del_mh 与 ins_1bp 显著负相关（r=−0.43），与 del_nomh 负相关（r=−0.65）——偏好微同源删除的靶点会压低其他结局。</li>
+<li>比值=1 只是 50% 中点，且被真实靶点<b>密集采样</b>（86% 在 ±0.5 log 内），不是禁区或相变点。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>序列→修复结局预测（已被 inDelphi/FORECasT 做成产品），用于设计精准敲入 / 碱基编辑的供体与切点。<b>但这是排序 / 回归型，不是阈值报警型</b>——比值跨 1 只是 MMEJ 占多数的分界，不触发相变。<br><b>诚实说明：</b>①θ=φ/(1+φ) 是<b>定义恒等式</b>，不是拟合，C 图证的是「真实靶点连续覆盖、无断点」而非拟合优度。②全删除 vs 全插入 r≈−0.996 近乎组分闭合的平凡约束，故竞争证据改用两条机制独立的通路（del_mh vs ins_1bp）。③本表只有结局占比、无靶点序列，所以未从该数据重训微同源预测器。</div>
+</div>
+</div>
+</div></section>
+
 <section class="band rt" id="table"><div class="wrap">
 <h2 style="font-size:clamp(21px,2.4vw,30px);margin-bottom:6px">后 15 个方向的完整可测性评估</h2>
 <p class="claim">阶梯 = 1 处有真实拐点；平滑 = 连续梯度无突变。状态：✅ 已做 · 🟢 易做（自洽模型 / 可装库）· 🟡 可做（需已确认可达的公开数据）· 🟠 难（需原始实验数据或本质平滑）。</p>
@@ -255,7 +271,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <tr><td>12</td><td>多价超选择性数</td><td>热力学</td><td>阶梯（陡峭）</td><td>Frenkel 平均场（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>13</td><td>抗体胶体黏度失稳数</td><td>热力学</td><td>阶梯（体系内）</td><td>Lai 2022 mAbs 黏度 / kD 表；需取公开数据集</td><td><span class="st no">🟡 需数据</span></td></tr>
 <tr><td>14</td><td>外排泵饱和数</td><td>硬容量</td><td>阶梯（饱和翻转）</td><td>TDC Caco2_Wang（910 真实药物）+ 饱和外排模型（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
-<tr><td>15</td><td>基因编辑修复竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>FORECasT / inDelphi 结局库；需取数据</td><td><span class="st no">🟡 需数据</span></td></tr>
+<tr><td>15</td><td>基因编辑修复竞赛数</td><td>双时钟</td><td>平滑（R/(1+R)）</td><td>inDelphi 真实结局库（Shen 2018，1,996 靶点）</td><td><span class="st ok">✅ 已做·证实平滑</span></td></tr>
 <tr><td>16</td><td>构象开关竞争数</td><td>热力学</td><td>阶梯（折叠中点）</td><td>ViennaRNA 2.8 真实自由能（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>17</td><td>冻干玻璃化温度比</td><td>热力学</td><td>阶梯（玻璃化相变）</td><td>Gordon-Taylor + WLF（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
 <tr><td>18</td><td>菌群定植抵抗数</td><td>群体生态</td><td>阶梯（洗脱分岔）</td><td>Monod / gLV 恒化器 ODE（已用）</td><td><span class="st ok">✅ 已做</span></td></tr>
@@ -274,10 +290,10 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </ul></div>
 <div class="box"><h3>第二梯队 · 真实公开数据 <span class="st ok">✅ 已完成</span></h3><ul>
 <li><b>14 外排泵饱和数</b>（TDC Caco2 真实 910 药）、<b>10 动力学选择性数</b>（ChEMBL 真实 Ki + 文献停留时间）均已做完（见上方对应小节），脚本 <code>ratio_demos/r{14,10}_*.py</code>。</li>
-<li>至此 10 个「真阈值」候选全部验证完毕；剩余 13、15、19、20 属需原始实验数据或本质平滑，按前表判断性价比较低。</li>
+<li>至此 10 个「真阈值」候选全部验证完毕；另加 <b>15 基因编辑修复竞赛数</b>（inDelphi 1,996 靶点真实数据）作为「平滑无阈值」反例对照已做完（见上方小节），印证原型分类可证伪。剩余 13、19、20 属需原始实验数据或本质平滑，按前表判断性价比较低。</li>
 </ul></div>
 </div>
-<div class="verdict" style="margin-top:18px"><b>暂不建议现在做：</b>比值 15、20 汇总表自己写明是连续 R/(1+R)，不会有拐点，产品叙事弱；比值 19 核心证据是单细胞延时成像原始轨迹，公共库无现成可计算比值，成本高；比值 13 可做但公开黏度数据集较零散，需先确认 Lai 2022 数据可下载。</div>
+<div class="verdict" style="margin-top:18px"><b>暂不建议现在做：</b>比值 20 汇总表自己写明是连续 R/(1+R)，不会有拐点，产品叙事弱（比值 15 已用真实数据验证这一点，见上）；比值 19 核心证据是单细胞延时成像原始轨迹，公共库无现成可计算比值，成本高；比值 13 可做但公开黏度数据集较零散，需先确认 Lai 2022 数据可下载。</div>
 </div></section>
 
 <section class="band lead" id="platforms"><div class="wrap">
@@ -406,7 +422,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></section>
 
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,16,17,18}*.py</code>；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
 </div></footer>
 </body>
 </html>
