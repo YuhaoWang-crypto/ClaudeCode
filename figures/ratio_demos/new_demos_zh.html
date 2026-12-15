@@ -69,7 +69,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r15">15 基因编辑(平滑)</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -251,7 +251,23 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <li><b>真竞争</b>：del_mh 与 ins_1bp 显著负相关（r=−0.43），与 del_nomh 负相关（r=−0.65）——偏好微同源删除的靶点会压低其他结局。</li>
 <li>比值=1 只是 50% 中点，且被真实靶点<b>密集采样</b>（86% 在 ±0.5 log 内），不是禁区或相变点。</li>
 </ul></div>
-<div class="verdict"><b>能解决什么：</b>序列→修复结局预测（已被 inDelphi/FORECasT 做成产品），用于设计精准敲入 / 碱基编辑的供体与切点。<b>但这是排序 / 回归型，不是阈值报警型</b>——比值跨 1 只是 MMEJ 占多数的分界，不触发相变。<br><b>诚实说明：</b>①θ=φ/(1+φ) 是<b>定义恒等式</b>，不是拟合，C 图证的是「真实靶点连续覆盖、无断点」而非拟合优度。②全删除 vs 全插入 r≈−0.996 近乎组分闭合的平凡约束，故竞争证据改用两条机制独立的通路（del_mh vs ins_1bp）。③本表只有结局占比、无靶点序列，所以未从该数据重训微同源预测器。</div>
+<div class="verdict"><b>能解决什么：</b>序列→修复结局预测（已被 inDelphi/FORECasT 做成产品），用于设计精准敲入 / 碱基编辑的供体与切点。<b>但这是排序 / 回归型，不是阈值报警型</b>——比值跨 1 只是 MMEJ 占多数的分界，不触发相变。<br><b>诚实说明：</b>①θ=φ/(1+φ) 是<b>定义恒等式</b>，不是拟合，C 图证的是「真实靶点连续覆盖、无断点」而非拟合优度。②全删除 vs 全插入 r≈−0.996 近乎组分闭合的平凡约束，故竞争证据改用两条机制独立的通路（del_mh vs ins_1bp）。③本表只有结局占比、无靶点序列——所以用<b>另两套独立数据 / 模型</b>做了交叉复现并建了序列预测器，见下方 15b。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="r15b"><div class="wrap">
+<div class="hd"><span class="no-tag">比值 15b · 交叉复现（另一套公开模型 + 序列预测）</span><h2>两套独立模型互证 · 纯序列微同源预测</h2><span class="st ok">独立复现 ✅</span></div>
+<p class="claim">针对 15 的第 ③ 点短板，这里做两件事：① 用<b>另一套完全独立的公开模型</b>（Lindel，Chen 2019，HEK293 独立文库）在<b>真实人类基因组靶点</b>上交叉复现；② 用<b>纯序列</b>的 Bae 2014 微同源评分（独立于任何模型）去预测竞争，证明比值 15 可从序列算出。真实靶点 = 从 TP53/EGFR/BRCA1/KRAS/MYC（Ensembl GRCh38）扫描出的 <b>4,000 个真实 NGG 位点</b>，同时过两套模型。</p>
+<div class="cols">
+<figure><img src="r15b_crossmodel_mh.png" alt="4000真实人类基因组靶点：Lindel独立模型MMEJ占比单峰连续；inDelphi vs Lindel两独立模型一致r=0.72；纯序列Bae微同源评分预测竞争r=0.62" loading="lazy"><figcaption><b>两套独立公开模型 + 纯序列评分</b>，4,000 个真实人类癌基因 Cas9 靶点。A：独立模型 Lindel 预测的 MMEJ 删除占比仍<b>单峰连续·无阈值</b>（中位 0.70）——在另一套数据上复现了 15 的平滑结论。B：inDelphi（Shen18）与 Lindel（Chen19）两个<b>独立训练</b>的模型在同一批真实靶点上<b>高度一致</b>（Spearman r=0.72，N=4,000）——竞争是真实且由序列决定，不是单一数据集的假象。C：<b>纯序列</b>微同源评分（Bae 2014，独立于两模型）预测 MMEJ 占比（r=0.62 对 inDelphi，0.45 对 Lindel）。</figcaption></figure>
+<div>
+<div class="box"><h3>关键结果</h3><ul>
+<li><b>跨模型一致</b>：两套独立训练的公开模型在 4,000 个真实基因组靶点上 Spearman <b>r=0.72</b>（p≈0）——交叉复现，非单库假象。</li>
+<li><b>仍平滑无阈值</b>：独立模型 Lindel 的 MMEJ 占比单峰连续（中位 0.70），在另一套数据上重复了 15 的结论。</li>
+<li><b>可从序列预测</b>：纯序列 Bae 微同源评分预测竞争（r=0.62 / 0.45），比值 15 由序列决定。</li>
+</ul></div>
+<div class="verdict"><b>能解决什么：</b>给出一个可移植、可解释的「序列→MMEJ 倾向」评分，用于挑选偏向精准 MMEJ 删除（或避开它）的切点；两套独立模型的一致性说明该排序稳健、可跨细胞系用。<br><b>诚实说明：</b>①θ_del 是 MMEJ(MH) vs NHEJ(非 MH) 的<b>删除</b>竞争；两模型另外单独建模 1bp 插入（Lindel 插入质量已算但不计入 θ_del）。②两模型内部都用微同源特征，故 Bae 评分的相关证明的是「序列可决定性 + 同一机制」，不是正交信号。③inDelphi 删除核心按其源码重写以规避 numpy-2 聚合 bug，神经网络 / 权重均为已发表原版未改。</div>
 </div>
 </div>
 </div></section>
@@ -422,7 +438,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></section>
 
 <footer class="band" style="border-top:1px solid var(--line)"><div class="wrap">
-<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
+<p style="font-size:13.5px;color:var(--mute);margin:0">脚本 / 图 / 结果：比值 demo <code>ratio_demos/r{6,7,9,10,11,12,14,15,16,17,18}*.py</code>（其中 15 为真实数据「平滑无阈值」反例对照，inDelphi 1,996 靶点；15b <code>r15b_crossmodel_mh.py</code> 用 inDelphi + Lindel 两套独立公开模型在 4,000 个真实人类基因组靶点上交叉复现，并以纯序列 Bae 评分做预测器）；附录真实数据 demo <code>ratio_demos/d1_dbp_venetoclax.py</code>、<code>d1b_gdsc_replication.py</code>、<code>d2_dosi_resilience.py</code>、<code>d3_organoid_fidelity.py</code>、<code>d4_rna_velocity.py</code>、<code>d5_rtdc_mechano.py</code>、<code>r14b_adme_outcome.py</code>；图在 <code>figures/ratio_demos/</code>，结果在 <code>ratio_demos/results/</code>。全部提交到分支 <code>claude/hopeful-tesla-625t3i</code>。标为「模型」的 demo 是对已发表机制模型的复现，不是对原始数据的拟合；附录 demo 使用 BeatAML、GDSC、Cell Model Passports、GDC HCMI、scVelo 骨髓造血参考集、PhysioNet Fantasia、DCOR、TDC 等真实公开数据。</p>
 </div></footer>
 </body>
 </html>
