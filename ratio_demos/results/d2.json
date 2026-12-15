@@ -1,0 +1,49 @@
+{
+  "direction": 2,
+  "name": "DOSI critical slowing down / physiological resilience",
+  "dataset": "PhysioNet Fantasia (open): 20 young 21-34y + 20 elderly 68-85y, 2h ECG",
+  "data_url": "https://physionet.org/content/fantasia",
+  "n_young": 20,
+  "n_old": 20,
+  "window_beats": 1200,
+  "indicators_young_vs_old": {
+    "tau": {
+      "young_median": 4.760281885125648,
+      "old_median": 14.016929381842637,
+      "p": 2.9248649327368934e-05,
+      "auc": 0.8875
+    },
+    "ac1": {
+      "young_median": 0.8082498127083599,
+      "old_median": 0.930479336322984,
+      "p": 2.9248649327368934e-05,
+      "auc": 0.8875
+    },
+    "sdnn": {
+      "young_median": 61.641898665213276,
+      "old_median": 34.67990977759311,
+      "p": 0.00022220262013680647,
+      "auc": 0.8425
+    },
+    "rmssd": {
+      "young_median": 48.50697911921327,
+      "old_median": 24.980760299326494,
+      "p": 0.00012940533589153548,
+      "auc": 0.855
+    },
+    "dfa_a1": {
+      "young_median": 1.0583150270081831,
+      "old_median": 1.1593368886209916,
+      "p": 0.29767675447218034,
+      "auc": 0.5974999999999999
+    },
+    "sampen": {
+      "young_median": 1.6222685914552755,
+      "old_median": 1.413053984170644,
+      "p": 0.05310312455977325,
+      "auc": 0.6799999999999999
+    }
+  },
+  "multivariate_resilience_classifier_loo_auc": 0.8775000000000001,
+  "interpretation": "critical-slowing-down signature: ageing (lower resilience) shows higher lag-1 autocorrelation / relaxation time and lower HRV; cross-sectional, not longitudinal tipping-point tracking"
+}
