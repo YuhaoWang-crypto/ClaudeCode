@@ -69,7 +69,7 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 </div></header>
 
 <nav class="scroll" aria-label="章节">
-<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r8">8 组织穿透</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#r13">13 黏度失稳</a><a href="#r19">19 有丝分裂滑脱</a><a href="#r20">20 内体逃逸</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a>
+<a href="#why">一句话结论</a><a href="#overview">总览图</a><a href="#r6">6 代谢溢出</a><a href="#r11">11 翻译拥堵</a><a href="#r12">12 超选择性</a><a href="#r7">7 PROTAC 钩状</a><a href="#r18">18 定植抵抗</a><a href="#r17">17 冻干 Tg</a><a href="#r9">9 耐药供给</a><a href="#r16">16 构象开关</a><a href="#r14">14 外排饱和</a><a href="#r10">10 动力学选择</a><a href="#r8">8 组织穿透</a><a href="#r15">15 基因编辑(平滑)</a><a href="#r15b">15b 交叉复现</a><a href="#r13">13 黏度失稳</a><a href="#r19">19 有丝分裂滑脱</a><a href="#r20">20 内体逃逸</a><a href="#table">15 方向全表</a><a href="#next">下一步</a><a href="#platforms">附：真实数据验证</a><a href="#dir1">方向1 BH3</a><a href="#dir2">方向2 DOSI</a><a href="#dir3">方向3 类器官</a><a href="#dir4">方向4 RNA速度</a><a href="#dir5">方向5 RT-DC</a><a href="#transfer">迁移验证 BH3</a>
 </nav>
 
 <section class="band lead" id="why"><div class="wrap">
@@ -497,6 +497,22 @@ th{font-size:12.5px;color:var(--mute);background:var(--zone)}
 <li>但它是平滑 S 形，<b>不是</b>锐利拐点——印证核心判断：锐利翻转发生在「单药跨过自己的 Km」，一堆结构各异的药扔到同一渗透性轴上只得平滑梯度。</li>
 </ul></div>
 <div class="verdict"><b>诚实记录一个失败：</b>HIA_Hou（人肠吸收）帮不上——它与 Caco2 的 38 个重叠药全部是吸收的，无区分度，故未采用。P-gp 底物标签与渗透性的重叠也仅 43 个、MWU p≈0.39 不显著，故未宣称「P-gp 底物渗透性更低」。</div>
+</div>
+</div>
+</div></section>
+
+<section class="band rt" id="transfer"><div class="wrap">
+<div class="hd"><span class="no-tag">迁移验证 T1 · 把相关性升级成可交付靶点</span><h2>BH3「死亡时钟」轴跨适应症 / 跨药</h2><span class="st ok">分级真实 ✅</span></div>
+<p class="claim">把方向 1（BH3 预备度）+ 比值 19（有丝分裂滑脱）的<b>相关性</b>推进一步：用<b>已缓存的公开数据</b>（GDSC2 × Cell Model Passports，无新下载）做一次诚实分级的迁移验证——哪些能直接交付、哪些是过度承诺。结论:迁移是真的，但<b>分级的</b>。</p>
+<div class="cols">
+<figure><img src="t1_bh3_transfer.png" alt="A 死亡时钟平衡按癌种分层预测抗微管敏感性，胰腺/食管/肺腺最强；B 药×缓冲基因热图，BCL2列通吃BCL2类药、BCL-xL行失效；C 抗微管耐药与BH3耐药交叉耐药r=0.29联用朴素版不成立" loading="lazy"><figcaption><b>BH3 死亡时钟轴迁移验证（GDSC2 × CMP，缓存公开数据）</b>。A：死亡时钟平衡 log2(MCL1)−log2(BCL-xL) 预测抗微管敏感性，<b>按癌种分层</b>——胰腺 PAAD（r=−0.50）、食管 ESCA（−0.48）、肺腺 LUAD（−0.47）最强，卵巢/黑色素瘤/乳腺弱。B：<b>药×缓冲基因相关矩阵</b>——BCL2 列对所有打 BCL2 的药（Venetoclax −0.48、Navitoclax −0.40、ABT737 −0.43）都成立，但 BCL-xL 列对 BCL-xL 选择性的 WEHI-539 失效（r≈0）。C：抗微管耐药 ↔ Navitoclax 耐药<b>交叉耐药</b>（r=+0.29）——凋亡高缓冲肿瘤广谱耐药。</figcaption></figure>
+<div>
+<div class="box"><h3>三档结论</h3><ul>
+<li><b>A 可直接交付</b>：死亡时钟轴输出抗微管 / MMAE-ADC <b>敏感亚群列表</b>（胰腺/食管/肺腺最强），这就是从相关性到靶点列表的那一步。</li>
+<li><b>B 部分迁移</b>：<b>BCL2 表达是跨 3 个 BH3 药通用的生物标志物</b>；但 <b>BCL-xL 表达 ≠ BCL-xL 依赖</b>（WEHI-539 r≈0）。</li>
+<li><b>C 联用/senolytic 需功能数据</b>：凋亡高缓冲肿瘤<b>广谱耐药</b>，单药共敏感不支持「加 BH3 增敏」——联用与 senolytic（BCL-xL）迁移须用 BH3 profiling / DepMap CRISPR 依赖，不能只靠表达。</li>
+</ul></div>
+<div class="verdict"><b>对 BD 的意义：</b>①方向1+19 可直接做成「抗微管/ADC 敏感癌种 + 死亡时钟标志物」筛查服务(胰腺/食管/肺腺优先)；②BCL2 表达可作跨 BH3 药的通用伴随标志物；③不要把 BCL-xL 表达或 senolytic 迁移当成「已验证」卖——那是强文献支持的<b>假设</b>，验证需功能/CRISPR 数据。<br><b>诚实说明：</b>全部为已缓存公开数据的相关性分析(中等效应、高度显著)，非因果或直接 φ 测量；senolytic：navitoclax 在癌细胞主要走 BCL2 轴(r=−0.40)，而 senescent 细胞机制是 BCL-xL 依赖，故本癌细胞数据不能直接验证 senolytic，且 BCL-xL 表达在此对 BCL-xL 选择性药无预测力；DepMap CRISPR 依赖(正交证据)其门户在本沙箱被反爬墙挡下，列为下一步。</div>
 </div>
 </div>
 </div></section>

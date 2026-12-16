@@ -251,3 +251,19 @@ RNA 速度也是一个拔河比值：每个基因的剪接动力学是「转录�
 - 但它是平滑 S 形，**不是**锐利拐点——印证核心判断：锐利翻转发生在「单药跨过自己的 Km」，一堆结构各异的药扔到同一渗透性轴上只得平滑梯度。
 
 > **诚实记录一个失败**：HIA_Hou（人肠吸收）帮不上——与 Caco2 的 38 个重叠药全部是吸收的，无区分度，故未采用；P-gp 底物标签与渗透性的重叠也仅 43 个、MWU p≈0.39 不显著，故未宣称「P-gp 底物渗透性更低」。脚本 `ratio_demos/r14b_adme_outcome.py`，结果 `results/r14b.json`。
+
+---
+
+## 六、迁移验证 · 把相关性升级成可交付靶点（BH3 死亡时钟轴）
+
+应需求把**方向 1（BH3 预备度）+ 比值 19（有丝分裂滑脱）**的相关性推进成一次诚实分级的迁移验证，全部用**已缓存公开数据**（GDSC2 × Cell Model Passports，无新下载）。脚本 `ratio_demos/t1_bh3_transfer.py`，图 `figures/ratio_demos/t1_bh3_transfer.png`，结果 `results/t1.json`。
+
+| 档 | 结论 | 证据 |
+|---|---|---|
+| **A 可直接交付** | 死亡时钟轴 log2(MCL1)−log2(BCL-xL) 输出抗微管/MMAE-ADC **敏感亚群** | 按癌种分层：PAAD 胰腺 r=−0.50、ESCA 食管 −0.48、LUAD 肺腺 −0.47；卵巢/黑色素瘤/乳腺弱 |
+| **B 部分迁移** | **BCL2 表达是跨 3 个 BH3 药通用的生物标志物**；BCL-xL 表达则失效 | Venetoclax −0.48、Navitoclax −0.40、ABT737 −0.43（都打 BCL2）；但 WEHI-539（BCL-xL 选择）vs BCL2L1 r≈0 |
+| **C 联用/senolytic 需功能数据** | 凋亡高缓冲肿瘤**广谱耐药**，单药共敏感不支持联用 | 抗微管耐药 ↔ Navitoclax 耐药交叉耐药 r=+0.29（p=2e-19） |
+
+**对 BD 的意义**：①方向1+19 可直接做成「抗微管/ADC 敏感癌种 + 死亡时钟标志物」筛查（胰腺/食管/肺腺优先）；②BCL2 表达可作跨 BH3 药的通用伴随标志物；③**不要**把 BCL-xL 表达或 senolytic 迁移当「已验证」卖——强文献支持但属**假设**，验证需 BH3 profiling / DepMap CRISPR 依赖。
+
+**诚实说明**：均为缓存公开数据的相关性（中等效应、高度显著），非因果或直接 φ 测量。senolytic 迁移：navitoclax 在癌细胞主要走 BCL2 轴（r=−0.40），而 senescent 细胞机制是 BCL-xL 依赖——本癌细胞数据不能直接验证 senolytic，且 BCL-xL 表达在此对 BCL-xL 选择性药无预测力（提示 senolytic 生物标志物不能只用 BCL2L1 表达）。DepMap CRISPR BCL2L1/MCL1 依赖（正交证据）其门户在本沙箱被反爬墙挡下，列为下一步。
