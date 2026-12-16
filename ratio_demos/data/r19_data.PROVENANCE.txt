@@ -17,3 +17,9 @@ cmp_apoptotic_tpm.csv
 
 Both are public, used only to validate the mitotic death-vs-slippage competing-clock
 axis (MCL1 - BCL-xL balance) against real antimitotic drug sensitivity.
+
+--- added for transfer-validation demo (t1_bh3_transfer) ---
+gdsc2_bh3_ic50.csv   : GDSC2 LN_IC50 for 5 BH3 mimetics (Venetoclax, Navitoclax,
+  WEHI-539 [BCL-xL-selective], ABT737, Obatoclax), median per SANGER_MODEL_ID. 4,629 rows.
+gdsc2_model_lineage.csv : SANGER_MODEL_ID -> TCGA_DESC cancer-type label (963 models),
+  from the same GDSC2 fitted dose-response file. Public.

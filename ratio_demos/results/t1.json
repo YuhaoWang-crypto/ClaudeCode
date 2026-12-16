@@ -1,0 +1,131 @@
+{
+  "deliverable": "T1 BH3 death-clock axis transfer validation",
+  "data": "GDSC2 x Cell Model Passports (cached public), no new download",
+  "A_sensitive_subgroup_miner": {
+    "axis": "DC = log2(MCL1) - log2(BCL-xL) vs pooled antimitotic sensitivity",
+    "pan_cancer_r": -0.3307119175422248,
+    "per_lineage_top": [
+      {
+        "lineage": "PAAD",
+        "n": 29,
+        "r": -0.5004926108374383,
+        "p": 0.005690429999663523
+      },
+      {
+        "lineage": "ESCA",
+        "n": 35,
+        "r": -0.47983193277310926,
+        "p": 0.0035353299409961346
+      },
+      {
+        "lineage": "LUAD",
+        "n": 61,
+        "r": -0.47017451084082484,
+        "p": 0.00013165236873475912
+      },
+      {
+        "lineage": "MESO",
+        "n": 21,
+        "r": -0.4116883116883117,
+        "p": 0.06369892951455675
+      },
+      {
+        "lineage": "STAD",
+        "n": 24,
+        "r": -0.3069565217391304,
+        "p": 0.14456786810517372
+      },
+      {
+        "lineage": "UNCLASSIFIED",
+        "n": 177,
+        "r": -0.26845968733228304,
+        "p": 0.00030282774292855665
+      },
+      {
+        "lineage": "COREAD",
+        "n": 46,
+        "r": -0.25871106999691645,
+        "p": 0.08255192587820263
+      },
+      {
+        "lineage": "OV",
+        "n": 34,
+        "r": -0.20611153552330025,
+        "p": 0.24220944420025306
+      },
+      {
+        "lineage": "SKCM",
+        "n": 54,
+        "r": -0.18711644749380596,
+        "p": 0.17546639982975623
+      }
+    ],
+    "verdict": "WORKS & deliverable: strongest in PAAD/ESCA/LUAD (r=-0.47..-0.50); weak in OV/SKCM/BRCA. Gives a real sensitive-subgroup list for antimitotic / MMAE-ADC programs."
+  },
+  "B_biomarker_cross_drug": {
+    "matrix_drugs": [
+      "Venetoclax",
+      "Navitoclax",
+      "ABT737",
+      "WEHI-539",
+      "Obatoclax Mesylate",
+      "抗微管(合并)"
+    ],
+    "matrix_genes": [
+      "BCL2",
+      "BCL2L1",
+      "MCL1"
+    ],
+    "spearman_r": [
+      [
+        -0.48010980482151633,
+        0.387674332371389,
+        0.1211601913684744
+      ],
+      [
+        -0.40019685967064955,
+        0.07181510041483828,
+        0.28945293646007747
+      ],
+      [
+        -0.430677993969677,
+        0.11568485602372905,
+        0.23086179718063118
+      ],
+      [
+        -0.21804428575062376,
+        -0.009988339640712964,
+        0.17170146135665268
+      ],
+      [
+        -0.2154136637909611,
+        0.2593041882945204,
+        -0.024550704927078545
+      ],
+      [
+        -0.24540573992383996,
+        0.3521601366772414,
+        -0.007403145808256148
+      ]
+    ],
+    "n_per_drug": {
+      "Venetoclax": 952,
+      "Navitoclax": 961,
+      "ABT737": 951,
+      "WEHI-539": 956,
+      "Obatoclax Mesylate": 782
+    },
+    "verdict": "PARTIAL transfer: BCL2 mRNA predicts sensitivity to all BCL2-hitting mimetics (Venetoclax -0.48, Navitoclax -0.40, ABT737 -0.43). BCL-xL mRNA does NOT predict BCL-xL-selective WEHI-539 (r~0): the BCL-xL arm does not transfer at expression level."
+  },
+  "C_combo_senolytic_honest": {
+    "cross_resistance_r": 0.28575844364736136,
+    "cross_resistance_p": 1.6241803883071892e-19,
+    "verdict": "Naive combo FAILS: antimitotic-resistant cells are cross-resistant to BH3 mimetics (apoptosis-buffered tumours resist broadly), so single-agent co-sensitivity does NOT support 'add BH3 mimetic to resensitise'. The combo rationale (sequential MCL1 degradation during mitotic arrest) and the senolytic BCL-xL transfer need FUNCTIONAL (BH3 profiling) or genetic (DepMap CRISPR BCL2L1/MCL1 dependency) data, not expression."
+  },
+  "overall_verdict": "迁移是真的、但分级的：①方向1+19 的死亡时钟轴可直接产出抗微管/MMEJ-ADC 敏感亚群列表（胰腺/食管/肺腺最强）；②BCL2 表达是跨 3 个 BH3 药通用的生物标志物；③BCL-xL 表达≠BCL-xL 依赖、凋亡高缓冲肿瘤广谱耐药——联用与 senolytic（BCL-xL）迁移需功能/CRISPR 数据，不能只靠表达。",
+  "honest_notes": [
+    "全部来自已缓存公开数据（GDSC2 + Cell Model Passports），无新下载；效应为中等但高度显著的相关性，非因果或直接 φ 测量。",
+    "senolytic 迁移：navitoclax 在癌细胞里主要走 BCL2 轴（r=-0.40），而 senescent 细胞的机制是 BCL-xL 依赖——本癌细胞数据不能直接验证 senolytic 机制；且 BCL-xL 表达在此数据对 BCL-xL 选择性药无预测力，提示 senolytic 生物标志物不能只用 BCL2L1 表达，需功能 priming。",
+    "DepMap CRISPR BCL2L1/MCL1 依赖是补上联用证据的正交数据，但其门户在本沙箱被反爬墙挡下；figshare 文件 id 不稳定，故未纳入，列为下一步。"
+  ]
+}
