@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>询价练习台</title>
+<meta name="claude:search" content="一个模拟即时通讯风格的多人询价回复练习界面。左侧是客户 A、B、C、D 的会话列表，中间是独立的聊天窗口，可以输入并发送回复，客户会按脚本模拟追问；右侧是报价计算器、价目表和客户资料。灰底、绿色气泡的聊天应用样式，全部为虚构示例数据，只在本地模拟。">
+<style>
+:root{color-scheme:light dark;
+--side:light-dark(#f7f7f7,#191919);--chat:light-dark(#ededed,#111111);--bar:light-dark(#f5f5f5,#1c1c1c);
+--ink:light-dark(#191919,#e8e8e8);--mute:light-dark(#888,#8d8d8d);--line:light-dark(#e0e0e0,#2a2a2a);
+--sel:light-dark(#d9d9d9,#2f2f2f);--hov:light-dark(#ebebeb,#242424);--card:light-dark(#fff,#1f1f1f);
+--them:light-dark(#fff,#2c2c2c);--me:light-dark(#95ec69,#3eb575);--acc:#07c160;--accd:light-dark(#06ad56,#3eb575);
+--red:#fa5151;--warn:light-dark(#d46b08,#f0a040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--chat);color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+
+.app{height:100%;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.app.pan{grid-template-columns:290px minmax(0,1fr) 320px}
+
+/* conversation list */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-h{display:flex;align-items:center;gap:8px;padding:16px 14px 10px}
+.side-h h1{font-size:19px;font-weight:600;flex:1}
+.side-h button{font-size:13px;color:var(--mute);padding:6px 8px;border-radius:6px;min-height:36px}
+.side-h button:hover{background:var(--hov)}
+.search{padding:0 14px 10px}
+.search input{width:100%;height:36px;border:0;border-radius:6px;background:light-dark(#e6e6e6,#262626);padding:0 12px;font-size:16px}
+#list{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+#list li button{display:flex;gap:11px;width:100%;padding:12px 14px;text-align:left;align-items:center}
+#list li button:hover{background:var(--hov)}
+#list li button[aria-current=true]{background:var(--sel)}
+.av{position:relative;flex:none;width:44px;height:44px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:600}
+.av i{position:absolute;top:-6px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font:600 12px/19px system-ui;font-style:normal;text-align:center}
+.it{flex:1;display:grid;gap:3px}
+.r1,.r2{display:flex;gap:6px;align-items:baseline}
+.r1 b{font-weight:500;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{flex:none;font-size:12px;color:var(--accd);border:1px solid currentColor;border-radius:3px;padding:0 4px;line-height:17px}
+.r1 time{margin-left:auto;flex:none;font-size:12px;color:var(--mute)}
+.r2 span{flex:1;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r2 em{font-style:normal;color:var(--red)}
+.r2 small{flex:none;font-size:12px;color:var(--warn)}
+.note{font-size:12px;color:var(--mute);padding:10px 14px 14px;border-top:1px solid var(--line)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;min-height:0;background:var(--chat)}
+.chat-h{display:flex;align-items:center;gap:4px;min-height:60px;padding:8px 10px 8px 20px;border-bottom:1px solid var(--line);background:var(--chat)}
+#back{display:none;font-size:28px;line-height:1;width:44px;height:44px;margin-left:-12px}
+.who{flex:1;display:grid}
+.who b{font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cstatus{font-size:12px;color:var(--mute);min-height:18px}
+#cstatus.typing{color:var(--accd)}
+.hb{font-size:13px;padding:0 10px;height:36px;border-radius:6px;color:var(--ink);white-space:nowrap}
+.hb:hover{background:var(--hov)}
+.hb[aria-pressed=true]{color:var(--accd);font-weight:600}
+.msgs{flex:1;overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
+.ts{align-self:center;font-size:12px;color:var(--mute);padding:2px 8px;border-radius:4px;background:light-dark(#dadada80,#ffffff10)}
+.m{display:flex;gap:10px;align-items:flex-start;max-width:min(78%,560px)}
+.m .av{width:38px;height:38px;font-size:15px}
+.m.me{flex-direction:row-reverse;align-self:flex-end}
+.bb{position:relative;padding:9px 12px;border-radius:6px;background:var(--them);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.55}
+.bb::before{content:"";position:absolute;top:13px;left:-5px;width:10px;height:10px;background:inherit;transform:rotate(45deg);border-radius:1px}
+.me .bb{background:var(--me);color:#111}
+.me .bb::before{left:auto;right:-5px}
+.sim{align-self:center;font-size:12px;color:var(--mute)}
+.dots{display:inline-flex;gap:4px;padding:14px 14px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:b 1.1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.7}}
+
+.composer{border-top:1px solid var(--line);background:var(--bar);padding:8px 14px 12px;display:grid;gap:6px}
+.quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.quick button{flex:none;font-size:13px;padding:5px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-height:32px}
+.quick button:hover{border-color:var(--acc)}
+#input{width:100%;resize:none;border:0;background:transparent;font-size:16px;line-height:1.5;padding:4px 2px;min-height:72px;max-height:180px}
+#input:focus{outline:none}
+.send-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.send-row label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);cursor:pointer;min-height:36px}
+.send-row input{accent-color:var(--acc);width:16px;height:16px}
+.send-row .hint{font-size:12px;color:var(--mute)}
+#send{margin-left:auto;background:var(--acc);color:#fff;border-radius:5px;padding:0 22px;height:36px;font-size:14px}
+#send:disabled{background:light-dark(#e9e9e9,#2a2a2a);color:var(--mute);cursor:default}
+
+/* reference panel */
+.panel{display:none;background:var(--side);border-left:1px solid var(--line);overflow-y:auto;padding:0 16px 24px}
+.pan .panel{display:block}
+.panel>header{position:sticky;top:0;background:var(--side);display:flex;align-items:center;height:60px;font-size:16px;font-weight:600;border-bottom:1px solid var(--line);margin:0 -16px 14px;padding:0 8px 0 16px}
+.panel>header button{margin-left:auto;font-size:22px;width:44px;height:44px;color:var(--mute)}
+.panel section{margin-bottom:18px}
+.panel h3{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.card{background:var(--card);border-radius:8px;padding:12px;display:grid;gap:8px}
+.prof dl{margin:0;display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 8px;font-size:13.5px}
+.prof dt{color:var(--mute)}.prof dd{margin:0}
+.calc label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.calc select,.calc input[type=number]{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--side);padding:0 8px;font-size:16px;width:100%}
+.calc .chk{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.calc .chk input{accent-color:var(--acc);width:16px;height:16px}
+.out{font-size:13.5px;line-height:1.6}
+.out b{font-size:22px;font-weight:600;color:var(--accd)}
+.ins{justify-self:start;font-size:13px;color:var(--accd);border:1px solid currentColor;border-radius:5px;padding:0 12px;height:34px}
+.ins:hover{background:light-dark(#07c16012,#3eb57520)}
+.pl{display:grid;gap:8px}
+.pi{display:grid;gap:6px}
+.pi .top{display:flex;gap:8px;align-items:baseline}
+.pi .top b{font-weight:500;font-size:14.5px;flex:1}
+.tiers{display:flex;flex-wrap:wrap;gap:4px}
+.tiers span{font-size:12.5px;background:light-dark(#f2f2f2,#2a2a2a);border-radius:4px;padding:2px 7px}
+.pi p{font-size:12.5px;color:var(--mute)}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#000c;color:#fff;font-size:14px;padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+.empty{margin:auto;color:var(--mute);font-size:14px}
+#scrim{display:none}
+
+@media(max-width:1180px){
+ .app.pan{grid-template-columns:290px minmax(0,1fr)}
+ .pan .panel{position:fixed;top:0;right:0;bottom:0;width:min(340px,92vw);z-index:5;box-shadow:-8px 0 24px #0003}
+ .pan #scrim{display:block;position:fixed;inset:0;background:#0004;z-index:4}
+}
+@media(max-width:760px){
+ .app,.app.pan{grid-template-columns:minmax(0,1fr)}
+ .chat{display:none}
+ .open .side{display:none}.open .chat{display:flex}
+ #back{display:block}
+ .chat-h{padding-left:12px}
+ #copy,.send-row .hint{display:none}
+ .msgs{padding:12px 12px 20px}
+ .m{max-width:86%}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <aside class="side" aria-label="会话列表">
+  <header class="side-h"><h1>询价练习台</h1><button id="reset" type="button">重置演示</button></header>
+  <div class="search"><input id="q" type="search" placeholder="搜索客户、公司或消息" aria-label="搜索"></div>
+  <ul id="list"></ul>
+  <p class="note">示例数据，人物与公司均为虚构。仅在本页模拟，不连接微信，不会发送任何真实消息。</p>
+ </aside>
+
+ <main class="chat">
+  <header class="chat-h">
+   <button id="back" type="button" aria-label="返回会话列表">‹</button>
+   <div class="who"><b id="cname"></b><span id="cstatus"></span></div>
+   <button class="hb" id="ask" type="button" title="让当前客户按脚本发出下一条追问">模拟追问</button>
+   <button class="hb" id="copy" type="button">复制记录</button>
+   <button class="hb" id="ptog" type="button" aria-pressed="false">报价参考</button>
+  </header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <footer class="composer">
+   <div class="quick" id="quick" aria-label="快捷语"></div>
+   <textarea id="input" rows="3" placeholder="输入回复…" aria-label="回复内容"></textarea>
+   <div class="send-row">
+    <label><input type="checkbox" id="auto" checked>发送后模拟客户回复</label>
+    <span class="hint">Enter 发送 · Shift+Enter 换行</span>
+    <button id="send" type="button" disabled>发送</button>
+   </div>
+  </footer>
+ </main>
+
+ <div id="scrim"></div>
+ <aside class="panel" id="panel" aria-label="报价参考">
+  <header>报价参考<button id="pclose" type="button" aria-label="关闭">×</button></header>
+  <section><h3>客户资料</h3><div class="card prof" id="profile"></div></section>
+  <section class="calc"><h3>报价计算</h3>
+   <div class="card">
+    <label>产品<select id="prod"></select></label>
+    <label>数量<input id="qty" type="number" min="1" step="1" value="300" inputmode="numeric"></label>
+    <label class="chk" id="extraWrap"><input type="checkbox" id="extra"><span id="extraLbl"></span></label>
+    <div class="out" id="calcOut"></div>
+    <button class="ins" id="calcIns" type="button">插入到回复</button>
+   </div>
+  </section>
+  <section><h3>价目表（示例价格，含 13% 增值税）</h3><div class="pl" id="plist"></div></section>
+ </aside>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const KEY = 'inquiry-chat-demo-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '¥' + n.toLocaleString('zh-CN', {maximumFractionDigits: 2});
+
+const PRODUCTS = [
+ {id:'p1', name:'LED 面板灯 600×600 40W', unit:'件', tiers:[[1,128],[100,115],[500,105]], note:'质保 3 年；现货 2,400 件；江浙沪满 ¥3,000 包邮'},
+ {id:'p2', name:'不锈钢保温杯 500ml', unit:'个', tiers:[[1,39],[200,34],[1000,30]], extra:{label:'单色 logo 印刷', price:3}, note:'定制 200 个起订；打样 3 天，样品 ¥50/个（下单抵扣）；大货 12–15 天'},
+ {id:'p3', name:'A4 复印纸 70g（5 包/箱）', unit:'箱', tiers:[[1,145],[50,138],[200,132]], note:'可开增值税专票或普票；市区免费送货上楼'},
+ {id:'p4', name:'无线键鼠套装 K680', unit:'套', tiers:[[1,89],[30,82],[100,76]], note:'质保 1 年；现货'},
+ {id:'p5', name:'折叠会议桌 1.8m', unit:'张', tiers:[[1,680],[10,640]], note:'运费另计，江浙沪约 ¥40/张；底价 ¥610（需主管审批）'}
+];
+
+const QUICK = [
+ '您好，在的，请问有什么可以帮您？',
+ '稍等，我核一下价格和库存。',
+ '以上价格均含 13% 增值税。',
+ '江浙沪满 ¥3,000 包邮，其他地区运费按实际物流结算。',
+ '可以开增值税专票或普票，支持对公转账。',
+ '这已经是批量价了，我帮您向主管申请一下。',
+ '好的，我整理一份正式报价单发给您。'
+];
+
+const GENERIC = ['好的，收到。', '明白，我再对比一下。', '行，有需要再联系你。'];
+
+const CUSTOMERS = [
+ {id:'A', name:'陈经理', color:'#e8833a', product:'p1', qty:300,
+  profile:{公司:'示例装饰工程有限公司', 地区:'江苏苏州', 需求:'LED 面板灯 300 件', 提示:'首次询价，关心含税价与运费；提到后续还有项目，可适度让利换长期合作。'},
+  seed:[[0,'09:12','c','你好，在吗？'],[0,'09:12','c','想问下你们那款 600×600 的 LED 面板灯，40W 的'],[0,'09:13','c','大概要 300 个，单价多少？含税吗？'],[0,'09:15','c','送到苏州工业园区，运费怎么算？']],
+  unread:4,
+  follow:['这个价格还能再优惠点吗？我们后面还有两个项目要做。','质保几年？坏了怎么处理，需要寄回去吗？','如果加到 500 个，是不是能按 105 算？','好的，麻烦整理一份正式报价单发我，抬头写“示例装饰工程有限公司”。']},
+ {id:'B', name:'李女士', color:'#d0598d', product:'p2', qty:500, extra:true,
+  profile:{公司:'示例文化传播有限公司', 地区:'上海', 需求:'定制保温杯 500 个，单色 logo', 提示:'有明确交期（下月 15 日前），先确认能否赶上，再报价；注意打样时间。'},
+  seed:[[-1,'18:40','c','你好，保温杯可以印 logo 吗？'],[-1,'18:46','me','您好，可以的，支持丝印和激光雕刻，200 个起订。'],[-1,'18:47','c','好的，我明天确认下数量'],[0,'10:02','c','确认了，要 500 个，印单色 logo，多少钱一个？'],[0,'10:03','c','下个月 15 号之前要到，来得及吗？']],
+  unread:2,
+  follow:['打样要多久？样品收费吗？','杯子有哪些颜色可以选？500 个能不能分两种颜色？','logo 文件我发 AI 格式可以吗？','行，我跟领导确认一下，今天下班前给你答复。']},
+ {id:'C', name:'王老师', color:'#3f8fd2', product:'p3', qty:80,
+  profile:{公司:'示例实验中学 后勤处', 地区:'浙江杭州', 需求:'A4 复印纸 80 箱 + 无线键鼠 40 套', 提示:'已承诺报价但还没发，客户在催；两种产品要分别报价，再给合计。'},
+  seed:[[0,'08:30','c','您好，我是学校后勤处的王老师。'],[0,'08:31','c','需要 A4 复印纸 80 箱，还有无线键鼠套装 40 套，麻烦报个价。'],[0,'08:32','c','能开增值税发票吗？学校走对公转账。'],[0,'08:50','me','王老师您好！可以开票，对公转账没问题。我核一下库存，马上给您报价。'],[0,'09:40','c','请问报价好了吗？下午要报给财务审批。']],
+  unread:1,
+  follow:['价格可以。发票开普票就行，税号我稍后发你。','送货能送到教学楼吗？我们没有叉车。','付款一般是货到 30 天内对公转账，可以吗？','好的，我走一下内部流程，你们有合同模板吗？']},
+ {id:'D', name:'赵总', color:'#5b6bd6', product:'p5', qty:6,
+  profile:{公司:'示例科技有限公司（初创）', 地区:'浙江杭州', 需求:'1.8m 折叠会议桌 6 张', 提示:'数量不到 10 张却要批量价，并拿竞品压价；底价 ¥610 需审批，注意守住利润。'},
+  seed:[[-1,'16:05','c','你们那款 1.8 米折叠会议桌多少钱？'],[-1,'16:10','me','赵总好，单价 680 元，10 张以上 640 元，运费另计。'],[0,'11:20','c','我只要 6 张，能不能也按 640 算？'],[0,'11:21','c','别家报价才 600 出头。']],
+  unread:2,
+  follow:['运费能不能包了？我们在杭州滨江。','这样，620 一张包运费，行的话我今天就下单。','好，那你把合同发我吧，我们这边走付款。']}
+];
+const CUST = Object.fromEntries(CUSTOMERS.map(c => [c.id, c]));
+
+function seedState() {
+ const day = new Date(); day.setHours(0,0,0,0);
+ const convs = CUSTOMERS.map(c => ({id:c.id, unread:c.unread, draft:'', step:0, msgs:c.seed.map(([d,hm,from,text]) => {
+  const [h,m] = hm.split(':').map(Number);
+  return {from, text, t: day.getTime() + d*864e5 + (h*60+m)*6e4};
+ })}));
+ // keep sample history in the past, whatever time it is now
+ const latest = Math.max(...convs.flatMap(c => c.msgs.map(m => m.t)));
+ const shift = Math.max(0, latest - (Date.now() - 3*6e4));
+ convs.forEach(c => c.msgs.forEach(m => m.t -= shift));
+ return {convs, active:'A', auto:true};
+}
+
+let S;
+const timers = {}, typing = {};
+const app = $('app'), list = $('list'), msgs = $('msgs'), input = $('input');
+const wide = () => !matchMedia('(max-width:760px)').matches;
+const conv = id => S.convs.find(c => c.id === id);
+const cur = () => conv(S.active);
+const visible = id => S.active === id && (wide() || app.classList.contains('open'));
+
+function save() {
+ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+function sameDay(a, b) { return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function hm(d) { return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+function when(t, long) {
+ const d = new Date(t), now = new Date(), y = new Date(now); y.setDate(now.getDate()-1);
+ if (sameDay(d, now)) return hm(d);
+ if (sameDay(d, y)) return long ? '昨天 ' + hm(d) : '昨天';
+ return (d.getMonth()+1) + '月' + d.getDate() + '日' + (long ? ' ' + hm(d) : '');
+}
+const last = c => c.msgs[c.msgs.length-1];
+
+function avatar(id, small) {
+ if (id === 'me') return `<span class="av" style="background:#07c160">我</span>`;
+ const c = CUST[id];
+ return `<span class="av" style="background:${c.color}">${esc(c.name[0])}</span>`;
+}
+
+function renderList() {
+ const q = $('q').value.trim().toLowerCase();
+ const rows = S.convs.slice().sort((a,b) => last(b).t - last(a).t).filter(c => {
+  if (!q) return true;
+  const k = CUST[c.id];
+  return [k.name, '客户'+k.id, k.profile.公司, ...c.msgs.map(m => m.text)].join(' ').toLowerCase().includes(q);
+ });
+ list.innerHTML = rows.map(c => {
+  const k = CUST[c.id], l = last(c);
+  const prev = typing[c.id] ? '对方正在输入…' : l.text;
+  const pending = l.from === 'c' && !typing[c.id];
+  return `<li><button type="button" data-id="${c.id}" aria-current="${c.id===S.active && wide()}">
+   <span class="av" style="background:${k.color}">${esc(k.name[0])}${c.unread ? `<i>${c.unread > 99 ? '99+' : c.unread}</i>` : ''}</span>
+   <span class="it"><span class="r1"><b>${esc(k.name)}</b><span class="tag">客户${k.id}</span><time>${when(l.t)}</time></span>
+   <span class="r2"><span>${c.draft && c.id!==S.active ? `<em>[草稿]</em> ${esc(c.draft)}` : esc(prev)}</span>${pending ? '<small>待回复</small>' : ''}</span></span>
+  </button></li>`;
+ }).join('') || '<li class="note" style="border:0">没有匹配的会话</li>';
+}
+
+function renderChat() {
+ const c = cur(), k = CUST[c.id];
+ $('cname').textContent = `${k.name}（客户${k.id} · ${k.profile.公司}）`;
+ const st = $('cstatus');
+ st.textContent = typing[c.id] ? '对方正在输入…' : `${k.profile.地区} · ${k.profile.需求}`;
+ st.className = typing[c.id] ? 'typing' : '';
+ let html = '', prev = 0;
+ for (const m of c.msgs) {
+  if (m.t - prev > 5*6e4) html += `<div class="ts">${when(m.t, true)}</div>`;
+  prev = m.t;
+  html += `<div class="m ${m.from==='me'?'me':''}">${avatar(m.from==='me'?'me':c.id)}<div class="bb">${esc(m.text)}</div></div>`;
+ }
+ if (typing[c.id]) html += `<div class="m">${avatar(c.id)}<div class="bb dots" aria-label="对方正在输入"><i></i><i></i><i></i></div></div>`;
+ if (c.step >= k.follow.length && last(c).from === 'c') html += `<p class="sim">本客户的脚本追问已用完，之后会给出简短的通用回复</p>`;
+ msgs.innerHTML = html;
+ msgs.scrollTop = msgs.scrollHeight;
+ if (input.value !== c.draft) input.value = c.draft;
+ $('send').disabled = !input.value.trim();
+}
+
+function renderProfile() {
+ const k = CUST[S.active];
+ $('profile').innerHTML = `<dl>${Object.entries({客户:`${k.name}（客户${k.id}）`, ...k.profile}).map(([a,b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
+}
+
+function render() { renderList(); renderChat(); renderProfile(); }
+
+function open(id) {
+ S.active = id;
+ const c = cur(); c.unread = 0;
+ app.classList.add('open');
+ const k = CUST[id];
+ $('prod').value = k.product; $('qty').value = k.qty; $('extra').checked = !!k.extra;
+ calc();
+ render(); save();
+ if (wide()) input.focus();
+}
+
+function push(id, from, text) {
+ const c = conv(id);
+ c.msgs.push({from, text, t: Date.now()});
+ if (from === 'c' && !visible(id)) c.unread++;
+}
+
+function customerTurn(id, delay) {
+ if (timers[id]) return;
+ timers[id] = setTimeout(() => {
+  typing[id] = true; render();
+  timers[id] = setTimeout(() => {
+   const c = conv(id), k = CUST[id];
+   const text = c.step < k.follow.length ? k.follow[c.step] : GENERIC[(c.step - k.follow.length) % GENERIC.length];
+   c.step++;
+   typing[id] = false; delete timers[id];
+   push(id, 'c', text); render(); save();
+  }, 1200 + Math.random()*1300);
+ }, delay);
+}
+
+function send() {
+ const text = input.value.trim();
+ if (!text) return;
+ const c = cur();
+ push(c.id, 'me', text);
+ c.draft = ''; input.value = '';
+ render(); save();
+ if (S.auto) customerTurn(c.id, 900);
+ input.focus();
+}
+
+function insert(text) {
+ const a = input.selectionStart ?? input.value.length, b = input.selectionEnd ?? a;
+ const before = input.value.slice(0, a), after = input.value.slice(b);
+ const sep = before && !/\s$/.test(before) ? '\n' : '';
+ input.value = before + sep + text + after;
+ const pos = (before + sep + text).length;
+ input.setSelectionRange(pos, pos);
+ cur().draft = input.value; save();
+ $('send').disabled = !input.value.trim();
+ if (!wide() || matchMedia('(max-width:1180px)').matches) setPanel(false);
+ input.focus();
+ renderList();
+}
+
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1600); }
+
+/* price calculator */
+const tierText = p => p.tiers.map(([q,pr],i) => {
+ const nx = p.tiers[i+1];
+ return `${nx ? `${q}–${nx[0]-1}` : `${q} 及以上`}${p.unit} ${money(pr)}`;
+});
+function priceOf(p, qty) { let u = p.tiers[0][1]; for (const [q,pr] of p.tiers) if (qty >= q) u = pr; return u; }
+let calcText = '';
+function calc() {
+ const p = PRODUCTS.find(x => x.id === $('prod').value);
+ const qty = Math.max(1, Math.floor(+$('qty').value || 1));
+ $('extraWrap').style.display = p.extra ? '' : 'none';
+ if (p.extra) $('extraLbl').textContent = `${p.extra.label}（+${money(p.extra.price)}/${p.unit}）`;
+ const ex = p.extra && $('extra').checked ? p.extra.price : 0;
+ const unit = priceOf(p, qty) + ex, total = unit * qty;
+ const nx = p.tiers.find(([q]) => q > qty);
+ $('calcOut').innerHTML = `单价 ${money(unit)}/${esc(p.unit)}${ex ? `（含${esc(p.extra.label)}）` : ''}<br>合计 <b>${money(total)}</b>` +
+  (nx ? `<br><span style="color:var(--mute)">再加 ${nx[0]-qty}${esc(p.unit)}可享 ${money(nx[1]+ex)}/${esc(p.unit)}</span>` : '');
+ calcText = `报价：${p.name} × ${qty}${p.unit}，单价 ${money(unit)}/${p.unit}${ex ? `（含${p.extra.label}）` : ''}，合计 ${money(total)}，含 13% 增值税。`;
+}
+
+function setPanel(on) {
+ app.classList.toggle('pan', on);
+ $('ptog').setAttribute('aria-pressed', on);
+}
+
+function start(d) {
+ S = d && d.convs ? d : null;
+ if (!S) { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} }
+ if (!S || !Array.isArray(S.convs) || S.convs.length !== CUSTOMERS.length) S = seedState();
+ window.claude?.hot?.snapshot?.(() => S);
+
+ $('prod').innerHTML = PRODUCTS.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ $('plist').innerHTML = PRODUCTS.map(p => `<div class="card pi"><div class="top"><b>${esc(p.name)}</b><button class="ins" type="button" data-p="${p.id}">插入</button></div>
+  <div class="tiers">${tierText(p).map(t => `<span>${esc(t)}</span>`).join('')}${p.extra ? `<span>${esc(p.extra.label)} +${money(p.extra.price)}</span>` : ''}</div><p>${esc(p.note)}</p></div>`).join('');
+ $('quick').innerHTML = QUICK.map((t,i) => `<button type="button" data-i="${i}">${esc(t.length > 14 ? t.slice(0,14) + '…' : t)}</button>`).join('');
+ $('auto').checked = S.auto !== false;
+
+ setPanel(innerWidth > 1180);
+ const k = CUST[S.active];
+ $('prod').value = k.product; $('qty').value = k.qty; $('extra').checked = !!k.extra;
+ calc();
+ if (wide()) { cur().unread = 0; app.classList.add('open'); }
+ render(); save();
+
+ list.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) open(b.dataset.id); });
+ $('q').addEventListener('input', renderList);
+ $('back').addEventListener('click', () => { app.classList.remove('open'); renderList(); });
+ input.addEventListener('input', () => { cur().draft = input.value; $('send').disabled = !input.value.trim(); save(); });
+ input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); }
+ });
+ $('send').addEventListener('click', send);
+ $('auto').addEventListener('change', e => { S.auto = e.target.checked; save(); });
+ $('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) insert(QUICK[+b.dataset.i]); });
+ $('ask').addEventListener('click', () => {
+  const id = S.active;
+  if (timers[id]) return toast('客户正在输入中');
+  customerTurn(id, 100);
+ });
+ $('copy').addEventListener('click', async () => {
+  const c = cur(), k = CUST[c.id];
+  const txt = `【${k.name}（客户${k.id}）】\n` + c.msgs.map(m => `${when(m.t, true)} ${m.from==='me' ? '我' : k.name}：${m.text}`).join('\n');
+  try { await navigator.clipboard.writeText(txt); toast('已复制当前对话'); } catch (e) { toast('无法访问剪贴板'); }
+ });
+ $('ptog').addEventListener('click', () => setPanel(!app.classList.contains('pan')));
+ $('pclose').addEventListener('click', () => setPanel(false));
+ $('scrim').addEventListener('click', () => setPanel(false));
+ ['prod','qty','extra'].forEach(i => $(i).addEventListener('input', calc));
+ $('prod').addEventListener('change', calc);
+ $('calcIns').addEventListener('click', () => insert(calcText));
+ $('plist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  const p = PRODUCTS.find(x => x.id === b.dataset.p);
+  insert(`${p.name}：${tierText(p).join('；')}${p.extra ? `；${p.extra.label}另加 ${money(p.extra.price)}/${p.unit}` : ''}（含 13% 增值税）。`);
+ });
+ $('reset').addEventListener('click', () => {
+  if (!$('reset').dataset.arm) { $('reset').dataset.arm = 1; $('reset').textContent = '再点一次确认'; setTimeout(() => { delete $('reset').dataset.arm; $('reset').textContent = '重置演示'; }, 2500); return; }
+  delete $('reset').dataset.arm; $('reset').textContent = '重置演示';
+  Object.values(timers).forEach(clearTimeout); for (const k in timers) delete timers[k]; for (const k in typing) delete typing[k];
+  const keepAuto = S.auto; S = seedState(); S.auto = keepAuto;
+  if (wide()) cur().unread = 0;
+  open(S.active); if (!wide()) app.classList.remove('open'), renderList();
+  toast('已恢复初始示例对话');
+ });
+ addEventListener('resize', () => renderList());
+ addEventListener('claude:export', e => e.detail.setRows('#msgs', S.convs.flatMap(c => c.msgs.map(m => ({
+  客户: `${CUST[c.id].name}（客户${c.id}）`, 发送方: m.from === 'me' ? '我' : CUST[c.id].name, 时间: when(m.t, true), 内容: m.text })))));
+}
+
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
