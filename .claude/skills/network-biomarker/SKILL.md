@@ -64,7 +64,27 @@ Every module exposes `report()` returning a dict of its computed results and
 writing a figure to `figures/`. `run_all.py` aggregates them. See `README.md`
 (module table) and `REPORT.md` (full Chinese write-up with all data tables).
 
-## The non-negotiable discipline: honesty labeling
+## The non-negotiable discipline: honesty labeling + the verification gate
+
+Honesty labeling is how a result is *reported*. The BootLoops protocol skills
+vendored alongside this one (`.claude/skills/`, see `BOOTLOOPS_NOTICE.md`) are
+how a ✅ label is *earned*. Before any new claim enters `REPORT.md`, read
+`reference/verification-protocol.md` — it maps each protocol onto these
+modules and carries the entry checklist. In short:
+
+- **acceptance-gate** — a reproduction states its decimals and solver
+  tolerance; a biomarker claim reports the Jacobian number (τ, λ_max) *and*
+  the statistic (SD / AR1 / spectrum / ISI) together, with the peak as a ratio
+  to its named baseline.
+- **planted-truth** — plant a known saddle-node and recover it through the
+  full path *before* touching real data (M18 is the worked example — but it
+  ran after M17, so for a new pathway, plant first).
+- **independence-bookkeeping** — a value back-solved from the target may never
+  certify the target. `Km5=78` was back-solved in M15 and is certified only by
+  M20b's independent BioModels fetch; say so every time.
+- **reading-contract** — every literature parameter carries a figure/table
+  locator; every negative data-availability claim is scoped to the search
+  actually performed, with its date.
 
 Every result carries one of:
 
@@ -91,6 +111,8 @@ overturned by data (e.g. M10 overturned M7's ranking), say so explicitly.
   **biomodels GitHub mirror + libRoadRunner**; `biomodels.org`/EBI are blocked.
 - **The math in depth** (definitions, theorems, gotchas that were real bugs) →
   `reference/methodology.md`.
+- **What a claim must survive before it is called done** →
+  `reference/verification-protocol.md` (the BootLoops gates, applied here).
 - **Produce the summary report** → build a self-contained themed HTML report
   (see `figures/summary_report.html` as the reference implementation) that
   weaves the narrative arc + the computed data tables + a rigor ledger.

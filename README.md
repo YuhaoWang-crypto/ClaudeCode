@@ -38,6 +38,16 @@ python3 -m grn_pipeline.run_all       # full pipeline + figures
 python3 -m grn_pipeline.m1_symmetry   # or any single module
 ```
 
+## Verification discipline
+
+`.claude/skills/` carries the twelve BootLoops 1.0 protocol skills
+([BootLoops-ai/skills](https://github.com/BootLoops-ai/skills), CC BY 4.0 —
+attribution in `.claude/skills/BOOTLOOPS_NOTICE.md`) alongside this project's
+own `network-biomarker` skill. They define what a result must survive before
+it may be called done. The mapping onto these modules — what already passes,
+what does not, and the checklist a new claim must clear — is in
+`.claude/skills/network-biomarker/reference/verification-protocol.md`.
+
 Figures are written to `figures/`. A full write-up with numbers, rigour
 labels, and the interpretation (including the Lyapunov-exponent biomarker
 question) is in [`REPORT.md`](REPORT.md).
