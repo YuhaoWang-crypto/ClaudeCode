@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>细胞系→组织 失配预筛 · 两条机制的定量 demo</title>
+<meta name="claude:search" content="一个交互式科研仪表板，演示如何定量判断细胞系药效能否迁移到组织。两条机制：HCC827/吉非替尼的 HGF-MET 旁路补偿（信号网络 ODE），以及二甲双胍在肺组织的可达暴露门控（暴露级联同口径比较）。拖动本底状态滑块，实时看失配概率、因素排序、临界点边界和实验指导清单何时翻转。又称虚拟预筛、tipping point 分析、转化失配风险评估。">
+<style>
+.viz{
+  color-scheme: light;
+  --page:#f9f9f9; --surface:#ffffff; --ink:#191919; --ink2:#666666;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s7:#6a4ce2;
+  --crit:#dc3c3d; --good:#0aac23; --warn:#fbb315;
+  --grid:#e7e7e7; --base:#c2c2c2; --ring:rgba(11,11,11,.10);
+  --soft:#cce3fd;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])) .viz{
+    color-scheme: dark;
+    --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s7:#9887ef;
+    --crit:#dc3c3d; --good:#0aac23; --warn:#fbb315;
+    --grid:#303030; --base:#474747; --ring:rgba(255,255,255,.10);
+    --soft:#17314d;
+  }
+}
+:root[data-theme="dark"] .viz{
+  color-scheme: dark;
+  --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s7:#9887ef;
+  --grid:#303030; --base:#474747; --ring:rgba(255,255,255,.10);
+  --soft:#17314d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--page);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.65}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 72px}
+h1{font-size:26px;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:15px;margin:0 0 8px;color:var(--ink)}
+p{margin:0 0 10px}
+.sub{color:var(--ink2);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;
+  padding:18px 20px;margin:14px 0}
+.sec{margin:34px 0 0}
+.sechead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.tag{font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--ring);color:var(--ink2);white-space:nowrap}
+.tag.m{color:var(--s3);border-color:var(--s3)}
+.tag.c{color:var(--s7);border-color:var(--s7)}
+.tag.l{color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--ink2);margin-bottom:2px}
+.tile .v{font-size:25px;font-weight:650;letter-spacing:-.02em}
+.tile .n{font-size:12px;color:var(--ink2);margin-top:2px}
+.ctl{display:grid;grid-template-columns:1fr;gap:11px}
+.row{display:grid;grid-template-columns:148px 1fr 92px;align-items:center;gap:10px}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:3px}}
+.row label{font-size:13px;color:var(--ink2)}
+.row .val{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--s1);height:22px}
+.verdict{border-radius:10px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.verdict.bad{background:color-mix(in srgb,var(--crit) 12%,transparent);border:1px solid var(--crit)}
+.verdict.ok{background:color-mix(in srgb,var(--good) 12%,transparent);border:1px solid var(--good)}
+.verdict b{white-space:nowrap}
+.ico{font-weight:700;font-size:15px;line-height:1.5}
+canvas{display:block;width:100%;height:auto;border-radius:8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--ink2);font-weight:600;font-size:12.5px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:11px;border-radius:0 4px 4px 0;background:var(--s1)}
+.barwrap{display:flex;align-items:center;gap:8px}
+.barbg{flex:1;background:var(--grid);border-radius:0 4px 4px 0;height:11px;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:6px 0 10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:12.5px;color:var(--ink2);margin-top:8px}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+  background:var(--page);border:1px solid var(--ring);border-radius:4px;padding:1px 5px}
+ul{margin:6px 0 10px;padding-left:20px}
+li{margin:3px 0}
+.banner{background:color-mix(in srgb,var(--warn) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--warn) 60%,var(--ring));
+  border-radius:10px;padding:12px 15px;font-size:13.5px;margin:14px 0}
+.hr{height:1px;background:var(--grid);margin:28px 0}
+.pill{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;
+  background:var(--page);border:1px solid var(--ring);color:var(--ink2)}
+.btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;cursor:pointer;
+  background:var(--surface);color:var(--ink);border:1px solid var(--ring)}
+.btn:hover{border-color:var(--base)}
+</style>
+</head>
+<body class="viz">
+<div class="wrap" id="app">
+<p class="sub">加载中…</p>
+</div>
+
+<script type="module">
+const $ = (s,r=document)=>r.querySelector(s);
+const fmt=(x,d=2)=>Number(x).toFixed(d);
+const sig=(x,d=3)=>{if(!isFinite(x))return"—";const a=Math.abs(x);
+  if(a!==0&&(a<1e-3||a>=1e5))return x.toExponential(d-1).replace("e","e");
+  return Number(x.toPrecision(d)).toString();};
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+
+/* ========================= 模型（与 Python 内核同式） ========================= */
+// Demo 1：EGFR 抑制 + HGF–MET 旁路 → pAKT/pERK → 生存阈值 → 净增长
+const FIX={kA:0.9,kdA:0.9,kE:1.6,kdE:1.6,C_EGFR_ERK:1.0};
+function simD1(p,hgfScale,drug,tEnd,dt=0.25){
+  const Aeg = drug ? 1/(1+p.gef_depth) : 1;
+  const hgf = p.HGF*hgfScale;
+  const Amet = p.R_met*hgf/(p.K_hgf+hgf);
+  const dA0 = FIX.kA*(p.c_egfr_akt*Aeg + p.c_met_akt*Amet + p.pAKT_basal);
+  const dK0 = FIX.kE*(FIX.C_EGFR_ERK*Aeg + p.c_met_erk*Amet);
+  let A = FIX.kA*(p.c_egfr_akt+p.pAKT_basal)/FIX.kdA;
+  let K = FIX.kE*FIX.C_EGFR_ERK/FIX.kdE;
+  let L = 0;
+  const S50n = Math.pow(p.S50,p.n_S);
+  const f=(a,k)=>{const S=p.w_a*a+(1-p.w_a)*k;
+    const Sp=Math.pow(Math.max(S,1e-12),p.n_S);
+    return [dA0-FIX.kdA*a, dK0-FIX.kdE*k, p.g_max*Sp/(S50n+Sp)-p.d_base];};
+  const steps=Math.round(tEnd/dt);
+  for(let i=0;i<steps;i++){
+    const k1=f(A,K);
+    const k2=f(A+.5*dt*k1[0],K+.5*dt*k1[1]);
+    const k3=f(A+.5*dt*k2[0],K+.5*dt*k2[1]);
+    const k4=f(A+dt*k3[0],K+dt*k3[1]);
+    A+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
+    K+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+    L+=dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+  }
+  return L;
+}
+const inhD1=(p,hgfScale,t,dt=0.25)=>
+  1-Math.exp(simD1(p,hgfScale,true,t,dt)-simD1(p,hgfScale,false,t,dt));
+const gapD1=(p,t,dt=0.25)=>(inhD1(p,0,t,dt)-inhD1(p,1,t,dt))*100;
+
+// Demo 2：暴露级联 + 同口径比较
+function cascadeD2(p){
+  const c_int=p.Cmax_plasma*p.fu_plasma;
+  const c_tis=c_int*p.Kp_tissue;
+  const c_cyt=c_tis*p.R_cell_vivo;
+  const c_mit=c_cyt*p.R_mito_vivo;
+  const v_cyt=p.IC50_medium*p.R_cell_vitro;
+  const v_mit=v_cyt*p.R_mito_vitro;
+  const rho=c_mit/v_mit;
+  const k=Math.LN2/p.t_half_h, tau=12;
+  const frac=Math.min(1,Math.max(0,Math.log(Math.max(rho,1e-300))/(k*tau)));
+  return{c_int,c_tis,c_cyt,c_mit,v_cyt,v_mit,rho,frac,
+    rho_naive:c_tis/p.IC50_medium, fold:1/rho,
+    medium_equiv:c_mit/(p.R_cell_vitro*p.R_mito_vitro)};
+}
+
+/* ========================= 小图元件 ========================= */
+function histSVG(hists,opts){
+  const W=720,H=opts.h||190,ml=44,mr=14,mt=10,mb=30;
+  const iw=W-ml-mr, ih=H-mt-mb;
+  const e0=hists[0].edges, xmin=e0[0], xmax=e0[e0.length-1];
+  let ymax=0; hists.forEach(h=>{const s=h.counts.reduce((a,b)=>a+b,0);
+    h.p=h.counts.map(c=>c/s); ymax=Math.max(ymax,...h.p);});
+  ymax*=1.14;
+  const X=v=>ml+(v-xmin)/(xmax-xmin)*iw, Y=v=>mt+ih-v/ymax*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.aria||''}">`;
+  for(let i=0;i<=4;i++){const y=mt+ih*i/4;
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}" stroke-width="1"/>`;}
+  hists.forEach(h=>{
+    let d="";
+    for(let i=0;i<h.p.length;i++){
+      const x0=X(e0[i]),x1=X(e0[i+1]),y=Y(h.p[i]);
+      d+=(i?`L${x0} ${y}`:`M${x0} ${y}`)+`L${x1} ${y}`;
+    }
+    s+=`<path d="${d}" fill="none" stroke="${h.color}" stroke-width="2" stroke-linejoin="round"/>`;
+    s+=`<path d="${d}L${X(e0[e0.length-1])} ${Y(0)}L${X(e0[0])} ${Y(0)}Z" fill="${h.color}" opacity=".13"/>`;
+  });
+  if(opts.vline!==undefined){
+    s+=`<line x1="${X(opts.vline)}" y1="${mt}" x2="${X(opts.vline)}" y2="${mt+ih}" stroke="${css('--crit')}" stroke-width="2"/>`;
+    s+=`<text x="${X(opts.vline)+6}" y="${mt+12}" fill="${css('--crit')}" font-size="11.5">${opts.vlabel||''}</text>`;
+  }
+  s+=`<line x1="${ml}" y1="${mt+ih}" x2="${W-mr}" y2="${mt+ih}" stroke="${css('--base')}"/>`;
+  (opts.ticks||[]).forEach(t=>{
+    s+=`<text x="${X(t)}" y="${H-10}" fill="${css('--ink2')}" font-size="11.5" text-anchor="middle">${opts.tickfmt?opts.tickfmt(t):t}</text>`;});
+  s+=`<text x="${ml}" y="${H-10}" fill="${css('--ink2')}" font-size="11.5" text-anchor="start" opacity="0"></text>`;
+  s+=`<text x="4" y="${mt+10}" fill="${css('--ink2')}" font-size="11">占比</text>`;
+  s+=`</svg>`;
+  return s;
+}
+
+function barTable(rows,opts){
+  const max=Math.max(...rows.map(r=>Math.max(...r.bars)));
+  let s=`<table><thead><tr><th>${opts.head||'因素'}</th>`;
+  (opts.cols||[]).forEach(c=>s+=`<th class="n">${c}</th>`);
+  s+=`<th style="width:${opts.barw||32}%">${opts.barhead||''}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    s+=`<tr><td>${r.label}${r.tag?` <span class="tag ${r.tagcls||''}">${r.tag}</span>`:''}</td>`;
+    (r.nums||r.bars).forEach(v=>s+=`<td class="n">${opts.vfmt?opts.vfmt(v):fmt(v,3)}</td>`);
+    s+=`<td><div class="barwrap">`;
+    r.bars.forEach((v,i)=>{
+      s+=`<div class="barbg" style="background:transparent"><div class="bar" style="width:${Math.max(0,v)/max*100}%;background:${opts.colors[i]}"></div></div>`;
+    });
+    s+=`</div></td></tr>`;
+  });
+  return s+`</tbody></table>`;
+}
+
+/* ========================= 页面 ========================= */
+const D = await (await fetch('data.json')).json();
+const d1=D.d1, d2=D.d2;
+
+const P1 = {...d1.nominal};
+const P2 = {...d2.nominal};
+
+const S1C=()=>css('--s1'), S2C=()=>css('--s2');
+
+const SLIDERS1=[
+  {k:'HGF',       lab:'靶区 HGF 浓度',      lo:0.3, hi:300, log:true,  unit:'ng/mL', tag:'可实测'},
+  {k:'R_met',     lab:'MET 受体密度',       lo:0.05,hi:10,  log:true,  unit:'×基线', tag:'可实测'},
+  {k:'c_met_akt', lab:'MET→PI3K 偶联效率',  lo:0.5, hi:30,  log:true,  unit:'',      tag:'需标定'},
+  {k:'S50',       lab:'生存信号阈值位置',    lo:0.3, hi:2.5, log:true,  unit:'',      tag:'需标定'},
+  {k:'gef_depth', lab:'EGFR 抑制深度',      lo:1,   hi:300, log:true,  unit:'×Ki',   tag:'可实测'},
+  {k:'pAKT_basal',lab:'基础 PI3K 张力',     lo:0.005,hi:2,  log:true,  unit:'',      tag:'可实测'},
+];
+const SLIDERS2=[
+  {k:'Cmax_plasma', lab:'血浆 Cmax',        lo:1,   hi:400,  log:true, unit:'µM',  tag:'可实测'},
+  {k:'Kp_tissue',   lab:'组织分配 Kp',       lo:0.1, hi:60,   log:true, unit:'',    tag:'可实测'},
+  {k:'R_cell_vivo', lab:'体内细胞摄取比',     lo:0.1, hi:300,  log:true, unit:'',    tag:'可实测'},
+  {k:'R_mito_vivo', lab:'体内线粒体富集比',   lo:1,   hi:2000, log:true, unit:'',    tag:'可实测'},
+  {k:'IC50_medium', lab:'体外有效浓度',      lo:0.3, hi:30000,log:true, unit:'µM',  tag:'可实测'},
+  {k:'R_cell_vitro',lab:'体外细胞摄取比',     lo:0.1, hi:300,  log:true, unit:'',    tag:'可实测'},
+  {k:'R_mito_vitro',lab:'体外线粒体富集比',   lo:1,   hi:2000, log:true, unit:'',    tag:'可实测'},
+];
+const T_READ={v:72};
+
+function sliderRow(s,store,onchange){
+  const el=document.createElement('div'); el.className='row';
+  const toS=v=>s.log?(Math.log(v)-Math.log(s.lo))/(Math.log(s.hi)-Math.log(s.lo))*1000
+                   :(v-s.lo)/(s.hi-s.lo)*1000;
+  const fromS=u=>s.log?Math.exp(Math.log(s.lo)+u/1000*(Math.log(s.hi)-Math.log(s.lo)))
+                      :s.lo+u/1000*(s.hi-s.lo);
+  el.innerHTML=`<label for="sl_${s.k}">${s.lab} <span class="tag ${s.tag==='可实测'?'m':'c'}">${s.tag}</span></label>
+    <input id="sl_${s.k}" type="range" min="0" max="1000" step="1" value="${toS(store[s.k])}">
+    <span class="val" id="vl_${s.k}">${sig(store[s.k])}${s.unit?' '+s.unit:''}</span>`;
+  el.querySelector('input').addEventListener('input',e=>{
+    store[s.k]=fromS(+e.target.value);
+    el.querySelector('.val').textContent=sig(store[s.k])+(s.unit?' '+s.unit:'');
+    onchange();
+  });
+  return el;
+}
+
+/* ---------- Demo 1 边界热图 ---------- */
+const NX=46, NY=46;
+function drawBoundary(cv){
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=cv.clientWidth||520, H=Math.round(W*0.78);
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  g.clearRect(0,0,W,H);
+  const ml=52,mr=10,mt=10,mb=38, iw=W-ml-mr, ih=H-mt-mb;
+  const xlo=0.3,xhi=300, ylo=0.05,yhi=10;
+  const lx=v=>ml+(Math.log(v)-Math.log(xlo))/(Math.log(xhi)-Math.log(xlo))*iw;
+  const ly=v=>mt+ih-(Math.log(v)-Math.log(ylo))/(Math.log(yhi)-Math.log(ylo))*ih;
+  const p={...P1};
+  const Z=[];
+  for(let j=0;j<NY;j++){
+    const r=[];
+    const yv=Math.exp(Math.log(ylo)+(j+.5)/NY*(Math.log(yhi)-Math.log(ylo)));
+    for(let i=0;i<NX;i++){
+      const xv=Math.exp(Math.log(xlo)+(i+.5)/NX*(Math.log(xhi)-Math.log(xlo)));
+      p.HGF=xv; p.R_met=yv;
+      r.push(gapD1(p,T_READ.v,0.5));
+    }
+    Z.push(r);
+  }
+  // 蓝色序列 ramp
+  const ramp=[[204,227,253],[157,200,247],[106,171,241],[51,140,237],[35,112,205],[23,87,172],[14,61,126]];
+  const col=v=>{const t=Math.max(0,Math.min(1,(v+10)/100))*(ramp.length-1);
+    const i=Math.min(ramp.length-2,Math.floor(t)), f=t-i;
+    const a=ramp[i],b=ramp[i+1];
+    return `rgb(${a.map((c,k)=>Math.round(c+(b[k]-c)*f)).join(',')})`;};
+  const cw=iw/NX, chh=ih/NY;
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+    g.fillStyle=col(Z[j][i]);
+    g.fillRect(ml+i*cw-0.5, mt+ih-(j+1)*chh-0.5, cw+1, chh+1);
+  }
+  // Δ* 边界：对每列按行线性插值
+  const dstar=d1.delta_star_pp;
+  g.strokeStyle=css('--crit'); g.lineWidth=2.6; g.beginPath(); let started=false;
+  for(let i=0;i<NX;i++){
+    let hit=null;
+    for(let j=0;j<NY-1;j++){
+      const a=Z[j][i],b=Z[j+1][i];
+      if((a-dstar)*(b-dstar)<=0 && a!==b){
+        const f=(dstar-a)/(b-a);
+        hit=Math.exp(Math.log(ylo)+((j+.5)+f)/NY*(Math.log(yhi)-Math.log(ylo)));
+        break;
+      }
+    }
+    if(hit===null){started=false;continue;}
+    const xv=Math.exp(Math.log(xlo)+(i+.5)/NX*(Math.log(xhi)-Math.log(xlo)));
+    const px=lx(xv),py=ly(hit);
+    if(!started){g.moveTo(px,py);started=true;}else g.lineTo(px,py);
+  }
+  g.stroke();
+  // 当前本底状态
+  g.fillStyle='#ffffff'; g.strokeStyle=css('--ink'); g.lineWidth=2.2;
+  g.beginPath(); g.arc(lx(P1.HGF),ly(P1.R_met),7,0,7); g.fill(); g.stroke();
+  // 轴
+  g.strokeStyle=css('--base'); g.lineWidth=1;
+  g.beginPath(); g.moveTo(ml,mt+ih); g.lineTo(ml+iw,mt+ih); g.moveTo(ml,mt); g.lineTo(ml,mt+ih); g.stroke();
+  g.fillStyle=css('--ink2'); g.font='11.5px system-ui,sans-serif'; g.textAlign='center';
+  [0.3,1,3,10,30,100,300].forEach(t=>g.fillText(String(t),lx(t),mt+ih+16));
+  g.textAlign='right';
+  [0.05,0.1,0.3,1,3,10].forEach(t=>g.fillText(String(t),ml-6,ly(t)+4));
+  g.textAlign='center';
+  g.fillText('靶区 HGF 浓度 [ng/mL]',ml+iw/2,H-6);
+  g.save(); g.translate(13,mt+ih/2); g.rotate(-Math.PI/2);
+  g.fillText('MET 受体密度 [×基线]',0,0); g.restore();
+  g.textAlign='right'; g.fillStyle=css('--crit');
+  g.fillText(`Δ* = ${dstar} pp 边界（右上为失配区）`,ml+iw-4,mt+14);
+}
+
+/* ---------- Demo 1 时间曲线 ---------- */
+function timeSVG(){
+  const ts=[6,12,18,24,30,36,48,60,72,84,96];
+  const ec=ts.map(t=>inhD1(P1,0,t,0.5)), et=ts.map(t=>inhD1(P1,1,t,0.5));
+  const W=520,H=210,ml=44,mr=16,mt=12,mb=32,iw=W-ml-mr,ih=H-mt-mb;
+  const X=t=>ml+(t-ts[0])/(ts[ts.length-1]-ts[0])*iw, Y=v=>mt+ih-v*ih;
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(ts[i])+' '+Y(v)).join('');
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="相对抑制率随时间">`;
+  for(let i=0;i<=4;i++){const y=mt+ih*i/4;
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}"/>`;
+    s+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="${css('--ink2')}" font-size="11">${fmt(1-i/4,2)}</text>`;}
+  s+=`<path d="${path(ec)}L${X(ts[ts.length-1])} ${Y(et[et.length-1])}${path(et).slice(1).split('L').reverse().map(p=>'L'+p).join('')}" fill="${css('--soft')}" opacity=".8" stroke="none"/>`;
+  s+=`<path d="${path(ec)}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  s+=`<path d="${path(et)}" fill="none" stroke="${S2C()}" stroke-width="2.4"/>`;
+  [24,72].forEach(t=>{s+=`<line x1="${X(t)}" y1="${mt}" x2="${X(t)}" y2="${mt+ih}" stroke="${css('--base')}" stroke-dasharray="3 3"/>`;
+    s+=`<text x="${X(t)}" y="${mt+ih+15}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">${t} h</text>`;});
+  s+=`<text x="${X(ts[ts.length-1])-4}" y="${Y(ec[ec.length-1])-8}" text-anchor="end" fill="${S1C()}" font-size="12">细胞系单培养</text>`;
+  s+=`<text x="${X(ts[ts.length-1])-4}" y="${Y(et[et.length-1])+18}" text-anchor="end" fill="${S2C()}" font-size="12">组织背景</text>`;
+  s+=`<text x="4" y="${mt+8}" fill="${css('--ink2')}" font-size="11">E</text>`;
+  s+=`</svg>`;
+  return s;
+}
+
+/* ---------- Demo 2 级联图 ---------- */
+function cascadeSVG(){
+  const c=cascadeD2(P2);
+  const vivo=[P2.Cmax_plasma,c.c_int,c.c_tis,c.c_cyt,c.c_mit];
+  const vitro=[P2.IC50_medium,c.v_cyt,c.v_mit];
+  const all=[...vivo,...vitro].filter(v=>v>0);
+  const lo=Math.log10(Math.min(...all))-0.4, hi=Math.log10(Math.max(...all))+0.4;
+  const W=620,H=250,ml=56,mr=18,mt=16,mb=46,iw=W-ml-mr,ih=H-mt-mb;
+  const X=i=>ml+i/4*iw, Y=v=>mt+ih-(Math.log10(v)-lo)/(hi-lo)*ih;
+  const labs=['血浆','间质','细胞外','胞质','线粒体基质'];
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="暴露级联同口径比较">`;
+  for(let k=Math.ceil(lo);k<=Math.floor(hi);k++){
+    const y=Y(Math.pow(10,k));
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}"/>`;
+    s+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="${css('--ink2')}" font-size="10.5">1e${k}</text>`;
+  }
+  s+=`<path d="${vivo.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  s+=`<path d="${vitro.map((v,i)=>(i?'L':'M')+X(i+2)+' '+Y(v)).join('')}" fill="none" stroke="${S2C()}" stroke-width="2.6"/>`;
+  vivo.forEach((v,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="${S1C()}" stroke="${css('--surface')}" stroke-width="2"/>`;});
+  vitro.forEach((v,i)=>{s+=`<circle cx="${X(i+2)}" cy="${Y(v)}" r="5" fill="${S2C()}" stroke="${css('--surface')}" stroke-width="2"/>`;});
+  labs.forEach((l,i)=>s+=`<text x="${X(i)}" y="${H-24}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">${l}</text>`);
+  s+=`<text x="${X(0)+6}" y="${Y(vivo[0])-12}" fill="${S1C()}" font-size="11.5">体内级联</text>`;
+  s+=`<text x="${X(2)}" y="${Y(vitro[0])+20}" text-anchor="middle" fill="${S2C()}" font-size="11.5">体外级联</text>`;
+  const y1=Y(c.c_mit), y2=Y(c.v_mit);
+  s+=`<line x1="${X(4)}" y1="${y1}" x2="${X(4)}" y2="${y2}" stroke="${css('--crit')}" stroke-width="1.8"/>`;
+  s+=`<text x="${X(4)-10}" y="${(y1+y2)/2}" text-anchor="end" fill="${css('--crit')}" font-size="12">相差 ${c.rho>=1?sig(c.rho):sig(1/c.rho)} 倍${c.rho>=1?'（已达标）':''}</text>`;
+  s+=`<text x="${ml}" y="${H-6}" fill="${css('--ink2')}" font-size="10.5">浓度 µM（对数轴）；两条级联走到同一格才能相除</text>`;
+  s+=`</svg>`;
+  return s;
+}
+
+/* ---------- 渲染 ---------- */
+function provTag(p){return p==='measure'?['可实测','m']:p==='calibrate'?['需标定','c']:['文献','l'];}
+
+function render(){
+  const app=$('#app');
+  const bt=d1.backtest, g=d1.groups;
+  const rank1=[...d1.ranking].sort((a,b)=>b.ST_decision-a.ST_decision);
+  const loo=bt.leave_one_out;
+  const rank2=[...d2.ranking].sort((a,b)=>b.S1_logrho-a.S1_logrho);
+  const maxdev=Math.max(...d2.ranking.map(r=>Math.abs(r.S1_logrho-r.var_share_analytic)));
+
+  app.innerHTML=`
+<h1>细胞系 → 组织：失配的定量预筛</h1>
+<p class="sub">把《失配大表》的两行做成可运行的内核。<b>机制 02+25</b>（HGF–MET 旁路，信号网络 ODE）与
+<b>机制 29+10+30</b>（组织可达暴露，级联同口径比较）。页面上每个数字都由
+<span class="kbd">mismatch_prescreen/</span> 的代码算出，滑块会就地重算。</p>
+
+<div class="banner"><b>口径声明。</b>参数先验取的是公开文献的量级，<b>未经本项目标定</b>，与原表
+“全部数字为虚构示例”的口径一致。Demo 1 的名义参数被标定到你《减组核算》表自带的示意锚点
+（基础 0.75 / 有 HGF 0.20，相差 55.0 pp），所以它复现的是<b>你的例子</b>，不是实测数据。
+真正能迁移的是这套算法与判据，不是这些具体数值。</div>
+
+<div class="sec">
+<div class="sechead"><h2>这套框架回答四个问题</h2></div>
+<div class="grid2">
+<div class="card"><h3>① 失配概率</h3><p class="sub">把本底状态的不确定性当先验，蒙特卡洛推过机制模型，得到
+<span class="kbd">P(情境改变使相对抑制率下降 &gt; Δ*)</span>。判据 Δ* 事先锁定，不许看完结果再改。</p></div>
+<div class="card"><h3>② 因素排序</h3><p class="sub">三套排序回答三个不同的问题：Sobol 指数说<i>预测值</i>的不确定来自谁；
+对二元失配指示做方差归因说<i>决策</i>的摇摆来自谁；留一边际价值说<i>下一步最该测谁</i>。三者常常不一致，页面把三套都列出来。</p></div>
+<div class="card"><h3>③ 临界点</h3><p class="sub">其余取名义值，解出使结论翻转的本底状态阈值 <span class="kbd">x*</span>，
+并报告实测值到 x* 还有几倍裕度 —— 这正是“机体或细胞原本状态中的哪个临界点会让原预测失效”。</p></div>
+<div class="card"><h3>④ 后果分析</h3><p class="sub">漏检要赔多少组、残存细胞多几倍、早期读数会低估多少、
+同预算下召回率差多少。全部折算成<b>实验组数</b>，与《减组核算》同口径。</p></div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 1 · HCC827 / 吉非替尼 / HGF–MET 旁路</h2>
+<span class="tag">机制 02 + 25</span><span class="tag">信号网络 ODE</span></div>
+<p class="sub">机制 02 问“能不能绕行”，机制 25 问“谁提供信号”。同一个模型、同一条基线，
+正是原表写的“两者可在同批次共享匹配基线”。</p>
+
+<div class="tiles">
+<div class="tile"><div class="k">失配概率 P(落差 &gt; ${d1.delta_star_pp} pp)</div>
+  <div class="v" style="color:var(--crit)">${fmt(d1.p_mismatch,3)}</div>
+  <div class="n">95% CI ${fmt(d1.p_mismatch_ci95[0],3)}–${fmt(d1.p_mismatch_ci95[1],3)}，n=${d1.n_mc.toLocaleString()}</div></div>
+<div class="tile"><div class="k">情境落差中位数</div><div class="v">${fmt(d1.gap_quantiles[2],0)} pp</div>
+  <div class="n">5–95%：${fmt(d1.gap_quantiles[0],0)} … ${fmt(d1.gap_quantiles[4],0)} pp</div></div>
+<div class="tile"><div class="k">HGF 临界值</div>
+  <div class="v" style="color:var(--s2)">${fmt(d1.tipping.HGF.x_star,1)}</div>
+  <div class="n">ng/mL；名义 12，已越过 ${fmt(12/d1.tipping.HGF.x_star,1)}×</div></div>
+<div class="tile"><div class="k">MET 临界值</div>
+  <div class="v" style="color:var(--s2)">${fmt(d1.tipping.R_met.x_star,2)}×</div>
+  <div class="n">相对基线；名义 1.00</div></div>
+<div class="tile"><div class="k">只看 24 h 会低估</div><div class="v">${fmt(d1.early_vs_late.understated_pp,0)} pp</div>
+  <div class="n">24 h 落差 ${fmt(d1.early_vs_late.gap_24h,0)} → 72 h ${fmt(d1.early_vs_late.gap_72h,0)}</div></div>
+</div>
+
+<div class="card">
+<h3>先验推过模型得到的落差分布 <span class="pill">n = ${d1.n_mc.toLocaleString()}</span></h3>
+${histSVG([{edges:d1.gap_hist.edges,counts:d1.gap_hist.counts,color:css('--s1')}],
+  {h:200,vline:d1.delta_star_pp,vlabel:`Δ* = ${d1.delta_star_pp} pp，右侧判为失配`,
+   ticks:[-20,0,20,40,60,80,100],aria:'情境落差的先验预测分布'})}
+<p class="note">横轴 = 情境落差（百分点）。分布跨过零点：有一部分参数组合下，组织背景反而让药效更强 ——
+失配不是单向的，这也是必须<b>双向</b>预设判据的理由。</p>
+</div>
+
+<div class="card">
+<h3>拖动本底状态，看结论在哪一刻翻转</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl1"></div>
+    <div class="row" style="margin-top:11px">
+      <label for="sl_t">读出时间窗</label>
+      <input id="sl_t" type="range" min="6" max="96" step="6" value="72">
+      <span class="val" id="vl_t">72 h</span></div>
+    <div id="verdict1" style="margin-top:14px"></div>
+    <div id="tiles1" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><canvas id="bd" aria-label="二维失配边界：HGF × MET"></canvas>
+    <div id="tc"></div>
+    <p class="note">热图 = 情境落差（深 = 落差大）。红线 = Δ* 判据边界，白点 = 当前本底状态。
+    边界由页面实时积分 ${NX}×${NY} 个 ODE 解得出，不是贴图。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>谁让决策摇摆 <span class="pill">Sobol 方差归因</span></h3>
+<div class="legend"><span><i style="background:var(--s1)"></i>S1 决策（对二元失配指示）</span><span><i style="background:var(--s2)"></i>ST 决策（含交互）</span><span>数字列另给对连续落差的 S1 / ST</span></div>
+${barTable(rank1.map(r=>{const[t,c]=provTag(r.provenance);return{label:r.label,tag:t,tagcls:c,
+  nums:[r.S1_gap,r.ST_gap,Math.max(r.S1_decision,0),r.ST_decision],
+  bars:[Math.max(r.S1_decision,0),r.ST_decision]};}),
+  {cols:['S1 落差','ST 落差','S1 决策','ST 决策'],colors:['var(--s1)','var(--s2)'],barw:22})}
+<p class="note">Saltelli 设计，${d1.n_model_evals.toLocaleString()} 次模型评估。<b>ST ≫ S1</b> 说明交互项占主导 ——
+单独测一个量不足以定论，这本身就是“必须配对保留对照”的理由。</p></div>
+
+<div class="card"><h3>谁最值得去测 <span class="pill">留一边际价值</span></h3>
+<div class="legend"><span><i style="background:var(--s3)"></i>可直接实测</span><span><i style="background:var(--s7)"></i>需标定实验</span><span><i style="background:var(--ink2)"></i>文献取值</span></div>
+${barTable(loo.filter(r=>r.drop>0.0005).map(r=>{const[t,c]=provTag(r.provenance);return{label:r.label,tag:t,tagcls:c,
+  bars:[r.drop]};}),{cols:['召回率下降'],colors:['var(--s3)'],barw:36})}
+<p class="note">从“全知”里拿掉该因素，同预算召回率掉多少。<b>MET 受体密度 −${fmt(loo[0].drop,3)}</b> 遥遥领先；
+基础死亡率、EGFR 抑制深度、最大净增长率的边际价值为 0 —— 它们决定<i>药效绝对值</i>，但对两个情境影响相同，
+因而对“会不会失配”毫无信息。<b>这类因素不要花钱去测</b>。</p></div>
+</div>
+
+<div class="card">
+<h3>同预算回测：预筛到底强在哪里</h3>
+<p class="sub">池 ${bt.n_pool} 个背景，预算选 ${bt.K} 个。正例 ${bt.n_positive} 个多于预算，
+所以召回天花板只有 <b>${fmt(bt.recall_ceiling,3)}</b>，随机基线 ${fmt(bt.random_recall,3)} —— 不报天花板的召回率没法读。</p>
+<table><thead><tr><th>方法</th><th class="n">召回率</th><th class="n">95% CI</th><th class="n">归一化</th><th class="n">精确率</th><th class="n">额外成本</th></tr></thead><tbody>
+${['random','rule_met','rule_met_hgf','model_measured','model_calibrated','oracle'].map(k=>{
+  const m=bt.methods[k];
+  return `<tr><td>${m.label}</td><td class="n">${fmt(m.recall,3)}</td>
+  <td class="n">${fmt(m.recall_ci95[0],3)}–${fmt(m.recall_ci95[1],3)}</td>
+  <td class="n">${fmt(m.norm_recall,3)}</td><td class="n">${fmt(m.precision,3)}</td>
+  <td class="n">${isFinite(m.extra_cost_groups)?fmt(m.extra_cost_groups,1)+' 组':'—'}</td></tr>`;}).join('')}
+</tbody></table>
+<div class="verdict bad" style="margin-top:12px"><span class="ico">!</span><div>
+<b>这是个诚实的负面结果。</b>只用“可实测量”的虚拟预筛（${fmt(bt.methods.model_measured.recall,3)}）
+和两变量机制规则（${fmt(bt.methods.rule_met_hgf.recall,3)}）在置信区间内分不开 —— 对应《模型选用》表里
+“部分任务中深度模型未超过简单基线”那一行。差别出现在<b>先付 2 组做标定曲线</b>之后：
+归一化召回从 ${fmt(bt.methods.model_measured.norm_recall,2)} 升到 ${fmt(bt.methods.model_calibrated.norm_recall,2)}。
+<b>结论：这个体系里，标定比多测几个背景更值钱。</b></div></div>
+</div>
+
+<div class="card">
+<h3>后果与组数 <span class="pill">与《减组核算》同口径</span></h3>
+<div class="grid3">
+<div><div class="tile"><div class="k">漏检时残存细胞</div><div class="v">${fmt(d1.survivor_fold,1)}×</div>
+  <div class="n">按细胞系结论推进，组织背景下的活细胞是预期的几倍</div></div></div>
+<div><div class="tile"><div class="k">首轮减少</div><div class="v">${fmt(g.first_round_reduction*100,0)}%</div>
+  <div class="n">${g.full_first_round} 组 → ${g.prescreen_first_round} 组</div></div></div>
+<div><div class="tile"><div class="k">计入后续验证后净减少</div><div class="v">${fmt(g.net_reduction*100,0)}%</div>
+  <div class="n">${g.full_first_round+g.follow_up_both} → ${g.prescreen_first_round+g.follow_up_both+g.prescreen_extra} 组</div></div></div>
+</div>
+<p class="note">代价比扫描：保留一组的代价是 ${d1.cost_sweep.nominal_cost_keep} 组当量。
+只有当“漏检代价 / 保留代价”低到 <b>约 1.5</b> 时，先去测量才改变决策；比值 ≥ 2 时
+先验下的最优动作已经是“直接保留该背景组”，<b>此时任何额外测量的信息价值都接近 0</b>。
+这是个有用的纪律：当失配概率已经高到决策不会翻转，就别再为省这几组去加测。</p>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 2 · 二甲双胍 / 肺肿瘤 / 可达暴露门控</h2>
+<span class="tag">机制 29 + 10 + 30</span><span class="tag">暴露级联</span></div>
+<p class="sub">要害只有一句：<b>体外 IC50 是培养液浓度，体内可达是血浆浓度，直接相除是错的口径。</b>
+两边都还要再经过细胞摄取和线粒体 Δψm 富集才到复合体 I。只有当两条级联的富集倍数不同时，朴素比较才会出错。</p>
+
+<div class="tiles">
+<div class="tile"><div class="k">P(靶区暴露不支持)</div><div class="v" style="color:var(--crit)">${fmt(d2.p_mismatch,3)}</div>
+  <div class="n">峰值不达标 ${fmt(d2.p_peak_fail,3)}；仅时长不足 ${fmt(d2.p_duration_fail,3)}</div></div>
+<div class="tile"><div class="k">ρ 中位（靶区 / 体外有效窗）</div><div class="v">${sig(d2.rho_quantiles[2])}</div>
+  <div class="n">5–95%：${sig(d2.rho_quantiles[0],2)} … ${sig(d2.rho_quantiles[4],2)}</div></div>
+<div class="tile"><div class="k">暴露缺口</div><div class="v">${fmt(d2.fold_quantiles[2],0)}×</div>
+  <div class="n">中位需再提高这么多倍才够得着</div></div>
+<div class="tile"><div class="k">同口径修正</div><div class="v">${fmt(d2.caliber_shift_log10,2)}</div>
+  <div class="n">log₁₀；朴素口径<b>高估</b>了可达程度</div></div>
+<div class="tile"><div class="k">IC50 门控阈值</div><div class="v" style="color:var(--good)">${fmt(d2.gate_sweep.ic50_half_mismatch_uM,1)}</div>
+  <div class="n">µM；体外有效浓度要低到这个量级结论才可能迁移</div></div>
+</div>
+
+<div class="card">
+<h3>朴素口径 vs 同口径 <span class="pill">n = ${d2.n_mc.toLocaleString()}</span></h3>
+${histSVG([
+  {edges:d2.log10_rho_naive_hist.edges,counts:d2.log10_rho_naive_hist.counts,color:css('--s2')},
+  {edges:d2.log10_rho_hist.edges,counts:d2.log10_rho_hist.counts,color:css('--s1')}],
+  {h:200,vline:0,vlabel:'ρ = 1',ticks:[-4,-3,-2,-1,0,1,2,3],aria:'ρ 的对数分布'})}
+<div class="legend"><span><i style="background:var(--s2)"></i>朴素口径：组织总浓度 / 培养液 IC50</span><span><i style="background:var(--s1)"></i>同口径：靶区线粒体 / 体外等效线粒体</span></div>
+<p class="note">横轴 log₁₀ρ。同口径（蓝）整体比朴素口径（橙）再低
+<b>${fmt(Math.abs(d2.caliber_shift_log10),2)} 个 log₁₀</b>：培养细胞的摄取与 Δψm 富集通常比体内更高，
+所以体外 IC50 真正对应的线粒体浓度比朴素比较以为的更高。<b>朴素口径会高估可达程度。</b></p>
+</div>
+
+<div class="card">
+<h3>拖动暴露参数，看门控什么时候打开</h3>
+<div class="grid2">
+<div><div class="ctl" id="ctl2"></div>
+  <div id="verdict2" style="margin-top:14px"></div>
+  <div id="tiles2" class="tiles" style="margin-top:12px"></div></div>
+<div id="casc"></div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>因素排序 + 估计量自检</h3>
+<div class="legend"><span><i style="background:var(--s1)"></i>Sobol S1（Saltelli 估计量）</span><span><i style="background:#9dc8f7"></i>解析方差份额（闭式解）</span></div>
+${barTable(rank2.map(r=>{const[t,c]=provTag(r.provenance);return{label:r.label+(r.in_rho_peak?'':' ·不进 ρ'),tag:t,tagcls:c,
+  bars:[r.S1_logrho,r.var_share_analytic]};}),{cols:['S1','解析'],colors:['var(--s1)','#9dc8f7'],barw:28})}
+<p class="note">log₁₀ρ 是各因素对数的加减，独立先验下 S1 有闭式解。两列最大偏差
+<b>${fmt(maxdev,3)}</b>（n=${(d2.n_model_evals/11|0).toLocaleString()} 每矩阵）—— Sobol 估计量本身被验证过了，
+不是只拿它出结论。唯一“偏差”来自消除半衰期：它根本不进 ρ_peak，只影响达标时长。</p></div>
+
+<div class="card"><h3>门控扫描：体外终点选在哪个浓度</h3>
+<table><thead><tr><th class="n">体外 IC50 (µM)</th><th class="n">P(暴露不支持)</th><th class="n">ρ 中位</th><th style="width:40%"></th></tr></thead><tbody>
+${d2.gate_sweep.sweep.map(r=>`<tr><td class="n">${r.ic50_medium_uM}</td><td class="n">${fmt(r.p_mismatch,3)}</td>
+<td class="n">${sig(r.rho_median,2)}</td><td><div class="barbg"><div class="bar" style="width:${r.p_mismatch*100}%;background:${r.p_mismatch>0.5?'var(--crit)':'var(--good)'}"></div></div></td></tr>`).join('')}
+</tbody></table>
+<p class="note">常用体外有效浓度在 <b>${d2.gate_sweep.nominal_ic50_uM} µM</b> 量级，
+门控半开点在 <b>${fmt(d2.gate_sweep.ic50_half_mismatch_uM,1)} µM</b> —— 差
+<b>${fmt(d2.gate_sweep.nominal_ic50_uM/d2.gate_sweep.ic50_half_mismatch_uM,0)} 倍</b>。
+这给了一条能直接写进方案的要求：换一个在低浓度就有读数的体外终点，否则这条线整体不可迁移。</p></div>
+</div>
+
+<div class="card">
+<h3>可暂缓哪些组</h3>
+<p class="sub">把靶区可达暴露按同口径折回“等效培养液浓度”，上界（p95）为
+<b>${sig(d2.consequence.reachable_ceiling_uM_p95,3)} µM</b>。体外浓度梯度里高于它的点，
+在组织里没有对应暴露 —— 不是“不重要”，是<b>无法迁移</b>。</p>
+<table><thead><tr><th class="n">浓度 (µM)</th><th>判定</th><th>理由</th></tr></thead><tbody>
+${d2.consequence.in_vitro_series_uM.map(v=>{
+  const ok=d2.consequence.reachable_points.includes(v);
+  return `<tr><td class="n">${v}</td>
+  <td style="color:${ok?'var(--good)':'var(--crit)'};font-weight:600">${ok?'保留':'暂缓'}</td>
+  <td class="sub">${ok?'落在靶区可达范围内，结论可迁移':'高于可达上界，体外结论无对应组织暴露'}</td></tr>`;}).join('')}
+</tbody></table>
+<p class="note">组数：全量梯度 ${d2.consequence.groups.full_dose_series_groups} 组 →
+预筛后 ${d2.consequence.groups.prescreen_groups} 组
+（减少 ${fmt((1-d2.consequence.groups.prescreen_groups/d2.consequence.groups.full_dose_series_groups)*100,0)}%），
+已含 1 个体外机制参照点。<b>但是：</b>这不等于“二甲双胍临床无效”——
+组织总量不能证明胞内靶点暴露，本模型也只覆盖复合体 I 这一条机制。
+这正是原表第 29 行的告诫。</p>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>对实验的指导：这两条做完该怎么排组</h2></div>
+<div class="grid2">
+<div class="card"><h3>Demo 1 · 必须保留</h3><ul>
+<li><b>基础与 HGF 背景各配溶剂对照与吉非替尼</b> —— 失配概率 ${fmt(d1.p_mismatch,2)} 远高于决策翻转阈值，不要靠预筛省掉它。</li>
+<li><b>72 h 终点</b>，不能只读 24 h：会低估落差 ${fmt(d1.early_vs_late.understated_pp,0)} 个百分点。</li>
+<li><b>先做一条 HGF 剂量–pAKT–增殖标定曲线</b>（约 2 组）。这是全场性价比最高的 2 组。</li>
+<li><b>实测 MET 表面密度</b>（留一价值 −${fmt(loo[0].drop,3)}，排第一）与<b>共培养上清 HGF</b>（−${fmt(loo[1].drop,3)}）。</li>
+</ul></div>
+<div class="card"><h3>Demo 1 · 可以暂缓 / 不必测</h3><ul>
+<li><b>基础死亡率、最大净增长率、EGFR 抑制深度</b>：留一边际价值为 0。它们决定药效绝对值，但对两个情境影响相同。</li>
+<li><b>同靶点药物的全浓度矩阵</b>：落差对抑制深度几乎不敏感（ST ≈ ${fmt(d1.ranking.find(r=>r.key==='gef_depth').ST_decision,3)}）。</li>
+<li>一旦本底状态落在红线左下方（HGF &lt; ${fmt(d1.tipping.HGF.x_star,1)} ng/mL 且 MET &lt; ${fmt(d1.tipping.R_met.x_star,2)}×），该背景可降级抽检。</li>
+</ul></div>
+<div class="card"><h3>Demo 2 · 必须补的数据</h3><ul>
+<li><b>靶组织实测浓度 + 同步血浆</b>（定 Kp）与<b>OCT1/3、MATE 表达比</b>（定摄取比）——方差贡献前两位。</li>
+<li><b>体内外 Δψm 对比</b>：培养条件通常更极化，这正是同口径修正 ${fmt(d2.caliber_shift_log10,2)} log₁₀ 的来源。</li>
+<li><b>换一个低浓度就有读数的体外终点</b>，否则门控整体关闭。</li>
+</ul></div>
+<div class="card"><h3>这个 demo 不能做什么</h3><ul>
+<li>参数先验<b>未经标定</b>，所有概率是条件于先验的，不是客观频率。换先验，数会变。</li>
+<li>Demo 1 的标定隐含一个<b>可证伪预测</b>：HGF 使 pAKT 升到未处理基线的约 2.7 倍。实测若只有 1.3 倍，锚点不成立，须重标。</li>
+<li>回测用的是<b>模型自身生成的“真值”</b>，衡量的是“知道参数有多值钱”，不是“模型对真实生物学有多准”。真正的验证必须用留出的实测数据。</li>
+<li>Demo 2 只覆盖复合体 I 一条机制，不能据此对任何药物下临床结论。</li>
+</ul></div>
+</div>
+</div>
+
+<p class="note" style="margin-top:26px">代码：<span class="kbd">mismatch_prescreen/</span>（模型、敏感性、临界点、回测、出图）·
+结果：<span class="kbd">results/d1.json</span>、<span class="kbd">results/d2.json</span> ·
+重跑：<span class="kbd">python3 -m mismatch_prescreen.run_all</span></p>
+`;
+
+  // 控件
+  const c1=$('#ctl1'); SLIDERS1.forEach(s=>c1.appendChild(sliderRow(s,P1,update1)));
+  $('#sl_t').addEventListener('input',e=>{T_READ.v=+e.target.value;
+    $('#vl_t').textContent=T_READ.v+' h'; update1();});
+  const c2=$('#ctl2'); SLIDERS2.forEach(s=>c2.appendChild(sliderRow(s,P2,update2)));
+  update1(); update2();
+  addEventListener('resize',()=>{clearTimeout(window.__rz);
+    window.__rz=setTimeout(()=>{drawBoundary($('#bd'));},150);});
+}
+
+let t1=null;
+function update1(){
+  const t=T_READ.v;
+  const ec=inhD1(P1,0,t), et=inhD1(P1,1,t), gap=(ec-et)*100;
+  const bad=gap>d1.delta_star_pp;
+  // 当前状态下的 HGF 临界点
+  let hstar=null;
+  {const p={...P1}; let lo=0.01,hi=1000;
+   p.HGF=hi; const fhi=gapD1(p,t,0.5)-d1.delta_star_pp;
+   p.HGF=lo; const flo=gapD1(p,t,0.5)-d1.delta_star_pp;
+   if(flo*fhi<0){for(let i=0;i<40;i++){const m=Math.sqrt(lo*hi);p.HGF=m;
+     ((gapD1(p,t,0.5)-d1.delta_star_pp)*flo>0)?lo=m:hi=m;} hstar=Math.sqrt(lo*hi);}}
+  $('#verdict1').innerHTML=`<div class="verdict ${bad?'bad':'ok'}"><span class="ico">${bad?'!':'✓'}</span><div>
+    <b>${bad?'判为失配':'未达失配判据'}</b> —— ${t} h 落差 <b>${fmt(gap,1)} pp</b>
+    ${bad?'>':'≤'} Δ* = ${d1.delta_star_pp} pp。
+    ${hstar?`当前其余参数下，HGF 临界点 <b>${fmt(hstar,1)} ng/mL</b>，现值
+      ${fmt(P1.HGF,1)}（${P1.HGF>hstar?`已越过 ${fmt(P1.HGF/hstar,1)}×`:`还差 ${fmt(hstar/P1.HGF,1)}×`}）。`
+      :'当前其余参数下，HGF 在 0.01–1000 ng/mL 内都翻不过判据。'}
+    </div></div>`;
+  $('#tiles1').innerHTML=`
+    <div class="tile"><div class="k">E 细胞系单培养</div><div class="v" style="color:var(--s1)">${fmt(ec,3)}</div></div>
+    <div class="tile"><div class="k">E 组织背景</div><div class="v" style="color:var(--s2)">${fmt(et,3)}</div></div>
+    <div class="tile"><div class="k">残存细胞</div><div class="v">${fmt((1-et)/(1-ec),1)}×</div>
+      <div class="n">相对细胞系预期</div></div>`;
+  $('#tc').innerHTML=timeSVG();
+  clearTimeout(t1); t1=setTimeout(()=>drawBoundary($('#bd')),60);
+}
+
+function update2(){
+  const c=cascadeD2(P2);
+  const ok=c.rho>=1 && c.frac>=0.5;
+  $('#verdict2').innerHTML=`<div class="verdict ${ok?'ok':'bad'}"><span class="ico">${ok?'✓':'!'}</span><div>
+    <b>${ok?'门控打开：靶区暴露支持体外结论':'门控关闭：靶区暴露支持不了体外结论'}</b> ——
+    ρ = <b>${sig(c.rho,3)}</b>${c.rho<1?`（还差 ${fmt(c.fold,0)} 倍）`:''}，
+    一个给药间隔内达标时间占比 <b>${fmt(c.frac*100,0)}%</b>${(c.rho>=1&&c.frac<0.5)?'（峰值够了但持续时间不够）':''}。
+    </div></div>`;
+  $('#tiles2').innerHTML=`
+    <div class="tile"><div class="k">靶区线粒体浓度</div><div class="v" style="color:var(--s1)">${sig(c.c_mit,3)}</div><div class="n">µM</div></div>
+    <div class="tile"><div class="k">体外等效线粒体浓度</div><div class="v" style="color:var(--s2)">${sig(c.v_mit,3)}</div><div class="n">µM（IC50 对应）</div></div>
+    <div class="tile"><div class="k">朴素口径会给出</div><div class="v">${sig(c.rho_naive,3)}</div>
+      <div class="n">组织总量/培养液 IC50，差 ${fmt(Math.log10(c.rho/c.rho_naive),2)} log₁₀</div></div>`;
+  $('#casc').innerHTML=cascadeSVG();
+}
+
+render();
+</script>
+</body>
+</html>
