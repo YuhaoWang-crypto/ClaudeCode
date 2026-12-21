@@ -10,8 +10,8 @@ OUT = pathlib.Path(__file__).resolve().parent / "dashboard" / "data.json"
 
 
 def main():
-    d1 = json.loads((ROOT / "results" / "d1.json").read_text())
-    d2 = json.loads((ROOT / "results" / "d2.json").read_text())
+    load = lambda n: json.loads((ROOT / "results" / f"{n}.json").read_text())
+    d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
 
     p1 = d1["probability"]
     t1 = d1["tipping"]
@@ -69,6 +69,70 @@ def main():
             n_model_evals=d2["ranking"]["n_model_evals"],
             gate_sweep=d2["gate_sweep"],
             consequence=d2["consequence"],
+        ),
+        d3=dict(
+            p_mismatch=d3["probability"]["p_mismatch"],
+            p_mismatch_ci95=d3["probability"]["p_mismatch_ci95"],
+            p_mismatch_24h=d3["probability"]["p_mismatch_24h"],
+            delta_star_pp=d3["probability"]["delta_star_pp"],
+            n_mc=d3["probability"]["n_mc"],
+            gap_quantiles=d3["probability"]["gap_pp_quantiles"],
+            E_cellline_quantiles=d3["probability"]["E_cellline_quantiles"],
+            E_tissue_quantiles=d3["probability"]["E_tissue_quantiles"],
+            gap_hist=d3["probability"]["gap_hist"],
+            nominal=d3["tipping"]["nominal"],
+            tipping={k: {kk: vv for kk, vv in v.items()
+                         if kk in ("found", "x_star", "nominal", "margin_log2",
+                                   "direction", "label", "unit", "provenance",
+                                   "crossings", "n_crossings", "nominal_side",
+                                   "metric_at_nominal")}
+                     for k, v in d3["tipping"]["points"].items()},
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "assay", "unit",
+                       "S1_gap", "ST_gap", "S1_decision", "ST_decision",
+                       "evppi_groups", "net_groups", "p_mis_range")}
+                     for r in d3["ranking"]["rows"]],
+            n_model_evals=d3["ranking"]["n_model_evals"],
+            decision=d3["ranking"]["decision"],
+            dynamics=d3["dynamics"],
+            time_curve=d3["consequence"]["time_curve"],
+            t_star_h=d3["consequence"]["t_star_h"],
+            perk=d3["consequence"]["perk"],
+            arms=d3["consequence"]["arms"],
+            backtest=d3["consequence"]["backtest"],
+            groups=d3["consequence"]["groups"],
+        ),
+        d4=dict(
+            criterion_a=d4["criterion_a"],
+            p_mismatch=d4["probability"]["p_mismatch"],
+            p_mismatch_ci95=d4["probability"]["p_mismatch_ci95"],
+            rho_star=d4["probability"]["rho_star"],
+            n_mc=d4["probability"]["n_mc"],
+            by_time={k: d4["probability"][k]
+                     for k in ("T24", "T72", "T168", "T336")},
+            log10_ratio_hist=d4["probability"]["log10_ratio_hist"],
+            nominal=d4["tipping"]["nominal"],
+            ratio_at_nominal=d4["tipping"]["ratio_at_nominal"],
+            tipping={k: {kk: vv for kk, vv in v.items()
+                         if kk in ("found", "x_star", "nominal", "margin_log2",
+                                   "direction", "label", "unit", "provenance",
+                                   "crossings", "n_crossings")}
+                     for k, v in d4["tipping"]["points"].items()},
+            tipping_rho3={k: {kk: vv for kk, vv in v.items()
+                              if kk in ("found", "x_star", "nominal",
+                                        "margin_log2", "label", "unit")}
+                          for k, v in d4["tipping"]["points_rho3"].items()},
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "assay", "unit",
+                       "S1_logratio", "ST_logratio", "S1_decision",
+                       "ST_decision", "evppi_groups", "net_groups")}
+                     for r in d4["ranking"]["rows"]],
+            n_model_evals=d4["ranking"]["n_model_evals"],
+            decision=d4["ranking"]["decision"],
+            window=d4["window"],
+            sample_size=d4["sample_size"],
+            consequence=d4["consequence"],
+            backtest=d4["backtest"],
         ),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)

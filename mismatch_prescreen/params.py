@@ -9,6 +9,10 @@
 
 `dist` 取值：
   'lognorm'  (median, gsd)  —— 几何标准差 gsd，95% 区间约 [median/gsd^1.96, median*gsd^1.96]
+  'logitnorm'(median, gsd)  —— 用于**比例**（0-1 有界）：在 logit 尺度上做正态，
+                               gsd 是优势比(odds)的几何标准差。小比例时与 lognorm
+                               几乎重合，但绝不会溢出 1——比例参数必须用这个，
+                               否则极端尾部会抽出 q>1，使"存活比例"变成负数。
   'uniform'  (lo, hi)
 """
 
@@ -122,6 +126,7 @@ COST_MEASURE = {
     "measure": 0.5,      # 流式/WB/ELISA/计数：搭在已有组上，几乎不额外占组
     "calibrate": 2.0,    # 需要一条专门的剂量-响应标定曲线
     "literature": 1.0,   # 文献量级已知，但本背景仍需一次确认
+    "design": 0.0,       # 实验者自己定的量（给药浓度、观察窗），不需要"测"
 }
 
 # ODE 固定结构参数（时间尺度，不参与敏感性分析）
@@ -205,11 +210,19 @@ D2_DECISION = {
 # ----------------------------------------------------------------------------
 
 
+def _expit(x):
+    return 1.0 / (1.0 + np.exp(-np.asarray(x, dtype=float)))
+
+
 def sample_prior(spec: dict, n: int, rng: np.random.Generator) -> np.ndarray:
     """按 spec 从先验抽 n 个样本。"""
     if spec["dist"] == "lognorm":
         sigma = np.log(spec["gsd"])
         return spec["median"] * np.exp(rng.normal(0.0, sigma, n))
+    if spec["dist"] == "logitnorm":
+        sigma = np.log(spec["gsd"])
+        m = spec["median"]
+        return _expit(np.log(m / (1.0 - m)) + rng.normal(0.0, sigma, n))
     if spec["dist"] == "uniform":
         return rng.uniform(spec["lo"], spec["hi"], n)
     raise ValueError(f"unknown dist {spec['dist']}")
@@ -222,6 +235,11 @@ def quantile_to_value(spec: dict, u: np.ndarray) -> np.ndarray:
     if spec["dist"] == "lognorm":
         sigma = np.log(spec["gsd"])
         return spec["median"] * np.exp(norm.ppf(np.clip(u, 1e-9, 1 - 1e-9)) * sigma)
+    if spec["dist"] == "logitnorm":
+        sigma = np.log(spec["gsd"])
+        m = spec["median"]
+        return _expit(np.log(m / (1.0 - m))
+                      + norm.ppf(np.clip(u, 1e-9, 1 - 1e-9)) * sigma)
     if spec["dist"] == "uniform":
         return spec["lo"] + u * (spec["hi"] - spec["lo"])
     raise ValueError(f"unknown dist {spec['dist']}")
@@ -231,5 +249,148 @@ def nominal(priors: dict) -> dict:
     """先验中位数（lognorm）/ 中点（uniform），作为"名义本底状态"。"""
     out = {}
     for k, s in priors.items():
-        out[k] = s["median"] if s["dist"] == "lognorm" else 0.5 * (s["lo"] + s["hi"])
+        out[k] = (s["median"] if s["dist"] in ("lognorm", "logitnorm")
+                  else 0.5 * (s["lo"] + s["hi"]))
     return out
+
+
+# ----------------------------------------------------------------------------
+# Demo 3 — RKO / 维莫非尼 / 负反馈解除（机制 01 + 18，旁涉 03）
+# ----------------------------------------------------------------------------
+
+D3_PRIORS = {
+    # --- 可直接实测 ---
+    "R_egfr": dict(
+        dist="lognorm", median=1.0, gsd=2.0, unit="相对基准",
+        provenance="measure", assay="EGFR 表面量 + 配体供给（培养基血清 / 组织 IF）",
+        label="EGFR 供给基准",
+    ),
+    "vem_occ": dict(
+        dist="lognorm", median=20.0, gsd=2.0, unit="D/Ki 倍数",
+        provenance="measure", assay="游离药物浓度 + 早期 pERK 抑制深度",
+        label="BRAF 抑制占有率",
+    ),
+    "g_max": dict(
+        dist="lognorm", median=0.035, gsd=1.3, unit="1/h",
+        provenance="measure", assay="对照组增长曲线",
+        label="最大净增长率",
+    ),
+    "d_base": dict(
+        dist="lognorm", median=0.005, gsd=1.6, unit="1/h",
+        provenance="measure", assay="死活双染计数",
+        label="基础死亡率",
+    ),
+    # --- 需标定 ---
+    "K_fb": dict(
+        dist="lognorm", median=0.4728, gsd=1.6, unit="相对 ERK 单位",
+        provenance="calibrate", assay="ERK 梯度抑制 → 上游 pSOS/pEGFR 标定",
+        label="负反馈半效点 K_fb",
+    ),
+    "n_fb": dict(
+        dist="uniform", lo=1.5, hi=4.0, unit="Hill 系数",
+        provenance="calibrate", assay="同上，曲线陡度",
+        label="负反馈陡度",
+    ),
+    "k_s": dict(
+        dist="lognorm", median=0.15, gsd=2.0, unit="1/h",
+        provenance="calibrate", assay="反馈解除后上游活性的恢复时程",
+        label="上游激活速率",
+    ),
+    "kd_s": dict(
+        dist="lognorm", median=0.15, gsd=1.6, unit="1/h",
+        provenance="calibrate", assay="同上，衰减支",
+        label="上游失活速率",
+    ),
+    "v_braf": dict(
+        dist="lognorm", median=1.0, gsd=1.4, unit="无量纲",
+        provenance="calibrate", assay="BRAF V600E 对 ERK 的贡献拆分",
+        label="BRAF→ERK 增益",
+    ),
+    "v_craf": dict(
+        dist="lognorm", median=2.1701, gsd=2.2, unit="无量纲",
+        provenance="calibrate", assay="CRAF 分支贡献（EGFR 刺激 ± RAF 抑制）",
+        label="CRAF→ERK 增益",
+    ),
+    "Ec50": dict(
+        dist="lognorm", median=0.4632, gsd=1.4, unit="相对 ERK 单位",
+        provenance="calibrate", assay="ERK 活性-增殖传递函数标定",
+        label="增殖的 ERK 阈值",
+    ),
+    "m_prolif": dict(
+        dist="uniform", lo=1.5, hi=4.0, unit="Hill 系数",
+        provenance="calibrate", assay="同上，曲线陡度",
+        label="增殖阈值陡度",
+    ),
+    "egfri_occ": dict(
+        dist="uniform", lo=0.80, hi=0.98, unit="分数",
+        provenance="design", assay="EGFR 抑制剂浓度（由实验设计固定）",
+        label="EGFR 抑制占有率",
+    ),
+}
+
+# v_craf=2.1701、K_fb=0.4728 由 calibrate.py 的 calibrate_d3 标定：锚点是
+# **同一条 pERK 时间曲线上的两个点**（组织情境加维莫非尼，1 h 与 72 h 相对基线）。
+# Ec50=0.4632 = 未处理基线 ERK 的 40%，是给定假设而非拟合。
+# 药效落差 39.5 pp 是**算出来的结果**，不是拟合目标。
+
+D3_FIXED = dict(
+    k_e=6.0, kd_e=6.0,        # ERK 活性周转约 10 min
+    B0=1.0,                   # BRAF V600E 组成性活性（标度基准）
+    egfr_cellline=0.05,       # 常规培养：血清贫乏、EGFR 配体支持弱
+    egfr_tissue=1.00,         # 组织：配体充足
+)
+
+# ----------------------------------------------------------------------------
+# Demo 4 — HeLa / TRAIL / 群体异质性与凋亡准备状态（机制 06 + 23 + 18）
+# ----------------------------------------------------------------------------
+#
+# 单细胞死亡时间：τ_i = τ0 · A_i / (R_i · L_eff)
+#   A_i 抗凋亡缓冲（Bcl-2/XIAP），R_i 促凋亡通路强度（DR4/5、Bid），均为对数正态
+#   耐受亚群：占比 q 的细胞其 A 乘以 F_tol
+# 观察窗 T 内死亡 ⟺ τ_i < T，故 E = 1 − P(τ > T)。
+# （近似：忽略死亡前的分裂；存活细胞的增殖在配对对照里约掉。）
+
+D4_PRIORS = {
+    "sigma_R": dict(
+        dist="lognorm", median=1.8, gsd=1.25, unit="GSD",
+        provenance="measure", assay="单细胞免疫荧光 / 流式：DR4/5、Bid",
+        label="促凋亡通路离散度",
+    ),
+    "sigma_A": dict(
+        dist="lognorm", median=2.0, gsd=1.25, unit="GSD",
+        provenance="measure", assay="单细胞 Bcl-2 / XIAP 定量",
+        label="抗凋亡缓冲离散度",
+    ),
+    "q_cellline": dict(
+        dist="logitnorm", median=0.004, gsd=2.5, unit="分数",
+        provenance="measure", assay="长时程活细胞成像：窗内不死的细胞占比",
+        label="细胞系耐受亚群占比",
+    ),
+    "q_tissue": dict(
+        dist="logitnorm", median=0.030, gsd=2.5, unit="分数",
+        provenance="measure", assay="同上，按供体/组织来源分层",
+        label="组织背景耐受亚群占比",
+    ),
+    "F_tol": dict(
+        dist="lognorm", median=8.0, gsd=2.0, unit="倍",
+        provenance="calibrate", assay="分选耐受细胞后重测缓冲蛋白",
+        label="耐受亚群缓冲倍数",
+    ),
+    "tau0": dict(
+        dist="lognorm", median=6.0, gsd=1.6, unit="h",
+        provenance="calibrate", assay="单细胞死亡时间分布拟合",
+        label="死亡时间标度",
+    ),
+    "L_eff": dict(
+        dist="uniform", lo=0.30, hi=1.00, unit="分数",
+        provenance="design", assay="TRAIL 浓度（由实验设计固定）",
+        label="TRAIL 有效占比",
+    ),
+}
+
+D4_DECISION = dict(
+    T_obs_h=72.0,            # 主要观察窗
+    T_bulk_h=24.0,           # 常规 bulk 活力读数时间
+    icc_donor=0.05,          # 供体/批次间的组内相关（设计效应用）
+    alpha=0.05, power=0.80,
+)

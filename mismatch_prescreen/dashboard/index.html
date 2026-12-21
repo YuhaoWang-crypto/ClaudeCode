@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>细胞系→组织 失配预筛 · 两条机制的定量 demo</title>
-<meta name="claude:search" content="一个交互式科研仪表板，演示如何定量判断细胞系药效能否迁移到组织。两条机制：HCC827/吉非替尼的 HGF-MET 旁路补偿（信号网络 ODE），以及二甲双胍在肺组织的可达暴露门控（暴露级联同口径比较）。拖动本底状态滑块，实时看失配概率、因素排序、临界点边界和实验指导清单何时翻转。又称虚拟预筛、tipping point 分析、转化失配风险评估。">
+<title>细胞系→组织 失配预筛 · 四条机制的定量 demo</title>
+<meta name="claude:search" content="一个交互式科研仪表板，演示如何定量判断细胞系药效能否迁移到组织。四条机制：HCC827/吉非替尼的 HGF-MET 旁路补偿（信号网络 ODE）、二甲双胍在肺组织的可达暴露门控（级联同口径比较）、RKO/维莫非尼的 ERK 负反馈解除与反弹（两状态反馈 ODE 与雅可比特征值）、HeLa/TRAIL 的群体异质性与尾部（单细胞死亡时间混合分布与功效计算）。拖动本底状态滑块，实时看失配概率、因素排序、临界点边界、所需样本量和实验指导清单何时翻转。又称虚拟预筛、tipping point 分析、转化失配风险评估、EVPPI 信息价值分析。">
 <style>
 .viz{
   color-scheme: light;
@@ -158,6 +158,80 @@ function cascadeD2(p){
     medium_equiv:c_mit/(p.R_cell_vitro*p.R_mito_vitro)};
 }
 
+// Demo 3：BRAF 抑制 → ERK 负反馈解除 → 上游 CRAF 顶回 ERK
+const FIX3={ke:6.0,kde:6.0,B0:1.0,egfr_cellline:0.05,egfr_tissue:1.00};
+function ssD3(p,R,occ){
+  // g(E) 严格单调下降 ⇒ 二分（定点迭代在此会进 2-周期，见 Python 注释）
+  const g=E=>{const fb=1/(1+Math.pow(Math.max(E,1e-300)/p.K_fb,p.n_fb));
+    const S=p.k_s*R*fb/(p.k_s*R*fb+p.kd_s);
+    return (FIX3.ke/FIX3.kde)*(p.v_braf*(1-occ)*FIX3.B0+p.v_craf*S)-E;};
+  let lo=1e-9, hi=Math.max((FIX3.ke/FIX3.kde)*(p.v_braf*FIX3.B0+p.v_craf),1)*10+1;
+  for(let i=0;i<90;i++){const m=.5*(lo+hi); if(g(m)>0) lo=m; else hi=m;}
+  const E=.5*(lo+hi);
+  const fb=1/(1+Math.pow(Math.max(E,1e-300)/p.K_fb,p.n_fb));
+  return {S:p.k_s*R*fb/(p.k_s*R*fb+p.kd_s), E:E};
+}
+function simD3(p,scale,vem,egfri,tEnd,dt=0.1,rec){
+  const occ = vem ? p.vem_occ/(1+p.vem_occ) : 0;
+  const R = p.R_egfr*scale*(1-(egfri?p.egfri_occ:0));
+  const Ec50m=Math.pow(p.Ec50,p.m_prolif);
+  const f=(S,E)=>{const fb=1/(1+Math.pow(Math.max(E,1e-12)/p.K_fb,p.n_fb));
+    const Em=Math.pow(Math.max(E,1e-12),p.m_prolif);
+    return [p.k_s*R*fb*(1-S)-p.kd_s*S,
+            FIX3.ke*(p.v_braf*(1-occ)*FIX3.B0+p.v_craf*S)-FIX3.kde*E,
+            p.g_max*Em/(Ec50m+Em)-p.d_base];};
+  const st=ssD3(p,R,0);           // 初值 = 同情境未处理稳态（配对对照起点）
+  let S=st.S, E=st.E, L=0;
+  const E0=st.E, steps=Math.round(tEnd/dt), out=[];
+  const want = rec ? new Map(rec.map(t=>[Math.round(t/dt),t])) : null;
+  for(let i=0;i<=steps;i++){
+    if(want&&want.has(i)) out.push([want.get(i),E/E0]);
+    if(i===steps) break;
+    const k1=f(S,E), k2=f(S+.5*dt*k1[0],E+.5*dt*k1[1]),
+          k3=f(S+.5*dt*k2[0],E+.5*dt*k2[1]), k4=f(S+dt*k3[0],E+dt*k3[1]);
+    S+=dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);
+    E+=dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+    L+=dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+  }
+  return {logN:L, E0:E0, perk:out};
+}
+const inhD3=(p,scale,t,egfri=false,dt=0.1)=>
+  1-Math.exp(simD3(p,scale,true,egfri,t,dt).logN-simD3(p,scale,false,egfri,t,dt).logN);
+const gapD3=(p,t,dt=0.1)=>
+  (inhD3(p,FIX3.egfr_cellline,t,false,dt)-inhD3(p,FIX3.egfr_tissue,t,false,dt))*100;
+
+// Demo 4：单细胞死亡时间的对数正态混合（闭式，不需积分）
+// erfc 用 Numerical Recipes 的 erfcc：**相对**误差 < 1.2e-7，
+// 尾部（存活率低到 1e-4）仍然准 —— A&S 7.1.26 只保证绝对误差，这里不够用。
+function erfcc(x){
+  const z=Math.abs(x), t=1/(1+0.5*z);
+  const ans=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418
+    +t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587
+    +t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?ans:2-ans;
+}
+const ncdf=z=>0.5*erfcc(-z/Math.SQRT2);
+function sigD4(p){return Math.hypot(Math.log(p.sigma_A),Math.log(p.sigma_R));}
+function survD4(p,q,T){
+  const sg=sigD4(p), mu=Math.log(p.tau0/p.L_eff);
+  return (1-q)*ncdf((mu-Math.log(T))/sg)
+       + q*ncdf((mu+Math.log(p.F_tol)-Math.log(T))/sg);
+}
+const ratioD4=(p,T)=>survD4(p,p.q_tissue,T)/Math.max(survD4(p,p.q_cellline,T),1e-300);
+const gapD4=(p,T)=>(survD4(p,p.q_tissue,T)-survD4(p,p.q_cellline,T))*-100;
+function postD4(p,q,T){
+  const sg=sigD4(p), mu=Math.log(p.tau0/p.L_eff);
+  const st=ncdf((mu+Math.log(p.F_tol)-Math.log(T))/sg);
+  const sa=survD4(p,q,T);
+  return sa>0 ? q*st/sa : NaN;
+}
+function windowD4(p,q,target){
+  let lo=2, hi=4000;
+  if(postD4(p,q,hi)<target) return Infinity;
+  for(let i=0;i<80;i++){const m=Math.sqrt(lo*hi); (postD4(p,q,m)<target)?lo=m:hi=m;}
+  return Math.sqrt(lo*hi);
+}
+
 /* ========================= 小图元件 ========================= */
 function histSVG(hists,opts){
   const W=720,H=opts.h||190,ml=44,mr=14,mt=10,mb=30;
@@ -211,10 +285,12 @@ function barTable(rows,opts){
 
 /* ========================= 页面 ========================= */
 const D = await (await fetch('data.json')).json();
-const d1=D.d1, d2=D.d2;
+const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4;
 
 const P1 = {...d1.nominal};
 const P2 = {...d2.nominal};
+const P3 = {...d3.nominal};
+const P4 = {...d4.nominal};
 
 const S1C=()=>css('--s1'), S2C=()=>css('--s2');
 
@@ -235,7 +311,24 @@ const SLIDERS2=[
   {k:'R_cell_vitro',lab:'体外细胞摄取比',     lo:0.1, hi:300,  log:true, unit:'',    tag:'可实测'},
   {k:'R_mito_vitro',lab:'体外线粒体富集比',   lo:1,   hi:2000, log:true, unit:'',    tag:'可实测'},
 ];
-const T_READ={v:72};
+const SLIDERS3=[
+  {k:'R_egfr',  lab:'EGFR 供给基准',     lo:0.05,hi:20,  log:true, unit:'×基准',tag:'可实测'},
+  {k:'vem_occ', lab:'BRAF 抑制占有率',   lo:0.2, hi:300, log:true, unit:'×Ki',  tag:'可实测'},
+  {k:'K_fb',    lab:'负反馈半效点 K_fb', lo:0.08,hi:3,   log:true, unit:'',     tag:'需标定'},
+  {k:'v_craf',  lab:'CRAF→ERK 增益',    lo:0.1, hi:40,  log:true, unit:'',     tag:'需标定'},
+  {k:'Ec50',    lab:'增殖的 ERK 阈值',   lo:0.05,hi:4,   log:true, unit:'',     tag:'需标定'},
+  {k:'k_s',     lab:'上游激活速率',       lo:0.02,hi:2,   log:true, unit:'1/h',  tag:'需标定'},
+];
+const SLIDERS4=[
+  {k:'q_tissue',  lab:'组织耐受亚群占比',   lo:0.001,hi:0.5, log:true, unit:'',   tag:'可实测'},
+  {k:'q_cellline',lab:'细胞系耐受亚群占比', lo:0.0002,hi:0.2,log:true, unit:'',   tag:'可实测'},
+  {k:'F_tol',     lab:'耐受亚群缓冲倍数',   lo:1.2, hi:60,  log:true, unit:'×',   tag:'需标定'},
+  {k:'sigma_A',   lab:'抗凋亡缓冲离散度',   lo:1.05,hi:6,   log:true, unit:'GSD', tag:'可实测'},
+  {k:'sigma_R',   lab:'促凋亡通路离散度',   lo:1.05,hi:6,   log:true, unit:'GSD', tag:'可实测'},
+  {k:'tau0',      lab:'死亡时间标度 τ₀',    lo:1,   hi:60,  log:true, unit:'h',   tag:'需标定'},
+  {k:'L_eff',     lab:'TRAIL 有效占比',     lo:0.1, hi:1,   log:false,unit:'',    tag:'设计'},
+];
+const T_READ={v:72}, T3={v:72}, T4={v:72};
 
 function sliderRow(s,store,onchange){
   const el=document.createElement('div'); el.className='row';
@@ -380,6 +473,131 @@ function cascadeSVG(){
   return s;
 }
 
+
+/* ---------- Demo 3 边界热图 + pERK 曲线 ---------- */
+function drawBoundary3(cv){
+  if(!cv) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const W=cv.clientWidth||520, H=Math.round(W*0.72);
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const ml=52,mr=10,mt=10,mb=38, iw=W-ml-mr, ih=H-mt-mb;
+  const xlo=0.05,xhi=20, ylo=0.08,yhi=3, NX3=34, NY3=34;
+  const lx=v=>ml+(Math.log(v)-Math.log(xlo))/(Math.log(xhi)-Math.log(xlo))*iw;
+  const ly=v=>mt+ih-(Math.log(v)-Math.log(ylo))/(Math.log(yhi)-Math.log(ylo))*ih;
+  const q={...P3}, Z=[];
+  for(let j=0;j<NY3;j++){
+    const r=[], yv=Math.exp(Math.log(ylo)+(j+.5)/NY3*(Math.log(yhi)-Math.log(ylo)));
+    for(let i=0;i<NX3;i++){
+      q.R_egfr=Math.exp(Math.log(xlo)+(i+.5)/NX3*(Math.log(xhi)-Math.log(xlo)));
+      q.K_fb=yv; r.push(gapD3(q,T3.v,0.25));
+    }
+    Z.push(r);
+  }
+  const ramp=[[204,227,253],[157,200,247],[106,171,241],[51,140,237],[35,112,205],[23,87,172],[14,61,126]];
+  const col=v=>{const t=Math.max(0,Math.min(1,(v+5)/80))*(ramp.length-1);
+    const i=Math.min(ramp.length-2,Math.floor(t)), f=t-i, a=ramp[i],b=ramp[i+1];
+    return `rgb(${a.map((c,k)=>Math.round(c+(b[k]-c)*f)).join(',')})`;};
+  const cw=iw/NX3, chh=ih/NY3;
+  for(let j=0;j<NY3;j++)for(let i=0;i<NX3;i++){
+    g.fillStyle=col(Z[j][i]);
+    g.fillRect(ml+i*cw-0.5, mt+ih-(j+1)*chh-0.5, cw+1, chh+1);
+  }
+  const ds=d3.delta_star_pp;
+  g.strokeStyle=css('--crit'); g.lineWidth=2.6; g.beginPath(); let started=false;
+  for(let i=0;i<NX3;i++){
+    let hit=null;
+    for(let j=0;j<NY3-1;j++){
+      const a=Z[j][i],b=Z[j+1][i];
+      if((a-ds)*(b-ds)<=0 && a!==b){const f=(ds-a)/(b-a);
+        hit=Math.exp(Math.log(ylo)+((j+.5)+f)/NY3*(Math.log(yhi)-Math.log(ylo))); break;}
+    }
+    if(hit===null){started=false;continue;}
+    const xv=Math.exp(Math.log(xlo)+(i+.5)/NX3*(Math.log(xhi)-Math.log(xlo)));
+    const px=lx(xv),py=ly(hit);
+    if(!started){g.moveTo(px,py);started=true;}else g.lineTo(px,py);
+  }
+  g.stroke();
+  g.fillStyle='#ffffff'; g.strokeStyle=css('--ink'); g.lineWidth=2.2;
+  g.beginPath(); g.arc(lx(P3.R_egfr),ly(P3.K_fb),7,0,7); g.fill(); g.stroke();
+  g.strokeStyle=css('--base'); g.lineWidth=1;
+  g.beginPath(); g.moveTo(ml,mt+ih); g.lineTo(ml+iw,mt+ih); g.moveTo(ml,mt); g.lineTo(ml,mt+ih); g.stroke();
+  g.fillStyle=css('--ink2'); g.font='11.5px system-ui,sans-serif'; g.textAlign='center';
+  [0.05,0.2,1,5,20].forEach(t=>g.fillText(String(t),lx(t),mt+ih+16));
+  g.textAlign='right';
+  [0.1,0.3,1,3].forEach(t=>g.fillText(String(t),ml-6,ly(t)+4));
+  g.textAlign='center'; g.fillText('EGFR 供给基准 [×基准]',ml+iw/2,H-6);
+  g.save(); g.translate(13,mt+ih/2); g.rotate(-Math.PI/2);
+  g.fillText('负反馈半效点 K_fb',0,0); g.restore();
+  g.textAlign='right'; g.fillStyle=css('--crit');
+  g.fillText(`Δ* = ${ds} pp 边界（深色侧为失配区）`,ml+iw-4,mt+14);
+}
+
+function perkSVG(){
+  const ts=[0.5,1,2,4,8,16,24,48,72];
+  const pc=simD3(P3,FIX3.egfr_cellline,true,false,72,0.02,ts).perk.map(x=>x[1]);
+  const pt=simD3(P3,FIX3.egfr_tissue,true,false,72,0.02,ts).perk.map(x=>x[1]);
+  const W=520,H=206,ml=44,mr=16,mt=20,mb=32,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=Math.log(ts[0]), hi=Math.log(ts[ts.length-1]);
+  const X=t=>ml+(Math.log(t)-lo)/(hi-lo)*iw, Y=v=>mt+ih-Math.min(v,1.1)/1.1*ih;
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(ts[i])+' '+Y(v)).join('');
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="pERK 相对基线的轨迹">`;
+  for(let i=0;i<=4;i++){const y=mt+ih*i/4;
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}"/>`;
+    s+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="${css('--ink2')}" font-size="11">${fmt(1.1*(1-i/4),2)}</text>`;}
+  s+=`<line x1="${ml}" y1="${Y(1)}" x2="${W-mr}" y2="${Y(1)}" stroke="${css('--base')}" stroke-dasharray="4 3"/>`;
+  s+=`<text x="${W-mr}" y="${Y(1)-5}" text-anchor="end" fill="${css('--ink2')}" font-size="10.5">未处理基线</text>`;
+  s+=`<path d="${path(pc)}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  s+=`<path d="${path(pt)}" fill="none" stroke="${S2C()}" stroke-width="2.4"/>`;
+  [pc,pt].forEach((a,k)=>a.forEach((v,i)=>
+    s+=`<circle cx="${X(ts[i])}" cy="${Y(v)}" r="3.2" fill="${k?S2C():S1C()}"/>`));
+  [1,24,72].forEach(t=>s+=`<text x="${X(t)}" y="${mt+ih+15}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">${t} h</text>`);
+  s+=`<text x="${X(72)-4}" y="${Y(pt[pt.length-1])-8}" text-anchor="end" fill="${S2C()}" font-size="12">组织背景</text>`;
+  s+=`<text x="${X(72)-4}" y="${Y(pc[pc.length-1])+16}" text-anchor="end" fill="${S1C()}" font-size="12">细胞系</text>`;
+  s+=`<text x="2" y="${mt-3}" fill="${css('--ink2')}" font-size="10.5">pERK/基线</text></svg>`;
+  return s;
+}
+
+/* ---------- Demo 4 存活 / 后验双图 ---------- */
+function survSVG(){
+  const ts=[6,12,24,48,72,120,168,240,336,504];
+  const sc=ts.map(t=>survD4(P4,P4.q_cellline,t)), st=ts.map(t=>survD4(P4,P4.q_tissue,t));
+  const pc=ts.map(t=>postD4(P4,P4.q_cellline,t)), pt=ts.map(t=>postD4(P4,P4.q_tissue,t));
+  const W=520,ml=48,mr=16,iw=W-ml-mr;
+  const lo=Math.log(ts[0]), hi=Math.log(ts[ts.length-1]);
+  const X=t=>ml+(Math.log(t)-lo)/(hi-lo)*iw;
+  const ymin=Math.max(1e-5,Math.min(...sc,...st)/2), ymax=1;
+  const H1=186,mt1=18,mb1=18,ih1=H1-mt1-mb1;
+  const Y1=v=>mt1+ih1-(Math.log(Math.max(v,ymin))-Math.log(ymin))/(Math.log(ymax)-Math.log(ymin))*ih1;
+  let s=`<svg viewBox="0 0 ${W} ${H1}" role="img" aria-label="两条存活曲线">`;
+  for(let k=Math.ceil(Math.log10(ymin));k<=0;k++){const y=Y1(Math.pow(10,k));
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}"/>`;
+    s+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="${css('--ink2')}" font-size="10.5">1e${k}</text>`;}
+  const pth=(a,Y)=>a.map((v,i)=>(i?'L':'M')+X(ts[i])+' '+Y(v)).join('');
+  s+=`<line x1="${X(T4.v)}" y1="${mt1}" x2="${X(T4.v)}" y2="${mt1+ih1}" stroke="${css('--crit')}" stroke-width="2"/>`;
+  s+=`<path d="${pth(sc,Y1)}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  s+=`<path d="${pth(st,Y1)}" fill="none" stroke="${S2C()}" stroke-width="2.4"/>`;
+  s+=`<text x="2" y="${mt1-5}" fill="${css('--ink2')}" font-size="10.5">存活比例</text>`;
+  s+=`<text x="${X(504)-4}" y="${Y1(st[st.length-1])-7}" text-anchor="end" fill="${S2C()}" font-size="12">组织背景</text>`;
+  s+=`<text x="${X(504)-4}" y="${Y1(sc[sc.length-1])+15}" text-anchor="end" fill="${S1C()}" font-size="12">细胞系</text>`;
+  s+=`</svg>`;
+  const H2=182,mt2=18,mb2=30,ih2=H2-mt2-mb2;
+  const Y2=v=>mt2+ih2-Math.max(0,Math.min(1,v))*ih2;
+  s+=`<svg viewBox="0 0 ${W} ${H2}" role="img" aria-label="真耐受的后验概率">`;
+  for(let i=0;i<=4;i++){const y=mt2+ih2*i/4;
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}"/>`;
+    s+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="${css('--ink2')}" font-size="10.5">${fmt(1-i/4,2)}</text>`;}
+  s+=`<line x1="${ml}" y1="${Y2(0.9)}" x2="${W-mr}" y2="${Y2(0.9)}" stroke="${css('--crit')}" stroke-dasharray="4 3"/>`;
+  s+=`<line x1="${X(T4.v)}" y1="${mt2}" x2="${X(T4.v)}" y2="${mt2+ih2}" stroke="${css('--crit')}" stroke-width="2"/>`;
+  s+=`<path d="${pth(pc,Y2)}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  s+=`<path d="${pth(pt,Y2)}" fill="none" stroke="${S2C()}" stroke-width="2.4"/>`;
+  [24,72,168,336].forEach(t=>s+=`<text x="${X(t)}" y="${mt2+ih2+15}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">${t} h</text>`);
+  s+=`<text x="2" y="${mt2-5}" fill="${css('--ink2')}" font-size="10.5">P(真耐受 | 仍存活)</text>`;
+  s+=`<text x="${ml}" y="${H2-4}" fill="${css('--ink2')}" font-size="10.5">红竖线 = 当前观察窗；红虚线 = 90% 把握</text>`;
+  s+=`</svg>`;
+  return s;
+}
+
 /* ---------- 渲染 ---------- */
 function provTag(p){return p==='measure'?['可实测','m']:p==='calibrate'?['需标定','c']:['文献','l'];}
 
@@ -393,8 +611,12 @@ function render(){
 
   app.innerHTML=`
 <h1>细胞系 → 组织：失配的定量预筛</h1>
-<p class="sub">把《失配大表》的两行做成可运行的内核。<b>机制 02+25</b>（HGF–MET 旁路，信号网络 ODE）与
-<b>机制 29+10+30</b>（组织可达暴露，级联同口径比较）。页面上每个数字都由
+<p class="sub">把《失配大表》的四行做成可运行的内核，四条机制各带一类不同的数学：
+<b>机制 02+25</b>（HGF–MET 旁路，信号网络 ODE）、
+<b>机制 29+10+30</b>（组织可达暴露，级联同口径比较）、
+<b>机制 01+18</b>（ERK 负反馈解除，两状态反馈 ODE 与雅可比特征值）、
+<b>机制 06+23</b>（群体异质性与尾部，单细胞死亡时间混合分布与功效计算）。
+对应你《首轮设计》表的第 1、3、4、5 个场景。页面上每个数字都由
 <span class="kbd">mismatch_prescreen/</span> 的代码算出，滑块会就地重算。</p>
 
 <div class="banner"><b>口径声明。</b>参数先验取的是公开文献的量级，<b>未经本项目标定</b>，与原表
@@ -611,7 +833,292 @@ ${d2.consequence.in_vitro_series_uM.map(v=>{
 <div class="hr"></div>
 
 <div class="sec">
-<div class="sechead"><h2>对实验的指导：这两条做完该怎么排组</h2></div>
+<div class="sechead"><h2>Demo 3 · RKO / 维莫非尼 / 负反馈解除</h2>
+<span class="tag">机制 01 + 18</span><span class="tag">两状态反馈 ODE + 雅可比</span></div>
+<p class="sub">机制 01 的要害：抑制 RAF 后早期 pERK 确实掉下去，但 ERK 对上游的负反馈随之解除，
+EGFR→CRAF 把 ERK 顶回来。机制 18 补另一半：反弹是单调的还是阻尼振荡的，决定了该怎么采样。
+情境变量 = <b>EGFR 配体供给</b>（培养基血清贫乏 vs 组织内配体充足）。</p>
+
+<div class="tiles">
+<div class="tile"><div class="k">失配概率 P(落差 &gt; ${d3.delta_star_pp} pp)</div>
+  <div class="v" style="color:var(--crit)">${fmt(d3.p_mismatch,3)}</div>
+  <div class="n">95% CI ${fmt(d3.p_mismatch_ci95[0],3)}–${fmt(d3.p_mismatch_ci95[1],3)}，n=${d3.n_mc.toLocaleString()}</div></div>
+<div class="tile"><div class="k">落差中位数</div><div class="v">${fmt(d3.gap_quantiles[2],0)} pp</div>
+  <div class="n">5–95%：${fmt(d3.gap_quantiles[0],0)} … ${fmt(d3.gap_quantiles[4],0)} pp</div></div>
+<div class="tile"><div class="k">决策翻转读出时间 t*</div>
+  <div class="v" style="color:var(--s2)">${fmt(d3.t_star_h,0)} h</div>
+  <div class="n">早于此时读数，同一批细胞会判成"不失配"</div></div>
+<div class="tile"><div class="k">组织内 pERK 反弹平台</div>
+  <div class="v">${fmt(d3.perk.tissue[d3.perk.tissue.length-1],2)}×</div>
+  <div class="n">相对未处理基线；细胞系只回到 ${fmt(d3.perk.cellline[d3.perk.cellline.length-1],2)}×</div></div>
+<div class="tile"><div class="k">加 EGFR 抑制的挽救</div>
+  <div class="v" style="color:var(--s3)">+${fmt(d3.arms.tissue.rescue_pp,0)} pp</div>
+  <div class="n">细胞系里只有 +${fmt(d3.arms.cellline.rescue_pp,1)} pp</div></div>
+</div>
+
+<div class="card">
+<h3>可证伪的预测：EGFR 抑制在细胞系里什么都不做，在组织背景里是关键</h3>
+<p class="sub">这是把上面那堆概率变成一张能直接去推翻的实验图。四臂设计正是原表《首轮设计》RKO 行要求的那四组。</p>
+<table><thead><tr><th>情境</th><th class="n">RAF 抑制单用</th><th class="n">RAF + EGFR 抑制</th><th class="n">差值</th><th>读法</th></tr></thead><tbody>
+<tr><td>细胞系单培养</td><td class="n">${fmt(d3.arms.cellline.rafi,3)}</td>
+  <td class="n">${fmt(d3.arms.cellline.rafi_plus_egfri,3)}</td>
+  <td class="n">+${fmt(d3.arms.cellline.rescue_pp,1)} pp</td>
+  <td class="sub">联合组看不出好处 —— 常规筛选会据此判定"EGFR 抑制无关"</td></tr>
+<tr><td>组织背景</td><td class="n">${fmt(d3.arms.tissue.rafi,3)}</td>
+  <td class="n">${fmt(d3.arms.tissue.rafi_plus_egfri,3)}</td>
+  <td class="n" style="color:var(--s3)"><b>+${fmt(d3.arms.tissue.rescue_pp,0)} pp</b></td>
+  <td class="sub">单用的药效被反馈解除吃掉，联合把它整个拿回来</td></tr>
+</tbody></table>
+<p class="note">若实测中组织背景下联合组<b>没有</b>明显优于单用，本模型的核心假设（CRAF 分支承担反弹）就被推翻。
+这不是拟合出来的 —— 标定只用了 pERK 时间曲线的两个点，药效落差是算出来的。</p>
+</div>
+
+<div class="card">
+<h3>拖动本底状态，看 ERK 爬回来多少</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl3"></div>
+    <div class="row" style="margin-top:11px">
+      <label for="sl_t3">读出时间窗</label>
+      <input id="sl_t3" type="range" min="6" max="96" step="6" value="72">
+      <span class="val" id="vl_t3">72 h</span></div>
+    <div id="verdict3" style="margin-top:14px"></div>
+    <div id="tiles3" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="perk3"></div>
+    <p class="note">实线 = 两个情境下 pERK 相对各自未处理基线的轨迹。
+    <b>早期两条线都压得很低</b> —— 这正是"只看早期 pERK 会把有效读错"的样子。
+    曲线由页面实时积分，和 Python 内核同式。</p>
+    <div id="bd3w"><canvas id="bd3" aria-label="二维失配边界：EGFR 供给 × 负反馈半效点"></canvas></div>
+    <p class="note">热图 = 情境落差（深 = 落差大），红线 = Δ* 边界，白点 = 当前本底状态。
+    注意落差在两个方向上都<b>非单调</b>：四角都偏浅，最深在中间 —— 失配是一片<b>区域</b>，
+    不是"越往某个方向越糟"。实时积分 34×34 个 ODE 解。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>机制 18：是单调恢复还是阻尼振荡？</h3>
+<p class="sub">在给药后稳态处求雅可比特征值。迹恒负、行列式恒正（负反馈不会失稳），
+但判别式可以为负 —— 那样单个时间点分不清"压住了"和"正好在波谷"。</p>
+<table><thead><tr><th>情境</th><th class="n">阻尼振荡占比</th><th class="n">弛豫时间 τ（中位）</th><th class="n">快/慢时间尺度分离</th></tr></thead><tbody>
+${['cellline','tissue'].map(k=>{const v=d3.dynamics[k];
+  return `<tr><td>${k==='cellline'?'细胞系单培养':'组织背景'}</td>
+  <td class="n">${fmt(v.oscillatory_fraction*100,2)}%</td>
+  <td class="n">${fmt(v.relax_h[1],1)} h</td>
+  <td class="n">${fmt(v.timescale_separation[1],0)}×</td></tr>`;}).join('')}
+</tbody></table>
+<p class="note"><b>结论：先验下几乎不振荡</b>（组织情境
+${fmt(d3.dynamics.tissue.oscillatory_fraction*100,2)}%）。要出现振荡，反馈环增益要再大
+<b>${fmt(d3.dynamics.tissue.gain_fold_for_oscillation[1],1)} 倍</b>，或者 ERK 周转速率降到
+<b>${fmt(d3.dynamics.tissue.erk_turnover_slowdown_for_oscillation[1],2)} 倍</b>
+（半衰期从 ${fmt(d3.dynamics.tissue.erk_halflife_now_min,1)} 分钟延长到约
+${fmt(d3.dynamics.tissue.erk_halflife_now_min/d3.dynamics.tissue.erk_turnover_slowdown_for_oscillation[1],0)} 分钟）。
+所以<b>不需要密采样</b>，省下的采样点应该花在晚期：必须有一个 ≥ 4τ ≈
+${fmt(d3.dynamics.sampling.tau_median_h*4,0)} h 的点，否则读不到反弹平台。
+建议时间点：${d3.dynamics.sampling.suggested_timepoints_h.join(' / ')} h。</p>
+</div>
+
+<div class="card">
+<h3>同预算回测：一个 1 小时的 WB 打赢了机制模型</h3>
+<p class="sub">从 ${d3.backtest.n_pool} 个候选背景里挑 ${d3.backtest.K} 个，比召回率。
+归一化召回把随机基线记为 0、全知上界记为 1。</p>
+${barTable(['random','rule_egfr','early_perk','model_measured','model_calibrated','oracle']
+  .map(k=>{const b=d3.backtest.methods[k];
+    return {label:b.label,nums:[b.recall,b.precision,b.norm_recall],bars:[Math.max(0,b.norm_recall)]};}),
+  {head:'做法',cols:['召回','精度','归一化'],barhead:'归一化召回',barw:26,
+   colors:[css('--s1')],vfmt:v=>fmt(v,3)})}
+<p class="note"><b>两个该注意的地方。</b>第一，"虚拟预筛（仅用可实测量）"与"单变量规则"给出
+<b>完全相同</b>的挑选 —— 因为在可实测的那几个量里，只有 EGFR 供给真的进入落差，模型的打分成了它的单调函数。
+第二，<b>1 小时 pERK 这个单点读数反而更好</b>（${fmt(d3.backtest.methods.early_perk.norm_recall,3)}
+vs ${fmt(d3.backtest.methods.model_measured.norm_recall,3)}）。模型只有在<b>先标定</b>之后才领先
+（${fmt(d3.backtest.methods.model_calibrated.norm_recall,3)}）。又一次落在你《模型选用》表
+"深度模型未超过简单基线"那一行上。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>因素排序与临界点</h3>
+<div class="grid2">
+<div>
+${barTable([...d3.ranking].sort((a,b)=>b.ST_decision-a.ST_decision).map(r=>({
+  label:r.label, tag:provTag(r.provenance)[0], tagcls:provTag(r.provenance)[1],
+  nums:[r.ST_gap,r.ST_decision,r.evppi_groups], bars:[r.ST_decision,r.evppi_groups]})),
+  {head:'因素',cols:['ST 落差','ST 决策','EVPPI 组'],barhead:'决策方差 / 信息价值',barw:24,
+   colors:[css('--s1'),css('--s2')],vfmt:v=>fmt(v,3)})}
+<p class="note">先验 P(失配) = ${fmt(d3.decision.p_prior,3)}，已远高于翻转阈值
+${fmt(d3.decision.L_prior/12,2)}，所以最优动作就是"直接保留该组"，
+此时<b>任何额外测量的信息价值都接近 0</b>（最高 ${fmt(Math.max(...d3.ranking.map(r=>r.evppi_groups)),2)} 组当量，
+而一条标定曲线要 2 组）。排序仍然有用 —— 它告诉你结论对什么敏感 —— 但别把它当成"该测什么"。</p>
+</div>
+<div>
+<table><thead><tr><th>因素</th><th class="n">名义值</th><th class="n">临界点 x*</th><th class="n">裕度</th><th>读法</th></tr></thead><tbody>
+${Object.entries(d3.tipping).filter(([k,v])=>v.found)
+  .sort((a,b)=>Math.abs(a[1].margin_log2)-Math.abs(b[1].margin_log2)).slice(0,7)
+  .map(([k,v])=>`<tr><td>${v.label}</td><td class="n">${sig(v.nominal,3)}</td>
+   <td class="n" style="color:var(--s2)">${sig(v.x_star,3)}</td>
+   <td class="n">${fmt(v.margin_log2,2)} log₂</td>
+   <td class="sub">${v.n_crossings>1?`<b>双侧</b>：失配窗口 ${sig(v.crossings[0],2)} – ${sig(v.crossings[1],3)}`:v.direction}</td></tr>`).join('')}
+</tbody></table>
+<p class="note"><b>这里有个只扫端点就会漏掉的东西。</b>好几个因素对落差是<b>非单调</b>的：
+调太低，两个情境都没药效；调太高，两个情境都失效；只有中间那一段才拉得开差距。
+所以失配是一个<b>窗口</b>，不是一个方向。最紧的裕度是"增殖的 ERK 阈值"
+（名义 ${sig(d3.tipping.Ec50.nominal,3)}，上边界 ${sig(d3.tipping.Ec50.crossings[1],3)}，
+只差 ${fmt(Math.abs(d3.tipping.Ec50.margin_log2),2)} log₂）—— 它恰好也是排序第二的因素。</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 4 · HeLa / TRAIL / 群体异质性与尾部</h2>
+<span class="tag">机制 06 + 23</span><span class="tag">单细胞死亡时间混合分布 + 功效计算</span></div>
+<p class="sub">原表第 23 行点出了问题，也点出了缺口：“群体均值相同，但少数细胞处于不同凋亡阈值或耐受状态，
+<b>尾部决定后续风险</b>”，“覆盖稀有群所需样本量<b>另估</b>”。这一节就是去补那个“另估”。
+它和前三条最大的不同：<b>这条机制打不动均值</b>。</p>
+
+<div class="banner" style="border-left-color:var(--crit)"><b>先说一个负面结果，它比概率值重要。</b>
+前三条用的那个判据（相对抑制率下降 ≥ ${d4.criterion_a.delta_star_pp} 个百分点）在这条机制上
+<b>结构性失灵</b>：P(失配) = ${fmt(d4.criterion_a.p_mismatch,4)}。
+原因是代数上的 —— 落差 = (q<sub>组织</sub> − q<sub>细胞系</sub>)·(Φ<sub>耐受</sub> − Φ<sub>正常</sub>) ≤ q<sub>组织</sub>，
+稀有亚群能把相对抑制率拉低的幅度<b>最多等于它自己的占比</b>。先验下 q 中位 3%，
+判据要 20 个百分点，差一个数量级。连 99.9% 分位也只有 ${fmt(d4.criterion_a.gap_pp_quantiles[3],1)} pp。
+<b>再多测细胞都不会让它跨过去。</b>（代码里做了自检：分解式与数值落差的最大差 ${
+  d4.criterion_a.bound_check_max_violation.toExponential(1)}。）</div>
+
+<div class="tiles">
+<div class="tile"><div class="k">判据 A（均值）P(失配)</div>
+  <div class="v" style="color:var(--base)">${fmt(d4.criterion_a.p_mismatch,4)}</div>
+  <div class="n">看不见</div></div>
+<div class="tile"><div class="k">判据 B（尾部）P(残存 ≥ ${d4.rho_star}×)</div>
+  <div class="v" style="color:var(--crit)">${fmt(d4.p_mismatch,3)}</div>
+  <div class="n">72 h；168 h 时升到 ${fmt(d4.by_time.T168.p_ratio_ge_2,3)}</div></div>
+<div class="tile"><div class="k">72 h 存活细胞中真耐受</div>
+  <div class="v" style="color:var(--s2)">${fmt(d4.window.at_standard_readout.post_tissue*100,0)}%</div>
+  <div class="n">其余 ${fmt(d4.window.at_standard_readout.misread_fraction*100,0)}% 只是死得慢</div></div>
+<div class="tile"><div class="k">90% 把握所需观察窗</div>
+  <div class="v">${fmt(d4.window.T_required_90.tissue,0)} h</div>
+  <div class="n">细胞系要 ${fmt(d4.window.T_required_90.cellline,0)} h</div></div>
+<div class="tile"><div class="k">bulk 路线所需供体</div>
+  <div class="v" style="color:var(--crit)">${fmt(d4.sample_size.route_comparison.bulk_donors,0)}</div>
+  <div class="n">每组；单细胞路线只要 ${Math.round(d4.sample_size.route_comparison.tail_cells).toLocaleString()} 个细胞</div></div>
+</div>
+
+<div class="card">
+<h3>同一个机制，换个判据就从看不见变成过半概率</h3>
+${histSVG([{edges:d4.log10_ratio_hist.edges,counts:d4.log10_ratio_hist.counts,color:css('--s2')}],
+  {h:200,vline:Math.log10(d4.rho_star),vlabel:`ρ* = ${d4.rho_star}×，右侧判为失配`,
+   ticks:[0,0.30103,0.69897,1,1.47712],tickfmt:t=>Math.round(Math.pow(10,t))+'×',
+   aria:'残存倍数的先验预测分布'})}
+<p class="note">横轴 = 组织 / 细胞系 残存细胞倍数（72 h，对数轴）。
+判据 B 问的是尾部：<b>药杀完之后还剩几个</b>。这不是把判据放松了 —— ρ* = 2× 对应的是
+"后续复长风险翻倍"，和原表第 23 行"尾部决定后续风险"是同一件事。
+<b>判据必须和机制对齐</b>，否则概率再精确也没有意义。</p>
+</div>
+
+<div class="card">
+<h3>拖动本底状态，看尾部什么时候分开</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl4"></div>
+    <div class="row" style="margin-top:11px">
+      <label for="sl_t4">观察窗 T</label>
+      <input id="sl_t4" type="range" min="12" max="336" step="12" value="72">
+      <span class="val" id="vl_t4">72 h</span></div>
+    <div id="verdict4" style="margin-top:14px"></div>
+    <div id="tiles4" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="surv4"></div>
+    <p class="note">上：两条存活曲线（对数纵轴）。<b>前 24 小时几乎重合</b> —— 常规活力读数就落在这一段。
+    下：存活细胞里有多大比例是<b>真耐受</b>而不是<b>死得慢</b>。两图都随滑块实时重算（闭式解，无需积分）。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>原表写的"另估"，估出来是这个数</h3>
+<p class="sub">要把 q = ${fmt(d4.sample_size.q_null*100,1)}% 和 q = 3% 两种耐受占比分辨开，
+α = ${d4.sample_size.alpha}、power = ${d4.sample_size.power}。
+注意读出的是<b>存活比例</b>，不是耐受占比本身 —— 稀有亚群只把存活比例抬高 ${
+  fmt(d4.sample_size.tables.T72[2].delta_survival_pp,2)} 个百分点，样本量由这个差决定。</p>
+<table><thead><tr><th class="n">要分辨的 q</th><th class="n">存活比例差</th><th class="n">理想细胞数</th><th class="n">含供体聚集</th><th class="n">供体数/组</th></tr></thead><tbody>
+${d4.sample_size.tables.T72.map(r=>`<tr>
+  <td class="n">${fmt(r.q_alt*100,0)}%</td>
+  <td class="n">${fmt(r.delta_survival_pp,2)} pp</td>
+  <td class="n">${Math.round(r.n_cells_per_arm).toLocaleString()}</td>
+  <td class="n">${Math.round(r.n_cells_per_arm_clustered).toLocaleString()}</td>
+  <td class="n"${r.n_donors_per_arm>20?' style="color:var(--crit)"':''}>${fmt(r.n_donors_per_arm,0)}</td></tr>`).join('')}
+</tbody></table>
+<p class="note"><b>多测细胞压不下供体数。</b>设计效应 DEFF = 1 + (m−1)·ICC，所需供体数
+= n·DEFF/m → n·ICC，与每个供体测多少细胞<b>无关</b>。名义情形下这个下界是
+<b>${fmt(d4.sample_size.donor_floor_at_nominal,0)} 个供体</b>：
+${d4.sample_size.m_sweep.map(r=>`m=${r.m_per_donor}→${fmt(r.n_donors,0)}`).join('，')}。
+聚集的方差来自供体<b>之间</b>，不是供体之内。想低于这个数，只有两条路：把 ICC 压下去
+（统一操作、配对设计），或者换判据。</p>
+</div>
+
+<div class="card">
+<h3>同预算回测：常规 72 h 活力读数<b>比随机还差</b></h3>
+${barTable(['random','bulk_72h','rule_q','model_measured','model_calibrated','oracle']
+  .map(k=>{const b=d4.backtest.methods[k];
+    return {label:b.label,nums:[b.recall,b.precision,b.norm_recall],
+            bars:[Math.max(0,b.norm_recall)]};}),
+  {head:'做法',cols:['召回','精度','归一化'],barhead:'归一化召回',barw:26,
+   colors:[css('--s3')],vfmt:v=>fmt(v,3)})}
+<p class="note" style="border-left:3px solid var(--crit);padding-left:10px">
+<b>按 72 h 活力分流，会系统性地丢掉真正会复长的背景</b>
+（归一化召回 ${fmt(d4.backtest.methods.bulk_72h.norm_recall,3)}，随机是 0）。
+机理是清楚的：72 h 存活率主要由<b>离散度</b>决定，而残存倍数主要由<b>耐受占比</b>决定。
+离散度大的背景在 72 h 看起来"更没被杀死"，可它们两个情境的残存倍数恰恰接近 1。
+这也是四条 demo 里<b>唯一</b>一条"虚拟预筛不靠标定就明显赢过简单规则"的
+（${fmt(d4.backtest.methods.model_measured.norm_recall,3)} vs
+${fmt(d4.backtest.methods.rule_q.norm_recall,3)}）——
+模型挣到钱的地方，是常规读数和机制<b>不对齐</b>的时候。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>因素排序与临界点</h3>
+<div class="grid2">
+<div>
+${barTable([...d4.ranking].sort((a,b)=>b.ST_decision-a.ST_decision).map(r=>({
+  label:r.label, tag:provTag(r.provenance)[0], tagcls:provTag(r.provenance)[1],
+  nums:[r.ST_logratio,r.ST_decision,r.evppi_groups,r.net_groups],
+  bars:[r.ST_decision,r.evppi_groups]})),
+  {head:'因素',cols:['ST 倍数','ST 决策','EVPPI','净值'],barhead:'决策方差 / 信息价值',barw:22,
+   colors:[css('--s3'),css('--s2')],vfmt:v=>fmt(v,3)})}
+<p class="note"><b>这是四条里唯一一条测量快要回本的。</b>先验 P = ${fmt(d4.decision.p_prior,3)}，
+翻转阈值 ${fmt(d4.decision.L_prior/12,2)} —— 两者很近，所以决策真的会被数据改变。
+组织耐受亚群占比的 EVPPI 是 <b>${fmt(d4.ranking[0].evppi_groups,2)} 组当量</b>，
+而测它要 0.5 组，净值 ${fmt(d4.ranking[0].net_groups,2)}（几乎打平）。
+对照 Demo 1 和 3 —— 那里先验已经压倒性，信息一文不值。<b>信息什么时候值钱，取决于你离决策边界多近。</b></p>
+</div>
+<div>
+<table><thead><tr><th>因素</th><th class="n">名义值</th><th class="n">x* (ρ*=2)</th><th class="n">裕度</th><th class="n">x* (ρ*=3)</th></tr></thead><tbody>
+${Object.entries(d4.tipping).sort((a,b)=>Math.abs(a[1].margin_log2)-Math.abs(b[1].margin_log2))
+  .map(([k,v])=>{const w=d4.tipping_rho3[k];
+   return `<tr><td>${v.label}</td><td class="n">${sig(v.nominal,3)}</td>
+   <td class="n" style="color:var(--s2)">${v.found?sig(v.x_star,3):'—'}</td>
+   <td class="n">${v.found?fmt(v.margin_log2,2):'—'}</td>
+   <td class="n">${w.found?sig(w.x_star,3):'<span class="sub">区间内无解</span>'}</td></tr>`;}).join('')}
+</tbody></table>
+<p class="note"><b>七个因素全都没有安全余量。</b>名义本底的残存倍数是
+${fmt(d4.ratio_at_nominal,2)}×，就压在 ρ* = 2 这条线上，所以每个因素动 2–30% 就翻转
+（裕度 ≤ ${fmt(Math.max(...Object.values(d4.tipping).filter(v=>v.found).map(v=>Math.abs(v.margin_log2))),2)} log₂）。
+右侧一列把判据抬到 3× 做对照，证明这不是算法的毛病而是<b>名义值的位置</b>：
+判据一变，一半因素在先验区间内就根本够不着了。
+<b>结论是实用的</b>：这条机制不能靠预筛判断 —— 它没有可倚仗的裕度，只能实测。</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>对实验的指导：这四条做完该怎么排组</h2></div>
 <div class="grid2">
 <div class="card"><h3>Demo 1 · 必须保留</h3><ul>
 <li><b>基础与 HGF 背景各配溶剂对照与吉非替尼</b> —— 失配概率 ${fmt(d1.p_mismatch,2)} 远高于决策翻转阈值，不要靠预筛省掉它。</li>
@@ -629,9 +1136,45 @@ ${d2.consequence.in_vitro_series_uM.map(v=>{
 <li><b>体内外 Δψm 对比</b>：培养条件通常更极化，这正是同口径修正 ${fmt(d2.caliber_shift_log10,2)} log₁₀ 的来源。</li>
 <li><b>换一个低浓度就有读数的体外终点</b>，否则门控整体关闭。</li>
 </ul></div>
+<div class="card"><h3>Demo 3 · 必须保留 / 可以省</h3><ul>
+<li><b>四臂都要摆</b>（溶剂 / RAFi / EGFRi / 联合）× 两个情境。预测是组织背景下联合比单用高
+${fmt(d3.arms.tissue.rescue_pp,0)} pp，而细胞系里只有 ${fmt(d3.arms.cellline.rescue_pp,1)} pp —— 这是直接能推翻模型的那一组。</li>
+<li><b>读出时间必须 ≥ ${fmt(d3.t_star_h,0)} h</b>。早于 t* = ${fmt(d3.t_star_h,0)} h，同一批细胞会判成"不失配"。</li>
+<li><b>先测 1 h pERK</b>：回测里这一个单点读数（归一化召回
+${fmt(d3.backtest.methods.early_perk.norm_recall,3)}）就打赢了只用可实测量的机制模型
+（${fmt(d3.backtest.methods.model_measured.norm_recall,3)}）。</li>
+<li><b>不必密采样</b>：先验下阻尼振荡只占 ${fmt(d3.dynamics.tissue.oscillatory_fraction*100,2)}%，
+恢复是单调的。把采样点省下来放到 ≥ ${fmt(d3.dynamics.sampling.tau_median_h*4,0)} h 的晚期。</li>
+</ul></div>
+<div class="card"><h3>Demo 4 · 换判据，别加组</h3><ul>
+<li><b>第一轮不要给这条机制单独留组</b>：用原判据（均值落差）读不出来，P(失配) =
+${fmt(d4.criterion_a.p_mismatch,4)}，而且是结构上读不出来。</li>
+<li><b>挂在已有的 TRAIL 组上，改读法</b>：长时程单细胞成像，终点从 72 h 推到 ≥ 168 h。
+需 ${Math.round(d4.sample_size.route_comparison.tail_cells).toLocaleString()} 个细胞 / 组，
+比 bulk 活力路线省 ${fmt(d4.sample_size.route_comparison.fold_cheaper,0)} 倍。</li>
+<li><b>不要用 bulk 活力做分流</b>：归一化召回 ${fmt(d4.backtest.methods.bulk_72h.norm_recall,3)}，
+<b>比随机还差</b>。</li>
+<li><b>要做 bulk 路线就得认 ${fmt(d4.sample_size.donor_floor_at_nominal,0)} 个供体的下界</b> ——
+多测细胞压不下去。这是原表第 23 行"样本量另估"的答案。</li>
+</ul></div>
+<div class="card"><h3>四条放在一起看，学到什么</h3><ul>
+<li><b>判据比模型重要。</b>同一条机制（Demo 4），判据 A 下 P = ${fmt(d4.criterion_a.p_mismatch,4)}，
+判据 B 下 P = ${fmt(d4.p_mismatch,3)}。判据没和机制对齐，模型再精确也是白算。</li>
+<li><b>信息什么时候值钱，取决于你离决策边界多近。</b>Demo 1 和 3 的先验已经压倒性
+（${fmt(d1.p_mismatch,2)} / ${fmt(d3.p_mismatch,2)} vs 翻转阈值 ${fmt(d3.decision.L_prior/12,2)}），
+任何测量的 EVPPI 都接近 0；Demo 4 的 ${fmt(d4.p_mismatch,2)} 贴着阈值 ${fmt(d4.decision.L_prior/12,2)}，
+测量就几乎回本。</li>
+<li><b>机制模型不总是赢。</b>四条里有三条，简单规则或单点读数打平甚至打赢了虚拟预筛；
+只有在<b>常规读数和机制不对齐</b>时（Demo 4）模型才明显领先。这与你《模型选用》表
+"深度模型未超过简单基线"那一行一致。</li>
+<li><b>失配常常是一个窗口，不是一个方向。</b>Demo 3 有一半因素是双侧临界点：
+调太低两个情境都没药效，调太高两个情境都失效。只扫端点必然漏掉。</li>
+</ul></div>
 <div class="card"><h3>这个 demo 不能做什么</h3><ul>
 <li>参数先验<b>未经标定</b>，所有概率是条件于先验的，不是客观频率。换先验，数会变。</li>
-<li>Demo 1 的标定隐含一个<b>可证伪预测</b>：HGF 使 pAKT 升到未处理基线的约 2.7 倍。实测若只有 1.3 倍，锚点不成立，须重标。</li>
+<li>Demo 1 的标定隐含一个<b>可证伪预测</b>：HGF 使 pAKT 升到未处理基线的约 3.7 倍。实测若只有 1.3 倍，锚点不成立，须重标。</li>
+<li>Demo 3 的标定只用了 pERK 时间曲线的两个点，<b>药效落差是算出来的</b>；它隐含 BRAF 占未处理基线 ERK 的 86%，与 V600E 背景相符 —— 若实测 CRAF 占主导，模型结构就错了。</li>
+<li>Demo 4 的 τ₀ 与 F_tol <b>必须用实测死亡时间分布标定</b>。页面上所有样本量都条件于这两个数。</li>
 <li>回测用的是<b>模型自身生成的“真值”</b>，衡量的是“知道参数有多值钱”，不是“模型对真实生物学有多准”。真正的验证必须用留出的实测数据。</li>
 <li>Demo 2 只覆盖复合体 I 一条机制，不能据此对任何药物下临床结论。</li>
 </ul></div>
@@ -639,7 +1182,7 @@ ${d2.consequence.in_vitro_series_uM.map(v=>{
 </div>
 
 <p class="note" style="margin-top:26px">代码：<span class="kbd">mismatch_prescreen/</span>（模型、敏感性、临界点、回测、出图）·
-结果：<span class="kbd">results/d1.json</span>、<span class="kbd">results/d2.json</span> ·
+结果：<span class="kbd">results/d1.json</span> … <span class="kbd">d4.json</span> ·
 重跑：<span class="kbd">python3 -m mismatch_prescreen.run_all</span></p>
 `;
 
@@ -648,9 +1191,15 @@ ${d2.consequence.in_vitro_series_uM.map(v=>{
   $('#sl_t').addEventListener('input',e=>{T_READ.v=+e.target.value;
     $('#vl_t').textContent=T_READ.v+' h'; update1();});
   const c2=$('#ctl2'); SLIDERS2.forEach(s=>c2.appendChild(sliderRow(s,P2,update2)));
-  update1(); update2();
+  const c3=$('#ctl3'); SLIDERS3.forEach(s=>c3.appendChild(sliderRow(s,P3,update3)));
+  $('#sl_t3').addEventListener('input',e=>{T3.v=+e.target.value;
+    $('#vl_t3').textContent=T3.v+' h'; update3();});
+  const c4=$('#ctl4'); SLIDERS4.forEach(s=>c4.appendChild(sliderRow(s,P4,update4)));
+  $('#sl_t4').addEventListener('input',e=>{T4.v=+e.target.value;
+    $('#vl_t4').textContent=T4.v+' h'; update4();});
+  update1(); update2(); update3(); update4();
   addEventListener('resize',()=>{clearTimeout(window.__rz);
-    window.__rz=setTimeout(()=>{drawBoundary($('#bd'));},150);});
+    window.__rz=setTimeout(()=>{drawBoundary($('#bd')); drawBoundary3($('#bd3'));},150);});
 }
 
 let t1=null;
@@ -695,6 +1244,63 @@ function update2(){
     <div class="tile"><div class="k">朴素口径会给出</div><div class="v">${sig(c.rho_naive,3)}</div>
       <div class="n">组织总量/培养液 IC50，差 ${fmt(Math.log10(c.rho/c.rho_naive),2)} log₁₀</div></div>`;
   $('#casc').innerHTML=cascadeSVG();
+}
+
+let t3=null;
+function update3(){
+  const t=T3.v;
+  const ec=inhD3(P3,FIX3.egfr_cellline,t,false,0.1);
+  const et=inhD3(P3,FIX3.egfr_tissue,t,false,0.1);
+  const combo=inhD3(P3,FIX3.egfr_tissue,t,true,0.1);
+  const gap=(ec-et)*100, bad=gap>d3.delta_star_pp;
+  // 当前参数下的 EGFR 供给临界点（扫一遍再求根：该曲线可能非单调）
+  let xs=[];
+  {const q={...P3}, g=[], grid=[];
+   for(let i=0;i<=60;i++){const v=Math.exp(Math.log(0.02)+i/60*(Math.log(50)-Math.log(0.02)));
+     q.R_egfr=v; grid.push(v); g.push(gapD3(q,t,0.25)-d3.delta_star_pp);}
+   for(let i=0;i<60;i++) if(g[i]*g[i+1]<0){
+     let lo=grid[i],hi=grid[i+1],flo=g[i];
+     for(let k=0;k<30;k++){const m=Math.sqrt(lo*hi); q.R_egfr=m;
+       ((gapD3(q,t,0.25)-d3.delta_star_pp)*flo>0)?lo=m:hi=m;}
+     xs.push(Math.sqrt(lo*hi));}}
+  const near = xs.length? xs.reduce((a,b)=>Math.abs(Math.log(b/P3.R_egfr))<Math.abs(Math.log(a/P3.R_egfr))?b:a) : null;
+  $('#verdict3').innerHTML=`<div class="verdict ${bad?'bad':'ok'}"><span class="ico">${bad?'!':'✓'}</span><div>
+    <b>${bad?'判为失配':'未达失配判据'}</b> —— ${t} h 落差 <b>${fmt(gap,1)} pp</b>
+    ${bad?'>':'≤'} Δ* = ${d3.delta_star_pp} pp。
+    ${near?`EGFR 供给临界点 <b>${sig(near,3)}×</b>${xs.length>1?`（共 ${xs.length} 个，失配是一个窗口）`:''}，
+      现值 ${sig(P3.R_egfr,3)}×。`:'当前其余参数下，EGFR 供给在 0.02–50× 内都翻不过判据。'}
+    </div></div>`;
+  $('#tiles3').innerHTML=`
+    <div class="tile"><div class="k">E 细胞系</div><div class="v" style="color:var(--s1)">${fmt(ec,3)}</div></div>
+    <div class="tile"><div class="k">E 组织背景</div><div class="v" style="color:var(--s2)">${fmt(et,3)}</div></div>
+    <div class="tile"><div class="k">组织 + EGFRi</div><div class="v" style="color:var(--s3)">${fmt(combo,3)}</div>
+      <div class="n">挽救 +${fmt((combo-et)*100,0)} pp</div></div>`;
+  $('#perk3').innerHTML=perkSVG();
+  clearTimeout(t3); t3=setTimeout(()=>drawBoundary3($('#bd3')),60);
+}
+
+function update4(){
+  const T=T4.v;
+  const sc=survD4(P4,P4.q_cellline,T), st=survD4(P4,P4.q_tissue,T);
+  const r=st/Math.max(sc,1e-300), bad=r>=d4.rho_star;
+  const post=postD4(P4,P4.q_tissue,T);
+  const gap=(sc-st)*100*-1;   // 判据 A 的落差（E_cell − E_tis）
+  const gapA=(st-sc)*100;
+  const w90=windowD4(P4,P4.q_tissue,0.90);
+  $('#verdict4').innerHTML=`<div class="verdict ${bad?'bad':'ok'}"><span class="ico">${bad?'!':'✓'}</span><div>
+    <b>${bad?'判据 B 判为失配':'判据 B 未达线'}</b> —— ${T} h 残存倍数 <b>${fmt(r,2)}×</b>
+    ${bad?'≥':'<'} ρ* = ${d4.rho_star}×。
+    同一时刻判据 A 的落差只有 <b>${fmt(gapA,2)} pp</b>（要 ${d4.criterion_a.delta_star_pp} pp），
+    ${Math.abs(gapA)<d4.criterion_a.delta_star_pp?'<b>按原判据完全看不见</b>':'罕见地也跨过了原判据'}。
+    此刻存活细胞里真耐受占 <b>${fmt(post*100,0)}%</b>；
+    要到 90% 需等到 <b>${isFinite(w90)?fmt(w90,0)+' h':'观察窗内达不到'}</b>。
+    </div></div>`;
+  $('#tiles4').innerHTML=`
+    <div class="tile"><div class="k">存活 细胞系</div><div class="v" style="color:var(--s1)">${sig(sc,3)}</div></div>
+    <div class="tile"><div class="k">存活 组织背景</div><div class="v" style="color:var(--s2)">${sig(st,3)}</div></div>
+    <div class="tile"><div class="k">判据 A 落差</div><div class="v" style="color:var(--base)">${fmt(gapA,2)} pp</div>
+      <div class="n">判据线 ${d4.criterion_a.delta_star_pp} pp</div></div>`;
+  $('#surv4').innerHTML=survSVG();
 }
 
 render();

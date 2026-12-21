@@ -123,41 +123,80 @@ def evppi(theta: dict, mismatch: np.ndarray, priors: dict,
 def search_bounds(spec: dict, widen: float = 5.0) -> tuple[float, float]:
     """临界点搜索区间：由先验本身决定，不去物理上无意义的区域找根。
 
-    lognorm → 先验 0.1%/99.9% 分位再外扩 `widen` 倍
-    uniform  → 就在 [lo, hi] 内（参数本身有物理上下界）
+    lognorm   → 先验 0.1%/99.9% 分位再外扩 `widen` 倍
+    logitnorm → 先验 0.01%/99.99% 分位，不外扩（比例的硬边界是 0 和 1）
+    uniform   → 就在 [lo, hi] 内（参数本身有物理上下界）
     """
     if spec["dist"] == "uniform":
         return float(spec["lo"]), float(spec["hi"])
+    if spec["dist"] == "logitnorm":
+        # 比例参数有硬边界 (0,1)，不能外扩
+        return (float(quantile_to_value(spec, np.array([1e-4]))[0]),
+                float(quantile_to_value(spec, np.array([1 - 1e-4]))[0]))
     lo = quantile_to_value(spec, np.array([0.001]))[0] / widen
     hi = quantile_to_value(spec, np.array([0.999]))[0] * widen
     return float(lo), float(hi)
 
 
 def tipping_point(metric_fn, nominal: dict, key: str, target: float,
-                  spec: dict | None = None) -> dict:
+                  spec: dict | None = None, n_scan: int = 241) -> dict:
     """在其余因素取名义值时，解出使 metric_fn 跨过 target 的 key 值 x*。
+
+    不只看区间两端：先在先验区间内扫一遍网格再逐段求根。很多机制参数对
+    落差是**非单调**的（调得太低两个情境都没药效，调得太高两个情境都失效，
+    只有中间一段才拉得开差距），这种双侧临界点只测端点必然漏掉。
+
+    返回 x_star 为**离名义值最近**的那个临界点；crossings 给出全部。
 
     metric_fn(theta_dict_of_arrays) -> 标量数组
     """
+    th0 = {k: np.array([v]) for k, v in nominal.items()}
+
     def f(x):
-        th = {k: np.array([v]) for k, v in nominal.items()}
+        th = dict(th0)
         th[key] = np.array([x])
         return float(metric_fn(th)[0]) - target
 
     x0 = nominal[key]
     lo, hi = search_bounds(spec) if spec is not None else (x0 * 1e-3, x0 * 1e3)
-    f_lo, f_hi = f(lo), f(hi)
-    if np.sign(f_lo) == np.sign(f_hi):
-        return dict(found=False, f_lo=f_lo, f_hi=f_hi, nominal=x0,
-                    search_lo=lo, search_hi=hi,
+    grid = (np.linspace(lo, hi, n_scan) if (spec or {}).get("dist") == "uniform"
+            else np.geomspace(lo, hi, n_scan))
+    # 一次向量化扫描，避免 n_scan 次单点求解
+    th = {k: np.full(n_scan, v) for k, v in nominal.items()}
+    th[key] = grid
+    fv = np.asarray(metric_fn(th), dtype=float) - target
+
+    sgn = np.sign(fv)
+    idx = np.where((sgn[:-1] * sgn[1:] < 0) & np.isfinite(fv[:-1])
+                   & np.isfinite(fv[1:]))[0]
+    roots = []
+    for i in idx:
+        a, b = float(grid[i]), float(grid[i + 1])
+        try:
+            roots.append(float(brentq(f, a, b, xtol=abs(a) * 1e-7 + 1e-12,
+                                      rtol=1e-10)))
+        except ValueError:
+            pass
+    if not roots:
+        return dict(found=False, f_lo=float(fv[0]), f_hi=float(fv[-1]),
+                    nominal=float(x0), search_lo=lo, search_hi=hi,
+                    metric_at_nominal=float(f(x0) + target),
+                    metric_min=float(np.nanmin(fv) + target),
+                    metric_max=float(np.nanmax(fv) + target),
                     note="在先验可信区间内未跨过判据——该因素单独不足以翻转结论")
-    xstar = brentq(f, lo, hi, xtol=abs(x0) * 1e-6, rtol=1e-10)
+    xstar = min(roots, key=lambda r: abs(np.log(r / x0)) if r > 0 and x0 > 0
+                else abs(r - x0))
+    # 名义值所在一侧：朝临界点走是"更易失配"还是"更不易"
+    above = f(x0) > 0
     return dict(
         found=True, x_star=float(xstar), nominal=float(x0),
-        search_lo=lo, search_hi=hi,
-        margin_log2=float(np.log2(x0 / xstar)),
-        direction="越大越易失配" if f_hi > 0 else "越小越易失配",
-        f_lo=f_lo, f_hi=f_hi,
+        search_lo=lo, search_hi=hi, crossings=[float(r) for r in roots],
+        n_crossings=len(roots),
+        margin_log2=float(np.log2(x0 / xstar)) if xstar > 0 and x0 > 0 else None,
+        direction=("越大越易失配" if (xstar > x0) == (not above)
+                   else "越小越易失配"),
+        nominal_side="名义值已在失配侧" if above else "名义值在安全侧",
+        f_lo=float(fv[0]), f_hi=float(fv[-1]),
     )
 
 
