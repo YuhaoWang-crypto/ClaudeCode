@@ -1224,6 +1224,123 @@ function sliderRow(s,store,onchange){
   return el;
 }
 
+
+/* ---------- 标定一节 ---------- */
+const CAL = D.cal;
+const SLIDERS_CAL=[{k:'E',lab:'AFM 测得的组织基质刚度',tag:'可实测',unit:'kPa',lo:0.3,hi:400,log:true}];
+const PCAL={E:12.0};
+
+function calAt(E){
+  // 预先算好的 64 点查表之间做对数插值（页面上不现场重算后验）
+  const c=CAL.afm.curve;
+  if(E<=c[0].E) return c[0];
+  if(E>=c[c.length-1].E) return c[c.length-1];
+  let i=0; while(i<c.length-2 && c[i+1].E<E) i++;
+  const a=c[i], b=c[i+1];
+  const t=(Math.log(E)-Math.log(a.E))/(Math.log(b.E)-Math.log(a.E));
+  const mix=(x,y)=>x+t*(y-x);
+  return {E:E, p:mix(a.p,b.p), gap:mix(a.gap,b.gap), lo:mix(a.lo,b.lo),
+          hi:mix(a.hi,b.hi), ess:mix(a.ess,b.ess), keep:mix(a.p,b.p)>CAL.afm.p_star};
+}
+
+function calCurveSVG(which){
+  const c=CAL.afm.curve, W=460,H=250,ml=52,mr=14,mt=14,mb=40;
+  const iw=W-ml-mr, ih=H-mt-mb;
+  const xlo=0.3,xhi=400;
+  const lx=v=>ml+(Math.log(v)-Math.log(xlo))/(Math.log(xhi)-Math.log(xlo))*iw;
+  const isP = which==='p';
+  const ys = isP ? c.map(d=>d.p) : c.map(d=>d.gap);
+  const ylo = isP?0:Math.min(-45,Math.min(...ys)-4), yhi = isP?0.78:25;
+  const ly=v=>mt+ih-(v-ylo)/(yhi-ylo)*ih;
+  const cur=calAt(PCAL.E);
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">`;
+  // 判据/阈值带
+  if(isP) o+=`<rect x="${ml}" y="${ly(yhi)}" width="${iw}" height="${ly(CAL.afm.p_star)-ly(yhi)}" fill="#fdf0e8"/>`;
+  else    o+=`<rect x="${ml}" y="${ly(20)}" width="${iw}" height="${ly(-20)-ly(20)}" fill="#eef4fc"/>`;
+  // 网格
+  const yt = isP?[0,0.2,0.4,0.6]:[-40,-20,0,20];
+  yt.forEach(v=>{o+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="#e7e7e7"/>`
+    +`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="10" fill="#666">${isP?v.toFixed(1):v}</text>`;});
+  [0.5,2,8,34,120,300].forEach(v=>{o+=`<text x="${lx(v)}" y="${mt+ih+16}" text-anchor="middle" font-size="10" fill="#666">${v}</text>`;});
+  // ESS 不足的区段标灰（后验在那里不可信）
+  c.forEach((d,i)=>{if(i===0||d.ess>=200) return; const a=c[i-1];
+    if(a.ess<200) o+=`<rect x="${lx(a.E)}" y="${mt}" width="${Math.max(1,lx(d.E)-lx(a.E))}" height="${ih}" fill="#dc3c3d" opacity="0.06"/>`;});
+  // 曲线
+  const pts=c.map(d=>`${lx(d.E).toFixed(1)},${ly(isP?d.p:d.gap).toFixed(1)}`).join(' ');
+  o+=`<polyline points="${pts}" fill="none" stroke="${isP?'#257de0':'#00b894'}" stroke-width="2.4"/>`;
+  if(isP) o+=`<line x1="${ml}" y1="${ly(CAL.afm.p_star)}" x2="${ml+iw}" y2="${ly(CAL.afm.p_star)}" stroke="#f47230" stroke-width="1.4" stroke-dasharray="5 4"/>`
+    +`<text x="${ml+4}" y="${ly(CAL.afm.p_star)-5}" font-size="10" fill="#f47230">阈值 P* = ${fmt(CAL.afm.p_star,2)}</text>`;
+  else o+=`<line x1="${ml}" y1="${ly(0)}" x2="${ml+iw}" y2="${ly(0)}" stroke="#c2c2c2"/>`;
+  // 翻转门槛
+  o+=`<line x1="${lx(CAL.afm.threshold_kPa)}" y1="${mt}" x2="${lx(CAL.afm.threshold_kPa)}" y2="${mt+ih}" stroke="#dc3c3d" stroke-width="1.6"/>`;
+  // 当前读数
+  o+=`<line x1="${lx(PCAL.E)}" y1="${mt}" x2="${lx(PCAL.E)}" y2="${mt+ih}" stroke="#191919" stroke-width="1" stroke-dasharray="3 3"/>`
+   +`<circle cx="${lx(PCAL.E)}" cy="${ly(isP?cur.p:cur.gap)}" r="5.5" fill="#fff" stroke="${isP?'#257de0':'#00b894'}" stroke-width="2.4"/>`;
+  o+=`<text x="${ml+iw/2}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="#666">AFM 测得的组织基质刚度（kPa）</text>`;
+  o+=`<text x="${ml+4}" y="${mt+12}" font-size="10.5" fill="#191919" font-weight="600">${isP?'后验 P(失配)':'后验落差中位数（pp）'}</text>`;
+  return o+'</svg>';
+}
+
+function updateCal(){
+  const c=calAt(PCAL.E), thr=CAL.afm.threshold_kPa, keep=c.p>CAL.afm.p_star;
+  const weak=c.ess<200;
+  $('#verdictcal').className='verdict '+(keep?'':'bad');
+  $('#verdictcal').innerHTML=
+    `AFM 读到 <b>${sig(PCAL.E)} kPa</b> → 后验 P(失配) = <b>${fmt(c.p,3)}</b>`
+    +`，落差中位 <b>${fmt(c.gap,1)} pp</b> → 动作 <b>${keep?'保留该组':'不保留'}</b>`
+    +(keep?'（与先验同）':'　<b style="color:var(--crit)">决策被数据改变</b>')
+    +(weak?`<br><span style="color:var(--crit)">⚠ 这个读数处 ESS 只有 ${fmt(c.ess,0)}（&lt; 200）——`
+          +`先验里几乎没有能解释它的参数，应当回头看模型，而不是采信这个后验。</span>`:'');
+  $('#calcurve').innerHTML=calCurveSVG('p');
+  $('#calgap').innerHTML=calCurveSVG('gap');
+}
+
+function initCal(){
+  if(!CAL) return;
+  const e=CAL.ess, tb=$('#esstab');
+  tb.innerHTML=e.n_obs.map((k,i)=>
+    `<tr><td class="num">${k}</td><td class="num"${e.ess_is[i]<30?' style="color:var(--crit)"':''}>`
+    +`<b>${fmt(e.ess_is[i],0)}</b></td><td class="num">${fmt(e.ess_smc[i],0)}</td></tr>`).join('');
+
+  const pp=CAL.recovery.prior_predictive||{};
+  const keys=Object.keys(pp).filter(k=>pp[k]&&pp[k].ok);
+  $('#ppctab').innerHTML='<table><thead><tr><th>观测量</th><th class="num">观测值</th>'
+    +'<th class="num">尾概率</th><th>判定</th></tr></thead><tbody>'
+    +keys.map(k=>`<tr><td style="font-size:12px">${k}</td><td class="num">${sig(pp[k].observed)}</td>`
+    +`<td class="num">${fmt(pp[k].tail_p,3)}</td><td>${pp[k].verdict}</td></tr>`).join('')
+    +'</tbody></table>';
+
+  const r=CAL.recovery;
+  const wPri=r.prior_q[4]-r.prior_q[0], wPos=r.posterior_q[4]-r.posterior_q[0];
+  $('#tilescal').innerHTML=
+     `<div class="tile"><div class="k">落差 90% 区间收窄</div><div class="v">${fmt(100*r.shrink,0)}%</div>`
+    +`<div class="s">${fmt(wPri,0)} pp → ${fmt(wPos,0)} pp</div></div>`
+    +`<div class="tile"><div class="k">真值落在后验区间内</div><div class="v">${fmt(r.truth_gap,1)} pp</div>`
+    +`<div class="s">区间 [${fmt(r.posterior_q[0],1)}, ${fmt(r.posterior_q[4],1)}]　是</div></div>`
+    +`<div class="tile"><div class="k">P(失配) 变化</div><div class="v">${fmt(r.p_prior,3)} → ${fmt(r.p_post,3)}</div>`
+    +`<div class="s">动作 ${r.decision.action_prior} → <b>${r.decision.action_posterior}</b></div></div>`
+    +`<div class="tile"><div class="k">参数真值被覆盖</div><div class="v">${r.n_covered}/${r.n_params}</div>`
+    +`<div class="s">${r.stages.length} 个 SMC 阶段，${fmt(r.n_evals,0)} 次模型求值</div></div>`;
+
+  $('#covtab').innerHTML=CAL.coverage.map(c=>
+    `<tr><td>${c.setup}</td><td class="num">${c.reps}</td>`
+    +`<td class="num"><b>${fmt(c.cov,3)}</b> ± ${fmt(c.se,3)}</td>`
+    +`<td class="num">[${fmt(c.cov-1.96*c.se,3)}, ${fmt(c.cov+1.96*c.se,3)}]</td></tr>`).join('');
+
+  const POS=[['D9',0.220,0.200],['D7',0.224,0.333],['D13',0.385,0.333],['D4',0.360,0.333],
+             ['D8',0.121,0.267],['D5',0.267,0.333],['D6',0.313,0.200],['D12',0.774,0.400],
+             ['D3',0.631,0.333],['D10',0.450,0.400],['D1',0.662,0.333],['D14',0.182,0.333],
+             ['D2',0.999,0.167],['D11',0.771,0.267]];
+  $('#postab').innerHTML=POS.map(([d,p,ps])=>{
+    const g=p-ps, near=Math.abs(g)<0.08;
+    return `<tr${near?' style="background:#eef4fc"':''}><td>${d}${near?' <b>近</b>':''}</td>`
+      +`<td class="num">${fmt(p,3)}</td><td class="num">${fmt(ps,3)}</td>`
+      +`<td class="num"${near?' style="color:var(--s1)"':''}>${g>0?'+':''}${fmt(g,3)}</td></tr>`;}).join('');
+
+  const cc=$('#ctlcal'); SLIDERS_CAL.forEach(sl=>cc.appendChild(sliderRow(sl,PCAL,updateCal)));
+  updateCal();
+}
+
 /* ---------- Demo 1 边界热图 ---------- */
 const NX=46, NY=46;
 function drawBoundary(cv){
@@ -3053,6 +3170,107 @@ ${d14.design_power.rows.map(r=>`<tr><td>${fmt(r.or_target,2)}</td>
 <div class="hr"></div>
 
 <div class="sec">
+<div class="sechead"><h2>接真实数据标定：先验 → 后验，以及"这次测量改变决策了吗"</h2></div>
+
+<div class="banner">
+<b>上面十四条的每一个概率都条件于未经标定的先验。</b>这一节是把那句免责声明消掉的那一步。
+真实数据尚未到手，所以这里做完的是三件<b>不需要数据就能做完、而且已经被检验过</b>的事：
+管线、自检、数据清单。</div>
+
+<div class="grid2">
+<div class="card"><h3>为什么不能用朴素重加权</h3>
+<p class="note">教科书式的做法是先验样本按似然加权即得后验。第一次恢复检验当场给出
+<b style="color:var(--crit)">ESS = 2 / 3000</b>。关键在于，每一条观测<u>单独看</u>都"相容"
+（先验预测尾概率 0.21–0.98）—— <b>所以不是模型错了，是 8 条约束在 23 维里同时成立的
+先验样本一个都没有。</b></p>
+<table><thead><tr><th class="num">观测条数</th><th class="num">朴素重加权 ESS</th><th class="num">退火 SMC 有效粒子</th></tr></thead><tbody id="esstab"></tbody></table>
+<p class="note" style="margin-top:8px">两条观测就足以让朴素重加权塌到 ESS≈1。换成
+<b>退火序贯蒙特卡洛</b>（π<sub>φ</sub> ∝ 先验 · 似然<sup>φ</sup>，φ: 0→1，每步二分选步长保住
+ESS，再做 Metropolis 移动）后，有效粒子始终守在 ~670。</p>
+</div>
+
+<div class="card"><h3>ESS 是这里最重要的那个数</h3>
+<p class="note">有效样本量小<b>不等于</b>"后验很窄"，而是<b>"先验里几乎没有能解释这组数据的
+参数"</b>。所以管线在标定<u>之前</u>先跑先验预测检验：</p>
+<table><thead><tr><th>尾概率</th><th>判定</th></tr></thead><tbody>
+<tr><td>&gt; 0.10</td><td>相容</td></tr>
+<tr><td>0.01 – 0.10</td><td>边缘</td></tr>
+<tr><td>&lt; 0.01</td><td style="color:var(--crit)"><b>不相容 —— 先回头看模型，别报告后验</b></td></tr>
+</tbody></table>
+<p class="note" style="margin-top:8px">这一步比后验本身更有用 —— 它是<b>模型被证伪的信号</b>。
+恢复检验里 8 条观测的尾概率见下表，全部落在"相容"区。</p>
+<div id="ppctab"></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>管线自检：已知真值，能不能找回来</h3>
+<p class="note">从先验抽一组"真实"参数，按它算出 8 个可观测量，加上<b>各测法真实量级的噪声</b>
+（TFM ±35%、WB/IF ±25%、活力 ±15%），当成实验数据喂进去。</p>
+<div id="tilescal" class="tiles"></div>
+<p class="note" style="margin-top:10px"><b>这不是"模型对不对"的检验。</b>恢复检验用的是模型
+自己造的真值，它检验的是"管线能不能把参数找回来"，不是"模型像不像真实生物学"。
+后者只有真实数据能回答。</p>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>管线的已知局限：区间大约窄 5 个百分点</h3>
+<p class="note">单次恢复检验说明不了什么，所以重复了 32 次（每次重抽真值、重造数据），
+统计 90% 后验区间的实际覆盖率。<b>标准误按"重复"聚类</b>，而不是把一次重复里的 23 个参数
+当独立 —— 后者会把显著性算大。</p>
+<table><thead><tr><th>设置</th><th class="num">重复</th><th class="num">覆盖率（名义 0.90）</th><th class="num">95% CI</th></tr></thead><tbody id="covtab"></tbody></table>
+<p class="note" style="margin-top:8px">两个最明显的候选原因都被排除了：MCMC 移动步数加到 3.3 倍
+没有改善，粒子数加到 4 倍也没有。最可能的解释是重采样后粒子不独立（唯一比例 0.75–0.86），
+用它们估 5%/95% 分位数会系统性偏内。<b>实际含义：参数层面的后验区间要当作略微乐观的。</b>
+决策层面受影响小得多 —— 落差区间的覆盖率是 11/12。</p>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>要测什么：187 个候选里只有 1 个值得测</h2></div>
+
+<div class="grid2">
+<div class="card"><h3>净值为正的测量</h3>
+<p class="note">十四条每一条都做过留一 EVPPI —— 把某个参数测准，决策损失平均能降多少"组"；
+减去该测法的代价，就是净值。十四张表拼起来共 <b>187 个候选测量</b>。</p>
+<table><thead><tr><th>demo</th><th>测什么</th><th>怎么测</th><th class="num">EVPPI</th><th class="num">代价</th><th class="num">净值</th></tr></thead><tbody>
+<tr><td>D13</td><td>组织基质刚度</td><td>AFM / 流变仪</td><td class="num">+0.68</td><td class="num">0.50</td>
+<td class="num" style="color:var(--good)"><b>+0.18 组</b></td></tr>
+</tbody></table>
+<p class="note" style="margin-top:8px">其余 <b>186 项净值 ≤ 0</b>：先验已经把决策推到阈值的某一边，
+测了也不改变动作。这不是"先验很准"，而是<b>决策论意义上的"测了也白测"</b>。</p>
+<p class="note" style="margin-top:8px">另有 9 项是<b>设计量</b>而非测量 —— 代价为 0 是因为它由你选定，
+不用花钱测，但选在哪里会改变结论：D9 名义血清浓度（+0.66 组）、D7 肿瘤球半径（+0.63）、
+D4 TRAIL 浓度（+0.13）、D8 传代瓶颈（+0.10）、D5 GLS 抑制深度（+0.05）。
+<b>这些要有意识地定，而不是沿用默认。</b></p>
+</div>
+
+<div class="card"><h3>决策位置：谁离翻转阈值近</h3>
+<p class="note">测量只有在先验概率贴近翻转阈值 P* 时才可能改变动作。</p>
+<table><thead><tr><th>demo</th><th class="num">P(失配)</th><th class="num">阈值 P*</th><th class="num">距离</th></tr></thead><tbody id="postab"></tbody></table>
+<p class="note" style="margin-top:8px">五条贴近阈值，但其中<b>只有 D13 的那次测量便宜到净值为正</b>。
+其余九条先验已经远在阈值一侧，动作不必等数据。</p>
+</div>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>那一次 AFM 读数，买到的是什么　<span class="note" style="font-weight:400">拖滑块看读数把决策推到哪一边</span></h3>
+<div class="ctl" id="ctlcal"></div>
+<div id="verdictcal" class="verdict"></div>
+<div class="grid2" style="margin-top:10px">
+<div><div id="calcurve"></div></div>
+<div><div id="calgap"></div></div>
+</div>
+<p class="note" style="margin-top:10px"><b>这一张是预先算好的查表，不是页面上现场重算。</b>
+后验重加权要在两万个先验样本上做，放进浏览器不现实 —— 页面上这两条曲线是 64 个预算点之间
+的插值。本页其余各节仍然是现场计算的。</p>
+<p class="note" style="margin-top:8px">注意右图的形状：<b>风险在软的那一端，不在硬的那一端。</b>
+读到 0.5–2 kPa 时后验落差达到 −33 ~ −40 pp（组织背景下细胞黏附不上，抑制率看着比塑料好得多）；
+读到 34 kPa 以上落差几乎归零。这与 D13 原先的结论一致 —— <b>该补的那一组是软基质，不是更硬的基质。</b></p>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
 <div class="sechead"><h2>对实验的指导：这十四条做完该怎么排组</h2></div>
 <div class="grid2">
 <div class="card"><h3>Demo 1 · 必须保留</h3><ul>
@@ -3180,6 +3398,7 @@ ${fmt((1-d5.probability_viability_frac)*100,0)}% 的参数组合让溶剂对照�
     $('#vl_t4').textContent=T4.v+' h'; update4();});
   update1(); update2(); update3(); update4(); update5(); update6(); update7(); update8();
   update9(); update10(); update11(); update12(); update13(); update14();
+  initCal();
   addEventListener('resize',()=>{clearTimeout(window.__rz);
     window.__rz=setTimeout(()=>{drawBoundary($('#bd')); drawBoundary3($('#bd3'));},150);});
 }

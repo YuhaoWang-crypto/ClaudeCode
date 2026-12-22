@@ -4,6 +4,7 @@ from . import (d1_run, d2_run, d3_run, d4_run, d5_run, d6_run, d7_run,
                d8_run, d9_run, d10_run, d11_run, d12_run,
                d13_run, d14_run,
                figures, make_dashboard_data)
+from . import data_request, run_calibration
 
 
 def main():
@@ -128,11 +129,17 @@ def main():
           f"{dp14['K_now']} 个中心的上界是 "
           f"{dp14['effective_n']['ceiling_from_K']:.0f} ⇒ 要信息只能加中心")
 
+    print("== 标定管线（先验→后验、恢复检验、AFM 扫描）")
+    run_calibration.full_report()
+    print("== 数据需求清单")
+    data_request.main(["--template"])
+
     print("== 出图")
     figures.main()
     print("== 仪表板数据")
     make_dashboard_data.main()
-    print("\n结果 JSON: results/d1.json … d14.json")
+    print("\n结果 JSON: results/d1.json … d14.json, calibration.json")
+    print("数据表:    results/measurements_template.csv（待填）")
     print("图:        figures/mismatch/*.png")
     print("仪表板:    mismatch_prescreen/dashboard/（index.html + data.json）")
 

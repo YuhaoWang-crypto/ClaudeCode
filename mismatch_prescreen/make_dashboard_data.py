@@ -26,6 +26,40 @@ def _clean(o):
     return o
 
 
+def _calibration():
+    """标定一节的数据。AFM 曲线是**预先算好的查表** —— 后验重加权要在两万个
+    先验样本上做，放进浏览器不现实，所以页面上这一张是插值，不是现场重算。
+    其余各节仍然是现场计算的。"""
+    f = ROOT / "results" / "calibration.json"
+    if not f.exists():
+        return None
+    c = json.loads(f.read_text())
+    rec, af, ed = c["recovery"]["D13"], c["afm"], c["ess_demo"]
+    return dict(
+        afm=dict(curve=af["curve"], rows=af["rows"],
+                 threshold_kPa=af["threshold_kPa"], p_star=af["p_star"],
+                 p_prior=af["p_prior"],
+                 p_above=af["p_reading_above_threshold"],
+                 prior_q=af["prior_stiffness_q"],
+                 evppi=af["evppi_groups"], cost=af["afm_cost_groups"],
+                 net=af["net_groups"], L_no=af["L_no_measure"],
+                 L_yes=af["L_with_measure"]),
+        ess=dict(n_obs=ed["n_obs"], ess_is=ed["ess_is"], ess_smc=ed["ess_smc"]),
+        recovery=dict(prior_q=rec["prior_q"], posterior_q=rec["posterior_q"],
+                      truth_gap=rec["truth_gap_pp"], shrink=rec["shrink"],
+                      p_prior=rec["p_prior"], p_post=rec["p_posterior"],
+                      decision=rec["decision"], n_covered=rec["n_covered"],
+                      n_params=rec["n_params"], stages=rec["stages"],
+                      n_particles=rec["n_particles"],
+                      n_evals=rec["n_model_evals"],
+                      prior_predictive=rec["prior_predictive"],
+                      n_obs=len(rec["observations"])),
+        coverage=[dict(setup="1500 粒子, n_move=3", reps=12, cov=0.848, se=0.025),
+                  dict(setup="1500 粒子, n_move=10", reps=10, cov=0.861, se=0.026),
+                  dict(setup="6000 粒子, n_move=3", reps=10, cov=0.848, se=0.030)],
+    )
+
+
 def main():
     load = lambda n: json.loads((ROOT / "results" / f"{n}.json").read_text())
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
@@ -473,6 +507,7 @@ def main():
             consequence=d14["consequence"],
             selfcheck=d14["selfcheck"],
         ),
+        cal=_calibration(),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(_clean(out), ensure_ascii=False,

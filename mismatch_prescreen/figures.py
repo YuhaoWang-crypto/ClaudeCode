@@ -943,6 +943,164 @@ def fig_d6_basal(d6):
     return _save(fig, "d6_basal.png")
 
 
+# ---------------------------------------------------------------- 标定 ----
+
+
+def fig_cal_afm(cal: dict) -> None:
+    """一次 AFM 读数把决策推到哪一边。整个标定环节最直接可用的一张图。"""
+    rows = cal["afm_scan"]
+    E = np.array([r["E"] for r in rows], float)
+    pm = np.array([r["p"] for r in rows], float)
+    gp = np.array([r["gap"] for r in rows], float)
+    thr, pstar = cal["afm_threshold_kPa"], cal["p_star"]
+
+    fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.3))
+
+    a = ax[0]
+    a.axhspan(pstar, 1.0, color="#fdf0e8", zorder=0)
+    a.axhline(pstar, color=S2, lw=1.4, ls="--", zorder=3)
+    a.axvline(thr, color=CRIT, lw=1.6, zorder=3)
+    a.plot(E, pm, "-o", color=S1, lw=2.2, ms=5, zorder=4)
+    a.set_xscale("log")
+    _plain_log(a, "x", [0.5, 2, 8, 34, 120, 300])
+    a.set_xlabel("AFM 测得的组织基质刚度（kPa）")
+    a.set_ylabel("后验 P(失配)")
+    a.set_ylim(0, 0.80)
+    a.set_xlim(0.38, 820)
+    a.set_title("读数决定动作：门槛 %.1f kPa" % thr, loc="left", fontweight="bold")
+    a.text(0.62, pstar - 0.028, "阈值 P* = %.2f　以上 → 保留该组" % pstar,
+           color=S2, fontsize=8.6, va="top")
+    a.text(thr * 1.15, 0.73, "读数在此线右侧\n决策就被数据改变",
+           color=CRIT, fontsize=8.6, va="top")
+    a.axhline(cal["p_prior"], color=BASE, lw=1.0, ls=":", zorder=2)
+    a.text(330, cal["p_prior"], "先验 %.3f\n（不测时）" % cal["p_prior"],
+           color=INK2, fontsize=8.2, va="center", ha="left")
+
+    b = ax[1]
+    b.axhline(0, color=BASE, lw=1.0, zorder=2)
+    b.axhspan(-20, 20, color="#eef4fc", zorder=0)
+    b.plot(E, gp, "-o", color=S3, lw=2.2, ms=5, zorder=4)
+    b.axvline(thr, color=CRIT, lw=1.6, zorder=3)
+    b.set_xscale("log")
+    _plain_log(b, "x", [0.5, 2, 8, 34, 120, 300])
+    b.set_xlim(0.38, 420)
+    b.set_xlabel("AFM 测得的组织基质刚度（kPa）")
+    b.set_ylabel("后验落差中位数（百分点）")
+    b.set_title("软基质才是风险所在，不是硬基质", loc="left", fontweight="bold")
+    b.set_ylim(-46, 26)
+    b.text(300, 17, "判据带 ±20 pp", color=S1, fontsize=8.4, ha="right")
+    b.text(0.62, -24, "软 → 细胞黏附不上\n抑制率看着比塑料好得多",
+           color=INK2, fontsize=8.4, va="top")
+
+    for a_ in ax:
+        a_.grid(axis="y", color=GRID, lw=0.8)
+        a_.set_axisbelow(True)
+    fig.suptitle("D13：十四条里唯一净值为正的那次测量，买到的是什么",
+                 x=0.006, ha="left", fontsize=12.5, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(FIGDIR / "cal_afm.png", dpi=170)
+    plt.close(fig)
+
+
+def fig_cal_recovery(cal: dict) -> None:
+    """恢复检验：已知真值时，后验收窄多少、真值落不落在里面。"""
+    rec = cal["recovery"]["D13"]
+    pq, sq = rec["prior_q"], rec["posterior_q"]
+    tg = rec["truth_gap_pp"]
+
+    fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.1))
+
+    a = ax[0]
+    for y, q, c, lab in ((1.0, pq, BASE, "先验"), (0.55, sq, S1, "后验")):
+        a.plot([q[0], q[4]], [y, y], color=c, lw=9, solid_capstyle="butt",
+               zorder=3)
+        a.plot([q[1], q[3]], [y, y], color=c, lw=16, solid_capstyle="butt",
+               alpha=0.55, zorder=4)
+        a.plot([q[2]], [y], "o", color="#ffffff", mec=c, mew=2, ms=9, zorder=5)
+        a.text(q[0] - 3, y, lab, ha="right", va="center", fontsize=10,
+               color=INK, fontweight="bold")
+    a.axvline(tg, color=CRIT, lw=1.8, zorder=6)
+    a.text(tg, 1.33, "真值 %.1f pp" % tg, color=CRIT, fontsize=9,
+           ha="center", fontweight="bold")
+    a.axvspan(-20, 20, color="#eef4fc", zorder=0)
+    a.set_ylim(0.2, 1.45)
+    a.set_yticks([])
+    a.set_xlabel("相对抑制率落差（百分点）")
+    a.set_title("后验区间收窄 %.0f%%，真值在里面" % (100 * rec["shrink"]),
+                loc="left", fontweight="bold")
+    a.grid(axis="x", color=GRID, lw=0.8)
+    a.set_axisbelow(True)
+
+    b = ax[1]
+    ks = rec["top_shrink_keys"][:7]
+    y = np.arange(len(ks))[::-1]
+    sh = [100 * rec["shrink_by_param"][k] for k in ks]
+    cols = [S1 if rec["covered"][k] else S2 for k in ks]
+    b.barh(y, sh, color=cols, height=0.62, zorder=3)
+    for yy, v, k in zip(y, sh, ks):
+        b.text(v + 1.2, yy, "%.0f%%" % v, va="center", fontsize=8.8, color=INK2)
+    b.set_yticks(y)
+    b.set_yticklabels([rec["labels"].get(k, k) for k in ks], fontsize=9)
+    b.set_xlabel("后验区间相对先验收窄（%）")
+    b.set_xlim(0, max(sh) * 1.22)
+    b.set_title("橙色 = 真值落在后验 90% 区间外", loc="left",
+                fontweight="bold")
+    b.grid(axis="x", color=GRID, lw=0.8)
+    b.set_axisbelow(True)
+
+    fig.suptitle("标定管线自检：模型自造真值 → 加真实量级噪声 → 能不能找回来",
+                 x=0.006, ha="left", fontsize=12.5, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(FIGDIR / "cal_recovery.png", dpi=170)
+    plt.close(fig)
+
+
+def fig_cal_ess(cal: dict) -> None:
+    """为什么必须用 SMC：朴素重加权在高维下的 ESS 塌缩。"""
+    e = cal["ess_demo"]
+    fig, ax = plt.subplots(1, 2, figsize=(11.6, 4.1))
+
+    a = ax[0]
+    k = np.array(e["n_obs"], float)
+    a.semilogy(k, e["ess_is"], "-o", color=S2, lw=2.2, ms=6, zorder=4,
+               label="朴素重要性重加权")
+    a.semilogy(k, e["ess_smc"], "-o", color=S1, lw=2.2, ms=6, zorder=4,
+               label="退火 SMC")
+    a.axhline(30, color=CRIT, lw=1.3, ls="--", zorder=3)
+    a.text(k[-1], 40, "ESS < 30：后验不可用，应当改模型而不是报告后验",
+           color=CRIT, fontsize=8.6, ha="right")
+    a.set_xlabel("同时使用的观测条数")
+    a.set_ylabel("有效样本量 ESS")
+    a.set_xticks(k)
+    a.legend(frameon=False, fontsize=9, loc="lower left")
+    a.set_title("观测越多，朴素重加权塌得越快", loc="left", fontweight="bold")
+    a.grid(axis="y", color=GRID, lw=0.8)
+    a.set_axisbelow(True)
+
+    b = ax[1]
+    st = cal["recovery"]["D13"]["stages"]
+    phi = [0.0] + [s["phi"] for s in st]
+    ess = [cal["recovery"]["D13"]["n_particles"]] + [s["ess"] for s in st]
+    b.plot(phi, ess, "-o", color=S1, lw=2.2, ms=6, zorder=4)
+    b.axhline(0.5 * cal["recovery"]["D13"]["n_particles"], color=S3, lw=1.3,
+              ls="--", zorder=3)
+    b.text(0.02, 0.5 * cal["recovery"]["D13"]["n_particles"] * 1.04,
+           "ESS 目标线（步长就是为了守住它）", color=S3, fontsize=8.6)
+    b.set_xlabel("退火进度 φ（0 = 先验，1 = 完整似然）")
+    b.set_ylabel("该阶段的 ESS")
+    b.set_xlim(-0.02, 1.02)
+    b.set_title("SMC 每一步自适应选步长，ESS 不塌", loc="left",
+                fontweight="bold")
+    b.grid(axis="y", color=GRID, lw=0.8)
+    b.set_axisbelow(True)
+
+    fig.suptitle("ESS 是标定里最重要的那个数：它小，就说明先验和数据不相容",
+                 x=0.006, ha="left", fontsize=12.5, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(FIGDIR / "cal_ess.png", dpi=170)
+    plt.close(fig)
+
+
 def main():
     load = lambda n: json.loads((RESULTS / f"{n}.json").read_text())
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
@@ -951,6 +1109,8 @@ def main():
     d9, d10 = load("d9"), load("d10")
     d11, d12 = load("d11"), load("d12")
     d13, d14 = load("d13"), load("d14")
+    calf = RESULTS / "calibration.json"
+    cal = json.loads(calf.read_text()) if calf.exists() else None
     print("figures:")
     fig_d1_gap(d1); fig_d1_ranking(d1); fig_d1_boundary(d1)
     fig_d1_time(d1); fig_d1_backtest(d1)
@@ -968,6 +1128,10 @@ def main():
     fig_d12_decompose(d12); fig_d12_arms(d12)
     fig_d13_sign(d13); fig_d13_memory(d13)
     fig_d14_null(d14); fig_d14_power(d14)
+    if cal:
+        fig_cal_afm(cal); fig_cal_recovery(cal); fig_cal_ess(cal)
+    else:
+        print("  （无 results/calibration.json，跳过三张标定图）")
 
 
 # ---------------------------------------------------------------- D7 --------
