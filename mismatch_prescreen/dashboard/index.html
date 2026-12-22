@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>细胞系→组织 失配预筛 · 四条机制的定量 demo</title>
+<title>细胞系→组织 失配预筛 · 六条机制的定量 demo</title>
 <meta name="claude:search" content="一个交互式科研仪表板，演示如何定量判断细胞系药效能否迁移到组织。四条机制：HCC827/吉非替尼的 HGF-MET 旁路补偿（信号网络 ODE）、二甲双胍在肺组织的可达暴露门控（级联同口径比较）、RKO/维莫非尼的 ERK 负反馈解除与反弹（两状态反馈 ODE 与雅可比特征值）、HeLa/TRAIL 的群体异质性与尾部（单细胞死亡时间混合分布与功效计算）。拖动本底状态滑块，实时看失配概率、因素排序、临界点边界、所需样本量和实验指导清单何时翻转。又称虚拟预筛、tipping point 分析、转化失配风险评估、EVPPI 信息价值分析。">
 <style>
 .viz{
@@ -285,14 +285,218 @@ function barTable(rows,opts){
 
 /* ========================= 页面 ========================= */
 const D = await (await fetch('data.json')).json();
-const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4;
+const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6;
+
+/* ================= Demo 5 · FBA（现场解线性规划） =================
+   有界变量两阶段单纯形。对 480 个先验样本与 scipy/HiGHS 对拍：
+   可行性判定 0 处不一致，μ 的最大绝对误差 2.2e-13。
+   xCT 通量在约 5% 的样本里**非唯一**（同样的最优生长可由不同通量分布实现），
+   所以页面上它按区间显示，不按点显示。 */
+const R5=["glc_up","ldh","pdh","pc","gln_up","gls","gdh","cs_idh","akg_oaa",
+          "xct","gsh_syn","gsh_use","cys_sink","atpm","glu_up","biomass"];
+const M5=["PYR","AcCoA","AKG","OAA","GLU","CYS","GSH","ATP","GLN"];
+const RI5={}; R5.forEach((k,i)=>RI5[k]=i);
+const MI5={}; M5.forEach((k,i)=>MI5[k]=i);
+
+function simplexStd5(A,b,c){
+  const m=A.length,n=A[0].length,W=n+m+1,T=[];
+  for(let i=0;i<m;i++){const row=new Float64Array(W);
+    for(let j=0;j<n;j++)row[j]=A[i][j];
+    row[n+i]=1; row[W-1]=b[i]; T.push(row);}
+  const basis=new Int32Array(m);
+  for(let i=0;i<m;i++)basis[i]=n+i;
+  const pivot=(r,s)=>{const p=T[r][s];
+    for(let j=0;j<W;j++)T[r][j]/=p;
+    for(let i=0;i<m;i++){if(i===r)continue;const f=T[i][s];if(f===0)continue;
+      for(let j=0;j<W;j++)T[i][j]-=f*T[r][j];}
+    basis[r]=s;};
+  function run(cost,nCols){
+    for(let it=0;it<20000;it++){
+      const bland=it>2000; let best=-1,bestV=1e-9;
+      for(let j=0;j<nCols;j++){let zj=0;
+        for(let i=0;i<m;i++)zj+=cost[basis[i]]*T[i][j];
+        const rc=cost[j]-zj;
+        if(rc>1e-9){ if(bland){best=j;break;} if(rc>bestV){bestV=rc;best=j;} }}
+      if(best<0)return true;
+      let r=-1,bR=Infinity;
+      for(let i=0;i<m;i++) if(T[i][best]>1e-11){
+        const t=T[i][W-1]/T[i][best];
+        if(t<bR-1e-12||(Math.abs(t-bR)<=1e-12&&r>=0&&basis[i]<basis[r])){bR=t;r=i;}}
+      if(r<0)return true;
+      pivot(r,best);
+    } return false;}
+  const c1=new Float64Array(n+m);
+  for(let i=0;i<m;i++)c1[n+i]=-1;
+  if(!run(c1,n+m))return{ok:false};
+  let inf=0; for(let i=0;i<m;i++) if(basis[i]>=n) inf+=T[i][W-1];
+  if(inf>1e-7)return{ok:false};
+  for(let i=0;i<m;i++) if(basis[i]>=n){let s=-1;
+    for(let j=0;j<n;j++) if(Math.abs(T[i][j])>1e-9){s=j;break;}
+    if(s>=0)pivot(i,s);}
+  const c2=new Float64Array(n+m);
+  for(let j=0;j<n;j++)c2[j]=c[j];
+  for(let i=0;i<m;i++)c2[n+i]=-1e9;
+  if(!run(c2,n))return{ok:false};
+  const z=new Float64Array(n);
+  for(let i=0;i<m;i++) if(basis[i]<n) z[basis[i]]=T[i][W-1];
+  return{ok:true,z};
+}
+function lpB5(A,lb,ub,c){
+  const m=A.length,n=A[0].length,rows=[],rhs=[];
+  for(let j=0;j<n;j++) if(ub[j]-lb[j]<-1e-12) return{ok:false};
+  for(let i=0;i<m;i++){let s=0;
+    for(let j=0;j<n;j++)s+=A[i][j]*lb[j];
+    rows.push(A[i]); rhs.push(-s);}
+  for(let j=0;j<n;j++){const r=new Array(n).fill(0);r[j]=1;
+    rows.push(r); rhs.push(ub[j]-lb[j]);}
+  const N=2*n, A2=rows.map((r,i)=>{const row=new Array(N).fill(0);
+    for(let j=0;j<n;j++)row[j]=r[j];
+    if(i>=m)row[n+(i-m)]=1; return row;});
+  for(let i=0;i<A2.length;i++) if(rhs[i]<0){
+    for(let j=0;j<N;j++)A2[i][j]=-A2[i][j]; rhs[i]=-rhs[i];}
+  const c2=new Array(N).fill(0);
+  for(let j=0;j<n;j++)c2[j]=c[j];
+  const r=simplexStd5(A2,rhs,c2);
+  if(!r.ok)return{ok:false};
+  const x=new Float64Array(n);
+  for(let j=0;j<n;j++)x[j]=lb[j]+r.z[j];
+  let obj=0; for(let j=0;j<n;j++)obj+=c[j]*x[j];
+  return{ok:true,x,obj};
+}
+function stoich5(p){
+  const A=M5.map(()=>new Array(16).fill(0));
+  const put=(r,o)=>{for(const k in o)A[MI5[k]][RI5[r]]=o[k];};
+  put("glc_up",{PYR:2,ATP:2}); put("ldh",{PYR:-1}); put("pdh",{PYR:-1,AcCoA:1});
+  put("pc",{PYR:-1,ATP:-1,OAA:1}); put("gln_up",{GLN:1}); put("gls",{GLN:-1,GLU:1});
+  put("gdh",{GLU:-1,AKG:1}); put("cs_idh",{AcCoA:-1,OAA:-1,AKG:1,ATP:1});
+  put("akg_oaa",{AKG:-1,OAA:1,ATP:2}); put("xct",{GLU:-1,CYS:1});
+  put("gsh_syn",{CYS:-1,GLU:-1,GSH:1}); put("gsh_use",{GSH:-1});
+  put("cys_sink",{CYS:-1}); put("atpm",{ATP:-1}); put("glu_up",{GLU:1});
+  put("biomass",{AcCoA:-p.a_accoa,OAA:-p.a_oaa,GLU:-p.a_glu,ATP:-p.a_atp});
+  return A;
+}
+function bnd5(p,cy,inh,fixMu){
+  const n=16, lb=new Array(n).fill(0), ub=new Array(n).fill(1000);
+  ub[RI5.glc_up]=p.v_glc; ub[RI5.gln_up]=p.v_gln; ub[RI5.glu_up]=p.v_glu_ext;
+  ub[RI5.pc]=p.vmax_pc;   ub[RI5.gls]=p.vmax_gls*(1-inh);
+  const vex=p.vmax_xct*cy/(p.Km_xct+cy);
+  lb[RI5.xct]=p.xct_obligate*vex; ub[RI5.xct]=vex;
+  lb[RI5.atpm]=p.atp_maint; lb[RI5.gsh_use]=p.ox_load;
+  if(fixMu!==undefined){lb[RI5.biomass]=fixMu-1e-9; ub[RI5.biomass]=fixMu+1e-9;}
+  return[lb,ub];
+}
+function solve5(p,cy,inh){
+  const A=stoich5(p), [lb,ub]=bnd5(p,cy,inh);
+  const c=new Array(16).fill(0); c[RI5.biomass]=1;
+  const r=lpB5(A,lb,ub,c);
+  if(!r.ok)return{ok:false,mu:0,glu:0,gls:0};
+  return{ok:true,mu:r.obj,glu:r.x[RI5.xct],gls:r.x[RI5.gls]};
+}
+function fva5(p,cy,inh,name){            // 固定最优生长，求某反应的通量区间
+  const base=solve5(p,cy,inh); if(!base.ok)return null;
+  const A=stoich5(p), out=[];
+  for(const sense of[-1,1]){
+    const[lb,ub]=bnd5(p,cy,inh,base.mu);
+    const c=new Array(16).fill(0); c[RI5[name]]=sense;
+    const r=lpB5(A,lb,ub,c);
+    out.push(r.ok?r.x[RI5[name]]:NaN);
+  } return out;
+}
+function inh5(p,cy){                     // 相对抑制率；溶剂对照不可行则 NaN
+  const v=solve5(p,cy,0); if(!v.ok||v.mu<=1e-12)return NaN;
+  const d=solve5(p,cy,p.gls_inhib);
+  return 1-d.mu/v.mu;
+}
+function gap5(p){return (inh5(p,p.cystine_medium)-inh5(p,p.cystine_tissue))*100;}
+// 影子价格用有限差分取（对这个规模的 LP 比从终表里抠对偶变量更稳）
+function shadow5(p,cy,inh,key,eps){
+  const f=(q)=>{const s=solve5(q,cy,inh);return s.ok?s.mu:NaN;};
+  const a=f(p), q={...p}; q[key]=p[key]*(1+eps);
+  const b=f(q);
+  return (b-a)/(p[key]*eps);
+}
+
+/* ================= Demo 6 · 秩统计（现场抽样） =================
+   天花板压缩 + 供体分层的候选打分。判据是秩：
+   Jurkat 排第一的候选，在原代功能终点上是否进前三。 */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;
+  let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(rng){           // Box-Muller
+  let u=0,v=0; while(u===0)u=rng(); while(v===0)v=rng();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+}
+const sat6=(x,K)=>{x=Math.max(x,0);return x/(K+x);};
+const lsd6=g=>Math.log(Math.max(g,1+1e-12));
+function kendall6(a,b){
+  const n=a.length; let con=0,ta=0,tb=0;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    const da=a[i]-a[j],db=b[i]-b[j];
+    con+=Math.sign(da)*Math.sign(db);
+    if(da!==0)ta++; if(db!==0)tb++;}
+  const d=Math.sqrt(ta*tb); return d>0?con/d:NaN;
+}
+function expt6(p,rng,NC,K){
+  const th=new Float64Array(NC), ph=new Float64Array(NC);
+  for(let i=0;i<NC;i++)
+    th[i]=Math.exp(Math.log(p.theta_median)+lsd6(p.theta_gsd)*gauss(rng));
+  const nsa=Math.max(1,Math.round(p.frac_superagonist*NC));
+  const ord=Array.from({length:NC},(_,i)=>i).sort(()=>rng()-0.5);
+  for(let k=0;k<nsa;k++)
+    ph[ord[k]]=Math.exp(Math.log(p.phi_median)+lsd6(p.phi_gsd)*gauss(rng));
+  const nd=Math.max(1,Math.round(p.n_donors));
+  const J=new Float64Array(NC), P=new Float64Array(NC), Pt=new Float64Array(NC);
+  for(let i=0;i<NC;i++){
+    J[i]=sat6(p.basal_jurkat+p.g_prox*th[i],p.K_reporter)
+        *Math.exp(lsd6(p.noise_jurkat_gsd)*gauss(rng));
+    Pt[i]=sat6(p.basal_primary+p.g_prox*th[i],p.K_primary)*p.adhesion_median
+        +p.w_cd28*ph[i]*p.frac_em_median;
+  }
+  for(let d=0;d<nd;d++){
+    const adh=Math.exp(Math.log(p.adhesion_median)+lsd6(p.adhesion_gsd)*gauss(rng));
+    const fem=Math.min(1,Math.max(0,
+      Math.exp(Math.log(p.frac_em_median)+lsd6(p.frac_em_gsd)*gauss(rng))));
+    for(let i=0;i<NC;i++){
+      const core=sat6(p.basal_primary+p.g_prox*th[i],p.K_primary)*adh;
+      P[i]+=(core+p.w_cd28*ph[i]*fem)
+            *Math.exp(lsd6(p.noise_primary_gsd)*gauss(rng))/nd;}
+  }
+  const idx=Array.from({length:NC},(_,i)=>i);
+  const rkJ=idx.slice().sort((a,b)=>J[b]-J[a]);
+  const rkP=idx.slice().sort((a,b)=>Pt[b]-Pt[a]);
+  const nLow=Math.max(1,Math.floor(NC/3));
+  const low=new Set(rkJ.slice(NC-nLow));
+  return{mismatch: rkP.slice(0,K).indexOf(rkJ[0])<0,
+         falseInert: low.has(rkP[0]),
+         tauJ: kendall6(Array.from(J),Array.from(Pt)),
+         tauP: kendall6(Array.from(P),Array.from(Pt))};
+}
+function mc6(p,n,seed){
+  const rng=mulberry32(seed>>>0), NC=d6.n_candidates, K=d6.top_k;
+  let m=0,f=0,tj=0,tp=0,cj=0,cp=0;
+  for(let i=0;i<n;i++){const r=expt6(p,rng,NC,K);
+    if(r.mismatch)m++; if(r.falseInert)f++;
+    if(!isNaN(r.tauJ)){tj+=r.tauJ;cj++;} if(!isNaN(r.tauP)){tp+=r.tauP;cp++;}}
+  return{p:m/n,fi:f/n,tauJ:cj?tj/cj:NaN,tauP:cp?tp/cp:NaN};
+}
+function compress6(p,ratio){
+  const t=[p.theta_median,p.theta_median*ratio];
+  const jr=sat6(p.basal_jurkat+p.g_prox*t[1],p.K_reporter)
+          /sat6(p.basal_jurkat+p.g_prox*t[0],p.K_reporter);
+  const pr=sat6(p.basal_primary+p.g_prox*t[1],p.K_primary)
+          /sat6(p.basal_primary+p.g_prox*t[0],p.K_primary);
+  return{jr,pr,fold:pr/jr};
+}
+
 
 const P1 = {...d1.nominal};
 const P2 = {...d2.nominal};
 const P3 = {...d3.nominal};
 const P4 = {...d4.nominal};
+const P5 = {...d5.nominal};
+const P6 = {...d6.tipping.nominal_params};
 
-const S1C=()=>css('--s1'), S2C=()=>css('--s2');
+const S1C=()=>css('--s1'), S2C=()=>css('--s2'), S3C=()=>css('--s3');
 
 const SLIDERS1=[
   {k:'HGF',       lab:'靶区 HGF 浓度',      lo:0.3, hi:300, log:true,  unit:'ng/mL', tag:'可实测'},
@@ -328,6 +532,26 @@ const SLIDERS4=[
   {k:'tau0',      lab:'死亡时间标度 τ₀',    lo:1,   hi:60,  log:true, unit:'h',   tag:'需标定'},
   {k:'L_eff',     lab:'TRAIL 有效占比',     lo:0.1, hi:1,   log:false,unit:'',    tag:'设计'},
 ];
+const SLIDERS5=[
+  {k:'cystine_tissue',lab:'组织间质胱氨酸',  lo:5,  hi:200, log:true, unit:'µM',  tag:'可实测'},
+  {k:'cystine_medium',lab:'培养液胱氨酸',    lo:20, hi:400, log:true, unit:'µM',  tag:'设计'},
+  {k:'vmax_xct',  lab:'SLC7A11 交换容量',   lo:0.3,hi:20,  log:true, unit:'',    tag:'可实测'},
+  {k:'xct_obligate',lab:'强制交换占比',      lo:0.1,hi:0.98,log:false,unit:'',    tag:'需标定'},
+  {k:'v_glu_ext', lab:'胞外谷氨酸可用量',    lo:0.1,hi:12,  log:true, unit:'',    tag:'可实测'},
+  {k:'vmax_pc',   lab:'PC 回补容量（后路）', lo:0.1,hi:20,  log:true, unit:'',    tag:'需标定'},
+  {k:'ox_load',   lab:'氧化负荷（机制 09）', lo:0.02,hi:5,  log:true, unit:'',    tag:'可实测'},
+  {k:'gls_inhib', lab:'GLS 抑制深度',        lo:0.3,hi:0.99,log:false,unit:'',    tag:'设计'},
+];
+const SLIDERS6=[
+  {k:'basal_jurkat', lab:'Jurkat 基础 PI3K 张力', lo:0.05,hi:20, log:true, unit:'', tag:'可实测'},
+  {k:'basal_primary',lab:'原代基础 PI3K 张力',    lo:0.02,hi:5,  log:true, unit:'', tag:'可实测'},
+  {k:'w_cd28',    lab:'CD28 超激动通路权重',      lo:0.001,hi:10,log:true, unit:'', tag:'需标定'},
+  {k:'frac_superagonist',lab:'候选库中超激动占比', lo:0,  hi:0.5,log:false,unit:'', tag:'设计'},
+  {k:'noise_jurkat_gsd', lab:'报告读数噪声',       lo:1.01,hi:2, log:true, unit:'GSD',tag:'可实测'},
+  {k:'theta_gsd', lab:'候选间效力离散度',          lo:1.1, hi:6, log:true, unit:'GSD',tag:'设计'},
+  {k:'n_donors',  lab:'原代供体数',                lo:1,   hi:24,log:false,unit:'人',
+   tag:'设计', round:true},
+];
 const T_READ={v:72}, T3={v:72}, T4={v:72};
 
 function sliderRow(s,store,onchange){
@@ -340,7 +564,7 @@ function sliderRow(s,store,onchange){
     <input id="sl_${s.k}" type="range" min="0" max="1000" step="1" value="${toS(store[s.k])}">
     <span class="val" id="vl_${s.k}">${sig(store[s.k])}${s.unit?' '+s.unit:''}</span>`;
   el.querySelector('input').addEventListener('input',e=>{
-    store[s.k]=fromS(+e.target.value);
+    store[s.k]=s.round?Math.round(fromS(+e.target.value)):fromS(+e.target.value);
     el.querySelector('.val').textContent=sig(store[s.k])+(s.unit?' '+s.unit:'');
     onchange();
   });
@@ -611,18 +835,25 @@ function render(){
 
   app.innerHTML=`
 <h1>细胞系 → 组织：失配的定量预筛</h1>
-<p class="sub">把《失配大表》的四行做成可运行的内核，四条机制各带一类不同的数学：
-<b>机制 02+25</b>（HGF–MET 旁路，信号网络 ODE）、
-<b>机制 29+10+30</b>（组织可达暴露，级联同口径比较）、
-<b>机制 01+18</b>（ERK 负反馈解除，两状态反馈 ODE 与雅可比特征值）、
-<b>机制 06+23</b>（群体异质性与尾部，单细胞死亡时间混合分布与功效计算）。
-对应你《首轮设计》表的第 1、3、4、5 个场景。页面上每个数字都由
-<span class="kbd">mismatch_prescreen/</span> 的代码算出，滑块会就地重算。</p>
+<p class="sub">把《失配大表》的若干行做成可运行的内核。<b>《首轮设计》的六个场景现在全有了</b>，
+而且六条各带一类不同的数学，是刻意挑的：
+<b>02+25</b>（HGF–MET 旁路，信号网络 ODE）、
+<b>29+10+30</b>（组织可达暴露，级联同口径比较）、
+<b>01+18</b>（ERK 负反馈解除，两状态反馈 ODE 与雅可比特征值）、
+<b>06+23</b>（群体异质性与尾部，混合分布与功效计算）、
+<b>07+09+11</b>（培养基组成，线性规划 FBA/FVA 与影子价格）、
+<b>J1+26+28</b>（报告细胞到原代，秩统计与结构消融）。
+页面上每个数字都由 <span class="kbd">mismatch_prescreen/</span> 的代码算出，
+滑块会就地重算 —— 包括 D5 现场解线性规划、D6 现场重跑蒙特卡洛。</p>
 
 <div class="banner"><b>口径声明。</b>参数先验取的是公开文献的量级，<b>未经本项目标定</b>，与原表
 “全部数字为虚构示例”的口径一致。Demo 1 的名义参数被标定到你《减组核算》表自带的示意锚点
 （基础 0.75 / 有 HGF 0.20，相差 55.0 pp），所以它复现的是<b>你的例子</b>，不是实测数据。
-真正能迁移的是这套算法与判据，不是这些具体数值。</div>
+真正能迁移的是这套算法与判据，不是这些具体数值。<br><br>
+<b>六条的判据并不相同，这是结论的一部分。</b>D1/D3/D5 用相对抑制率落差 &gt; 20 pp；
+D2 用可达暴露比；D4 证明了均值判据在那条机制上<b>代数上不可能</b>成立，换成尾部判据；
+D6 干脆换成<b>秩</b>（冠军会不会选错）。判据必须和机制对齐 ——
+这一点比任何一个概率值都重要。</div>
 
 <div class="sec">
 <div class="sechead"><h2>这套框架回答四个问题</h2></div>
@@ -1072,7 +1303,7 @@ ${barTable(['random','bulk_72h','rule_q','model_measured','model_calibrated','or
 （归一化召回 ${fmt(d4.backtest.methods.bulk_72h.norm_recall,3)}，随机是 0）。
 机理是清楚的：72 h 存活率主要由<b>离散度</b>决定，而残存倍数主要由<b>耐受占比</b>决定。
 离散度大的背景在 72 h 看起来"更没被杀死"，可它们两个情境的残存倍数恰恰接近 1。
-这也是四条 demo 里<b>唯一</b>一条"虚拟预筛不靠标定就明显赢过简单规则"的
+这也是六条 demo 里<b>唯一</b>一条"虚拟预筛不靠标定就明显赢过简单规则"的
 （${fmt(d4.backtest.methods.model_measured.norm_recall,3)} vs
 ${fmt(d4.backtest.methods.rule_q.norm_recall,3)}）——
 模型挣到钱的地方，是常规读数和机制<b>不对齐</b>的时候。</p>
@@ -1115,10 +1346,274 @@ ${fmt(d4.ratio_at_nominal,2)}×，就压在 ρ* = 2 这条线上，所以每个�
 </div>
 </div>
 
+
 <div class="hr"></div>
 
 <div class="sec">
-<div class="sechead"><h2>对实验的指导：这四条做完该怎么排组</h2></div>
+<div class="sechead"><h2>Demo 5 · A549 / GLS 抑制 / 培养液胱氨酸</h2>
+<span class="tag">机制 07 + 09 + 11</span><span class="tag">约束优化 FBA/FVA</span></div>
+<p class="sub">原表第 07 行写的是"培养液胱氨酸较高且交换活跃时，细胞可能更依赖谷氨酰胺补充三羧酸循环"，
+《首轮设计》A549 行又点名"按 SLC7A11 功能和交换通量约束 FBA"。
+这一条换了一类数学：不解微分方程，解<b>线性规划</b>。好处是它自带两样东西 ——
+<b>影子价格</b>（带量纲的因素排序）和 <b>FVA</b>（哪条支路的通量根本定不下来）。</p>
+
+<div class="banner"><b>这是 14 反应的玩具网络，不是 Human1。</b>
+没有碳平衡、没有分区、没有辅因子配平。它能演示的是<b>方法</b>：
+把实测摄取/外排速率当通量约束，看药物靶点的依赖性怎么随培养基变。
+要落到真实结论，必须换成 Human1 这类基因组尺度模型并用示踪数据标定。</div>
+
+<div class="tiles">
+<div class="tile"><div class="k">失配概率 P(落差 &gt; ${d5.delta_star_pp} pp)</div>
+  <div class="v" style="color:var(--crit)">${fmt(d5.p_mismatch,3)}</div>
+  <div class="n">95% CI ${fmt(d5.p_mismatch_ci95[0],3)}–${fmt(d5.p_mismatch_ci95[1],3)}，n=${d5.n_mc.toLocaleString()}</div></div>
+<div class="tile"><div class="k">情境落差中位数</div><div class="v">${fmt(d5.gap_quantiles[2],0)} pp</div>
+  <div class="n">5–95%：${fmt(d5.gap_quantiles[0],0)} … ${fmt(d5.gap_quantiles[4],0)} pp</div></div>
+<div class="tile"><div class="k">谷氨酸外排之比</div>
+  <div class="v" style="color:var(--s3)">${fmt(d5.consequence.glu_efflux.ratio,1)}×</div>
+  <div class="n">培养液 ${fmt(d5.consequence.glu_efflux.cellline,2)} vs 组织 ${fmt(d5.consequence.glu_efflux.tissue,2)}</div></div>
+<div class="tile"><div class="k">胱氨酸临界点</div>
+  <div class="v" style="color:var(--s2)">${fmt(d5.cystine_star,0)} µM</div>
+  <div class="n">培养液降到这里，落差才回到判据线内</div></div>
+</div>
+
+<div class="banner" style="border-left-color:var(--crit)"><b>先验里有 ${fmt((1-d5.probability_viability_frac)*100,0)}% 的参数组合，连溶剂对照都长不起来。</b>
+那不是失配，是参数集不成立 —— A549 在培养里确实活着。
+所以主概率做了<b>拒绝采样</b>，只保留两个情境的溶剂对照都可行的样本。
+不剔除的话 P 会虚高到 0.34：组织端一旦不可行，落差就等于培养液端的整个药效。
+这是先验太宽的直接证据，也是"条件在可行性上"这一步非做不可的理由。</div>
+
+<div class="card">
+<h3>拖动本底状态，现场重解线性规划</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl5"></div>
+    <div id="verdict5" style="margin-top:14px"></div>
+    <div id="tiles5" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="cyv5"></div>
+    <p class="note">曲线 = 相对抑制率随胱氨酸的变化（现场逐点解 LP，不是贴图）。
+    灰色区是<b>溶剂对照自己也长不起来</b>的范围，那里 E 没有定义 —— 注意它和 "E=0（药没用）"
+    完全是两回事。两条竖线是当前的组织/培养液设定。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>影子价格：自带量纲的因素排序</h3>
+<p class="sub">线性规划的对偶变量直接回答"每多一个单位这项约束，生长能多多少"。
+影子价格为 <b>0</b> 的约束<b>此刻不限制生长</b> —— 测它对决策零信息。
+这是不用抽样就能得到的一套排序，下面的数随滑块实时重算。</p>
+<div id="shadow5"></div>
+<p class="note"><b>整条机制可以压成一个恒等式：</b>
+<span class="kbd">μ(组织) − μ(培养液) = ∫ λ d(强制谷氨酸外排)</span>，
+λ 是谷氨酸的边际价值。数值自检残差 ${
+  d5.shadow.decomposition.checks[1].residual_path.toExponential(1)}。
+两个因子都可实测，所以<b>一次谷氨酸交换测定就承载了整条机制的大小</b>。
+但单项近似 λ·Δ外排 只差出 ${fmt(Math.abs(d5.shadow.decomposition.checks[1].residual_single),2)}：
+途中<b>瓶颈换了挡</b>（胱氨酸 ≈ ${fmt(d5.shadow.decomposition.checks[1].regime_switch_cystine_uM[0],0)} µM）。
+<b>这是 LP 独有的一类临界点</b> —— 不是某个量越过阈值，而是限制生长的约束本身换了。
+换挡之后，先前最该测的量不再是最该测的。</p>
+</div>
+
+<div class="card">
+<h3>FVA：哪一支示踪才有意义</h3>
+<p class="sub">同样的最优生长速率，可能由不同的通量分布实现。
+通量<b>唯一</b>的支路，示踪能证伪模型；通量<b>不唯一</b>的支路，示踪分不出来，别花钱。
+原表第 07 行把"代谢示踪"列为验证手段 —— 这张表说的是该示踪哪一支。</p>
+<div id="fva5"></div>
+<p class="note">当前设定下现场重算（每条支路两次 LP）。葡萄糖那一支通常是<b>大区间</b>：
+PDH 和 LDH 怎么分，模型给不出唯一答案，因为乳酸外排不受任何约束卡住。
+谷氨酸那一支通常是<b>单点</b>：机制全部走这里，所以这里才值得示踪。</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>因素排序（方差分解 + 留一边际价值）</h3>
+${barTable(d5.ranking.slice(0,8).map(r=>({label:r.label,tag:r.provenance==='measure'?'可实测':r.provenance==='calibrate'?'需标定':r.provenance==='design'?'设计':'文献',
+  tagcls:r.provenance==='measure'?'m':'c',
+  nums:[r.S1_decision,r.ST_decision,r.evppi_groups,r.net_groups],
+  bars:[Math.max(0,r.ST_decision)]})),
+  {head:'因素',cols:['S1(决策)','ST(决策)','EVPPI 组','净值 组'],
+   barhead:'决策方差贡献',barw:24,colors:[css('--s1')],vfmt:v=>fmt(v,3)})}
+<p class="note"><b>口径不一致，必须说清。</b>主概率条件在可行性上，但方差分解没有 ——
+Saltelli 的 A/B/AB 必须行行对应，不能中途拒绝样本，所以不可行处把落差记为 0
+（语义是明确的：溶剂对照都长不起来的参数组合不算失配）。
+两套数不要混着读。先验下最优动作是<b>${d5.decision.prior_decision==='keep'?'直接保留该组':'可以省掉该组'}</b>。</p>
+</div>
+
+<div class="card">
+<h3>机制 11：培养基<b>少了</b>的那一半</h3>
+<p class="sub">第 07 行是培养基多了（胱氨酸），第 11 行是少了 ——
+常规培养基不含尿酸，而人血浆有 ${d5.mech11.settings.ua_plasma_uM} µM。
+尿酸竞争性抑制 UMPS，所以培养里测到的 5-FU 活化被系统性高估。
+闭式解，不需要网络模型。</p>
+<div class="tiles">
+<div class="tile"><div class="k">活化速率高估倍数</div>
+  <div class="v" style="color:var(--crit)">${fmt(d5.mech11.nominal.overestimate_fold,2)}×</div>
+  <div class="n">5-FU = ${d5.mech11.settings.fu_uM} µM 时</div></div>
+<div class="tile"><div class="k">表观 Km 位移</div>
+  <div class="v">${fmt(d5.mech11.nominal.apparent_km_shift,2)}×</div>
+  <div class="n">竞争性抑制，Ki = ${d5.mech11.settings.Ki_uM} µM</div></div>
+</div>
+<p class="note" style="border-left:3px solid var(--crit);padding-left:10px">
+<b>高估倍数随 5-FU 浓度下降而增大</b>，而低剂量端恰恰是临床相关的那一端：
+${d5.mech11.fu_sweep.filter((_,i)=>i%6===0).map(r=>`${fmt(r.fu_uM,1)} µM→${fmt(r.overestimate_fold,2)}×`).join('，')}。
+所以这条机制在"筛高浓度"时看不见，在"测真实暴露"时最凶。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>可以直接拿去证伪的预测</h3>
+<p class="sub">${d5.consequence.prediction}</p>
+<p class="note"><b>单变量设计。</b>原表《首轮设计》明确写了"直接更换整套培养基无法把变化归因于胱氨酸"，
+所以首轮就该是 ${d5.consequence.groups.single_variable} 组的单变量设计
+（2 个胱氨酸浓度 × 2 个药物条件 × 2 重复），其余成分固定，
+而不是 ${d5.consequence.groups.full_medium_matrix} 组的全培养基矩阵。
+另外两种培养液下<b>溶剂对照的生长速率本身就不同</b>（${
+  fmt(d5.consequence.mu_vehicle.tissue/d5.consequence.mu_vehicle.cellline,2)}×）——
+相对抑制率已按各自对照归一，但绝对读数没有，这正是原表"若只有基础增长不同，先校正增殖"指的那一步。</p>
+</div>
+</div>
+
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 6 · Jurkat → 人原代 T 细胞</h2>
+<span class="tag">机制 J1 + 26 + 28</span><span class="tag">秩统计</span></div>
+<p class="sub">原表第 J1 行关心的东西和前五条都不一样：
+"刺激强度相同，<b>预测响应阈值或候选排序</b>随 PTEN 背景改变"。
+排序，不是数值。所以判据也得换。</p>
+
+<div class="banner" style="border-left-color:var(--s2)"><b>判据：失配 ≝ Jurkat 排第一的候选，在原代功能终点上不进前 ${d6.top_k}。</b>
+前五条问"落差有多大"，这一条问<b>"冠军会不会选错"</b> —— 因为你会推进的就是排第一的那个。
+三条机制各进一个结构项：J1 的 PTEN 缺陷抬高基础张力、把报告读数推向饱和（<b>天花板压缩</b>）；
+26 的 CD58–CD2 黏附与效靶接触只在原代里存在；
+28 是<b>结构性零</b> —— CD28 超激动那一类作用在报告细胞缺失的亚群上，Jurkat 里信号为零。</div>
+
+<div class="tiles">
+<div class="tile"><div class="k">P(选错冠军)</div>
+  <div class="v" style="color:var(--crit)">${fmt(d6.p_mismatch,3)}</div>
+  <div class="n">95% CI ${fmt(d6.p_mismatch_ci95[0],3)}–${fmt(d6.p_mismatch_ci95[1],3)}，${d6.n_experiments.toLocaleString()} 次虚拟实验</div></div>
+<div class="tile"><div class="k">结构性盲区</div>
+  <div class="v" style="color:var(--s2)">${fmt(d6.p_false_inert,3)}</div>
+  <div class="n">报告读成最不活跃的那一档，原代却最强</div></div>
+<div class="tile"><div class="k">Kendall τ（报告 vs 真值）</div>
+  <div class="v">${fmt(d6.tau_jurkat_mean,2)}</div>
+  <div class="n">原代（${fmt(d6.n_donors_nominal,0)} 供体）是 ${fmt(d6.tau_primary_mean,2)}</div></div>
+<div class="tile"><div class="k">读数跨度被压缩</div>
+  <div class="v" style="font-size:1.45rem">${fmt(d6.spread.jurkat,2)}× / ${fmt(d6.spread.primary,2)}×</div>
+  <div class="n">同一批 ${d6.n_candidates} 个候选，报告端 vs 原代端</div></div>
+</div>
+
+<div class="card">
+<h3>拖动本底状态，现场重跑虚拟筛选</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl6"></div>
+    <p class="note" style="margin-top:10px"><b>拖"原代供体数"会发现 P 不动，这是对的。</b>
+    判据比的是 Jurkat 的冠军与<b>真实</b>排序，多测供体并不改变真相，只让你<b>看清</b>它 ——
+    所以它动的是右下角的 τ（原代），不是 P。该测多少供体因此是另一个问题，见下面那张表。</p>
+    <div id="verdict6" style="margin-top:14px"></div>
+    <div id="tiles6" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="bas6"></div>
+    <p class="note">曲线 = P(选错冠军) 随 Jurkat 基础 PI3K 张力的变化，
+    每点现场跑 500 次虚拟实验。竖线是当前设定与决策翻转阈值的交点。
+    <b>PTEN 完好的亚株落在左边平台</b>，PTEN 缺陷的落在右边爬升段。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>结构消融：关掉哪条机制，问题就没了</h3>
+<p class="sub">这是另一套"因素排序" —— 不是方差归因，是<b>结构归因</b>。
+比 Sobol 更直接回答"该动哪一处"。</p>
+<table><thead><tr><th></th><th class="n">有超激动类</th><th class="n">无超激动类</th></tr></thead><tbody>
+${['PTEN 缺陷','PTEN 完好'].map(r=>`<tr><td><b>${r}</b></td>`
+  +['有超激动类','无超激动类'].map(c=>{
+     const v=d6.ablation.cells[r+' / '+c];
+     return `<td class="n"${v.p_mismatch>0.2?' style="color:var(--crit);font-weight:600"':''}>`
+       +`${fmt(v.p_mismatch,3)}<br><span style="color:var(--ink2);font-size:.85em">盲区 ${fmt(v.p_false_inert,3)}</span></td>`;}).join('')
+  +`</tr>`).join('')}
+</tbody></table>
+<p class="note" style="border-left:3px solid var(--good);padding-left:10px">
+<b>换一株 PTEN 完好的亚株，选错冠军的概率掉 ${fmt(d6.ablation.cells['PTEN 缺陷 / 有超激动类'].p_mismatch/d6.ablation.cells['PTEN 完好 / 有超激动类'].p_mismatch,1)} 倍
+—— 而这不花一组实验。</b>只是先查亚株来源和 PTEN 蛋白。
+这是六条 demo 里<b>唯一</b>一个零成本就能大幅降低失配概率的动作。
+超激动类对<b>排序</b>影响不大（${fmt(d6.ablation.cells['PTEN 缺陷 / 有超激动类'].p_mismatch,3)} → ${fmt(d6.ablation.cells['PTEN 缺陷 / 无超激动类'].p_mismatch,3)}），
+但盲区那一列显示：两条机制<b>都</b>关掉，盲区才降到 ${fmt(d6.ablation.cells['PTEN 完好 / 无超激动类'].p_false_inert,3)}。</p>
+</div>
+
+<div class="card">
+<h3>一个方法学的坑，必须先踩明白</h3>
+<p class="sub">Sobol 这类方差分解默认模型是确定性的。本模型是<b>随机模拟器</b>：
+同一组参数下候选库和读数噪声每次都重抽。那份与参数无关的内在随机性会被算成交互项。</p>
+${barTable(d6.ranking.slice(0,7).map(r=>({label:r.label,
+  tag:r.provenance==='measure'?'可实测':r.provenance==='calibrate'?'需标定':'设计',
+  tagcls:r.provenance==='measure'?'m':'c',
+  nums:[r.ST_crn,r.ST_naive,r.net_groups],
+  bars:[Math.max(0,r.ST_crn)]})),
+  {head:'因素',cols:['ST 公共随机数','ST 朴素','净值 组'],
+   barhead:'决策方差贡献',barw:26,colors:[css('--s1')],vfmt:v=>fmt(v,3)})}
+<p class="note" style="border-left:3px solid var(--crit);padding-left:10px">
+${d6.method_note}<br><br>
+修好之后的结论很干脆：<b>值得测的只有两件 —— 报告读数的技术噪声，和亚株的基础 pAKT</b>，
+而且<b>两件都不需要原代细胞</b>。所有"需标定"的参数净值都是负的（代价超过收益）。</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3>天花板压缩：PTEN 缺陷到底干了什么</h3>
+<p class="sub">取两个效力相差 ${fmt(d6.tipping.compression_at_nominal.potency_ratio,0)} 倍的候选，
+看读数之比在两个体系里各是多少。</p>
+<div class="tiles">
+<div class="tile"><div class="k">报告端读数比</div><div class="v">${fmt(d6.tipping.compression_at_nominal.jurkat_readout_ratio,2)}×</div>
+  <div class="n">已被推到饱和度 ${fmt(d6.tipping.compression_at_nominal.jurkat_saturation,2)}</div></div>
+<div class="tile"><div class="k">原代端读数比</div><div class="v">${fmt(d6.tipping.compression_at_nominal.primary_readout_ratio,2)}×</div>
+  <div class="n">饱和度仅 ${fmt(d6.tipping.compression_at_nominal.primary_saturation,2)}</div></div>
+<div class="tile"><div class="k">基础张力临界点</div>
+  <div class="v" style="color:var(--s2)">${fmt(d6.tipping.basal_star,2)}</div>
+  <div class="n">名义 ${fmt(d6.tipping.nominal_basal,1)}，已越过 ${fmt(d6.tipping.margin_log2,2)} log₂</div></div>
+</div>
+<p class="note">${d6.tipping.analytic_note}
+这意味着压缩<b>不是</b>一个需要拟合的量：只要同时量到两个体系的基础 pAKT，它就定了。</p>
+</div>
+
+<div class="card">
+<h3>该测多少供体 —— 问法不同，答案差两个数量级</h3>
+<table><thead><tr><th class="n">供体数</th><th class="n">τ 均值</th><th class="n">占可达上限</th><th class="n">每多一人买到</th></tr></thead><tbody>
+${d6.donors.curve.filter(r=>[1,2,3,4,8,16,24,48,96].includes(r.n_donors)).map(r=>`<tr>
+  <td class="n">${r.n_donors}</td><td class="n">${fmt(r.tau_mean,3)}</td>
+  <td class="n">${fmt(r.frac_of_ceiling*100,0)}%</td>
+  <td class="n">${r.tau_per_extra_donor==null?'—':fmt(r.tau_per_extra_donor,4)}</td></tr>`).join('')}
+</tbody></table>
+<p class="note"><b>τ 有上限 ${fmt(d6.donors.tau_ceiling,2)}，而且上限不由供体数决定</b> ——
+由单次读数噪声和候选间距决定，再加供体也压不过去。想抬上限只能降噪，或拉开候选的浓度梯度。<br><br>
+${d6.donors.vs_d4}</p>
+</div>
+</div>
+
+<div class="card" style="border-left:3px solid var(--crit)">
+<h3>安全性：这一条不能靠虚拟预筛省</h3>
+<p class="sub">${d6.consequence.safety.statement}
+原表第 28 行写"<b>不得依据虚拟结果省去人源安全评价</b>"。本模型给这句话一个数：
+结构性盲区 <b>${fmt(d6.p_false_inert,3)}</b> —— 在大约七分之一的虚拟筛选里，
+原代反应最强的那个候选，被报告细胞读成最不活跃的那一档。
+<b>这个数不随 Jurkat 重复次数下降</b>，因为它不是噪声，是通路本身不在那里。</p>
+<p class="note">首轮设计照原表：每种背景保留未刺激、刺激对照、刺激加候选，并留独立原代供体。
+报告端先筛 ${d6.consequence.groups.reporter_only} 组，前三名再放到 3 个独立供体的原代上复核
+（共 ${d6.consequence.groups.with_primary} 组）。
+<b>不能用 Jurkat 代替原代功能或人源安全评价</b> —— 这不是保守，是上面那个数要求的。</p>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>对实验的指导：这六条做完该怎么排组</h2></div>
 <div class="grid2">
 <div class="card"><h3>Demo 1 · 必须保留</h3><ul>
 <li><b>基础与 HGF 背景各配溶剂对照与吉非替尼</b> —— 失配概率 ${fmt(d1.p_mismatch,2)} 远高于决策翻转阈值，不要靠预筛省掉它。</li>
@@ -1157,16 +1652,52 @@ ${fmt(d4.criterion_a.p_mismatch,4)}，而且是结构上读不出来。</li>
 <li><b>要做 bulk 路线就得认 ${fmt(d4.sample_size.donor_floor_at_nominal,0)} 个供体的下界</b> ——
 多测细胞压不下去。这是原表第 23 行"样本量另估"的答案。</li>
 </ul></div>
-<div class="card"><h3>四条放在一起看，学到什么</h3><ul>
+<div class="card"><h3>Demo 5 · 单变量，别换整套培养基</h3><ul>
+<li><b>只动胱氨酸，其余成分固定</b>：${d5.consequence.groups.single_variable} 组而不是
+${d5.consequence.groups.full_medium_matrix} 组。原表已经写了"直接更换整套培养基无法把变化归因于胱氨酸"。</li>
+<li><b>测谷氨酸交换速率</b>，这一个量承载整条机制：
+μ 的情境差 = 影子价格 × 强制外排差，数值自检残差 ${d5.shadow.decomposition.checks[1].residual_path.toExponential(0)}。
+预测两种培养液下相差 ${fmt(d5.consequence.glu_efflux.ratio,1)} 倍，可直接证伪。</li>
+<li><b>示踪只做谷氨酸那一支</b>：葡萄糖支路的通量在 FVA 下是大区间，同样的生长由不同分布实现，示踪分不出来。</li>
+<li><b>别测葡萄糖摄取和维持能耗</b>：影子价格为 0，此刻不限制生长。</li>
+<li><b>注意换挡点</b>（胱氨酸 ≈ ${fmt(d5.shadow.decomposition.checks[1].regime_switch_cystine_uM[0],0)} µM）：
+越过它，限制生长的约束本身换了，先前最该测的量不再是最该测的。</li>
+</ul></div>
+<div class="card"><h3>Demo 6 · 先换亚株，这一步不花钱</h3><ul>
+<li><b>查亚株来源与 PTEN 蛋白，换一株 PTEN 完好的</b>：P(选错冠军) 从
+${fmt(d6.ablation.cells['PTEN 缺陷 / 有超激动类'].p_mismatch,3)} 掉到
+${fmt(d6.ablation.cells['PTEN 完好 / 有超激动类'].p_mismatch,3)}。<b>零成本</b>，六条里唯一一个。</li>
+<li><b>值得测的只有两件</b>：报告读数的技术噪声、两个体系的基础 pAKT。
+<b>都不需要原代细胞</b>，而所有"需标定"参数的净值都是负的。</li>
+<li><b>8 个供体拿到可达排序精度的 ${fmt(d6.donors.frac_at_8*100,0)}%</b>，
+再往上收益极低（${d6.donors.n_donors_for_target} 人才到 95%）。
+τ 的上限 ${fmt(d6.donors.tau_ceiling,2)} 由读数噪声决定，加供体压不过去。</li>
+<li><b>人源安全评价不能省</b>：结构性盲区 ${fmt(d6.p_false_inert,3)}，
+而且它<b>不随 Jurkat 重复次数下降</b> —— 通路本身不在那里。</li>
+</ul></div>
+<div class="card"><h3>六条放在一起看，学到什么</h3><ul>
 <li><b>判据比模型重要。</b>同一条机制（Demo 4），判据 A 下 P = ${fmt(d4.criterion_a.p_mismatch,4)}，
 判据 B 下 P = ${fmt(d4.p_mismatch,3)}。判据没和机制对齐，模型再精确也是白算。</li>
 <li><b>信息什么时候值钱，取决于你离决策边界多近。</b>Demo 1 和 3 的先验已经压倒性
 （${fmt(d1.p_mismatch,2)} / ${fmt(d3.p_mismatch,2)} vs 翻转阈值 ${fmt(d3.decision.L_prior/12,2)}），
 任何测量的 EVPPI 都接近 0；Demo 4 的 ${fmt(d4.p_mismatch,2)} 贴着阈值 ${fmt(d4.decision.L_prior/12,2)}，
 测量就几乎回本。</li>
-<li><b>机制模型不总是赢。</b>四条里有三条，简单规则或单点读数打平甚至打赢了虚拟预筛；
+<li><b>机制模型不总是赢。</b>简单规则或单点读数常常打平甚至打赢虚拟预筛；
 只有在<b>常规读数和机制不对齐</b>时（Demo 4）模型才明显领先。这与你《模型选用》表
 "深度模型未超过简单基线"那一行一致。</li>
+<li><b>最值钱的动作往往不花钱。</b>Demo 6 换一株 PTEN 完好的亚株，失配概率掉
+${fmt(d6.ablation.cells['PTEN 缺陷 / 有超激动类'].p_mismatch/d6.ablation.cells['PTEN 完好 / 有超激动类'].p_mismatch,1)} 倍，
+代价是 0 组。六条里所有"加测什么"的建议加起来，都没有这一条值钱。</li>
+<li><b>"该测多少"取决于你问的是量还是秩。</b>Demo 4 要分辨一个 1.3 pp 的比例差，97 个供体、
+93 个是硬下界；Demo 6 只要排序对，8 个供体就拿到可达精度的
+${fmt(d6.donors.frac_at_8*100,0)}%。<b>差两个数量级，差在问法上。</b></li>
+<li><b>先验可能根本站不住。</b>Demo 5 的未加条件先验里有
+${fmt((1-d5.probability_viability_frac)*100,0)}% 的参数组合让溶剂对照都长不起来 ——
+不剔除就会把"细胞不活"算成"失配"，P 虚高到 0.34。
+<b>先检查先验里的细胞活不活着</b>，再谈概率。</li>
+<li><b>方法本身会骗人。</b>Demo 6 的朴素 Sobol 所有 ST 都落在 0.82–0.89，
+看着每个因素都同等重要，其实是随机模拟器的内在噪声占满了方差。
+换公共随机数之后跨度才拉到 0.32。<b>排序之前先验证排序方法在这个模型上有效。</b></li>
 <li><b>失配常常是一个窗口，不是一个方向。</b>Demo 3 有一半因素是双侧临界点：
 调太低两个情境都没药效，调太高两个情境都失效。只扫端点必然漏掉。</li>
 </ul></div>
@@ -1195,9 +1726,11 @@ ${fmt(d4.criterion_a.p_mismatch,4)}，而且是结构上读不出来。</li>
   $('#sl_t3').addEventListener('input',e=>{T3.v=+e.target.value;
     $('#vl_t3').textContent=T3.v+' h'; update3();});
   const c4=$('#ctl4'); SLIDERS4.forEach(s=>c4.appendChild(sliderRow(s,P4,update4)));
+  const c5=$('#ctl5'); SLIDERS5.forEach(s=>c5.appendChild(sliderRow(s,P5,update5)));
+  const c6=$('#ctl6'); SLIDERS6.forEach(s=>c6.appendChild(sliderRow(s,P6,update6)));
   $('#sl_t4').addEventListener('input',e=>{T4.v=+e.target.value;
     $('#vl_t4').textContent=T4.v+' h'; update4();});
-  update1(); update2(); update3(); update4();
+  update1(); update2(); update3(); update4(); update5(); update6();
   addEventListener('resize',()=>{clearTimeout(window.__rz);
     window.__rz=setTimeout(()=>{drawBoundary($('#bd')); drawBoundary3($('#bd3'));},150);});
 }
@@ -1301,6 +1834,143 @@ function update4(){
     <div class="tile"><div class="k">判据 A 落差</div><div class="v" style="color:var(--base)">${fmt(gapA,2)} pp</div>
       <div class="n">判据线 ${d4.criterion_a.delta_star_pp} pp</div></div>`;
   $('#surv4').innerHTML=survSVG();
+}
+
+/* ---------- Demo 5 胱氨酸扫描（现场逐点解 LP） ---------- */
+function cySVG(){
+  const cys=[]; for(let i=0;i<30;i++)cys.push(5*Math.pow(400/5,i/29));
+  const E=cys.map(c=>inh5(P5,c)*100);
+  const W=520,H=224,ml=46,mr=16,mt=20,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=Math.log(cys[0]),hi=Math.log(cys[cys.length-1]);
+  const X=c=>ml+(Math.log(c)-lo)/(hi-lo)*iw, Y=v=>mt+ih-Math.max(0,Math.min(v,100))/100*ih;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="相对抑制率随胱氨酸的变化">`;
+  // 不可行区（溶剂对照也长不起来）
+  let lastDead=-1; E.forEach((v,i)=>{if(isNaN(v))lastDead=i;});
+  if(lastDead>=0) s+=`<rect x="${X(cys[0])}" y="${mt}" width="${X(cys[lastDead])-X(cys[0])}"
+    height="${ih}" fill="${css('--ink2')}" opacity="0.10"/>`
+    +`<text x="${X(cys[0])+6}" y="${mt+16}" fill="${css('--ink2')}" font-size="10.5">溶剂对照也长不起来</text>`;
+  for(let i=0;i<=4;i++){const y=mt+ih*i/4;
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}"/>`;
+    s+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="${css('--ink2')}" font-size="11">${100-i*25}</text>`;}
+  // 判据带：以当前组织设定的 E 为基准，向上 Δ*
+  const eT=inh5(P5,P5.cystine_tissue)*100;
+  if(!isNaN(eT)){
+    s+=`<rect x="${ml}" y="${Y(eT+d5.delta_star_pp)}" width="${iw}" height="${Math.max(0,Y(eT)-Y(eT+d5.delta_star_pp))}"
+      fill="${css('--crit')}" opacity="0.08"/>`;
+    s+=`<line x1="${ml}" y1="${Y(eT)}" x2="${W-mr}" y2="${Y(eT)}" stroke="${css('--base')}" stroke-dasharray="3 3"/>`;}
+  // 曲线：跳过 NaN
+  let d='',pen=false;
+  E.forEach((v,i)=>{if(isNaN(v)){pen=false;return;} d+=(pen?'L':'M')+X(cys[i])+' '+Y(v); pen=true;});
+  s+=`<path d="${d}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  [[P5.cystine_tissue,S3C(),'组织'],[P5.cystine_medium,S2C(),'培养液']].forEach(([c,col,lab])=>{
+    if(c<cys[0]||c>cys[cys.length-1])return;
+    s+=`<line x1="${X(c)}" y1="${mt}" x2="${X(c)}" y2="${mt+ih}" stroke="${col}" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+    s+=`<text x="${X(c)+4}" y="${mt+ih-6}" fill="${col}" font-size="11">${lab} ${fmt(c,0)}</text>`;});
+  [10,45,100,200,400].forEach(c=>{if(c<cys[0]||c>cys[cys.length-1])return;
+    s+=`<text x="${X(c)}" y="${mt+ih+15}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">${c}</text>`;});
+  s+=`<text x="${ml+iw/2}" y="${H-3}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">胱氨酸 µM</text>`;
+  s+=`<text x="2" y="${mt-5}" fill="${css('--ink2')}" font-size="10.5">E (%)</text></svg>`;
+  return s;
+}
+
+const SHADOW_KEYS=[['v_gln','谷氨酰胺摄取'],['v_glu_ext','胞外谷氨酸'],
+  ['vmax_pc','PC 回补'],['vmax_gls','GLS 容量'],['vmax_xct','SLC7A11 容量'],
+  ['ox_load','氧化负荷'],['v_glc','葡萄糖摄取'],['atp_maint','维持能耗']];
+
+function update5(){
+  const eC=inh5(P5,P5.cystine_medium), eT=inh5(P5,P5.cystine_tissue);
+  const gap=(eC-eT)*100;
+  const okC=!isNaN(eC), okT=!isNaN(eT);
+  const bad=okC&&okT&&gap>d5.delta_star_pp;
+  $('#cyv5').innerHTML=cySVG();
+  $('#verdict5').innerHTML=(!okC||!okT)
+    ? `<div class="verdict bad"><span class="ico">!</span><div><b>当前设定下${!okC?'培养液':''}${(!okC&&!okT)?'与':''}${!okT?'组织':''}情境的溶剂对照长不起来。</b>
+       E 没有定义 —— 这不是"药没用"，是这组参数描述的细胞不活。把氧化负荷调低，或把胱氨酸/谷氨酸供给调高。</div></div>`
+    : `<div class="verdict ${bad?'bad':'ok'}"><span class="ico">${bad?'!':'✓'}</span><div>
+       <b>${bad?'判为失配':'判为不失配'}</b>：相对抑制率 培养液 ${fmt(eC,3)} → 组织 ${fmt(eT,3)}，
+       落差 <b>${fmt(gap,1)} pp</b>（判据 ${d5.delta_star_pp} pp）。</div></div>`;
+  const vC=solve5(P5,P5.cystine_medium,0), vT=solve5(P5,P5.cystine_tissue,0);
+  const rC=fva5(P5,P5.cystine_medium,0,'xct'), rT=fva5(P5,P5.cystine_tissue,0,'xct');
+  const rng=(r)=>r&&!isNaN(r[0])?(r[1]-r[0]>1e-6?`${fmt(r[0],2)}–${fmt(r[1],2)}`:fmt(r[0],2)):'—';
+  $('#tiles5').innerHTML=`
+    <div class="tile"><div class="k">情境落差</div>
+      <div class="v" style="color:${(!okC||!okT)?'var(--ink2)':(bad?'var(--crit)':'var(--good)')}">${okC&&okT?fmt(gap,1)+' pp':'无定义'}</div>
+      <div class="n">判据 ${d5.delta_star_pp} pp</div></div>
+    <div class="tile"><div class="k">溶剂对照生长 μ</div>
+      <div class="v">${fmt(vC.mu,2)} / ${fmt(vT.mu,2)}</div>
+      <div class="n">培养液 / 组织（任意单位）</div></div>
+    <div class="tile"><div class="k">强制谷氨酸外排</div>
+      <div class="v" style="color:var(--s3)">${rng(rC)} / ${rng(rT)}</div>
+      <div class="n">给区间的话说明通量不唯一</div></div>`;
+  // 影子价格（有限差分）
+  const rows=SHADOW_KEYS.map(([k,lab])=>{
+    const a=shadow5(P5,P5.cystine_medium,P5.gls_inhib,k,1e-3);
+    const b=shadow5(P5,P5.cystine_tissue,P5.gls_inhib,k,1e-3);
+    return {label:lab,nums:[a,b],bars:[Math.abs(a)]};});
+  $('#shadow5').innerHTML=barTable(rows,
+    {head:'约束',cols:['培养液','组织'],barhead:'|影子价格|',barw:26,
+     colors:[css('--s1')],vfmt:v=>isNaN(v)?'—':fmt(v,3)});
+  // FVA
+  const names=[['gls','GLS'],['gdh','GDH'],['pc','PC'],['xct','xCT'],
+               ['glu_up','谷氨酸摄取'],['pdh','PDH'],['ldh','LDH（乳酸）']];
+  const fr=names.map(([k,lab])=>{
+    const r=fva5(P5,P5.cystine_medium,P5.gls_inhib,k);
+    const span=r&&!isNaN(r[0])?r[1]-r[0]:NaN;
+    return {label:lab,tag:isNaN(span)?'—':(span>1e-6?'不唯一':'唯一'),
+            tagcls:isNaN(span)?'':(span>1e-6?'c':'m'),
+            nums:[r?r[0]:NaN,r?r[1]:NaN],bars:[isNaN(span)?0:span]};});
+  $('#fva5').innerHTML=barTable(fr,
+    {head:'反应',cols:['下界','上界'],barhead:'区间宽度（越宽越不该示踪）',barw:26,
+     colors:[css('--s2')],vfmt:v=>isNaN(v)?'—':fmt(v,3)});
+}
+
+/* ---------- Demo 6 ---------- */
+const N6=1200, N6_SWEEP=500;
+function bas6SVG(){
+  const bs=[]; for(let i=0;i<16;i++)bs.push(0.05*Math.pow(20/0.05,i/15));
+  const ps=bs.map((b,i)=>mc6({...P6,basal_jurkat:b},N6_SWEEP,1000+i).p);
+  const W=520,H=214,ml=44,mr=16,mt=18,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=Math.log(bs[0]),hi=Math.log(bs[bs.length-1]);
+  const X=b=>ml+(Math.log(b)-lo)/(hi-lo)*iw, Y=v=>mt+ih-Math.min(v,1)*ih;
+  const thr=d6.consequence_flip!==undefined?d6.consequence_flip:d6.tipping.flip_threshold;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="选错冠军的概率随基础张力的变化">`;
+  for(let i=0;i<=4;i++){const y=mt+ih*i/4;
+    s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${css('--grid')}"/>`;
+    s+=`<text x="${ml-6}" y="${y+4}" text-anchor="end" fill="${css('--ink2')}" font-size="11">${fmt(1-i/4,2)}</text>`;}
+  s+=`<line x1="${ml}" y1="${Y(thr)}" x2="${W-mr}" y2="${Y(thr)}" stroke="${css('--crit')}" stroke-dasharray="4 3"/>`;
+  s+=`<text x="${W-mr}" y="${Y(thr)-5}" text-anchor="end" fill="${css('--crit')}" font-size="10.5">决策翻转阈值 ${fmt(thr,2)}</text>`;
+  s+=`<path d="${ps.map((v,i)=>(i?'L':'M')+X(bs[i])+' '+Y(v)).join('')}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  const b0=Math.min(Math.max(P6.basal_jurkat,bs[0]),bs[bs.length-1]);
+  s+=`<line x1="${X(b0)}" y1="${mt}" x2="${X(b0)}" y2="${mt+ih}" stroke="${S2C()}" stroke-width="2"/>`;
+  s+=`<text x="${X(b0)+4}" y="${mt+12}" fill="${S2C()}" font-size="11">当前 ${fmt(P6.basal_jurkat,2)}</text>`;
+  [0.1,1,10].forEach(b=>s+=`<text x="${X(b)}" y="${mt+ih+15}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">${b}</text>`);
+  s+=`<text x="${ml+iw/2}" y="${H-3}" text-anchor="middle" fill="${css('--ink2')}" font-size="11">Jurkat 基础 PI3K 张力</text>`;
+  s+=`<text x="2" y="${mt-3}" fill="${css('--ink2')}" font-size="10.5">P(选错冠军)</text></svg>`;
+  return s;
+}
+function update6(){
+  const r=mc6(P6,N6,7);
+  const thr=d6.tipping.flip_threshold;
+  const bad=r.p>thr;
+  const cp=compress6(P6,3);
+  $('#bas6').innerHTML=bas6SVG();
+  $('#verdict6').innerHTML=`<div class="verdict ${bad?'bad':'ok'}"><span class="ico">${bad?'!':'✓'}</span><div>
+    <b>${bad?'报告端排序不可信':'报告端排序可用'}</b>：P(选错冠军) = <b>${fmt(r.p,3)}</b>
+    （翻转阈值 ${fmt(thr,2)}，${N6.toLocaleString()} 次虚拟实验）。
+    ${bad?'此时应当保留原代配对组，不要靠报告读数分流。':'此时可以用报告读数做初筛，但前三名仍需原代复核。'}</div></div>`;
+  $('#tiles6').innerHTML=`
+    <div class="tile"><div class="k">P(选错冠军)</div>
+      <div class="v" style="color:${bad?'var(--crit)':'var(--good)'}">${fmt(r.p,3)}</div>
+      <div class="n">不进原代前 ${d6.top_k}</div></div>
+    <div class="tile"><div class="k">结构性盲区</div>
+      <div class="v" style="color:var(--s2)">${fmt(r.fi,3)}</div>
+      <div class="n">读成最弱，实则最强</div></div>
+    <div class="tile"><div class="k">Kendall τ</div>
+      <div class="v" style="font-size:1.45rem">${fmt(r.tauJ,2)} / ${fmt(r.tauP,2)}</div>
+      <div class="n">报告 / 原代（${Math.round(P6.n_donors)} 供体）</div></div>
+    <div class="tile"><div class="k">天花板压缩</div>
+      <div class="v">${fmt(cp.fold,2)}×</div>
+      <div class="n">3 倍效力差：报告端只剩 ${fmt(cp.jr,2)}×</div></div>`;
 }
 
 render();

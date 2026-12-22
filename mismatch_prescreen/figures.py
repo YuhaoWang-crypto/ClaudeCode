@@ -656,9 +656,282 @@ def fig_d4_backtest(d4):
     return _save(fig, "d4_backtest.png")
 
 
+# ---------------------------------------------------------------- D5 --------
+
+
+def fig_d5_cystine(d5):
+    sw = d5["tipping"]["cystine_sweep"]
+    cy = np.array([r["cystine"] for r in sw])
+    E = np.array([r["E"] if r["E"] is not None else np.nan for r in sw], float) * 100
+    mu = np.array([r["mu_vehicle"] for r in sw])
+    ef = np.array([r["glu_efflux"] for r in sw])
+    dead = mu <= 1e-9
+    nom = d5["tipping"]["nominal"]
+    cl, ti = nom["cystine_medium"], nom["cystine_tissue"]
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
+
+    ax.plot(cy, E, color=S1, lw=2.2)
+    if dead.any():
+        ax.axvspan(cy[0], cy[dead].max(), color=INK2, alpha=0.10)
+        ax.annotate("溶剂对照自己\n也长不起来\n（E 无定义）",
+                    (cy[0] * 1.08, 62), color=INK2, fontsize=8.5)
+    for x, lab, col in ((ti, "组织间质 45", S3), (cl, "培养液 200", S2)):
+        ax.axvline(x, color=col, lw=1.4, ls="--")
+        ax.annotate(lab, (x, 3), xytext=(3, 0), textcoords="offset points",
+                    color=col, fontsize=9, rotation=90, va="bottom")
+    good = ~np.isnan(E)
+    e_ti = np.interp(ti, cy[good], E[good])
+    ax.axhline(e_ti, color=BASE, lw=1, ls=":")
+    ax.axhspan(e_ti, e_ti + d5["tipping"]["target_pp"], color=CRIT, alpha=0.07)
+    ax.annotate(f"判据带 +{d5['tipping']['target_pp']:.0f} pp", (cl * 0.30, e_ti + 7),
+                color=CRIT, fontsize=9)
+    ax.set_xscale("log"); ax.xaxis.set_major_formatter(PLAIN)
+    ax.set_xlabel("胱氨酸浓度（µM）"); ax.set_ylabel("相对抑制率 E（%）")
+    ax.set_title("GLS 抑制的表观药效，在可行区内随胱氨酸单调上升")
+    ax.set_ylim(0, 100)
+
+    ax2.plot(cy, ef, color=S3, lw=2.2)
+    if dead.any():
+        ax2.axvspan(cy[0], cy[dead].max(), color=INK2, alpha=0.10)
+    for x, col in ((ti, S3), (cl, S2)):
+        ax2.axvline(x, color=col, lw=1.4, ls="--")
+    g = d5["consequence"]["glu_efflux"]
+    ax2.annotate(f"{g['ratio']:.1f}× 差异\n（可直接测）",
+                 (cl, g["cellline"]), xytext=(-78, -34), textcoords="offset points",
+                 color=INK2, fontsize=9,
+                 arrowprops=dict(arrowstyle="->", color=BASE, lw=1))
+    ax2.set_xscale("log"); ax2.xaxis.set_major_formatter(PLAIN)
+    ax2.set_xlabel("胱氨酸浓度（µM）"); ax2.set_ylabel("强制谷氨酸外排（相对通量）")
+    ax2.set_title("机制全部走这一条通道")
+    fig.text(0.0, -0.06,
+             "解析恒等式：μ(组织) − μ(培养液) = ∫ λ d(强制谷氨酸外排)，"
+             "λ 为谷氨酸的边际价值（线性规划对偶变量）。两个因子都可实测。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d5_cystine.png")
+
+
+def fig_d5_shadow(d5):
+    sp = d5["shadow_prices"]
+    order = ["gln_up", "glu_ext", "pc", "gls", "xct_obligate", "gsh_use",
+             "glc_up", "atpm"]
+    names = {"gln_up": "谷氨酰胺摄取", "glu_ext": "胞外谷氨酸", "pc": "PC 回补",
+             "gls": "GLS 容量", "xct_obligate": "强制胱氨酸交换",
+             "gsh_use": "氧化负荷", "glc_up": "葡萄糖摄取", "atpm": "维持能耗"}
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(11.0, 3.9),
+                                  gridspec_kw=dict(width_ratios=[1.25, 1]))
+    y = np.arange(len(order))
+    a = [sp["cellline"]["drug"]["shadow"].get(k, 0.0) for k in order]
+    b = [sp["tissue"]["drug"]["shadow"].get(k, 0.0) for k in order]
+    ax.barh(y + 0.19, a, height=0.36, color=S2, label="培养液 200 µM")
+    ax.barh(y - 0.19, b, height=0.36, color=S3, label="组织 45 µM")
+    ax.axvline(0, color=BASE, lw=1)
+    ax.set_yticks(y); ax.set_yticklabels([names[k] for k in order], fontsize=9)
+    ax.invert_yaxis()
+    ax.set_xlabel("影子价格（每单位约束的生长变化）")
+    ax.set_title("影子价格 = 自带量纲的因素排序（GLS 抑制条件下）")
+    ax.legend(loc="lower right", fontsize=9)
+    zero = [names[k] for k, va, vb in zip(order, a, b)
+            if abs(va) < 1e-9 and abs(vb) < 1e-9]
+    ax.set_axisbelow(True)
+    ax.annotate("影子价格为 0 ⇒ 此刻不限制生长 ⇒ 测它对决策零信息：\n" + "、".join(zero),
+                (0.02, 0.04), xycoords="axes fraction", color=INK2, fontsize=8.5)
+
+    ch = {c["case"]: c for c in sp["decomposition"]["checks"]}["drug"]
+    labels = ["实际 Δμ", "路径积分\n∫λ d(外排)", "单项近似\nλ·Δ外排"]
+    vals = [ch["dmu_actual"], ch["dmu_path_integral"], ch["dmu_single_term"]]
+    cols = [INK2, S1, CRIT]
+    ax2.bar(labels, vals, color=cols, width=0.56)
+    for i, v in enumerate(vals):
+        ax2.annotate(f"{v:.3f}", (i, v), xytext=(0, 4), textcoords="offset points",
+                     ha="center", color=INK2, fontsize=9)
+    ax2.set_ylabel("μ(组织) − μ(培养液)")
+    ax2.set_title("恒等式自检")
+    ax2.set_ylim(0, max(vals) * 1.42)
+    ax2.set_axisbelow(True)
+    sw = ch["regime_switch_cystine_uM"]
+    if sw:
+        ax2.annotate(f"单项式少了 {abs(ch['residual_single']):.2f}：\n"
+                     f"途中瓶颈换了挡（胱氨酸 ≈ {sw[0]:.0f} µM），\n"
+                     f"一个常数乘积不再够用",
+                     (0.98, 0.985), xycoords="axes fraction", color=CRIT,
+                     fontsize=8.5, ha="right", va="top")
+    fig.tight_layout()
+    return _save(fig, "d5_shadow.png")
+
+
+def fig_d5_fva(d5):
+    f = d5["fva"]
+    key = "cellline_drug"
+    rows = f[key]["ranges"]
+    order = ["gls", "gdh", "pc", "xct", "glu_up", "pdh", "ldh"]
+    names = {"gls": "GLS", "gdh": "GDH", "pc": "PC", "xct": "xCT",
+             "glu_up": "谷氨酸摄取", "pdh": "PDH", "ldh": "LDH（乳酸）"}
+    fig, ax = plt.subplots(figsize=(7.6, 3.7))
+    for i, k in enumerate(order):
+        r = rows[k]
+        det = r["determined"]
+        col = S1 if det else S2
+        if det:
+            ax.plot([r["lo"]], [i], "o", color=col, ms=8)
+        else:
+            ax.plot([r["lo"], r["hi"]], [i, i], color=col, lw=7, alpha=0.55,
+                    solid_capstyle="butt")
+            ax.plot([r["lo"], r["hi"]], [i, i], "|", color=col, ms=11)
+    ax.set_yticks(range(len(order)))
+    ax.set_yticklabels([names[k] for k in order], fontsize=9)
+    ax.invert_yaxis()
+    ax.set_axisbelow(True)
+    ax.set_xlabel("通量可行区间（固定在最优生长速率下）")
+    ax.set_title("通量变异性分析：哪一支示踪才有意义")
+    ax.annotate("● 单点 = 通量唯一 ⇒ 示踪能证伪模型", (0.33, 0.80),
+                xycoords="axes fraction", color=S1, fontsize=9)
+    ax.annotate("▬ 区间 = 同样的生长可由不同分布实现\n  ⇒ 示踪分不出来，别花钱",
+                (0.33, 0.58), xycoords="axes fraction", color=S2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d5_fva.png")
+
+
+# ---------------------------------------------------------------- D6 --------
+
+
+def fig_d6_tau(d6):
+    h = d6["probability"]["tau_hist"]
+    e = np.array(h["edges"]); c = 0.5 * (e[1:] + e[:-1])
+    j = np.array(h["jurkat"], float); pr = np.array(h["primary"], float)
+    j /= j.sum(); pr /= pr.sum()
+    p = d6["probability"]
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(10.8, 3.9),
+                                  gridspec_kw=dict(width_ratios=[1.35, 1]))
+    w = e[1] - e[0]
+    ax.bar(c, j, width=w, color=S2, alpha=0.8, label="Jurkat 报告读数")
+    ax.bar(c, pr, width=w, color=S3, alpha=0.65, label="原代（%d 供体均值）"
+           % int(round(p["n_donors_nominal"])))
+    ax.axvline(p["tau_jurkat_mean"], color=S2, lw=1.6, ls="--")
+    ax.axvline(p["tau_primary_mean"], color=S3, lw=1.6, ls="--")
+    top = max(j.max(), pr.max())
+    ax.set_ylim(0, top * 1.18)
+    ax.annotate(f"τ̄ = {p['tau_jurkat_mean']:.2f}", (p["tau_jurkat_mean"], top * 1.05),
+                xytext=(-48, 0), textcoords="offset points", color=S2, fontsize=9)
+    ax.annotate(f"τ̄ = {p['tau_primary_mean']:.2f}", (p["tau_primary_mean"], top * 1.05),
+                xytext=(5, 0), textcoords="offset points", color=S3, fontsize=9)
+    ax.axvline(0, color=BASE, lw=1)
+    neg = float(j[c < 0].sum())
+    ax.annotate(f"τ < 0 的概率 {neg:.2f}：\n报告排序与真值**反向**".replace("**", ""),
+                (-0.97, top * 0.72), color=S2, fontsize=8.5)
+    ax.set_xlabel("与真值排序的 Kendall τ"); ax.set_ylabel("概率")
+    ax.set_title("报告读数的排序几乎不跟真值走")
+    ax.legend(loc="upper left", fontsize=9)
+
+    bars = [("选错冠军\nP(不在前三)", p["p_mismatch"], CRIT),
+            ("结构性盲区\nP(读成最弱却最强)", p["p_false_inert"], S2)]
+    ax2.bar([b[0] for b in bars], [b[1] for b in bars],
+            color=[b[2] for b in bars], width=0.52)
+    for i, b in enumerate(bars):
+        ax2.annotate(f"{b[1]:.3f}", (i, b[1]), xytext=(0, 4),
+                     textcoords="offset points", ha="center",
+                     color=INK2, fontsize=10, fontweight="bold")
+    ax2.set_ylim(0, max(b[1] for b in bars) * 1.45)
+    ax2.set_ylabel("概率"); ax2.set_title("两个判据，两件不同的事")
+    ax2.tick_params(axis="x", labelsize=9)
+    fig.tight_layout()
+    return _save(fig, "d6_tau.png")
+
+
+def fig_d6_ablation(d6):
+    cells = d6["ablation"]["cells"]
+    rows = ["PTEN 缺陷", "PTEN 完好"]
+    cols = ["有超激动类", "无超激动类"]
+    M = np.array([[cells[f"{r} / {c}"]["p_mismatch"] for c in cols] for r in rows])
+    B = np.array([[cells[f"{r} / {c}"]["p_false_inert"] for c in cols] for r in rows])
+    fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.6))
+    for ax, M_, title in ((axes[0], M, "P(选错冠军)"),
+                          (axes[1], B, "P(结构性盲区)")):
+        cmap = mcolors.LinearSegmentedColormap.from_list("b", ["#ffffff", SEQ[5]])
+        im = ax.imshow(M_, cmap=cmap, vmin=0, vmax=max(M.max(), B.max()))
+        ax.set_xticks([0, 1]); ax.set_xticklabels(cols, fontsize=9)
+        ax.set_yticks([0, 1]); ax.set_yticklabels(rows, fontsize=9)
+        ax.grid(False)
+        for i in range(2):
+            for j in range(2):
+                v = M_[i, j]
+                ax.annotate(f"{v:.3f}", (j, i), ha="center", va="center",
+                            fontsize=13, fontweight="bold",
+                            color="#ffffff" if v > 0.6 * max(M.max(), B.max()) else INK)
+        ax.set_title(title)
+    fig.text(0.0, -0.08,
+             "结构归因，不是方差归因：关掉哪条机制，问题就没了。"
+             "换一株 PTEN 完好的亚株，选错冠军的概率掉 %.1f 倍 —— 而这不花一组实验。"
+             % (M[0, 0] / max(M[1, 0], 1e-9)), color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d6_ablation.png")
+
+
+def fig_d6_basal(d6):
+    sw = d6["tipping"]["basal_sweep"]
+    b = np.array([r["basal_jurkat"] for r in sw])
+    pm = np.array([r["p_mismatch"] for r in sw])
+    tau = np.array([r["tau_jurkat"] for r in sw])
+    t = d6["tipping"]
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
+    ax.plot(b, pm, color=S1, lw=2.2, label="P(选错冠军)")
+    ax.plot(b, tau, color=S3, lw=1.8, ls="--", label="Kendall τ")
+    ax.axhline(t["flip_threshold"], color=CRIT, lw=1.2, ls=":")
+    ax.annotate(f"决策翻转阈值 {t['flip_threshold']:.2f}", (b[0] * 1.1, t["flip_threshold"] + 0.03),
+                color=CRIT, fontsize=9)
+    if t.get("basal_star"):
+        ax.axvline(t["basal_star"], color=CRIT, lw=1.4)
+        ax.annotate(f"临界点 {t['basal_star']:.2f}", (t["basal_star"], 0.9),
+                    xytext=(5, 0), textcoords="offset points", color=CRIT, fontsize=9)
+    ax.axvline(t["nominal_basal"], color=INK2, lw=1.2, ls="--")
+    ax.annotate(f"PTEN 缺陷名义值 {t['nominal_basal']:.1f}", (t["nominal_basal"], 0.08),
+                xytext=(-10, 0), textcoords="offset points", color=INK2, fontsize=9,
+                ha="right")
+    ax.set_xscale("log"); ax.xaxis.set_major_formatter(PLAIN)
+    ax.set_xlabel("Jurkat 基础 PI3K 张力（相对单位）"); ax.set_ylabel("概率 / τ")
+    ax.set_title("基础张力越高，排序越不可信")
+    ax.legend(loc="center left", fontsize=9)
+    ax.set_ylim(-0.05, 1.0)
+
+    cu = d6["donors"]["curve"]
+    n = [r["n_donors"] for r in cu]
+    tm = [r["tau_mean"] for r in cu]
+    tp = [r["tau_p05"] for r in cu]
+    ax2.plot(n, tm, color=S1, lw=2.2, marker="o", ms=4, label="τ 均值")
+    ax2.plot(n, tp, color=SEQ[2], lw=1.6, ls="--", label="τ 第 5 百分位")
+    dn = d6["donors"]
+    ax2.axhline(dn["tau_ceiling"], color=BASE, lw=1.2, ls="-")
+    ax2.annotate(f"可达上限 {dn['tau_ceiling']:.2f}\n（由读数噪声定，不是供体数）",
+                 (n[0] * 1.05, dn["tau_ceiling"] - 0.015), color=INK2, fontsize=8.5,
+                 va="top")
+    need = dn["n_donors_for_target"]
+    i8 = n.index(8)
+    ax2.plot([8], [tm[i8]], "o", color=GOOD, ms=9, zorder=5)
+    ax2.annotate(f"8 人 → 上限的 {100 * dn['frac_at_8']:.0f}%", (8, tm[i8]),
+                 xytext=(-8, -26), textcoords="offset points", color=GOOD,
+                 fontsize=9, ha="right")
+    if need:
+        ax2.plot([need], [tm[n.index(need)]], "o", color=CRIT, ms=9, zorder=5)
+        ax2.annotate(f"{need} 人 → 95%\n多 {need - 8} 人只买到 "
+                     f"{tm[n.index(need)] - tm[i8]:+.03f}",
+                     (need, tm[n.index(need)]), xytext=(-4, -42),
+                     textcoords="offset points", color=CRIT, fontsize=9, ha="right")
+    ax2.set_xscale("log"); ax2.xaxis.set_major_formatter(PLAIN)
+    ax2.set_xlabel("独立原代供体数"); ax2.set_ylabel("原代排序与真值的 τ")
+    ax2.set_title("原代排序：收益递减得很快")
+    ax2.legend(loc="lower right", fontsize=9)
+    fig.tight_layout()
+    fig.text(0.0, -0.05,
+             "对比 D4：测一个 1.3 pp 的比例差要 97 个供体，且 93 个是硬下界。"
+             "差别不在样本量算法，在问的问题 —— 秩比量便宜。",
+             color=INK2, fontsize=9)
+    return _save(fig, "d6_basal.png")
+
+
 def main():
     load = lambda n: json.loads((RESULTS / f"{n}.json").read_text())
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
+    d5, d6 = load("d5"), load("d6")
     print("figures:")
     fig_d1_gap(d1); fig_d1_ranking(d1); fig_d1_boundary(d1)
     fig_d1_time(d1); fig_d1_backtest(d1)
@@ -666,6 +939,8 @@ def main():
     fig_d3_perk(d3); fig_d3_ranking(d3); fig_d3_tipping(d3); fig_d3_arms(d3)
     fig_d4_criterion(d4); fig_d4_window(d4); fig_d4_power(d4)
     fig_d4_backtest(d4)
+    fig_d5_cystine(d5); fig_d5_shadow(d5); fig_d5_fva(d5)
+    fig_d6_tau(d6); fig_d6_ablation(d6); fig_d6_basal(d6)
 
 
 if __name__ == "__main__":

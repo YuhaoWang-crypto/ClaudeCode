@@ -3,15 +3,33 @@
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(__file__).resolve().parent / "dashboard" / "data.json"
 
 
+def _clean(o):
+    """把 NaN / Inf 换成 null。
+
+    Python 的 json 默认写出裸 NaN，那不是合法 JSON，浏览器 fetch().json() 会直接报错。
+    D5 的胱氨酸扫描在溶剂对照不可行处就是 NaN（而且必须是 NaN，不能是 0），
+    所以这一步非做不可。
+    """
+    if isinstance(o, float):
+        return None if (math.isnan(o) or math.isinf(o)) else o
+    if isinstance(o, dict):
+        return {k: _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_clean(v) for v in o]
+    return o
+
+
 def main():
     load = lambda n: json.loads((ROOT / "results" / f"{n}.json").read_text())
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
+    d5, d6 = load("d5"), load("d6")
 
     p1 = d1["probability"]
     t1 = d1["tipping"]
@@ -134,9 +152,73 @@ def main():
             consequence=d4["consequence"],
             backtest=d4["backtest"],
         ),
+        d5=dict(
+            p_mismatch=d5["probability"]["p_mismatch"],
+            p_mismatch_ci95=d5["probability"]["p_mismatch_ci95"],
+            delta_star_pp=d5["probability"]["delta_star_pp"],
+            n_mc=d5["probability"]["n_mc"],
+            gap_quantiles=d5["probability"]["gap_pp_quantiles"],
+            E_cellline_quantiles=d5["probability"]["E_cellline_quantiles"],
+            E_tissue_quantiles=d5["probability"]["E_tissue_quantiles"],
+            gap_hist=d5["probability"]["gap_hist"],
+            probability_viability_frac=d5["probability"]["viability"]["frac_viable"],
+            viability=d5["probability"]["viability"],
+            glu_efflux_ratio=d5["probability"]["glu_efflux_ratio"],
+            nominal=d5["tipping"]["nominal"],
+            shadow=d5["shadow_prices"],
+            fva=d5["fva"],
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "assay", "unit",
+                       "S1_gap", "ST_gap", "S1_decision", "ST_decision",
+                       "evppi_groups", "net_groups")}
+                     for r in d5["ranking"]["rows"]],
+            n_model_evals=d5["ranking"]["n_model_evals"],
+            decision=d5["ranking"]["decision"],
+            tipping={k: {kk: vv for kk, vv in v.items()
+                         if kk in ("found", "x_star", "nominal", "margin_log2",
+                                   "direction", "label", "unit", "provenance",
+                                   "crossings", "n_crossings", "nominal_side",
+                                   "metric_at_nominal")}
+                     for k, v in d5["tipping"]["points"].items()},
+            cystine_sweep=d5["tipping"]["cystine_sweep"],
+            cystine_star=d5["tipping"]["cystine_star"],
+            mech11=d5["mech11"],
+            consequence=d5["consequence"],
+        ),
+        d6=dict(
+            p_mismatch=d6["probability"]["p_mismatch"],
+            p_mismatch_ci95=d6["probability"]["p_mismatch_ci95"],
+            p_false_inert=d6["probability"]["p_false_inert"],
+            n_candidates=d6["probability"]["n_candidates"],
+            top_k=d6["probability"]["top_k"],
+            n_experiments=d6["probability"]["n_experiments"],
+            n_donors_nominal=d6["probability"]["n_donors_nominal"],
+            tau_jurkat_mean=d6["probability"]["tau_jurkat_mean"],
+            tau_primary_mean=d6["probability"]["tau_primary_mean"],
+            tau_jurkat_quantiles=d6["probability"]["tau_jurkat_quantiles"],
+            tau_primary_quantiles=d6["probability"]["tau_primary_quantiles"],
+            tau_hist=d6["probability"]["tau_hist"],
+            spread=dict(jurkat=d6["probability"]["spread_jurkat_median"],
+                        primary=d6["probability"]["spread_primary_median"]),
+            within_prior=d6["probability"]["within_prior_rate"],
+            ablation=d6["ablation"],
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "assay", "unit",
+                       "S1_crn", "ST_crn", "S1_naive", "ST_naive",
+                       "evppi_groups", "net_groups")}
+                     for r in d6["ranking"]["rows"]],
+            method_note_top=d6["ranking"]["method_note"],
+            n_model_evals=d6["ranking"]["n_model_evals"],
+            method_note=d6["ranking"]["method_note"],
+            decision=d6["ranking"]["decision"],
+            tipping=d6["tipping"],
+            donors=d6["donors"],
+            consequence=d6["consequence"],
+        ),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    OUT.write_text(json.dumps(_clean(out), ensure_ascii=False,
+                              allow_nan=False, separators=(",", ":")))
     print("wrote", OUT, f"{OUT.stat().st_size / 1024:.1f} KB")
 
 

@@ -394,3 +394,198 @@ D4_DECISION = dict(
     icc_donor=0.05,          # 供体/批次间的组内相关（设计效应用）
     alpha=0.05, power=0.80,
 )
+
+
+# ----------------------------------------------------------------------------
+# Demo 5 — A549 / GLS 抑制 / 培养液胱氨酸（机制 07 + 09 + 11）
+# ----------------------------------------------------------------------------
+# 名义通量以葡萄糖摄取 = 10 为标度（任意单位），比例取文献量级。
+# **没有做药效标定** —— 和 D3 一样，原表对这条机制没有给药效锚点，
+# 所以落差是算出来的结果。
+
+D5_PRIORS = {
+    # --- 情境变量本身：培养液 vs 组织间质的胱氨酸 ---
+    "cystine_medium": dict(
+        dist="lognorm", median=200.0, gsd=1.15, unit="µM",
+        provenance="literature", assay="培养基配方（DMEM/RPMI 已知）",
+        label="培养液胱氨酸",
+    ),
+    "cystine_tissue": dict(
+        dist="lognorm", median=45.0, gsd=1.8, unit="µM",
+        provenance="measure", assay="血浆/间质微透析 + LC-MS/MS",
+        label="组织间质胱氨酸",
+    ),
+    # --- 可直接实测的交换通量：原表《首轮设计》A549 行点名要的输入 ---
+    "vmax_xct": dict(
+        dist="lognorm", median=3.0, gsd=1.8, unit="相对通量",
+        provenance="measure", assay="胱氨酸摄取速率（同位素或耗竭法）",
+        label="SLC7A11 交换容量",
+    ),
+    "v_glu_ext": dict(
+        dist="lognorm", median=1.8, gsd=2.0, unit="相对通量",
+        provenance="measure", assay="培养上清谷氨酸交换速率",
+        label="胞外谷氨酸可用量",
+    ),
+    "v_gln": dict(
+        dist="lognorm", median=4.0, gsd=1.5, unit="相对通量",
+        provenance="measure", assay="谷氨酰胺摄取速率",
+        label="谷氨酰胺摄取容量",
+    ),
+    "v_glc": dict(
+        dist="lognorm", median=10.0, gsd=1.3, unit="相对通量",
+        provenance="measure", assay="葡萄糖消耗 / 乳酸生成",
+        label="葡萄糖摄取容量",
+    ),
+    "ox_load": dict(
+        dist="lognorm", median=0.4, gsd=2.0, unit="相对通量",
+        provenance="measure", assay="脂质过氧化 / GSH 周转（机制 09）",
+        label="氧化负荷",
+    ),
+    # --- 需标定：不做示踪定不下来 ---
+    "xct_obligate": dict(
+        dist="uniform", lo=0.50, hi=0.95, unit="分数",
+        provenance="calibrate", assay="胱氨酸梯度-谷氨酸外排标定",
+        label="强制交换占比",
+    ),
+    "vmax_pc": dict(
+        dist="lognorm", median=2.0, gsd=2.0, unit="相对通量",
+        provenance="calibrate", assay="¹³C 丙酮酸羧化酶通量示踪",
+        label="PC 回补容量（后路）",
+    ),
+    "vmax_gls": dict(
+        dist="lognorm", median=5.0, gsd=1.6, unit="相对通量",
+        provenance="calibrate", assay="GLS 活性测定",
+        label="GLS 容量",
+    ),
+    "atp_maint": dict(
+        dist="lognorm", median=4.0, gsd=1.4, unit="相对通量",
+        provenance="calibrate", assay="非生长相关维持能耗拟合",
+        label="维持能耗",
+    ),
+    "a_accoa": dict(
+        dist="lognorm", median=1.0, gsd=1.3, unit="系数",
+        provenance="calibrate", assay="生物量组成测定", label="生物量 AcCoA 需求"),
+    "a_oaa": dict(
+        dist="lognorm", median=0.8, gsd=1.3, unit="系数",
+        provenance="calibrate", assay="同上", label="生物量 OAA 需求"),
+    "a_glu": dict(
+        dist="lognorm", median=0.5, gsd=1.5, unit="系数",
+        provenance="calibrate", assay="同上", label="生物量谷氨酸需求"),
+    "a_atp": dict(
+        dist="lognorm", median=10.0, gsd=1.3, unit="系数",
+        provenance="calibrate", assay="同上", label="生物量 ATP 需求"),
+    "Km_xct": dict(
+        dist="lognorm", median=100.0, gsd=1.5, unit="µM",
+        provenance="literature", assay="SLC7A11 胱氨酸 Km",
+        label="胱氨酸转运 Km"),
+    # --- 实验者自己定 ---
+    "gls_inhib": dict(
+        dist="uniform", lo=0.80, hi=0.98, unit="分数",
+        provenance="design", assay="GLS 抑制剂浓度（如 CB-839）",
+        label="GLS 抑制深度"),
+}
+
+# 机制 11 的闭式分支：NOMO1 / 5-FU / 尿酸 ⊣ UMPS
+D5_MECH11 = dict(
+    ua_culture_uM=0.0,      # 常规培养基不含尿酸
+    ua_plasma_uM=300.0,     # 人血浆 240-360 µM
+    Ki_uM=200.0,            # 尿酸对 UMPS 的竞争性抑制常数（量级）
+    Km_uM=30.0,             # UMPS 对 5-FU 的 Km（量级）
+    fu_uM=10.0,             # 常用体外 5-FU 浓度
+)
+
+
+# ----------------------------------------------------------------------------
+# Demo 6 — Jurkat → 人原代 T 细胞（机制 J1 + 26 + 28）
+# ----------------------------------------------------------------------------
+# 判据换成**排序**：Jurkat 排第一的候选，在原代功能终点上是否进前三。
+
+D6_DECISION = dict(
+    n_candidates=8,          # 候选干预数（一轮报告细胞筛选的规模）
+    top_k=3,                 # "进前三"才算迁移成功
+    cost_keep_arm=3.0,       # 保留原代配对组的代价（组数当量）
+    cost_missed=15.0,        # 选错冠军的代价：一整轮原代 + 时间
+)
+
+D6_PRIORS = {
+    # --- 机制 J1：PTEN 缺陷抬高基础 PI3K 张力 ---
+    "basal_jurkat": dict(
+        dist="lognorm", median=2.5, gsd=2.2, unit="相对单位",
+        provenance="measure", assay="基础 pAKT(S473) WB / 流式；先查亚株 PTEN 蛋白",
+        label="Jurkat 基础 PI3K 张力",
+    ),
+    "basal_primary": dict(
+        dist="lognorm", median=0.25, gsd=2.0, unit="相对单位",
+        provenance="measure", assay="原代静息 pAKT，按供体分层",
+        label="原代基础 PI3K 张力",
+    ),
+    "K_reporter": dict(
+        dist="lognorm", median=3.0, gsd=1.6, unit="相对单位",
+        provenance="calibrate", assay="报告基因刺激剂量-响应半效点",
+        label="报告读数半饱和点",
+    ),
+    "K_primary": dict(
+        dist="lognorm", median=3.0, gsd=1.6, unit="相对单位",
+        provenance="calibrate", assay="原代杀伤剂量-响应半效点",
+        label="原代功能半饱和点",
+    ),
+    "g_prox": dict(
+        dist="lognorm", median=1.0, gsd=1.5, unit="无量纲",
+        provenance="calibrate", assay="近端信号（pZAP70/pLAT）传递增益",
+        label="近端信号增益",
+    ),
+    # --- 机制 26：黏附与共刺激（CD58-CD2），只在原代里存在 ---
+    "adhesion_median": dict(
+        dist="lognorm", median=1.0, gsd=1.4, unit="相对单位",
+        provenance="measure", assay="CD58/CD2 表面表达 + 有效接触频率",
+        label="黏附/共刺激强度",
+    ),
+    "adhesion_gsd": dict(
+        dist="lognorm", median=1.6, gsd=1.3, unit="GSD",
+        provenance="measure", assay="同上，跨供体离散度",
+        label="黏附的供体间离散度",
+    ),
+    # --- 机制 28：人源效应记忆亚群，报告细胞里不存在 ---
+    "frac_em_median": dict(
+        dist="lognorm", median=0.20, gsd=1.6, unit="分数",
+        provenance="measure", assay="CD4 效应记忆 T 亚群占比（流式）",
+        label="效应记忆亚群占比",
+    ),
+    "frac_em_gsd": dict(
+        dist="lognorm", median=1.5, gsd=1.25, unit="GSD",
+        provenance="measure", assay="同上，跨供体离散度",
+        label="亚群占比的供体间离散度",
+    ),
+    "w_cd28": dict(
+        dist="lognorm", median=0.8, gsd=2.5, unit="相对单位",
+        provenance="calibrate", assay="CD28 超激动的功能权重（需人源体系）",
+        label="CD28 超激动通路权重",
+    ),
+    "frac_superagonist": dict(
+        dist="uniform", lo=0.05, hi=0.30, unit="分数",
+        provenance="design", assay="候选库里超激动类的占比",
+        label="候选库中超激动占比",
+    ),
+    "phi_median": dict(
+        dist="lognorm", median=1.0, gsd=2.0, unit="相对单位",
+        provenance="calibrate", assay="超激动分量的效力", label="超激动效力"),
+    "phi_gsd": dict(
+        dist="lognorm", median=1.8, gsd=1.3, unit="GSD",
+        provenance="calibrate", assay="同上，候选间离散度", label="超激动效力离散度"),
+    # --- 候选库与读数噪声 ---
+    "theta_median": dict(
+        dist="lognorm", median=1.0, gsd=1.5, unit="相对单位",
+        provenance="design", assay="候选库的近端效力中位", label="近端效力中位"),
+    "theta_gsd": dict(
+        dist="lognorm", median=2.0, gsd=1.3, unit="GSD",
+        provenance="design", assay="候选库的效力跨度", label="候选间效力离散度"),
+    "noise_jurkat_gsd": dict(
+        dist="lognorm", median=1.15, gsd=1.08, unit="GSD",
+        provenance="measure", assay="报告读数技术重复", label="报告读数噪声"),
+    "noise_primary_gsd": dict(
+        dist="lognorm", median=1.35, gsd=1.12, unit="GSD",
+        provenance="measure", assay="杀伤测定技术重复", label="原代读数噪声"),
+    "n_donors": dict(
+        dist="uniform", lo=2.0, hi=12.0, unit="人",
+        provenance="design", assay="纳入的独立供体数", label="原代供体数"),
+}

@@ -1,0 +1,728 @@
+{
+ "demo": "D6 Jurkat → 人原代 T 细胞（机制 J1+26+28）",
+ "model": "天花板压缩 + 供体分层的候选打分；判据是**秩**不是量",
+ "readout": "失配 ≝ Jurkat 排第一的候选，在原代功能终点上不在前 3",
+ "probability": {
+  "n_mc": 6000,
+  "n_rep": 4,
+  "n_experiments": 24000,
+  "n_candidates": 8,
+  "top_k": 3,
+  "p_mismatch": 0.3129166666666667,
+  "p_mismatch_ci95": [
+   0.3070502959364808,
+   0.31878303739685254
+  ],
+  "p_false_inert": 0.14608333333333334,
+  "tau_jurkat_quantiles": [
+   -0.2857142857142857,
+   0.07142857142857142,
+   0.35714285714285715,
+   0.5714285714285714,
+   0.8571428571428571
+  ],
+  "tau_primary_quantiles": [
+   0.35714285714285715,
+   0.6428571428571429,
+   0.7857142857142857,
+   0.9285714285714286,
+   1.0
+  ],
+  "tau_jurkat_mean": 0.32151488095238095,
+  "tau_primary_mean": 0.7573392857142857,
+  "n_donors_nominal": 7.0,
+  "spread_jurkat_median": 1.6381658465021838,
+  "spread_primary_median": 3.205056487853539,
+  "tau_hist": {
+   "edges": [
+    -1.0,
+    -0.9310344827586207,
+    -0.8620689655172413,
+    -0.7931034482758621,
+    -0.7241379310344828,
+    -0.6551724137931034,
+    -0.5862068965517242,
+    -0.5172413793103449,
+    -0.4482758620689655,
+    -0.3793103448275862,
+    -0.31034482758620685,
+    -0.24137931034482762,
+    -0.1724137931034483,
+    -0.10344827586206895,
+    -0.034482758620689724,
+    0.034482758620689724,
+    0.10344827586206895,
+    0.17241379310344818,
+    0.24137931034482762,
+    0.31034482758620685,
+    0.3793103448275863,
+    0.4482758620689655,
+    0.5172413793103448,
+    0.5862068965517242,
+    0.6551724137931034,
+    0.7241379310344827,
+    0.7931034482758621,
+    0.8620689655172413,
+    0.9310344827586206,
+    1.0
+   ],
+   "jurkat": [
+    1,
+    0,
+    1,
+    6,
+    15,
+    41,
+    95,
+    155,
+    224,
+    344,
+    463,
+    606,
+    814,
+    1000,
+    1295,
+    1393,
+    1592,
+    1739,
+    1767,
+    1874,
+    1807,
+    1838,
+    1610,
+    1503,
+    1225,
+    1023,
+    741,
+    487,
+    341
+   ],
+   "primary": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    0,
+    3,
+    3,
+    2,
+    10,
+    22,
+    27,
+    52,
+    79,
+    94,
+    174,
+    226,
+    326,
+    441,
+    632,
+    1020,
+    1413,
+    2045,
+    2679,
+    3564,
+    4435,
+    4230,
+    2520
+   ]
+  },
+  "within_prior_rate": {
+   "frac_always_right": 0.332,
+   "frac_always_wrong": 0.03,
+   "note": "同一本底重复 4 次都选错的比例 —— 这部分不是运气问题，是该本底下报告体系**系统性**选错。"
+  }
+ },
+ "ablation": {
+  "n_rep": 20000,
+  "cells": {
+   "PTEN 缺陷 / 有超激动类": {
+    "p_mismatch": 0.2887,
+    "p_false_inert": 0.0993,
+    "tau_jurkat": 0.31733214285714284,
+    "spread_jurkat": 1.5943594803000614
+   },
+   "PTEN 缺陷 / 无超激动类": {
+    "p_mismatch": 0.25935,
+    "p_false_inert": 0.04555,
+    "tau_jurkat": 0.3605857142857143,
+    "spread_jurkat": 1.594527048398397
+   },
+   "PTEN 完好 / 有超激动类": {
+    "p_mismatch": 0.0525,
+    "p_false_inert": 0.05345,
+    "tau_jurkat": 0.6575535714285714,
+    "spread_jurkat": 2.987576858679523
+   },
+   "PTEN 完好 / 无超激动类": {
+    "p_mismatch": 0.0327,
+    "p_false_inert": 0.00035,
+    "tau_jurkat": 0.771975,
+    "spread_jurkat": 2.96972675773785
+   }
+  },
+  "effect_of_fixing_pten": 0.23620000000000002,
+  "effect_of_removing_superagonist": 0.029349999999999987,
+  "floor": 0.0327,
+  "verdict": "换一株 PTEN 完好的亚株，失配概率从 0.289 掉到 0.052（差 5.5 倍），而这件事**不花一组实验** —— 只是先查亚株和 PTEN 蛋白。超激动类对**排序**影响小，但它主导的是另一个数：结构性盲区。"
+ },
+ "ranking": {
+  "n_saltelli": 4096,
+  "n_crn": 32,
+  "n_model_evals": 2703360,
+  "decision": {
+   "p_prior": 0.316,
+   "L_prior": 3.0,
+   "prior_decision": "keep"
+  },
+  "rows": [
+   {
+    "key": "noise_jurkat_gsd",
+    "label": "报告读数噪声",
+    "provenance": "measure",
+    "assay": "报告读数技术重复",
+    "unit": "GSD",
+    "S1_crn": 0.24060952127107377,
+    "ST_crn": 0.3163753240450346,
+    "S1_naive": 0.039759403497304724,
+    "ST_naive": 0.8940185872108234,
+    "evppi_groups": 0.25749999999999984,
+    "net_groups": -0.24250000000000016
+   },
+   {
+    "key": "basal_jurkat",
+    "label": "Jurkat 基础 PI3K 张力",
+    "provenance": "measure",
+    "assay": "基础 pAKT(S473) WB / 流式；先查亚株 PTEN 蛋白",
+    "unit": "相对单位",
+    "S1_crn": 0.19564528040601692,
+    "ST_crn": 0.29243365247629993,
+    "S1_naive": 0.056799147853292466,
+    "ST_naive": 0.8889066639040271,
+    "evppi_groups": 0.11499999999999932,
+    "net_groups": -0.3850000000000007
+   },
+   {
+    "key": "theta_gsd",
+    "label": "候选间效力离散度",
+    "provenance": "design",
+    "assay": "候选库的效力跨度",
+    "unit": "GSD",
+    "S1_crn": 0.14036855582342014,
+    "ST_crn": 0.23087582507306392,
+    "S1_naive": 0.020447693227185287,
+    "ST_naive": 0.8605070899773809,
+    "evppi_groups": 0.004999999999999893,
+    "net_groups": 0.004999999999999893
+   },
+   {
+    "key": "frac_superagonist",
+    "label": "候选库中超激动占比",
+    "provenance": "design",
+    "assay": "候选库里超激动类的占比",
+    "unit": "分数",
+    "S1_crn": 0.09346663500167572,
+    "ST_crn": 0.16277266576418584,
+    "S1_naive": -0.009087863656526795,
+    "ST_naive": 0.8275635842224712,
+    "evppi_groups": 0.0024999999999995026,
+    "net_groups": 0.0024999999999995026
+   },
+   {
+    "key": "w_cd28",
+    "label": "CD28 超激动通路权重",
+    "provenance": "calibrate",
+    "assay": "CD28 超激动的功能权重（需人源体系）",
+    "unit": "相对单位",
+    "S1_crn": 0.022904886968532993,
+    "ST_crn": 0.0772907820645487,
+    "S1_naive": -0.0022719659141316986,
+    "ST_naive": 0.8406273882287285,
+    "evppi_groups": 0.0,
+    "net_groups": -2.0
+   },
+   {
+    "key": "K_reporter",
+    "label": "报告读数半饱和点",
+    "provenance": "calibrate",
+    "assay": "报告基因刺激剂量-响应半效点",
+    "unit": "相对单位",
+    "S1_crn": 0.05189962522951268,
+    "ST_crn": 0.056753890991136514,
+    "S1_naive": -0.005679914785329246,
+    "ST_naive": 0.8343794819648663,
+    "evppi_groups": 0.004999999999999893,
+    "net_groups": -1.995
+   },
+   {
+    "key": "phi_median",
+    "label": "超激动效力",
+    "provenance": "calibrate",
+    "assay": "超激动分量的效力",
+    "unit": "相对单位",
+    "S1_crn": 0.030016424056324053,
+    "ST_crn": 0.0520455803431333,
+    "S1_naive": 0.0034079488711975478,
+    "ST_naive": 0.8275635842224712,
+    "evppi_groups": 0.0,
+    "net_groups": -2.0
+   },
+   {
+    "key": "g_prox",
+    "label": "近端信号增益",
+    "provenance": "calibrate",
+    "assay": "近端信号（pZAP70/pLAT）传递增益",
+    "unit": "无量纲",
+    "S1_crn": 0.018531266494866725,
+    "ST_crn": 0.03638057030367847,
+    "S1_naive": -0.011359829570658493,
+    "ST_naive": 0.8167717461303456,
+    "evppi_groups": 0.0,
+    "net_groups": -2.0
+   },
+   {
+    "key": "theta_median",
+    "label": "近端效力中位",
+    "provenance": "design",
+    "assay": "候选库的近端效力中位",
+    "unit": "相对单位",
+    "S1_crn": 0.011948187577081371,
+    "ST_crn": 0.03560549832100344,
+    "S1_naive": 0.0,
+    "ST_naive": 0.8605070899773809,
+    "evppi_groups": 0.0,
+    "net_groups": 0.0
+   },
+   {
+    "key": "frac_em_median",
+    "label": "效应记忆亚群占比",
+    "provenance": "measure",
+    "assay": "CD4 效应记忆 T 亚群占比（流式）",
+    "unit": "分数",
+    "S1_crn": 0.019794533167927984,
+    "ST_crn": 0.02574597874918271,
+    "S1_naive": 0.014767778441856042,
+    "ST_naive": 0.8451713200569919,
+    "evppi_groups": 0.0,
+    "net_groups": -0.5
+   },
+   {
+    "key": "adhesion_median",
+    "label": "黏附/共刺激强度",
+    "provenance": "measure",
+    "assay": "CD58/CD2 表面表达 + 有效接触频率",
+    "unit": "相对单位",
+    "S1_crn": 0.007514171883985884,
+    "ST_crn": 0.015390715084547108,
+    "S1_naive": 0.014767778441856042,
+    "ST_naive": 0.851987217799387,
+    "evppi_groups": 0.0,
+    "net_groups": -0.5
+   },
+   {
+    "key": "K_primary",
+    "label": "原代功能半饱和点",
+    "provenance": "calibrate",
+    "assay": "原代杀伤剂量-响应半效点",
+    "unit": "相对单位",
+    "S1_crn": 0.0024258746470738083,
+    "ST_crn": 0.006079785422541827,
+    "S1_naive": 0.01590376139892189,
+    "ST_naive": 0.8338114904863334,
+    "evppi_groups": 0.0,
+    "net_groups": -2.0
+   },
+   {
+    "key": "phi_gsd",
+    "label": "超激动效力离散度",
+    "provenance": "calibrate",
+    "assay": "同上，候选间离散度",
+    "unit": "GSD",
+    "S1_crn": 0.0023453476878348436,
+    "ST_crn": 0.004834134021814093,
+    "S1_naive": 0.01817572731305359,
+    "ST_naive": 0.851987217799387,
+    "evppi_groups": 0.0,
+    "net_groups": -2.0
+   },
+   {
+    "key": "basal_primary",
+    "label": "原代基础 PI3K 张力",
+    "provenance": "measure",
+    "assay": "原代静息 pAKT，按供体分层",
+    "unit": "相对单位",
+    "S1_crn": 0.0033770993530840778,
+    "ST_crn": 0.0026573896548858313,
+    "S1_naive": -0.009087863656526795,
+    "ST_naive": 0.8406273882287285,
+    "evppi_groups": 0.0,
+    "net_groups": -0.5
+   },
+   {
+    "key": "adhesion_gsd",
+    "label": "黏附的供体间离散度",
+    "provenance": "measure",
+    "assay": "同上，跨供体离散度",
+    "unit": "GSD",
+    "S1_crn": 0.0,
+    "ST_crn": 0.0,
+    "S1_naive": 0.0011359829570658493,
+    "ST_naive": 0.8286995671795371,
+    "evppi_groups": 0.0,
+    "net_groups": -0.5
+   },
+   {
+    "key": "frac_em_gsd",
+    "label": "亚群占比的供体间离散度",
+    "provenance": "measure",
+    "assay": "同上，跨供体离散度",
+    "unit": "GSD",
+    "S1_crn": 0.0,
+    "ST_crn": 0.0,
+    "S1_naive": -0.014767778441856042,
+    "ST_naive": 0.8428993541428602,
+    "evppi_groups": 0.0,
+    "net_groups": -0.5
+   },
+   {
+    "key": "noise_primary_gsd",
+    "label": "原代读数噪声",
+    "provenance": "measure",
+    "assay": "杀伤测定技术重复",
+    "unit": "GSD",
+    "S1_crn": 0.0,
+    "ST_crn": 0.0,
+    "S1_naive": 0.01931171027011944,
+    "ST_naive": 0.8150677716947469,
+    "evppi_groups": 0.0,
+    "net_groups": -0.5
+   },
+   {
+    "key": "n_donors",
+    "label": "原代供体数",
+    "provenance": "design",
+    "assay": "纳入的独立供体数",
+    "unit": "人",
+    "S1_crn": 0.0,
+    "ST_crn": 0.0,
+    "S1_naive": -0.0034079488711975478,
+    "ST_naive": 0.8463073030140578,
+    "evppi_groups": 0.0,
+    "net_groups": 0.0
+   }
+  ],
+  "method_note": "朴素版所有 ST 落在 [0.82, 0.89]（跨度 0.08）—— 分不出来，因为方差被与参数无关的内在随机性占满。公共随机数版的 ST 跨度 0.32。两套一起看，才知道排序是真信号。"
+ },
+ "tipping": {
+  "nominal_params": {
+   "basal_jurkat": 2.5,
+   "basal_primary": 0.25,
+   "K_reporter": 3.0,
+   "K_primary": 3.0,
+   "g_prox": 1.0,
+   "adhesion_median": 1.0,
+   "adhesion_gsd": 1.6,
+   "frac_em_median": 0.2,
+   "frac_em_gsd": 1.5,
+   "w_cd28": 0.8,
+   "frac_superagonist": 0.175,
+   "phi_median": 1.0,
+   "phi_gsd": 1.8,
+   "theta_median": 1.0,
+   "theta_gsd": 2.0,
+   "noise_jurkat_gsd": 1.15,
+   "noise_primary_gsd": 1.35,
+   "n_donors": 7.0
+  },
+  "basal_sweep": [
+   {
+    "basal_jurkat": 0.05,
+    "p_mismatch": 0.039,
+    "tau_jurkat": 0.6910446428571428,
+    "compression_fold": 0.9092264723740136,
+    "jurkat_saturation": 0.2592592592592593
+   },
+   {
+    "basal_jurkat": 0.06650857195972577,
+    "p_mismatch": 0.042,
+    "tau_jurkat": 0.6894821428571429,
+    "compression_fold": 0.917317231230531,
+    "jurkat_saturation": 0.2622664020220559
+   },
+   {
+    "basal_jurkat": 0.08846780288244051,
+    "p_mismatch": 0.039,
+    "tau_jurkat": 0.6825714285714286,
+    "compression_fold": 0.9279021932879887,
+    "jurkat_saturation": 0.266228781871549
+   },
+   {
+    "basal_jurkat": 0.11767734468251262,
+    "p_mismatch": 0.043125,
+    "tau_jurkat": 0.6823839285714287,
+    "compression_fold": 0.9416766386530186,
+    "jurkat_saturation": 0.2714339301319612
+   },
+   {
+    "basal_jurkat": 0.1565310429369269,
+    "p_mismatch": 0.04475,
+    "tau_jurkat": 0.6741875,
+    "compression_fold": 0.9594769270736244,
+    "jurkat_saturation": 0.27824429337588774
+   },
+   {
+    "basal_jurkat": 0.20821312266203065,
+    "p_mismatch": 0.053,
+    "tau_jurkat": 0.6622946428571429,
+    "compression_fold": 0.9822713775842714,
+    "jurkat_saturation": 0.2871083491840213
+   },
+   {
+    "basal_jurkat": 0.27695914903053764,
+    "p_mismatch": 0.05125,
+    "tau_jurkat": 0.6516428571428571,
+    "compression_fold": 1.011119386570568,
+    "jurkat_saturation": 0.2985670670527651
+   },
+   {
+    "basal_jurkat": 0.36840314986403866,
+    "p_mismatch": 0.057,
+    "tau_jurkat": 0.6372946428571429,
+    "compression_fold": 1.0470805633207705,
+    "jurkat_saturation": 0.3132501975937429
+   },
+   {
+    "basal_jurkat": 0.4900393480584413,
+    "p_mismatch": 0.069875,
+    "tau_jurkat": 0.6133839285714285,
+    "compression_fold": 1.0910555363349073,
+    "jurkat_saturation": 0.3318544076240125
+   },
+   {
+    "basal_jurkat": 0.6518363448688392,
+    "p_mismatch": 0.089625,
+    "tau_jurkat": 0.5888214285714285,
+    "compression_fold": 1.143549846173794,
+    "jurkat_saturation": 0.3550933916002614
+   },
+   {
+    "basal_jurkat": 0.8670540889734767,
+    "p_mismatch": 0.1045,
+    "tau_jurkat": 0.55275,
+    "compression_fold": 1.204379096617767,
+    "jurkat_saturation": 0.3836107129368808
+   },
+   {
+    "basal_jurkat": 1.1533305853893392,
+    "p_mismatch": 0.138125,
+    "tau_jurkat": 0.4978571428571429,
+    "compression_fold": 1.2723797898383535,
+    "jurkat_saturation": 0.4178522122167819
+   },
+   {
+    "basal_jurkat": 1.5341274046343913,
+    "p_mismatch": 0.180375,
+    "tau_jurkat": 0.4420446428571429,
+    "compression_fold": 1.345243164134148,
+    "jurkat_saturation": 0.45790911906225024
+   },
+   {
+    "basal_jurkat": 2.0406524577302756,
+    "p_mismatch": 0.242,
+    "tau_jurkat": 0.371125,
+    "compression_fold": 1.4196122255149315,
+    "jurkat_saturation": 0.5033649061930597
+   },
+   {
+    "basal_jurkat": 2.7144176165949068,
+    "p_mismatch": 0.314,
+    "tau_jurkat": 0.2967946428571429,
+    "compression_fold": 1.4915267068735987,
+    "jurkat_saturation": 0.5532002667535305
+   },
+   {
+    "basal_jurkat": 3.610640787640996,
+    "p_mismatch": 0.3825,
+    "tau_jurkat": 0.22740178571428568,
+    "compression_fold": 1.5571523679976076,
+    "jurkat_saturation": 0.6058150576661385
+   },
+   {
+    "basal_jurkat": 4.802771252910844,
+    "p_mismatch": 0.44325,
+    "tau_jurkat": 0.1710357142857143,
+    "compression_fold": 1.613558070323904,
+    "jurkat_saturation": 0.6591982327147284
+   },
+   {
+    "basal_jurkat": 6.3885091496064685,
+    "p_mismatch": 0.50225,
+    "tau_jurkat": 0.11663392857142857,
+    "compression_fold": 1.6592363808191422,
+    "jurkat_saturation": 0.7112193908869354
+   },
+   {
+    "basal_jurkat": 8.497812409839367,
+    "p_mismatch": 0.552875,
+    "tau_jurkat": 0.07728571428571428,
+    "compression_fold": 1.6941782577535318,
+    "jurkat_saturation": 0.7599579909170233
+   },
+   {
+    "basal_jurkat": 11.30354736320105,
+    "p_mismatch": 0.573125,
+    "tau_jurkat": 0.04724999999999999,
+    "compression_fold": 1.7195384120439785,
+    "jurkat_saturation": 0.8039670196196597
+   },
+   {
+    "basal_jurkat": 15.035655864112513,
+    "p_mismatch": 0.595,
+    "tau_jurkat": 0.026776785714285715,
+    "compression_fold": 1.7371017611351443,
+    "jurkat_saturation": 0.8424010172585736
+   },
+   {
+    "basal_jurkat": 20.0,
+    "p_mismatch": 0.6145,
+    "tau_jurkat": 0.022044642857142853,
+    "compression_fold": 1.7487826086956522,
+    "jurkat_saturation": 0.875
+   }
+  ],
+  "flip_threshold": 0.2,
+  "basal_star": 1.6800447589337664,
+  "nominal_basal": 2.5,
+  "margin_log2": 0.5734284257930857,
+  "compression_at_nominal": {
+   "potency_ratio": 3.0,
+   "jurkat_readout_ratio": 1.2016806722689077,
+   "primary_readout_ratio": 1.768,
+   "compression_fold": 1.471272727272727,
+   "jurkat_saturation": 0.5384615384615384,
+   "primary_saturation": 0.29411764705882354
+  },
+  "no_compression_basal": 0.24999999999999986,
+  "analytic_note": "当两个体系的基础张力与半饱和点都相同时，压缩倍数恰为 1。所以压缩的全部来源就是 log2(Jurkat 基础张力 / 原代基础张力) = 3.32 —— PTEN 缺陷把它抬高了 10.0 倍。"
+ },
+ "donors": {
+  "curve": [
+   {
+    "n_donors": 1,
+    "tau_mean": 0.5903095238095237,
+    "tau_p05": 0.21428571428571427,
+    "frac_of_ceiling": 0.6244301725223523,
+    "tau_per_extra_donor": null
+   },
+   {
+    "n_donors": 2,
+    "tau_mean": 0.6762619047619047,
+    "tau_p05": 0.35714285714285715,
+    "frac_of_ceiling": 0.7153507114972926,
+    "tau_per_extra_donor": 0.085952380952381
+   },
+   {
+    "n_donors": 3,
+    "tau_mean": 0.7229761904761905,
+    "tau_p05": 0.42857142857142855,
+    "frac_of_ceiling": 0.7647651429291022,
+    "tau_per_extra_donor": 0.04671428571428582
+   },
+   {
+    "n_donors": 4,
+    "tau_mean": 0.7569047619047617,
+    "tau_p05": 0.5,
+    "frac_of_ceiling": 0.8006548293665784,
+    "tau_per_extra_donor": 0.0339285714285712
+   },
+   {
+    "n_donors": 6,
+    "tau_mean": 0.7911666666666667,
+    "tau_p05": 0.5714285714285714,
+    "frac_of_ceiling": 0.8368971162322126,
+    "tau_per_extra_donor": 0.01713095238095247
+   },
+   {
+    "n_donors": 8,
+    "tau_mean": 0.8182380952380952,
+    "tau_p05": 0.5714285714285714,
+    "frac_of_ceiling": 0.8655333081475886,
+    "tau_per_extra_donor": 0.013535714285714262
+   },
+   {
+    "n_donors": 12,
+    "tau_mean": 0.8479285714285714,
+    "tau_p05": 0.6428571428571429,
+    "frac_of_ceiling": 0.8969399319984889,
+    "tau_per_extra_donor": 0.007422619047619039
+   },
+   {
+    "n_donors": 16,
+    "tau_mean": 0.8646904761904761,
+    "tau_p05": 0.6428571428571429,
+    "frac_of_ceiling": 0.9146706963858456,
+    "tau_per_extra_donor": 0.004190476190476189
+   },
+   {
+    "n_donors": 24,
+    "tau_mean": 0.8895238095238095,
+    "tau_p05": 0.7142857142857143,
+    "frac_of_ceiling": 0.9409394282835916,
+    "tau_per_extra_donor": 0.0031041666666666717
+   },
+   {
+    "n_donors": 48,
+    "tau_mean": 0.922,
+    "tau_p05": 0.7857142857142857,
+    "frac_of_ceiling": 0.9752927842840953,
+    "tau_per_extra_donor": 0.0013531746031746061
+   },
+   {
+    "n_donors": 96,
+    "tau_mean": 0.9453571428571428,
+    "tau_p05": 0.7857142857142857,
+    "frac_of_ceiling": 1.0,
+    "tau_per_extra_donor": 0.00048660714285714046
+   }
+  ],
+  "tau_ceiling": 0.9453571428571428,
+  "tau_target": 0.8980892857142856,
+  "n_donors_for_target": 48,
+  "at_8": 0.8182380952380952,
+  "frac_at_8": 0.8655333081475886,
+  "at_3": 0.7229761904761905,
+  "frac_at_3": 0.7647651429291022,
+  "marginal": {
+   "d3_to_8": 0.019052380952380932,
+   "d24_to_48": 0.0013531746031746061
+  },
+  "ceiling_note": "τ 的上限 0.95 由原代读数噪声和候选间距决定，再加供体也压不过去。想抬上限只能降噪或拉开候选浓度梯度。",
+  "note": "收益递减得很快：8 个供体拿到上限的 87%，要拿到 95% 得 48 个 —— 多花 40 个供体只买到 0.104 的 τ。所以'该测多少供体'的答案取决于你要排序准到什么程度，不是一个固定数字。",
+  "vs_d4": "对比 D4：那里为了分辨一个 1.3 个百分点的比例差，需要 97 个供体才有 80% 把握，而且 93 个是硬下界。这里 8 个供体就拿到可达排序精度的 87%。差别不在样本量算法，在**问的问题**：秩比量便宜。"
+ },
+ "consequence": {
+  "compression": {
+   "potency_ratio": 3.0,
+   "jurkat_readout_ratio": 1.2016806722689077,
+   "primary_readout_ratio": 1.768,
+   "compression_fold": 1.471272727272727,
+   "jurkat_saturation": 0.5384615384615384,
+   "primary_saturation": 0.29411764705882354
+  },
+  "groups": {
+   "reporter_only": 16,
+   "with_primary": 34,
+   "note": "先用报告细胞筛 8 个，再把前 3 个放到 3 个独立供体的原代上复核。原表《首轮设计》要的就是'每种背景保留未刺激、刺激对照、刺激加候选，并留独立原代供体'。"
+  },
+  "free_fix": {
+   "action": "先查亚株与 PTEN 蛋白，换一株 PTEN 完好的",
+   "cost_groups": 0.0,
+   "note": "这是全项目唯一一个**零成本**就能大幅降低失配概率的动作。"
+  },
+  "safety": {
+   "statement": "结构性盲区不随数据量减少。CD28 超激动那一类在报告细胞里信号为零，再多 Jurkat 重复也看不见它。原表第 28 行写'不得依据虚拟结果省去人源安全评价'，本模型给这句话一个数：见 p_false_inert。"
+  }
+ }
+}
