@@ -1,0 +1,1304 @@
+{
+ "demo": "D10",
+ "title": "MCF7 / DNA 损伤 / p53 脉冲还是持续",
+ "mechanisms": [
+  "18 信号脉冲与振荡",
+  "05 突变引发转录适应"
+ ],
+ "model": "p53–MDM2 时滞微分方程（延迟 τ 来自转录/出核/翻译，供相位滞后）+ p21 的 Hill 解码器 + 脱敏支路；用等 AUC 构造把「量」对齐，只留「波形」这一个差别",
+ "priors": {
+  "k_p": {
+   "dist": "lognorm",
+   "median": 1.0,
+   "gsd": 1.3,
+   "unit": "任意单位/h",
+   "provenance": "calibrate",
+   "assay": "损伤剂量–p53 合成速率标定",
+   "label": "损伤→p53 合成强度"
+  },
+  "d_p": {
+   "dist": "lognorm",
+   "median": 16.0,
+   "gsd": 1.5,
+   "unit": "/(任意单位·h)",
+   "provenance": "calibrate",
+   "assay": "MDM2 依赖的 p53 降解速率（蛋白酶体抑制对照）",
+   "label": "MDM2 介导的 p53 降解"
+  },
+  "b_p": {
+   "dist": "lognorm",
+   "median": 0.06,
+   "gsd": 1.5,
+   "unit": "/h",
+   "provenance": "measure",
+   "assay": "MDM2 无关的 p53 本底降解",
+   "label": "p53 本底降解"
+  },
+  "k_m": {
+   "dist": "lognorm",
+   "median": 10.0,
+   "gsd": 1.5,
+   "unit": "任意单位/h",
+   "provenance": "calibrate",
+   "assay": "p53 诱导 MDM2 的最大转录速率",
+   "label": "MDM2 最大诱导速率"
+  },
+  "K_p": {
+   "dist": "lognorm",
+   "median": 0.8,
+   "gsd": 1.4,
+   "unit": "任意单位",
+   "provenance": "literature",
+   "assay": "p53 激活 MDM2 启动子的半效浓度",
+   "label": "MDM2 诱导半效点"
+  },
+  "h": {
+   "dist": "lognorm",
+   "median": 6.0,
+   "gsd": 1.25,
+   "unit": "希尔系数",
+   "provenance": "literature",
+   "assay": "p53→MDM2 转录响应的协同性",
+   "label": "MDM2 诱导协同性"
+  },
+  "tau": {
+   "dist": "lognorm",
+   "median": 1.5,
+   "gsd": 1.35,
+   "unit": "h",
+   "provenance": "measure",
+   "assay": "加损伤后 MDM2 蛋白相对 p53 的滞后（这一条最该测的量之一）",
+   "label": "MDM2 反馈延迟"
+  },
+  "d_mp": {
+   "dist": "lognorm",
+   "median": 2.0,
+   "gsd": 1.4,
+   "unit": "/h",
+   "provenance": "measure",
+   "assay": "MDM2 蛋白半衰期（名义 ~20 min）",
+   "label": "MDM2 蛋白降解"
+  },
+  "k_q": {
+   "dist": "lognorm",
+   "median": 1.0,
+   "gsd": 1.3,
+   "unit": "任意单位/h",
+   "provenance": "literature",
+   "assay": "p21 最大转录速率",
+   "label": "p21 最大合成速率"
+  },
+  "K_q": {
+   "dist": "lognorm",
+   "median": 0.4,
+   "gsd": 1.5,
+   "unit": "任意单位",
+   "provenance": "calibrate",
+   "assay": "p53→p21 剂量响应的半效点（决定解码器工作在凸区还是凹区）",
+   "label": "p21 诱导半效点"
+  },
+  "n": {
+   "dist": "lognorm",
+   "median": 4.0,
+   "gsd": 1.3,
+   "unit": "希尔系数",
+   "provenance": "calibrate",
+   "assay": "p53→p21 响应的协同性",
+   "label": "p21 诱导协同性"
+  },
+  "d_q": {
+   "dist": "lognorm",
+   "median": 0.1,
+   "gsd": 1.4,
+   "unit": "/h",
+   "provenance": "measure",
+   "assay": "p21 蛋白半衰期",
+   "label": "p21 降解速率"
+  },
+  "k_a": {
+   "dist": "lognorm",
+   "median": 0.15,
+   "gsd": 1.8,
+   "unit": "/h",
+   "provenance": "literature",
+   "assay": "持续 p53 信号引起的脱敏累积速率",
+   "label": "脱敏累积速率"
+  },
+  "d_a": {
+   "dist": "lognorm",
+   "median": 0.3,
+   "gsd": 1.5,
+   "unit": "/h",
+   "provenance": "measure",
+   "assay": "撤除信号后脱敏的消退速率",
+   "label": "脱敏消退速率"
+  },
+  "K_a": {
+   "dist": "lognorm",
+   "median": 2.5,
+   "gsd": 1.6,
+   "unit": "任意单位",
+   "provenance": "literature",
+   "assay": "脱敏的半效强度",
+   "label": "脱敏半效点"
+  },
+  "Q_star": {
+   "dist": "lognorm",
+   "median": 167.0,
+   "gsd": 1.4,
+   "unit": "任意单位·h",
+   "provenance": "calibrate",
+   "assay": "p21 累积量与「持续停滞」的对应关系（延时成像 + 衰老标志）",
+   "label": "命运阈值（p21 累积）"
+  },
+  "cv_Qstar": {
+   "dist": "lognorm",
+   "median": 0.4,
+   "gsd": 1.4,
+   "unit": "变异系数",
+   "provenance": "measure",
+   "assay": "单细胞命运阈值的离散度（原表第 18 行指名要的单细胞跟踪）",
+   "label": "命运阈值的细胞间变异"
+  }
+ },
+ "nominal": {
+  "k_p": 1.0,
+  "d_p": 16.0,
+  "b_p": 0.06,
+  "k_m": 10.0,
+  "K_p": 0.8,
+  "h": 6.0,
+  "tau": 1.5,
+  "d_mp": 2.0,
+  "k_q": 1.0,
+  "K_q": 0.4,
+  "n": 4.0,
+  "d_q": 0.1,
+  "k_a": 0.15,
+  "d_a": 0.3,
+  "K_a": 2.5,
+  "Q_star": 167.0,
+  "cv_Qstar": 0.4
+ },
+ "init": {
+  "P0": 0.1,
+  "M0": 0.5
+ },
+ "criterion": "失配 ≝ 两种波形预测的「持续停滞」细胞比例差 > 20 个百分点（而两者的 p53 累积量按构造相同）",
+ "decision": {
+  "DELTA_STAR_PP": 20.0,
+  "cost_keep_arm": 6.0,
+  "cost_missed": 15.0,
+  "T_hours": 48.0,
+  "dt": 0.02
+ },
+ "selfcheck": {
+  "matched_auc": {
+   "auc_pulsatile": 21.002089836490665,
+   "auc_sustained": 21.00208983649067,
+   "rel_diff": 1.6916000771636258e-16,
+   "n_pulses_pulsatile": 9,
+   "n_pulses_sustained": 0,
+   "period_h": 5.4925,
+   "D_pulsatile": 1.0,
+   "D_sustained": 0.9984682118183021,
+   "note": "两条轨迹的 p53 时间积分按构造相同（相对差 ~1e-16），但一条有 9 个脉冲、一条一个都没有。**任何只读 AUC 的预筛在这一条上是零信息** —— 这不是估计精度问题，是判据和机制不对齐。"
+  },
+  "step_convergence": [
+   {
+    "dt": 0.005,
+    "p21_auc": 134.6372240262728,
+    "rel_err": 0.0,
+    "period_h": 5.494375
+   },
+   {
+    "dt": 0.01,
+    "p21_auc": 134.7535840842478,
+    "rel_err": 0.0008642487901583635,
+    "period_h": 5.49375
+   },
+   {
+    "dt": 0.02,
+    "p21_auc": 134.9871655172127,
+    "rel_err": 0.002599143687570468,
+    "period_h": 5.4925
+   },
+   {
+    "dt": 0.04,
+    "p21_auc": 135.61581679851662,
+    "rel_err": 0.007268367120023614,
+    "period_h": 5.53
+   },
+   {
+    "dt": 0.08,
+    "p21_auc": 136.6027832048745,
+    "rel_err": 0.014598928289089944,
+    "period_h": 5.53
+   }
+  ],
+  "vectorised_kernel": {
+   "n": 60,
+   "max_abs_err_pp": 5.187480951462931e-07,
+   "median_abs_err_pp": 2.333660070741317e-09,
+   "gap_range_pp": [
+    -94.49556380154313,
+    84.54930618127808
+   ]
+  },
+  "hopf": {
+   "tau": [
+    0.0,
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2000000000000002,
+    1.3,
+    1.4000000000000001,
+    1.5,
+    1.6,
+    1.7000000000000002,
+    1.8,
+    1.9000000000000001,
+    2.0,
+    2.1,
+    2.2,
+    2.3000000000000003,
+    2.4000000000000004,
+    2.5,
+    2.6,
+    2.7,
+    2.8000000000000003,
+    2.9000000000000004,
+    3.0
+   ],
+   "n_pulses": [
+    0,
+    1,
+    31,
+    24,
+    20,
+    17,
+    15,
+    14,
+    13,
+    12,
+    11,
+    10,
+    10,
+    9,
+    9,
+    9,
+    8,
+    8,
+    8,
+    8,
+    7,
+    7,
+    7,
+    7,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "tau_critical_h": 0.2,
+   "tau_nominal_h": 1.5,
+   "margin_log2": 2.9068905956085187,
+   "note": "延迟短于临界值就越不过 Hopf 分岔，系统不振荡。τ 是能实测的（加损伤后 MDM2 蛋白相对 p53 的滞后），所以这是个可以直接证伪的预测：实测 τ 若明显低于临界值，这个细胞系就不该出现脉冲。"
+  }
+ },
+ "decoder": {
+  "K_q": 0.4,
+  "n": 4.0,
+  "scenarios": {
+   "pulsatile": {
+    "P_mean": 0.4373853837543012,
+    "P_min": 0.014425931207461176,
+    "P_max": 1.4515955537166843,
+    "frac_time_above_Kq": 0.392753019575177,
+    "hill_mean": 0.3854200567196822,
+    "p21_auc": 134.9871655172127
+   },
+   "sustained": {
+    "P_mean": 0.4374740912156762,
+    "P_min": 0.1,
+    "P_max": 0.48103200073450963,
+    "frac_time_above_Kq": 0.9800083298625573,
+    "hill_mean": 0.5888638212639103,
+    "p21_auc": 206.7529055423198
+   }
+  },
+  "f_of_mean": 0.5884110418532144,
+  "mean_of_f_pulsatile": 0.3854200567196822,
+  "jensen_gap": 0.20299098513353214,
+  "p21_ratio": 1.531648618223308,
+  "note": "两条轨迹的 p53 时间均值相同，所以差别全在解码器的曲率上：f(均值) ≠ 均值(f)。这里解码器在工作区间是**凹**的，于是持续信号赢。换一个在同一区间**凸**的解码器，结论会整个翻过来 —— 所以「脉冲和持续哪个更狠」不是普适的，它取决于下游在哪一段工作。这也正是 K_q 必须标定的原因。"
+ },
+ "probability": {
+  "n": 1200,
+  "delta_star_pp": 20.0,
+  "p_mismatch": 0.45,
+  "ci": [
+   0.42185164303196365,
+   0.47814835696803637
+  ],
+  "p_sustained_worse": 0.4125,
+  "p_pulsatile_worse": 0.0375,
+  "frac_oscillating": 1.0,
+  "max_auc_rel_diff": 0.0035745581356032407,
+  "quantile_levels": [
+   0.05,
+   0.25,
+   0.5,
+   0.75,
+   0.95
+  ],
+  "gap_pp_quantiles": [
+   -15.035719442698413,
+   -1.2856556004017943e-05,
+   11.264528996798543,
+   34.80591596927221,
+   62.84802621168537
+  ],
+  "arrest_pulsatile_quantiles": [
+   1.1486685973598516e-06,
+   0.017914148284304737,
+   0.1923548052164005,
+   0.5935839076698863,
+   0.960512762080478
+  ],
+  "arrest_sustained_quantiles": [
+   3.828131257930679e-16,
+   0.020211139739734804,
+   0.5110371173240631,
+   0.9433463902865705,
+   0.9998447457577843
+  ]
+ },
+ "population": {
+  "period_h": 5.4925,
+  "rows": [
+   {
+    "n_cells": 1,
+    "amp_single": 1.479254518652882,
+    "amp_population": 1.479254518652882,
+    "damping_fold": 1.0,
+    "damping_fold_q": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "n_cells": 2,
+    "amp_single": 1.479254518652882,
+    "amp_population": 0.9936383034015561,
+    "damping_fold": 1.4887253375689113,
+    "damping_fold_q": [
+     1.0195854324706222,
+     1.4887253375689113,
+     2.224169068005449
+    ]
+   },
+   {
+    "n_cells": 4,
+    "amp_single": 1.479254518652882,
+    "amp_population": 0.7076098129053627,
+    "damping_fold": 2.090494636555755,
+    "damping_fold_q": [
+     1.4396386881550307,
+     2.090494636555755,
+     2.959823478088452
+    ]
+   },
+   {
+    "n_cells": 8,
+    "amp_single": 1.479254518652882,
+    "amp_population": 0.5746490206280211,
+    "damping_fold": 2.5741878356222334,
+    "damping_fold_q": [
+     1.7785138777594902,
+     2.5741878356222334,
+     4.748287779554296
+    ]
+   },
+   {
+    "n_cells": 16,
+    "amp_single": 1.479254518652882,
+    "amp_population": 0.3924321894800176,
+    "damping_fold": 3.76945255335178,
+    "damping_fold_q": [
+     2.473672514258538,
+     3.76945255335178,
+     6.295683235896183
+    ]
+   },
+   {
+    "n_cells": 32,
+    "amp_single": 1.479254518652882,
+    "amp_population": 0.2774880028921316,
+    "damping_fold": 5.330877382932895,
+    "damping_fold_q": [
+     3.6898338177236765,
+     5.330877382932895,
+     8.104515745168417
+    ]
+   },
+   {
+    "n_cells": 64,
+    "amp_single": 1.479254518652882,
+    "amp_population": 0.18101546333697097,
+    "damping_fold": 8.171978743601382,
+    "damping_fold_q": [
+     4.856031582718251,
+     8.171978743601382,
+     14.936385148160305
+    ]
+   }
+  ],
+  "fitted_exponent": 0.4824246533869712,
+  "expected_exponent": 0.5,
+  "note": "每个细胞都在振荡，但相位不同步。平均曲线的振幅按 ~1/√n 衰减，所以足够多的细胞一定给出一条平滑曲线。**平滑的群体曲线不能证明没有脉冲** —— 它恰恰是脉冲存在时的预期结果。"
+ },
+ "sampling": {
+  "period_h": 5.4925,
+  "grid": [
+   {
+    "noise_cv": 0.05,
+    "points": [
+     {
+      "dt_sample_h": 0.25,
+      "samples_per_period": 21.97,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.5,
+      "samples_per_period": 10.985,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.75,
+      "samples_per_period": 7.323333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.0,
+      "samples_per_period": 5.4925,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.5,
+      "samples_per_period": 3.6616666666666666,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.0,
+      "samples_per_period": 2.74625,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.5,
+      "samples_per_period": 2.197,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 3.0,
+      "samples_per_period": 1.8308333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 4.0,
+      "samples_per_period": 1.373125,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 6.0,
+      "samples_per_period": 0.9154166666666667,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     }
+    ]
+   },
+   {
+    "noise_cv": 0.15,
+    "points": [
+     {
+      "dt_sample_h": 0.25,
+      "samples_per_period": 21.97,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.5,
+      "samples_per_period": 10.985,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.75,
+      "samples_per_period": 7.323333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.0,
+      "samples_per_period": 5.4925,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.5,
+      "samples_per_period": 3.6616666666666666,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.0,
+      "samples_per_period": 2.74625,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.5,
+      "samples_per_period": 2.197,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 3.0,
+      "samples_per_period": 1.8308333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 4.0,
+      "samples_per_period": 1.373125,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 6.0,
+      "samples_per_period": 0.9154166666666667,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     }
+    ]
+   },
+   {
+    "noise_cv": 0.3,
+    "points": [
+     {
+      "dt_sample_h": 0.25,
+      "samples_per_period": 21.97,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.5,
+      "samples_per_period": 10.985,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.75,
+      "samples_per_period": 7.323333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.0,
+      "samples_per_period": 5.4925,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.5,
+      "samples_per_period": 3.6616666666666666,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.0,
+      "samples_per_period": 2.74625,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.5,
+      "samples_per_period": 2.197,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 3.0,
+      "samples_per_period": 1.8308333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 4.0,
+      "samples_per_period": 1.373125,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 6.0,
+      "samples_per_period": 0.9154166666666667,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     }
+    ]
+   },
+   {
+    "noise_cv": 0.6,
+    "points": [
+     {
+      "dt_sample_h": 0.25,
+      "samples_per_period": 21.97,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.5,
+      "samples_per_period": 10.985,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 0.75,
+      "samples_per_period": 7.323333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.0,
+      "samples_per_period": 5.4925,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 1.5,
+      "samples_per_period": 3.6616666666666666,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.0,
+      "samples_per_period": 2.74625,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 2.5,
+      "samples_per_period": 2.197,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 1.0
+     },
+     {
+      "dt_sample_h": 3.0,
+      "samples_per_period": 1.8308333333333333,
+      "power_detect_variability": 1.0,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 4.0,
+      "samples_per_period": 1.373125,
+      "power_detect_variability": 0.9966666666666667,
+      "power_recover_period": 0.0
+     },
+     {
+      "dt_sample_h": 6.0,
+      "samples_per_period": 0.9154166666666667,
+      "power_detect_variability": 0.92,
+      "power_recover_period": 0.0
+     }
+    ]
+   }
+  ],
+  "requirement": [
+   {
+    "noise_cv": 0.05,
+    "max_dt_detect_variability": 6.0,
+    "max_dt_recover_period": 2.5,
+    "min_samples_per_period_for_period": 2.197
+   },
+   {
+    "noise_cv": 0.15,
+    "max_dt_detect_variability": 6.0,
+    "max_dt_recover_period": 2.5,
+    "min_samples_per_period_for_period": 2.197
+   },
+   {
+    "noise_cv": 0.3,
+    "max_dt_detect_variability": 6.0,
+    "max_dt_recover_period": 2.5,
+    "min_samples_per_period_for_period": 2.197
+   },
+   {
+    "noise_cv": 0.6,
+    "max_dt_detect_variability": 6.0,
+    "max_dt_recover_period": 2.5,
+    "min_samples_per_period_for_period": 2.197
+   }
+  ],
+  "nyquist_samples_per_period": 2.0,
+  "note": "两个问题，两个答案，差得很远。(1)「这条轨迹在动吗」：统计量是采样序列的方差，而按任何间隔采样周期信号都不改变边缘分布（混叠只打乱相位），所以功效几乎**不随采样变粗而下降** —— 但它需要**单细胞**，群体平均会把方差按 ~1/n 抹掉。(2)「周期是多少」：必须把波形认出来，功效随采样变粗迅速崩掉，要求明显严于奈奎斯特的每周期 2 点。所以原表那句「初次识别波形时保留足够时间分辨率」是对的，但只对第二个问题成立。"
+ },
+ "ramp": {
+  "target_knockdown": 0.6,
+  "assay_h": 72.0,
+  "rows": [
+   {
+    "ramp_h": 0.0,
+    "fate_acute": 195.59393092269116,
+    "fate_chronic": 195.60337125322366,
+    "fate_ratio": 0.9999517373832976,
+    "mean_P_acute": 0.3132410903100066,
+    "mean_P_chronic": 0.31329603397039507,
+    "endpoint_rel_diff": 0.0001754037451923032
+   },
+   {
+    "ramp_h": 6.0,
+    "fate_acute": 195.59393092269116,
+    "fate_chronic": 210.01823447635627,
+    "fate_ratio": 0.9313188038665805,
+    "mean_P_acute": 0.3132410903100066,
+    "mean_P_chronic": 0.31284662767043836,
+    "endpoint_rel_diff": 0.0012592940446536775
+   },
+   {
+    "ramp_h": 24.0,
+    "fate_acute": 195.59393092269116,
+    "fate_chronic": 223.85935273861202,
+    "fate_ratio": 0.87373580120673,
+    "mean_P_acute": 0.3132410903100066,
+    "mean_P_chronic": 0.31158494630504086,
+    "endpoint_rel_diff": 0.0052871224631694325
+   },
+   {
+    "ramp_h": 72.0,
+    "fate_acute": 195.59393092269116,
+    "fate_chronic": 226.3810954252489,
+    "fate_ratio": 0.8640029352065589,
+    "mean_P_acute": 0.3132410903100066,
+    "mean_P_chronic": 0.30280997755212724,
+    "endpoint_rel_diff": 0.03330058884533933
+   },
+   {
+    "ramp_h": 168.0,
+    "fate_acute": 195.59393092269116,
+    "fate_chronic": 225.60039501221004,
+    "fate_ratio": 0.8669928566042854,
+    "mean_P_acute": 0.3132410903100066,
+    "mean_P_chronic": 0.3130155667487763,
+    "endpoint_rel_diff": 0.0007199679997509104
+   }
+  ],
+  "max_fate_ratio": 0.9999517373832976,
+  "min_fate_ratio": 0.8640029352065589,
+  "max_endpoint_rel_diff": 0.03330058884533933,
+  "note": "两边都在「达到目标抑制水平」之后才开始读，读同样长的 72 h。窗口内 p53 的时间平均（mean_P_*）核对终点确实对齐了 —— 不能用瞬时值，p53 在振荡，瞬时值比的是相位不是水平。"
+ },
+ "tipping": {
+  "nominal_gap_pp": 50.791057242478345,
+  "params": {
+   "k_p": {
+    "label": "损伤→p53 合成强度",
+    "unit": "任意单位/h",
+    "provenance": "calibrate",
+    "nominal": 1.0,
+    "x_star": 0.721427277048187,
+    "crossings": [
+     0.721427277048187
+    ],
+    "margin_log2": 0.47107412266542087,
+    "two_sided": false
+   },
+   "d_p": {
+    "label": "MDM2 介导的 p53 降解",
+    "unit": "/(任意单位·h)",
+    "provenance": "calibrate",
+    "nominal": 16.0,
+    "x_star": 40.87393811602985,
+    "crossings": [
+     1.0146856605361632,
+     40.87393811602985
+    ],
+    "margin_log2": -1.3531093455069505,
+    "two_sided": true
+   },
+   "b_p": {
+    "label": "p53 本底降解",
+    "unit": "/h",
+    "provenance": "measure",
+    "nominal": 0.06,
+    "x_star": 0.49217531559420075,
+    "crossings": [
+     0.49217531559420075
+    ],
+    "margin_log2": -3.036137897303894,
+    "two_sided": false
+   },
+   "k_m": {
+    "label": "MDM2 最大诱导速率",
+    "unit": "任意单位/h",
+    "provenance": "calibrate",
+    "nominal": 10.0,
+    "x_star": 26.8043663973057,
+    "crossings": [
+     0.616321553277588,
+     26.8043663973057
+    ],
+    "margin_log2": -1.4224680330200306,
+    "two_sided": true
+   },
+   "K_p": {
+    "label": "MDM2 诱导半效点",
+    "unit": "任意单位",
+    "provenance": "literature",
+    "nominal": 0.8,
+    "x_star": 0.5972840405719804,
+    "crossings": [
+     0.5972840405719804,
+     3.245831125211295
+    ],
+    "margin_log2": 0.42158282651318746,
+    "two_sided": true
+   },
+   "h": {
+    "label": "MDM2 诱导协同性",
+    "unit": "希尔系数",
+    "provenance": "literature",
+    "nominal": 6.0,
+    "x_star": 3.727301758890171,
+    "crossings": [
+     3.727301758890171
+    ],
+    "margin_log2": 0.6868308776749698,
+    "two_sided": false
+   },
+   "tau": {
+    "label": "MDM2 反馈延迟",
+    "unit": "h",
+    "provenance": "measure",
+    "nominal": 1.5,
+    "x_star": 1.0600000071699016,
+    "crossings": [
+     1.0600000071699016
+    ],
+    "margin_log2": 0.5008982261742085,
+    "two_sided": false
+   },
+   "d_mp": {
+    "label": "MDM2 蛋白降解",
+    "unit": "/h",
+    "provenance": "measure",
+    "nominal": 2.0,
+    "x_star": 1.381978325853709,
+    "crossings": [
+     1.381978325853709
+    ],
+    "margin_log2": 0.5332650104884248,
+    "two_sided": false
+   },
+   "k_q": {
+    "label": "p21 最大合成速率",
+    "unit": "任意单位/h",
+    "provenance": "literature",
+    "nominal": 1.0,
+    "x_star": 1.6056523154240063,
+    "crossings": [
+     0.5941439473576821,
+     1.6056523154240063
+    ],
+    "margin_log2": -0.6831595285229303,
+    "two_sided": true
+   },
+   "K_q": {
+    "label": "p21 诱导半效点",
+    "unit": "任意单位",
+    "provenance": "calibrate",
+    "nominal": 0.4,
+    "x_star": 0.4836753052832222,
+    "crossings": [
+     0.08276108472215848,
+     0.4836753052832222
+    ],
+    "margin_log2": -0.27403888085818606,
+    "two_sided": true
+   },
+   "n": {
+    "label": "p21 诱导协同性",
+    "unit": "希尔系数",
+    "provenance": "calibrate",
+    "nominal": 4.0,
+    "x_star": null,
+    "crossings": null,
+    "margin_log2": null,
+    "two_sided": false
+   },
+   "d_q": {
+    "label": "p21 降解速率",
+    "unit": "/h",
+    "provenance": "measure",
+    "nominal": 0.1,
+    "x_star": 0.18898364821326835,
+    "crossings": [
+     0.048106813544263126,
+     0.18898364821326835
+    ],
+    "margin_log2": -0.9182614108368947,
+    "two_sided": true
+   },
+   "k_a": {
+    "label": "脱敏累积速率",
+    "unit": "/h",
+    "provenance": "literature",
+    "nominal": 0.15,
+    "x_star": 1.5107714905995044,
+    "crossings": [
+     1.5107714905995044
+    ],
+    "margin_log2": -3.332251058567393,
+    "two_sided": false
+   },
+   "d_a": {
+    "label": "脱敏消退速率",
+    "unit": "/h",
+    "provenance": "measure",
+    "nominal": 0.3,
+    "x_star": null,
+    "crossings": null,
+    "margin_log2": null,
+    "two_sided": false
+   },
+   "K_a": {
+    "label": "脱敏半效点",
+    "unit": "任意单位",
+    "provenance": "literature",
+    "nominal": 2.5,
+    "x_star": 0.2482175545436143,
+    "crossings": [
+     0.2482175545436143
+    ],
+    "margin_log2": 3.3322510398284386,
+    "two_sided": false
+   },
+   "Q_star": {
+    "label": "命运阈值（p21 累积）",
+    "unit": "任意单位·h",
+    "provenance": "calibrate",
+    "nominal": 167.0,
+    "x_star": 104.00757320473001,
+    "crossings": [
+     104.00757320473001,
+     281.0766715980614
+    ],
+    "margin_log2": 0.6831595221490986,
+    "two_sided": true
+   },
+   "cv_Qstar": {
+    "label": "命运阈值的细胞间变异",
+    "unit": "变异系数",
+    "provenance": "measure",
+    "nominal": 0.4,
+    "x_star": 1.495101703781876,
+    "crossings": [
+     1.495101703781876
+    ],
+    "margin_log2": -1.902171721485387,
+    "two_sided": false
+   }
+  }
+ },
+ "ranking": {
+  "ST_sum_gap": 2.7436924409651273,
+  "ST_sum_decision": 4.700886917960086,
+  "p_prior": 0.45,
+  "p_star": 0.4,
+  "rows": [
+   {
+    "key": "K_q",
+    "label": "p21 诱导半效点",
+    "provenance": "calibrate",
+    "S1_gap": 0.23373218779195798,
+    "ST_gap": 0.46772687511826855,
+    "S1_decision": 0.16940133037694005,
+    "ST_decision": 0.6776053215077602,
+    "evppi_groups": 0.8249999999999993,
+    "cost_groups": 2.0,
+    "net_groups": -1.1750000000000007
+   },
+   {
+    "key": "Q_star",
+    "label": "命运阈值（p21 累积）",
+    "provenance": "calibrate",
+    "S1_gap": 0.0818475600146814,
+    "ST_gap": 0.3559606034540455,
+    "S1_decision": 0.08470066518847003,
+    "ST_decision": 0.4870288248337027,
+    "evppi_groups": 0.27499999999999947,
+    "cost_groups": 2.0,
+    "net_groups": -1.7250000000000005
+   },
+   {
+    "key": "K_p",
+    "label": "MDM2 诱导半效点",
+    "provenance": "literature",
+    "S1_gap": 0.0811393509563362,
+    "ST_gap": 0.25294872064851764,
+    "S1_decision": 0.04235033259423501,
+    "ST_decision": 0.46585365853658517,
+    "evppi_groups": 0.3374999999999986,
+    "cost_groups": 1.0,
+    "net_groups": -0.6625000000000014
+   },
+   {
+    "key": "k_q",
+    "label": "p21 最大合成速率",
+    "provenance": "literature",
+    "S1_gap": 0.18956827576895516,
+    "ST_gap": 0.31470997302409537,
+    "S1_decision": 0.08470066518847003,
+    "ST_decision": 0.44467849223946765,
+    "evppi_groups": 0.3624999999999998,
+    "cost_groups": 1.0,
+    "net_groups": -0.6375000000000002
+   },
+   {
+    "key": "d_q",
+    "label": "p21 降解速率",
+    "provenance": "measure",
+    "S1_gap": 0.18152169534804205,
+    "ST_gap": 0.35279733358457604,
+    "S1_decision": 0.08470066518847003,
+    "ST_decision": 0.4235033259423502,
+    "evppi_groups": 0.23749999999999893,
+    "cost_groups": 0.5,
+    "net_groups": -0.26250000000000107
+   },
+   {
+    "key": "d_mp",
+    "label": "MDM2 蛋白降解",
+    "provenance": "measure",
+    "S1_gap": 0.03915019499284186,
+    "ST_gap": 0.2734899846236281,
+    "S1_decision": -0.08470066518847003,
+    "ST_decision": 0.4023281596452326,
+    "evppi_groups": 0.3374999999999986,
+    "cost_groups": 0.5,
+    "net_groups": -0.16250000000000142
+   },
+   {
+    "key": "k_p",
+    "label": "损伤→p53 合成强度",
+    "provenance": "calibrate",
+    "S1_gap": -0.017634018802460946,
+    "ST_gap": 0.11812269936026802,
+    "S1_decision": -0.08470066518847003,
+    "ST_decision": 0.3176274944567626,
+    "evppi_groups": 0.28749999999999964,
+    "cost_groups": 2.0,
+    "net_groups": -1.7125000000000004
+   },
+   {
+    "key": "k_m",
+    "label": "MDM2 最大诱导速率",
+    "provenance": "calibrate",
+    "S1_gap": 0.10034058702951405,
+    "ST_gap": 0.13253079148098185,
+    "S1_decision": 0.08470066518847003,
+    "ST_decision": 0.2964523281596451,
+    "evppi_groups": 0.11249999999999893,
+    "cost_groups": 2.0,
+    "net_groups": -1.887500000000001
+   },
+   {
+    "key": "tau",
+    "label": "MDM2 反馈延迟",
+    "provenance": "measure",
+    "S1_gap": 0.07657157962542581,
+    "ST_gap": 0.18854309256677967,
+    "S1_decision": 0.08470066518847003,
+    "ST_decision": 0.2964523281596451,
+    "evppi_groups": 0.42499999999999893,
+    "cost_groups": 0.5,
+    "net_groups": -0.07500000000000107
+   },
+   {
+    "key": "d_p",
+    "label": "MDM2 介导的 p53 降解",
+    "provenance": "calibrate",
+    "S1_gap": 0.07990236832227478,
+    "ST_gap": 0.07499627663682532,
+    "S1_decision": 0.12705099778270504,
+    "ST_decision": 0.19057649667405757,
+    "evppi_groups": 0.2499999999999991,
+    "cost_groups": 2.0,
+    "net_groups": -1.7500000000000009
+   },
+   {
+    "key": "n",
+    "label": "p21 诱导协同性",
+    "provenance": "calibrate",
+    "S1_gap": -0.029609486188065727,
+    "ST_gap": 0.055760388390082245,
+    "S1_decision": 0.04235033259423501,
+    "ST_decision": 0.19057649667405757,
+    "evppi_groups": 0.1874999999999991,
+    "cost_groups": 2.0,
+    "net_groups": -1.8125000000000009
+   },
+   {
+    "key": "cv_Qstar",
+    "label": "命运阈值的细胞间变异",
+    "provenance": "measure",
+    "S1_gap": 0.021551556636021325,
+    "ST_gap": 0.05882103433358098,
+    "S1_decision": -0.04235033259423501,
+    "ST_decision": 0.16940133037694005,
+    "evppi_groups": 0.375,
+    "cost_groups": 0.5,
+    "net_groups": -0.125
+   },
+   {
+    "key": "d_a",
+    "label": "脱敏消退速率",
+    "provenance": "measure",
+    "S1_gap": 0.011663943190500953,
+    "ST_gap": 0.02281975839869339,
+    "S1_decision": 0.08470066518847003,
+    "ST_decision": 0.14822616407982256,
+    "evppi_groups": 0.1875,
+    "cost_groups": 0.5,
+    "net_groups": -0.3125
+   },
+   {
+    "key": "k_a",
+    "label": "脱敏累积速率",
+    "provenance": "literature",
+    "S1_gap": 0.033694467848723805,
+    "ST_gap": 0.02405577551654697,
+    "S1_decision": 0.0,
+    "ST_decision": 0.08470066518847003,
+    "evppi_groups": 0.1999999999999993,
+    "cost_groups": 1.0,
+    "net_groups": -0.8000000000000007
+   },
+   {
+    "key": "K_a",
+    "label": "脱敏半效点",
+    "provenance": "literature",
+    "S1_gap": 0.05309555307851581,
+    "ST_gap": 0.028533686025049937,
+    "S1_decision": 0.0,
+    "ST_decision": 0.06352549889135252,
+    "evppi_groups": 0.21249999999999858,
+    "cost_groups": 1.0,
+    "net_groups": -0.7875000000000014
+   },
+   {
+    "key": "b_p",
+    "label": "p53 本底降解",
+    "provenance": "measure",
+    "S1_gap": -0.004668391513426565,
+    "ST_gap": 0.0031247692235082418,
+    "S1_decision": 0.0,
+    "ST_decision": 0.021175166297117506,
+    "evppi_groups": 0.28749999999999964,
+    "cost_groups": 0.5,
+    "net_groups": -0.21250000000000036
+   },
+   {
+    "key": "h",
+    "label": "MDM2 诱导协同性",
+    "provenance": "literature",
+    "S1_gap": 0.053085197334737905,
+    "ST_gap": 0.01875067857967932,
+    "S1_decision": 0.04235033259423501,
+    "ST_decision": 0.021175166297117506,
+    "evppi_groups": 0.3249999999999993,
+    "cost_groups": 1.0,
+    "net_groups": -0.6750000000000007
+   }
+  ]
+ },
+ "consequence": {
+  "arrest_pulsatile": 0.26353455099750434,
+  "arrest_sustained": 0.737160467453652,
+  "gap_pp": 47.36259164561477,
+  "frac_timepoints_within_10pct_single_cell": 0.03553581343697946,
+  "bulk_rows": [
+   {
+    "n_cells": 1,
+    "frac_timepoints_within_10pct": 0.03636363636363636
+   },
+   {
+    "n_cells": 4,
+    "frac_timepoints_within_10pct": 0.13090909090909092
+   },
+   {
+    "n_cells": 16,
+    "frac_timepoints_within_10pct": 0.21636363636363637
+   },
+   {
+    "n_cells": 64,
+    "frac_timepoints_within_10pct": 0.5
+   },
+   {
+    "n_cells": 256,
+    "frac_timepoints_within_10pct": 0.8290909090909091
+   },
+   {
+    "n_cells": 1024,
+    "frac_timepoints_within_10pct": 1.0
+   },
+   {
+    "n_cells": 4096,
+    "frac_timepoints_within_10pct": 1.0
+   }
+  ],
+  "readouts": [
+   {
+    "readout": "曲线下面积（AUC）",
+    "informative": false,
+    "why": "两个情境的 p53 累积量**按构造**相同（相对差 ~1e-16）。这一条是代数上的零信息，不是精度不够。"
+   },
+   {
+    "readout": "单细胞 + 单个时间点",
+    "informative": "partly",
+    "why": "只有 4% 的时刻两条轨迹读数相差不到 10%，所以单点通常**能**看出两者水平不同 —— 我原先把它说成零信息是错的。它的真正局限是：单点给的是水平，不是波形，而命运由波形决定。想从单点反推命运，就得先知道是哪种波形。"
+   },
+   {
+    "readout": "群体平均（bulk WB）+ 单个时间点",
+    "informative": false,
+    "why": "相位不同步时平均曲线趋近极限环的时间均值，而那恰好等于持续型的水平（两者 AUC 相同）。算出来：平均 4096 个细胞后，100% 的时刻与持续型相差不到 10%。"
+   },
+   {
+    "readout": "单细胞延时成像（采样间隔 ≤ 奈奎斯特）",
+    "informative": true,
+    "why": "直接看波形。这是唯一既能分开两个情境、又能据此预测命运的读数。"
+   }
+  ]
+ }
+}

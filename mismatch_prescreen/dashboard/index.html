@@ -285,7 +285,7 @@ function barTable(rows,opts){
 
 /* ========================= 页面 ========================= */
 const D = await (await fetch('data.json')).json();
-const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6, d7=D.d7, d8=D.d8;
+const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6, d7=D.d7, d8=D.d8, d9=D.d9, d10=D.d10;
 
 /* ================= Demo 5 · FBA（现场解线性规划） =================
    有界变量两阶段单纯形。对 480 个先验样本与 scipy/HiGHS 对拍：
@@ -577,6 +577,118 @@ const SLIDERS8=[
 ];
 const N7=121, CORE7=d7.decision.core_fraction, T7=d7.decision.T_readout_h;
 const CYC8=d8.decision.cycle_total_h;
+
+/* ---------- Demo 9 内核：Rb–E2F 双稳（闭式消元，对 Python 逐样本验过） ---- */
+const SLIDERS9=[
+  {k:'S_nominal',lab:'你打算用的血清浓度', lo:0.05,hi:20, log:true, unit:'%',  tag:'设计'},
+  {k:'k_e',      lab:'E2F 正反馈强度',     lo:0.3, hi:12, log:true, unit:'',   tag:'需标定'},
+  {k:'cv_ke',    lab:'反馈强度的细胞间变异',lo:0,   hi:1.2,log:false,unit:'cv',tag:'可实测'},
+  {k:'k_m',      lab:'血清→E2F 输入强度',  lo:0.1, hi:3,  log:true, unit:'',   tag:'需标定'},
+  {k:'K_m',      lab:'血清半效浓度',       lo:0.3, hi:20, log:true, unit:'%',  tag:'需标定'},
+  {k:'d_e',      lab:'E2F 降解速率',       lo:0.15,hi:1.6,log:true, unit:'1/h',tag:'可实测'},
+  {k:'K_e',      lab:'E2F 自激活半效点',   lo:0.5, hi:6,  log:true, unit:'',   tag:'文献'},
+  {k:'k_p',      lab:'E2F→Rb 磷酸化强度',  lo:0.3, hi:6,  log:true, unit:'',   tag:'需标定'},
+];
+const P9=Object.fromEntries(SLIDERS9.map(s=>[s.k,d9.nominal[s.k]]));
+const N9CELL=240;
+function rbAt9(p,E){const b=p.d_r*p.K_p+p.k_p*E-p.k_r, c=-p.k_r*p.K_p;
+  return (-b+Math.sqrt(Math.max(b*b-4*p.d_r*c,0)))/(2*p.d_r);}
+function fb9(p,E){const R=rbAt9(p,E);
+  return p.k_e*E*E/(p.K_e*p.K_e+E*E)*p.K_r/(p.K_r+R);}
+function phi9(p,E){return p.d_e*E-fb9(p,E);}
+function A9(p,S){return p.k_m*S/(p.K_m+S);}
+function ceil9(p){return 1.2*(p.k_m+p.k_e)/p.d_e+1;}
+function grid9(p,n){const hi=ceil9(p),out=new Float64Array(n);
+  for(let i=0;i<n;i++) out[i]=1e-4*Math.pow(hi/1e-4,i/(n-1)); return out;}
+function roots9(p,A){ // φ(E)=A 的全部根（升序）
+  const g=grid9(p,420),out=[];let prev=phi9(p,g[0])-A;
+  for(let i=1;i<g.length;i++){const v=phi9(p,g[i])-A;
+    if(prev===0){out.push(g[i-1]);}
+    else if(prev*v<0){let a=g[i-1],b=g[i];
+      for(let k=0;k<60;k++){const m=0.5*(a+b);(phi9(p,m)-A)*prev>0?a=m:b=m;}
+      out.push(0.5*(a+b));}
+    prev=v;}
+  return out;}
+function folds9(p){ // φ 的极值 → 两个折点
+  const g=grid9(p,420),dp=[];
+  for(let i=0;i<g.length-1;i++) dp.push([0.5*(g[i]+g[i+1]),(phi9(p,g[i+1])-phi9(p,g[i]))/(g[i+1]-g[i])]);
+  const cr=[];for(let i=1;i<dp.length;i++) if(dp[i-1][1]*dp[i][1]<0){
+    let a=dp[i-1][0],b=dp[i][0],fa=dp[i-1][1];
+    for(let k=0;k<50;k++){const m=0.5*(a+b),h=m*1e-5,
+      fm=(phi9(p,m+h)-phi9(p,m-h))/(2*h); fm*fa>0?a=m:b=m;}
+    cr.push(0.5*(a+b));}
+  if(cr.length<2) return null;
+  const Ea=cr[0],Eb=cr[cr.length-1],Aa=phi9(p,Ea),Ab=phi9(p,Eb);
+  const sOf=A=>(A>=p.k_m?Infinity:(A<=0?0:p.K_m*A/(p.k_m-A)));
+  return {Ea,Eb,S_on:sOf(Math.max(Aa,Ab)),S_off:sOf(Math.min(Aa,Ab)),
+          gate:Math.sqrt(Ea*Eb)};}
+function branch9(p,S,up,gate){const r=roots9(p,A9(p,S));
+  if(!r.length) return 0; const E=up?r[0]:r[r.length-1]; return E>gate?1:0;}
+function cells9(){const out=[],sig=Math.log(Math.max(1+P9.cv_ke,1.000001));
+  let z=12345; const rnd=()=>{z=(z*1103515245+12345)&0x7fffffff; return z/0x7fffffff;};
+  for(let i=0;i<N9CELL;i++){const u1=Math.max(rnd(),1e-9),u2=rnd();
+    const g=Math.sqrt(-2*Math.log(u1))*Math.cos(2*Math.PI*u2);
+    out.push({...d9.nominal,...P9,k_e:P9.k_e*Math.exp(sig*g-sig*sig/2)});}
+  return out;}
+function curve9(){const cs=cells9(),fo=cs.map(c=>folds9(c));
+  const gates=cs.map((c,i)=>fo[i]?fo[i].gate:1e9);
+  const Ss=[];for(let i=0;i<34;i++) Ss.push(0.01*Math.pow(3000,i/33));
+  const up=[],dn=[];
+  for(const S of Ss){let a=0,b=0;
+    for(let i=0;i<cs.length;i++){a+=branch9(cs[i],S,true,gates[i]);
+      b+=branch9(cs[i],S,false,gates[i]);}
+    up.push(a/cs.length); dn.push(b/cs.length);}
+  const nf=folds9({...d9.nominal,...P9});
+  let a=0,b=0;
+  for(let i=0;i<cs.length;i++){a+=branch9(cs[i],P9.S_nominal,true,gates[i]);
+    b+=branch9(cs[i],P9.S_nominal,false,gates[i]);}
+  return {Ss,up,dn,folds:nf,gapNow:100*Math.abs(b-a)/cs.length,
+          upNow:a/cs.length,dnNow:b/cs.length};}
+
+/* ---------- Demo 10 内核：p53–MDM2 时滞微分方程 ---------------------- */
+const SLIDERS10=[
+  {k:'tau',  lab:'MDM2 反馈延迟 τ',  lo:0.05,hi:5,  log:true, unit:'h',  tag:'可实测'},
+  {k:'K_q',  lab:'p21 诱导半效点',   lo:0.08,hi:2,  log:true, unit:'',   tag:'需标定'},
+  {k:'n',    lab:'p21 诱导协同性',   lo:1,   hi:8,  log:false,unit:'',   tag:'需标定'},
+  {k:'Q_star',lab:'命运阈值（∫p21）',lo:40,  hi:600,log:true, unit:'',   tag:'需标定'},
+  {k:'cv_Qstar',lab:'命运阈值的细胞间变异',lo:0.05,hi:1.2,log:false,unit:'cv',tag:'可实测'},
+  {k:'h',    lab:'MDM2 诱导协同性',  lo:2,   hi:12, log:false,unit:'',   tag:'文献'},
+  {k:'d_p',  lab:'MDM2 介导的 p53 降解',lo:4,hi:50, log:true, unit:'',   tag:'需标定'},
+  {k:'k_a',  lab:'脱敏累积速率',     lo:0,   hi:1,  log:false,unit:'',   tag:'文献'},
+];
+const P10=Object.fromEntries(SLIDERS10.map(s=>[s.k,d10.nominal[s.k]]));
+const T10=48, DT10=0.02;
+function traj10(p,D,tauZero){
+  const n=Math.round(T10/DT10), lag=tauZero?0:Math.max(Math.round(p.tau/DT10),0);
+  const P=new Float64Array(n+1), Q=new Float64Array(n+1);
+  const Kph=Math.pow(p.K_p,p.h), Kqn=Math.pow(p.K_q,p.n);
+  P[0]=p.P0; let M=p.M0, A=0;
+  for(let i=0;i<n;i++){const Pi=P[i],Qi=Q[i],Pd=P[Math.max(i-lag,0)];
+    const Ph=Math.pow(Pd,p.h), Pn=Math.pow(Pi,p.n);
+    const dP=p.k_p*D-p.d_p*Pi*M-p.b_p*Pi;
+    const dM=p.k_m*Ph/(Kph+Ph)-p.d_mp*M;
+    const dQ=p.k_q*Pn/(Kqn+Pn)/(1+A/p.K_a)-p.d_q*Qi;
+    const dA=p.k_a*Pi-p.d_a*A;
+    P[i+1]=Math.max(Pi+dP*DT10,0); Q[i+1]=Math.max(Qi+dQ*DT10,0);
+    M=Math.max(M+dM*DT10,0); A=Math.max(A+dA*DT10,0);}
+  return {P,Q};}
+function auc10(x){let s=0;for(let i=0;i<x.length-1;i++) s+=0.5*(x[i]+x[i+1]);return s*DT10;}
+function pair10(){const p={...d10.nominal,...P10};
+  const pul=traj10(p,1,false), target=auc10(pul.P);
+  let lo=1e-3,hi=50;
+  for(let k=0;k<28;k++){const mid=0.5*(lo+hi);
+    (auc10(traj10(p,mid,true).P)<target)?lo=mid:hi=mid;}
+  const sus=traj10(p,0.5*(lo+hi),true);
+  const erfc=x=>{const z=Math.abs(x),t=1/(1+z/2),
+    r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+
+    t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+
+    t*(-0.82215223+t*0.17087277)))))))));return x>=0?r:2-r;};
+  const frac=Q=>{const sg=Math.log(Math.max(1+p.cv_Qstar,1.000001));
+    if(Q<=0) return 0; return 0.5*erfc((Math.log(p.Q_star)-Math.log(Q))/(sg*Math.SQRT2));};
+  const qp=auc10(pul.Q), qs=auc10(sus.Q);
+  return {pul,sus,qp,qs,ap:frac(qp),as:frac(qs),
+          aucRel:Math.abs(auc10(sus.P)-target)/target,
+          gapPP:100*(frac(qs)-frac(qp))};}
 
 /* ---------- Demo 7 / 8 内核（对 Python 逐样本验过：D7 相对抑制率 4e-16，
    穿透深度 6e-14，拆分 3e-13；D8 的 TTP 逐位相同，n=120 个先验抽样） ---------- */
@@ -2073,7 +2185,219 @@ ${(100*d8.analytic.rel_error).toFixed(1)}%。</p>
 <div class="hr"></div>
 
 <div class="sec">
-<div class="sechead"><h2>对实验的指导：这八条做完该怎么排组</h2></div>
+<div class="sechead"><h2>Demo 9 · REF52 / 血清 / Rb–E2F 承诺点开关</h2>
+<span class="tag">机制 03 + 19</span><span class="tag">鞍结分岔与滞后</span></div>
+<p class="sub">原表第 03 行："刺激处于<b>细胞周期承诺点附近</b>时，起始状态或刺激历史不同可造成开关式应答。"
+失效信号写得很具体："相同终点刺激下，两种历史产生不同 E2F 阳性比例或双峰分布。"
+这一条的特殊之处：<b>失配不来自参数未知，来自历史未记录。</b></p>
+
+<div class="banner" style="border-left-color:var(--crit)">
+<b>前八条都能靠"多测一点"缓解，这一条测什么都救不了。</b>
+两个培养皿参数完全相同、当前血清浓度完全相同，E2F 阳性比例仍相差
+${fmt(Math.max(...d9.serum_scan.gap_pp),0)} 个百分点 —— 差别只在走过来的路。
+<b>先验失配概率 ${fmt(d9.p_prior_display,3)} 已高于决策翻转阈值 ${fmt(d9.p_star,2)}</b>，
+所以最优动作从一开始就是"两种历史各做一组"；
+<b>EVPI 天花板 ${fmt(d9.evpi_groups,2)} 组，而最好的单项测量只值 ${fmt(d9.control_arm.best_measurement_evppi,2)} 组</b>，
+十二项里没有一项净值为正。</div>
+
+<div class="grid2">
+<div class="card"><h3>两个数必须分开报</h3>
+<table><thead><tr><th>问的是什么</th><th class="num">概率</th></tr></thead><tbody>
+<tr><td>机制<b>有能力</b>咬人（血清落在窗口内时）</td><td class="num"><b>${fmt(d9.p_capable,3)}</b></td></tr>
+<tr><td>你按名义血清浓度做，<b>真撞上</b></td><td class="num"><b>${fmt(d9.p_mismatch,3)}</b></td></tr>
+<tr><td>有能力、但被你的采样点漏掉</td><td class="num" style="color:var(--crit)">${fmt(d9.p_capable_but_missed,3)}</td></tr>
+</tbody></table>
+<p class="note"><b>选错血清浓度，把真实风险低估 ${fmt(d9.missed_fold,1)} 倍。</b>
+这不是模型不确定性，是实验设计把信息扔掉了 —— 也正是原表"采样集中在预测跳变区"要防的事。</p>
+</div>
+<div class="card"><h3>一个比原表更硬的结论：开关多半是<u>不可逆</u>的</h3>
+<p class="note">先验里 <b>${fmt(100*d9.p_irreversible,0)}%</b> 的细胞关不掉 ——
+血清撤到零，E2F 仍停在高态（S_off → 0）。只有 ${fmt(100*(d9.p_bistable-d9.p_irreversible),0)}% 是可逆双稳，
+它们的滞后宽度中位 ${fmt(d9.width_reversible[2],1)} 倍。</p>
+<p class="note" style="margin-top:8px"><b>于是采样规则要改一个字。</b>原表说"集中在跳变区"，
+隐含那是一条窄带；在这套先验下信息区是<b>单侧</b>的 ——
+S 低于 ${fmt(d9.serum_scan.window_hi,2)}% 时落差全都在判据之上。
+规则其实是<b>"别把血清加到 S_on 以上"</b>，一旦越过就再也退不回来。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动本底参数，现场重算整条滞后曲线</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl9"></div>
+    <p class="note" style="margin-top:10px">这里的每条曲线都是<b>现场解</b>的：对 240 个细胞各自求
+    φ(E)=A(S) 的全部稳态根，再按历史挑分支。
+    <b>把"反馈强度变异 cv"拖到 0</b>，两条曲线会变成干净的方波 ——
+    细胞间差异正是把开关"抹圆"的东西，也是双峰分布能不能看见的关键。</p>
+    <div id="verdict9" style="margin-top:14px"></div>
+    <div id="tiles9" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="hys9"></div>
+    <p class="note">E2F 阳性比例 vs 终点血清浓度，两种历史。竖线是你当前设的血清浓度。</p>
+    <div id="phi9" style="margin-top:10px"></div>
+    <p class="note">名义细胞的 φ(E)=d_e·E−f(E) 与 A(S) 水平线。<b>交点就是稳态</b>；
+    三个交点＝双稳。两个折点（φ 的极值）给出 S_on 与 S_off。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>换液的风险：由<u>时长</u>决定，不由浓度</h3>
+<table><thead><tr><th>尖峰血清</th><th class="num">永久翻上去所需时长</th></tr></thead><tbody>
+${d9.spike.rows.filter(r=>r.duration_h!=null).map(r=>`<tr><td>${fmt(r.spike_pct,1)}%</td>
+ <td class="num">${fmt(r.duration_h,1)} h</td></tr>`).join('')}
+</tbody></table>
+<p class="note"><b>血清加 ${fmt(d9.spike.saturation.serum_fold,0)} 倍，所需时长只缩短
+${fmt(d9.spike.saturation.duration_fold,1)} 倍</b> —— 因为 A(S)=k_m·S/(K_m+S) 很快饱和。
+一次 10% 血清的换液只要停留 ${fmt(d9.spike.rows.find(r=>r.spike_pct==10).duration_h,1)} h
+就足以把细胞永久推过承诺点。<b>这件事不会出现在任何终点读数里。</b></p>
+</div>
+<div class="card"><h3>反直觉：调得多快都没关系</h3>
+<p class="note">我原本以为"把血清快速调进窗口"会像退火一样冲过头、抹掉历史。
+<b>算下来是错的</b>：阶跃和 600 h 慢坡给出完全相同的分支
+（${d9.selfcheck.ramp_rate_irrelevant.rows.length} 个坡度全部一致）。
+因为低态细胞本来就深在低态吸引域里，单调升高不会产生过冲。</p>
+<p class="note" style="margin-top:8px"><b>危险的不是"调得快"，是"中途冲出去过"。</b>
+这是个负面结果，但它有用：它说明我可以用闭式的准静态分支规则做蒙特卡洛，
+不必对每个样本积分 ODE —— 逐细胞核对了 2100 个组合，只有 ${fmt(d9.selfcheck.quasistatic.n_disagree,0)} 个
+（${fmt(100*d9.selfcheck.quasistatic.frac_disagree,2)}%）不一致，且每一个都落在自身分岔点 0.3% 以内，
+那里弛豫时间发散（临界慢化）—— 是分岔的性质，不是算错。</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>机制 19：周期组成怎么把这条放大</h3>
+<p class="note">原表第 19 行要求"按目标组织的周期比例重加权"。细胞系
+${fmt(100*d9.cycle.frac_cycling_cellline,0)}% 在增殖，组织只有 ${fmt(100*d9.cycle.frac_cycling_tissue,0)}%。
+重加权后：窗口内两者差 <b>${fmt(d9.cycle.gap_in_window_pp,1)} 个百分点</b>，
+窗口外差 ${fmt(d9.cycle.gap_outside_pp,1)} 个百分点。</p>
+<p class="note"><b>所以机制 19 不是独立的第二个风险，它是机制 03 的放大器</b> ——
+只在承诺点附近才显形。两条机制该合成一组实验，不是两组。</p>
+</div>
+<div class="card"><h3>自检：确认这真是鞍结分岔</h3>
+<p class="note">双稳窗口边界处 <b>dφ/dE = ${sig(d9.selfcheck.folds.dphi_at_fold_a)}</b> 与
+${sig(d9.selfcheck.folds.dphi_at_fold_b)}（折点定义）。
+更强的判据是<b>标度律</b>：鞍结分岔附近两根的间距 ∝ (S_on−S)^0.5，
+而跨临界/叉式分岔给出指数 1。<b>实测拟合指数 ${fmt(d9.selfcheck.folds.sqrt_scaling.fitted_exponent,3)}</b>，
+与 0.5 相符 —— 所以这确实是鞍结，滞后是真的。</p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 10 · MCF7 / DNA 损伤 / p53 脉冲还是持续</h2>
+<span class="tag">机制 18 + 05</span><span class="tag">时滞微分方程与 Hopf 分岔</span></div>
+<p class="sub">原表第 18 行："<b>单个时间点或相近累积信号</b>可对应脉冲与持续激活两种轨迹，后续命运不同。"
+验证一栏写得极准："<b>群体平滑曲线不能证明没有脉冲。</b>"
+这一条我把它做成了一个构造：<b>强行让两个情境的 p53 累积量完全相等</b>，只留波形一个差别。</p>
+
+<div class="banner">
+<b>等 AUC 构造：两条轨迹的 ∫p53 相对差 ${sig(d10.selfcheck.matched_auc.rel_diff)}</b>
+（按构造相同，不是拟合出来的；整个蒙特卡洛里最大也只有 ${sig(d10.max_auc_rel_diff)}）。
+在这个前提下，持续停滞比例仍差 <b>${fmt(d10.consequence.gap_pp,1)} 个百分点</b>。
+<b>P(失配) = ${fmt(d10.p_mismatch,3)}</b>（CI ${fmt(d10.ci[0],3)}–${fmt(d10.ci[1],3)}）。
+注意方向不是普适的：持续型更狠占 ${fmt(d10.p_sustained_worse,3)}，脉冲型更狠占 ${fmt(d10.p_pulsatile_worse,3)}。</div>
+
+<div class="grid2">
+<div class="card"><h3>为什么会差：Jensen 不等式</h3>
+<p class="note">p21 的合成是 p53 的 Hill 函数 f(P)。时间平均的是 <b>f(P(t))</b>，不是 f(平均 P)。
+在工作区间 f 是<b>凹</b>的，于是脉冲的峰被浪费、谷里不产 p21：</p>
+<table><thead><tr><th></th><th class="num">数值</th></tr></thead><tbody>
+<tr><td>f(⟨P⟩)（把 p53 当常数算）</td><td class="num">${fmt(d10.decoder.f_of_mean,3)}</td></tr>
+<tr><td>⟨f(P)⟩（真实的时间平均）</td><td class="num">${fmt(d10.decoder.mean_of_f_pulsatile,3)}</td></tr>
+<tr><td>Jensen 落差</td><td class="num" style="color:var(--crit)"><b>${fmt(d10.decoder.jensen_gap,3)}</b></td></tr>
+<tr><td>同面积下 p21 吃亏</td><td class="num"><b>${fmt(d10.decoder.p21_ratio,2)}×</b></td></tr>
+</tbody></table>
+<p class="note"><b>这是 Demo 7 体积平均谬误的时间版。</b>空间上把梯度平均掉会算错，
+时间上把波形平均掉同样会算错，而且是同一个数学原因。
+<b>换一个在同区间凸的解码器，结论会整个翻过来</b> —— 所以 K_q 必须标定，不能用文献值凑。</p>
+</div>
+<div class="card"><h3>"群体平滑曲线不能证明没有脉冲"—— 定量版</h3>
+<table><thead><tr><th>平均了多少细胞</th><th class="num">振幅衰减</th></tr></thead><tbody>
+${d10.population.rows.map(r=>`<tr><td>${fmt(r.n_cells,0)}</td>
+ <td class="num">${fmt(r.damping_fold,1)}×</td></tr>`).join('')}
+</tbody></table>
+<p class="note">拟合指数 <b>${fmt(d10.population.fitted_exponent,3)}</b>（期望 0.5）。
+每个细胞都在振荡，只是相位不同步 —— <b>平滑恰恰是脉冲存在时的预期结果</b>。</p>
+<p class="note" style="margin-top:8px"><b>而且这不只是"看不清"，是真的分不开：</b>
+平均 ${fmt(d10.consequence.bulk_rows.find(r=>r.frac_timepoints_within_10pct>=0.999)?.n_cells ?? 1024,0)} 个细胞后，
+<b>所有</b>时刻的读数都与持续型相差不到 10%。真实的 bulk WB 是十万个细胞起步。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动本底，现场积分时滞微分方程</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl10"></div>
+    <p class="note" style="margin-top:10px">右图是<b>现场跑</b>的：每拖一次滑块就重新积分一遍 DDE，
+    并对"持续型"的损伤强度做 ${fmt(28,0)} 次二分，把 ∫p53 对齐到脉冲型。
+    <b>把"MDM2 反馈延迟 τ"拖到 ${fmt(d10.tipping['tau'].x_star,2)} h 以下，振荡会整个消失</b>（Hopf 分岔）——
+    此时两个情境变成同一条轨迹，失配归零。</p>
+    <div id="verdict10" style="margin-top:14px"></div>
+    <div id="tiles10" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="traj10"></div>
+    <p class="note">p53 轨迹：脉冲型（实线）与等 AUC 的持续型（虚线）。两条线下的面积相等。</p>
+    <div id="q10" style="margin-top:10px"></div>
+    <p class="note">累积 p21。命运阈值是横线 —— 越过才算"持续停滞"。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>该怎么采样：两个问题，两个答案</h3>
+<table><thead><tr><th>你想知道</th><th class="num">采样间隔要求</th></tr></thead><tbody>
+<tr><td>这条轨迹<b>在动吗</b></td><td class="num">≤ ${fmt(d10.sampling.requirement[0].max_dt_detect_variability,1)} h
+ <span class="note">（测到的最粗间隔仍 100% 功效）</span></td></tr>
+<tr><td><b>周期是多少</b></td><td class="num">≤ ${fmt(d10.sampling.requirement[0].max_dt_recover_period,1)} h
+ <span class="note">（奈奎斯特 ${fmt(d10.sampling.period_h/2,2)} h）</span></td></tr>
+</tbody></table>
+<p class="note"><b>四个噪声水平（cv 0.05→0.60，跨 12 倍）给出同一个阈值</b> ——
+卡住这个实验的是<b>采样率</b>，不是测量噪声。买更亮的探针没用，缩短间隔才有用。</p>
+<p class="note" style="margin-top:8px">原表说"波形已知后可减少平台期密集采样"。
+量化之后更具体：<b>第一轮必须 ≤ ${fmt(d10.sampling.requirement[0].max_dt_recover_period,1)} h
+且必须是单细胞</b>；一旦周期确认，后续只需验证"还在动"，间隔可以放宽到
+${fmt(d10.sampling.requirement[0].max_dt_detect_variability,1)} h 以上。</p>
+</div>
+<div class="card"><h3>机制 05：急性抑制 vs 长期适应</h3>
+<p class="note">原表第 05 行："长期敲除与急性抑制可能给出<b>相反</b>的靶点判断。"
+我把两边都调到<b>同样的终点抑制水平</b>（窗口内 p53 时间均值对齐），再各读 72 h：</p>
+<table><thead><tr><th>达到抑制所用的坡</th><th class="num">∫p21 之比</th></tr></thead><tbody>
+${d10.ramp.rows.map(r=>`<tr><td>${r.ramp_h==0?'阶跃（急性）':fmt(r.ramp_h,0)+' h'}</td>
+ <td class="num">${fmt(r.fate_ratio,3)}×</td></tr>`).join('')}
+</tbody></table>
+<p class="note">终点 p53 水平对齐到 ${sig(Math.max(...d10.ramp.rows.map(r=>r.endpoint_rel_diff)))} 以内，
+下游 p21 仍差到 <b>${fmt(100*(1-Math.min(...d10.ramp.rows.map(r=>r.fate_ratio))),0)}%</b>。
+<b>差得不大，但方向稳定且可测</b> —— 慢性适应的细胞攒下更多 p21。
+这比第 05 行"可能相反"要弱：在这套参数下不会反号，只会差一截。</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>哪些读数在这一条上是零信息</h3>
+<ul class="tight">
+${d10.consequence.readouts.map(r=>`<li><b style="color:${r.informative===true?'var(--good)':r.informative==='partly'?'var(--ink)':'var(--crit)'}">
+ ${r.informative===true?'有信息':r.informative==='partly'?'部分有信息':'零信息'}</b> ·
+ ${r.readout}<br><span class="note">${r.why}</span></li>`).join('')}
+</ul>
+</div>
+<div class="card"><h3>自检与边界</h3>
+<p class="note">• <b>Hopf 临界延迟 τ* = ${fmt(d10.tipping['tau'].x_star,2)} h</b>，名义 ${fmt(d10.nominal.tau,2)} h ——
+裕度 ${fmt(d10.tipping['tau'].margin_log2,2)} log₂。延迟短于它就不振荡，这一条整个消失。</p>
+<p class="note">• 向量化内核与逐个标量积分<b>逐样本核对</b>，最大差 ${sig(d10.selfcheck.vectorised_kernel.max_abs_err_pp)} 个百分点。</p>
+<p class="note">• 步长收敛：见 <span class="kbd">selfcheck.step_convergence</span>，粗/细步长结果一致。</p>
+<p class="note">• <b>${fmt(d10.n_two_sided,0)} 个参数是双侧临界点</b> ——
+调太低不振荡，调太高波形又变成准持续。<b>只扫端点必然漏掉。</b></p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>对实验的指导：这十条做完该怎么排组</h2></div>
 <div class="grid2">
 <div class="card"><h3>Demo 1 · 必须保留</h3><ul>
 <li><b>基础与 HGF 背景各配溶剂对照与吉非替尼</b> —— 失配概率 ${fmt(d1.p_mismatch,2)} 远高于决策翻转阈值，不要靠预筛省掉它。</li>
@@ -2190,9 +2514,12 @@ ${fmt((1-d5.probability_viability_frac)*100,0)}% 的参数组合让溶剂对照�
   const c6=$('#ctl6'); SLIDERS6.forEach(s=>c6.appendChild(sliderRow(s,P6,update6)));
   const c7=$('#ctl7'); SLIDERS7.forEach(s=>c7.appendChild(sliderRow(s,P7,update7)));
   const c8=$('#ctl8'); SLIDERS8.forEach(s=>c8.appendChild(sliderRow(s,P8,update8)));
+  const c9=$('#ctl9'); SLIDERS9.forEach(s=>c9.appendChild(sliderRow(s,P9,update9)));
+  const c10=$('#ctl10'); SLIDERS10.forEach(s=>c10.appendChild(sliderRow(s,P10,update10)));
   $('#sl_t4').addEventListener('input',e=>{T4.v=+e.target.value;
     $('#vl_t4').textContent=T4.v+' h'; update4();});
   update1(); update2(); update3(); update4(); update5(); update6(); update7(); update8();
+  update9(); update10();
   addEventListener('resize',()=>{clearTimeout(window.__rz);
     window.__rz=setTimeout(()=>{drawBoundary($('#bd')); drawBoundary3($('#bd3'));},150);});
 }
@@ -2525,6 +2852,157 @@ function ttpPair8(){
           tPred:ttp8(q,1.0,fLine,sch,4000,2),
           tW0:ttp8(q,0,P8.f_star_tissue,sch,4000,2),
           tW1:ttp8(q,1,P8.f_star_tissue,sch,4000,2)};
+}
+
+/* ---------- Demo 9 / 10 渲染 ---------------------------------------- */
+function hys9SVG(r){
+  const W=520,H=255,ml=46,mr=12,mt=14,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=r.Ss[0],hi=r.Ss[r.Ss.length-1];
+  const lx=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const ly=v=>mt+ih-v*ih;
+  let g='';
+  for(let v=0;v<=1.001;v+=0.25){
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="11" fill="${css('--ink2')}">${Math.round(v*100)}%</text>`;}
+  if(r.folds&&isFinite(r.folds.S_on)&&r.folds.S_off>lo){
+    const a=lx(Math.max(r.folds.S_off,lo)),b=lx(Math.min(r.folds.S_on,hi));
+    if(b>a) g+=`<rect x="${a}" y="${mt}" width="${b-a}" height="${ih}" fill="${S1C()}" opacity="0.12"/>`;}
+  const path=(arr,col,dash)=>`<path d="${arr.map((v,i)=>(i?'L':'M')+lx(r.Ss[i]).toFixed(1)+' '+ly(v).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.6"${dash?' stroke-dasharray="6 4"':''}/>`;
+  g+=path(r.up,S1C(),false)+path(r.dn,css('--s2'),true);
+  const sn=P9.S_nominal;
+  if(sn>=lo&&sn<=hi){
+    g+=`<line x1="${lx(sn)}" y1="${mt}" x2="${lx(sn)}" y2="${mt+ih}" stroke="${css('--crit')}" stroke-width="1.6"/>`;
+    g+=`<text x="${lx(sn)+5}" y="${mt+13}" font-size="10.5" fill="${css('--crit')}">你用 ${sig(sn)}%</text>`;}
+  [0.01,0.1,1,10].forEach(v=>{if(v>=lo&&v<=hi)
+    g+=`<text x="${lx(v)}" y="${mt+ih+20}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${v}</text>`;});
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">终点血清浓度 [%]</text>`;
+  g+=`<text x="${ml+6}" y="${mt+13}" font-size="10.5" fill="${css('--ink2')}">实线＝由低往高加 · 虚线＝由高往低撤</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function phi9SVG(r){
+  const W=520,H=215,ml=46,mr=12,mt=14,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  const p={...d9.nominal,...P9};
+  const Emax=r.folds?Math.min(r.folds.Eb*2.6,ceil9(p)):ceil9(p);
+  const xs=[],ys=[];
+  for(let i=0;i<=160;i++){const E=Emax*i/160; xs.push(E); ys.push(phi9(p,E));}
+  const y0=Math.min(0,Math.min(...ys)), y1=Math.max(...ys.concat([A9(p,P9.S_nominal)]))*1.12;
+  const lx=v=>ml+v/Emax*iw, ly=v=>mt+ih-(v-y0)/(y1-y0+1e-12)*ih;
+  let g=`<line x1="${ml}" y1="${ly(0)}" x2="${ml+iw}" y2="${ly(0)}" stroke="${css('--grid')}"/>`;
+  g+=`<path d="${xs.map((v,i)=>(i?'L':'M')+lx(v).toFixed(1)+' '+ly(ys[i]).toFixed(1)).join(' ')}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  const A=A9(p,P9.S_nominal);
+  g+=`<line x1="${ml}" y1="${ly(A)}" x2="${ml+iw}" y2="${ly(A)}" stroke="${css('--crit')}" stroke-width="1.8" stroke-dasharray="5 3"/>`;
+  g+=`<text x="${ml+iw-4}" y="${ly(A)-5}" text-anchor="end" font-size="10.5" fill="${css('--crit')}">A(S) = ${fmt(A,3)}</text>`;
+  const rts=roots9(p,A);
+  rts.forEach(E=>{if(E<=Emax) g+=`<circle cx="${lx(E)}" cy="${ly(A)}" r="4.5" fill="${css('--s3')}"/>`;});
+  if(r.folds){[r.folds.Ea,r.folds.Eb].forEach(E=>{if(E<=Emax)
+    g+=`<circle cx="${lx(E)}" cy="${ly(phi9(p,E))}" r="3.5" fill="none" stroke="${css('--ink2')}" stroke-width="1.6"/>`;});}
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">E2F 活性 E</text>`;
+  g+=`<text x="${ml+6}" y="${mt+13}" font-size="10.5" fill="${css('--ink2')}">φ(E)=d_e·E−f(E) · 交点 ${rts.length} 个${rts.length>=3?'（双稳）':'（单稳）'}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function update9(){
+  const r=curve9();
+  const bad=r.gapNow>d9.criterion_pp;
+  const cap=r.folds&&isFinite(r.folds.S_on);
+  let txt;
+  if(bad){txt=`<b>判为失配：</b>在你选的 ${sig(P9.S_nominal)}% 血清下，两种刺激历史给出
+    ${fmt(100*r.upNow,0)}% vs ${fmt(100*r.dnNow,0)}% 的 E2F 阳性比例 ——
+    差 <b>${fmt(r.gapNow,1)} 个百分点</b> > ${d9.criterion_pp}。
+    <b>这个差没有任何办法靠加测参数消除</b>，只能把两种历史各做一组。`;}
+  else if(cap){txt=`<b>判为不失配 —— 但别高兴得太早：</b>当前血清 ${sig(P9.S_nominal)}% 落在双稳窗口
+    （${sig(r.folds.S_off)}–${sig(r.folds.S_on)}%）之外，所以这一次撞不上。
+    <b>机制本身仍然在那里</b>：把血清滑进窗口就会看到落差。这正是"采样点选错把风险低估
+    ${fmt(d9.missed_fold,1)} 倍"的那件事。`;}
+  else{txt=`<b>判为不失配：</b>当前参数下系统<b>没有双稳</b>（φ 只有一个折点或没有），
+    任何历史都收敛到同一个态。把 E2F 正反馈强度调大、或把降解速率调小，双稳会出现。`;}
+  $('#verdict9').innerHTML=`<div class="verdict ${bad?'bad':'ok'}">${txt}</div>`;
+  $('#tiles9').innerHTML=`
+   <div class="tile"><div class="k">两种历史的落差</div>
+     <div class="v" style="color:${bad?'var(--crit)':'var(--good)'}">${fmt(r.gapNow,1)} pp</div>
+     <div class="n">判据 ${d9.criterion_pp} 个百分点</div></div>
+   <div class="tile"><div class="k">开关阈值 S_on</div>
+     <div class="v">${cap?sig(r.folds.S_on)+'%':'无双稳'}</div>
+     <div class="n">${cap?'越过就回不来':'φ 没有两个折点'}</div></div>
+   <div class="tile"><div class="k">关闭阈值 S_off</div>
+     <div class="v" style="color:${cap&&r.folds.S_off<1e-3?'var(--crit)':'var(--ink)'}">${cap?(r.folds.S_off<1e-3?'→ 0':sig(r.folds.S_off)+'%'):'—'}</div>
+     <div class="n">${cap&&r.folds.S_off<1e-3?'不可逆：撤到零也关不掉':'撤到这里才关得掉'}</div></div>
+   <div class="tile"><div class="k">滞后宽度</div>
+     <div class="v">${cap&&r.folds.S_off>1e-3?fmt(r.folds.S_on/r.folds.S_off,1)+'×':'∞'}</div>
+     <div class="n">S_on / S_off</div></div>`;
+  $('#hys9').innerHTML=hys9SVG(r);
+  $('#phi9').innerHTML=phi9SVG(r);
+}
+
+function traj10SVG(r){
+  const W=520,H=250,ml=46,mr=12,mt=14,mb=38,iw=W-ml-mr,ih=H-mt-mb;
+  const n=r.pul.P.length, ymax=Math.max(...r.pul.P)*1.1;
+  const lx=i=>ml+i/(n-1)*iw, ly=v=>mt+ih-v/(ymax+1e-12)*ih;
+  const path=(a,col,dash)=>{let d='';
+    for(let i=0;i<n;i+=2) d+=(i?'L':'M')+lx(i).toFixed(1)+' '+ly(a[i]).toFixed(1)+' ';
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"${dash?' stroke-dasharray="6 4"':''}/>`;};
+  let g='';
+  for(let k=0;k<=3;k++){const v=ymax*k/3;
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="11" fill="${css('--ink2')}">${fmt(v,1)}</text>`;}
+  g+=path(r.pul.P,S1C(),false)+path(r.sus.P,css('--s2'),true);
+  for(let h=0;h<=T10;h+=12) g+=`<text x="${lx(h/DT10)}" y="${mt+ih+19}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${h}</text>`;
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">时间 [h]</text>`;
+  g+=`<text x="${ml+6}" y="${mt+13}" font-size="10.5" fill="${css('--ink2')}">p53：实线＝脉冲（组织）· 虚线＝持续（细胞系）· 两者 ∫ 相等（差 ${sig(r.aucRel)}）</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function q10SVG(r){
+  const W=520,H=190,ml=46,mr=12,mt=14,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  const p={...d10.nominal,...P10};
+  const n=r.pul.Q.length;
+  const cum=a=>{const o=new Float64Array(n);let s=0;
+    for(let i=1;i<n;i++){s+=0.5*(a[i]+a[i-1])*DT10;o[i]=s;}return o;};
+  const cp=cum(r.pul.Q), cs=cum(r.sus.Q);
+  const ymax=Math.max(cp[n-1],cs[n-1],p.Q_star)*1.12;
+  const lx=i=>ml+i/(n-1)*iw, ly=v=>mt+ih-v/(ymax+1e-12)*ih;
+  const path=(a,col,dash)=>{let d='';
+    for(let i=0;i<n;i+=2) d+=(i?'L':'M')+lx(i).toFixed(1)+' '+ly(a[i]).toFixed(1)+' ';
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"${dash?' stroke-dasharray="6 4"':''}/>`;};
+  let g=path(cp,S1C(),false)+path(cs,css('--s2'),true);
+  g+=`<line x1="${ml}" y1="${ly(p.Q_star)}" x2="${ml+iw}" y2="${ly(p.Q_star)}" stroke="${css('--crit')}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  g+=`<text x="${ml+iw-4}" y="${ly(p.Q_star)-5}" text-anchor="end" font-size="10.5" fill="${css('--crit')}">命运阈值 ${fmt(p.Q_star,0)}</text>`;
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">时间 [h] · 累积 p21</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function update10(){
+  const r=pair10();
+  const bad=Math.abs(r.gapPP)>d10.criterion_pp;
+  // 只看后半段：前段的阻尼过冲不是持续振荡，拿全程 max 会把两者混为一谈。
+  const tail=r.pul.P.slice(Math.floor(r.pul.P.length/2));
+  const tmax=Math.max(...tail), tmin=Math.min(...tail);
+  const osc=(tmax-tmin)/(tmax+1e-12);
+  let txt;
+  if(bad){txt=`<b>判为失配：</b>两条轨迹的 ∫p53 <b>相等到 ${sig(r.aucRel)}</b>，
+    但停滞比例是 ${fmt(100*r.as,0)}%（持续）vs ${fmt(100*r.ap,0)}%（脉冲），
+    差 <b>${fmt(Math.abs(r.gapPP),1)} 个百分点</b>。
+    ${r.gapPP>0?'细胞系（持续型）会<b>高估</b>药效。':'脉冲型反而更狠 —— 方向翻过来了。'}
+    任何只读累积量的实验都看不到这个差。`;}
+  else if(osc<0.1){txt=`<b>判为不失配：</b>当前 τ=${fmt(P10.tau,2)} h 已低于 Hopf 临界值
+    ${fmt(d10.tipping['tau'].x_star,2)} h，<b>系统不再振荡</b> ——
+    脉冲型塌缩成持续型，两个情境变成同一条轨迹，这一条机制整个消失。`;}
+  else{txt=`<b>判为不失配：</b>停滞比例差 ${fmt(Math.abs(r.gapPP),1)} pp < ${d10.criterion_pp}。
+    波形仍不同，但在当前的解码器参数下下游读不出区别 ——
+    <b>把 p21 诱导半效点 K_q 拖到脉冲峰谷之间</b>，Jensen 落差就会打开。`;}
+  $('#verdict10').innerHTML=`<div class="verdict ${bad?'bad':'ok'}">${txt}</div>`;
+  $('#tiles10').innerHTML=`
+   <div class="tile"><div class="k">停滞比例落差</div>
+     <div class="v" style="color:${bad?'var(--crit)':'var(--good)'}">${fmt(r.gapPP,1)} pp</div>
+     <div class="n">判据 ${d10.criterion_pp}；正＝细胞系高估</div></div>
+   <div class="tile"><div class="k">∫p53 对齐程度</div>
+     <div class="v" style="color:var(--good)">${sig(r.aucRel)}</div>
+     <div class="n">按构造相等 —— 差别只剩波形</div></div>
+   <div class="tile"><div class="k">∫p21：持续 / 脉冲</div>
+     <div class="v">${fmt(r.qs/Math.max(r.qp,1e-9),2)}×</div>
+     <div class="n">Jensen 不等式的直接后果</div></div>
+   <div class="tile"><div class="k">还在振荡吗</div>
+     <div class="v" style="color:${osc<0.1?'var(--crit)':'var(--ink)'}">${osc<0.1?'否':'是'}</div>
+     <div class="n">τ* = ${fmt(d10.tipping['tau'].x_star,2)} h（Hopf）</div></div>`;
+  $('#traj10').innerHTML=traj10SVG(r);
+  $('#q10').innerHTML=q10SVG(r);
 }
 
 function loss8SVG(){

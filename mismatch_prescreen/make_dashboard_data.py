@@ -31,6 +31,7 @@ def main():
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
     d5, d6 = load("d5"), load("d6")
     d7, d8 = load("d7"), load("d8")
+    d9, d10 = load("d9"), load("d10")
 
     p1 = d1["probability"]
     t1 = d1["tipping"]
@@ -279,6 +280,70 @@ def main():
             ST_sum=d8["ranking"]["ST_sum"],
             tipping=d8["tipping"]["params"],
             nominal_fold=d8["tipping"]["nominal_fold"],
+        ),
+        d9=dict(
+            title=d9["title"], mechanisms=d9["mechanisms"], model=d9["model"],
+            criterion=d9["criterion"], decision=d9["decision"],
+            nominal=d9["nominal"],
+            criterion_pp=d9["probability"]["delta_star_pp"],
+            p_prior_display=d9["ranking"]["p_prior"],
+            p_capable=d9["probability"]["p_capable"],
+            ci_capable=d9["probability"]["ci_capable"],
+            p_mismatch=d9["probability"]["p_mismatch"],
+            ci=d9["probability"]["ci"],
+            missed_fold=d9["probability"]["missed_fold"],
+            p_capable_but_missed=d9["probability"]["p_capable_but_missed"],
+            p_bistable=d9["probability"]["p_bistable"],
+            p_irreversible=d9["probability"]["p_irreversible"],
+            gap_quantiles=d9["probability"]["gap_pp_quantiles_capable"],
+            S_on_quantiles=d9["probability"]["S_on_quantiles"],
+            S_off_quantiles=d9["probability"]["S_off_quantiles"],
+            width_reversible=d9["probability"]["width_fold_quantiles_reversible"],
+            serum_scan=d9["serum_scan"],
+            spike=d9["spike"],
+            cycle=d9["cycle"],
+            tipping=d9["tipping"]["params"],
+            nominal_gap_pp=d9["tipping"]["nominal_gap_pp"],
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "S1_gap", "ST_gap",
+                       "S1_decision", "ST_decision", "evppi_groups",
+                       "cost_groups", "net_groups")}
+                     for r in d9["ranking"]["rows"]],
+            control_arm=d9["ranking"]["control_arm"],
+            evpi_groups=d9["ranking"]["evpi_groups"],
+            p_star=d9["ranking"]["p_star"],
+            consequence=d9["consequence"],
+            selfcheck=d9["selfcheck"],
+        ),
+        d10=dict(
+            title=d10["title"], mechanisms=d10["mechanisms"], model=d10["model"],
+            criterion=d10["criterion"], decision=d10["decision"],
+            nominal={**d10["nominal"], **d10["init"]},
+            criterion_pp=d10["probability"]["delta_star_pp"],
+            n_two_sided=sum(1 for v in d10["tipping"]["params"].values()
+                            if isinstance(v, dict) and v.get("two_sided")),
+            p_mismatch=d10["probability"]["p_mismatch"],
+            ci=d10["probability"]["ci"],
+            p_sustained_worse=d10["probability"]["p_sustained_worse"],
+            p_pulsatile_worse=d10["probability"]["p_pulsatile_worse"],
+            gap_quantiles=d10["probability"]["gap_pp_quantiles"],
+            gap_hist=d10["probability"].get("gap_hist"),
+            max_auc_rel_diff=d10["probability"]["max_auc_rel_diff"],
+            decoder=d10["decoder"],
+            population=d10["population"],
+            sampling=d10["sampling"],
+            ramp=d10["ramp"],
+            tipping=d10["tipping"]["params"],
+            nominal_gap_pp=d10["tipping"]["nominal_gap_pp"],
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "S1_gap", "ST_gap",
+                       "S1_decision", "ST_decision", "evppi_groups",
+                       "cost_groups", "net_groups")}
+                     for r in d10["ranking"]["rows"]],
+            ST_sum=d10["ranking"]["ST_sum_decision"],
+            p_star=d10["ranking"]["p_star"],
+            consequence=d10["consequence"],
+            selfcheck=d10["selfcheck"],
         ),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)

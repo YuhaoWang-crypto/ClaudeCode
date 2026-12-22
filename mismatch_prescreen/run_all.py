@@ -1,7 +1,7 @@
-"""跑完整个 demo：八条机制的定量内核 + 全部图 + 仪表板数据。"""
+"""跑完整个 demo：十条机制的定量内核 + 全部图 + 仪表板数据。"""
 
 from . import (d1_run, d2_run, d3_run, d4_run, d5_run, d6_run, d7_run,
-               d8_run, figures, make_dashboard_data)
+               d8_run, d9_run, d10_run, figures, make_dashboard_data)
 
 
 def main():
@@ -55,11 +55,33 @@ def main():
           f"{ni['vmr_ratio']:.0e} 倍；涨落检验要 {fl['n_cultures_for_power_80']} 个平行培养"
           f"（均值检验永远到不了 0.8）")
 
+    print("== Demo 9: REF52 / 血清 / Rb–E2F 开关（机制 03+19）")
+    r9 = d9_run.main()
+    p9, k9 = r9["probability"], r9["ranking"]
+    sq = r9["selfcheck"]["folds"]["sqrt_scaling"]["fitted_exponent"]
+    print(f"   机制有能力 P={p9['p_capable']:.3f}  这个实验撞上 P={p9['p_mismatch']:.3f}"
+          f"（采样点选错漏掉 {p9['missed_fold']:.1f} 倍）"
+          f"  开关不可逆占 {p9['p_irreversible']:.3f}")
+    print(f"   最佳测量 EVPPI {k9['control_arm']['best_measurement_evppi']:.2f} 组 < "
+          f"EVPI 天花板 {k9['evpi_groups']:.2f} 组 ⇒ 留对照，别测"
+          f"；鞍结自检指数 {sq:.3f}（期望 0.5）")
+
+    print("== Demo 10: MCF7 / DNA 损伤 / p53 脉冲还是持续（机制 18+05）")
+    r10 = d10_run.main()
+    p10 = r10["probability"]
+    s10 = r10["selfcheck"]
+    rq = r10["sampling"]["requirement"][-1]
+    print(f"   P(失配)={p10['p_mismatch']:.3f}  而两个情境的 p53 累积量相对差 "
+          f"{s10['matched_auc']['rel_diff']:.0e}（按构造相同）")
+    print(f"   看出在动：间隔 ≤{rq['max_dt_detect_variability']:g} h；"
+          f"认出周期：间隔 ≤{rq['max_dt_recover_period']:g} h"
+          f"（奈奎斯特 {r10['sampling']['period_h']/2:.2f} h）")
+
     print("== 出图")
     figures.main()
     print("== 仪表板数据")
     make_dashboard_data.main()
-    print("\n结果 JSON: results/d1.json … d8.json")
+    print("\n结果 JSON: results/d1.json … d10.json")
     print("图:        figures/mismatch/*.png")
     print("仪表板:    mismatch_prescreen/dashboard/（index.html + data.json）")
 

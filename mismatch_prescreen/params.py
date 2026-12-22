@@ -739,3 +739,194 @@ D8_FLUCTUATION = dict(
     n_rep=600,             # 每个 C 重复多少次来估功效
     culture_counts=[2, 3, 4, 5, 6, 8, 12, 20, 40],
 )
+
+
+# ----------------------------------------------------------------------------
+# Demo 9 — REF52 / 血清 / Rb–E2F 开关（机制 03 + 19）
+# ----------------------------------------------------------------------------
+
+D9_DECISION = dict(
+    # 判据沿用全场标准的 20 个百分点，但**比的东西变了**：
+    # 不是两个情境之间，而是同一个情境下**两种刺激历史**之间。
+    DELTA_STAR_PP=20.0,
+    cost_keep_arm=3.0,      # 多留一组"另一种历史"的对照：便宜
+    cost_missed=15.0,
+)
+
+D9_PRIORS = {
+    # --- 血清输入 ---
+    "k_m": dict(
+        dist="lognorm", median=0.50, gsd=1.5, unit="任意单位/h",
+        provenance="calibrate", assay="血清剂量–E2F 报告基因标定曲线的上平台",
+        label="血清→E2F 输入强度"),
+    "K_m": dict(
+        dist="lognorm", median=3.0, gsd=1.6, unit="% 血清",
+        provenance="calibrate", assay="同一条标定曲线的半效血清浓度",
+        label="血清半效浓度"),
+    # --- 正反馈 ---
+    "k_e": dict(
+        dist="lognorm", median=2.00, gsd=1.35, unit="任意单位/h",
+        provenance="calibrate", assay="E2F 报告基因在撤血清后的自维持程度",
+        label="E2F 正反馈强度"),
+    "K_e": dict(
+        dist="lognorm", median=1.80, gsd=1.4, unit="任意单位",
+        provenance="literature", assay="E2F 自激活的半效浓度",
+        label="E2F 自激活半效点"),
+    "K_r": dict(
+        dist="lognorm", median=0.60, gsd=1.5, unit="任意单位",
+        provenance="literature", assay="Rb 对 E2F 的抑制常数",
+        label="Rb 抑制常数"),
+    "d_e": dict(
+        dist="lognorm", median=0.46, gsd=1.3, unit="/h",
+        provenance="measure", assay="放线菌酮追踪 E2F1 蛋白半衰期（名义 ~1.5 h）",
+        label="E2F 降解速率"),
+    # --- Rb ---
+    "k_r": dict(
+        dist="lognorm", median=0.55, gsd=1.4, unit="任意单位/h",
+        provenance="literature", assay="Rb 合成速率",
+        label="Rb 合成速率"),
+    "k_p": dict(
+        dist="lognorm", median=1.40, gsd=1.5, unit="/h",
+        provenance="calibrate", assay="CycE/CDK2 对 Rb 的磷酸化速率（pRb 时程）",
+        label="E2F→Rb 磷酸化强度"),
+    "K_p": dict(
+        dist="lognorm", median=0.90, gsd=1.4, unit="任意单位",
+        provenance="literature", assay="Rb 磷酸化的米氏常数",
+        label="Rb 磷酸化半饱和点"),
+    "d_r": dict(
+        dist="lognorm", median=0.12, gsd=1.4, unit="/h",
+        provenance="measure", assay="Rb 蛋白半衰期",
+        label="Rb 降解速率"),
+    # --- 细胞间差异：这一条**唯一**真正值得测的量 ---
+    "cv_ke": dict(
+        dist="lognorm", median=0.35, gsd=1.5, unit="变异系数",
+        provenance="measure",
+        assay="单细胞 E2F 报告基因分布的宽度（原表第 03 行指名要的读数）",
+        label="反馈强度的细胞间变异"),
+    "S_nominal": dict(
+        dist="uniform", lo=0.5, hi=5.0, unit="% 血清",
+        provenance="design", assay="实验选的血清浓度",
+        label="名义血清浓度"),
+}
+
+# 机制 19：周期组成（不进 Sobol，单独算重加权）
+D9_CYCLE = dict(
+    frac_cycling_cellline=0.92,   # 常规培养：几乎全在周期里
+    frac_cycling_tissue=0.08,     # 正常组织/静息肿瘤区：少数在增殖
+    assay="基线单细胞周期评分 + Ki67/EdU 比例（原表第 19 行）",
+)
+
+# 血清尖峰：常规操作里会遇到的几个水平
+D9_SPIKES = [2.5, 3.0, 4.0, 5.0, 10.0, 20.0]
+
+
+# ----------------------------------------------------------------------------
+# Demo 10 — MCF7 / DNA 损伤 / p53 脉冲还是持续（机制 18 + 05）
+# ----------------------------------------------------------------------------
+
+D10_DECISION = dict(
+    # 判据仍是 20 个百分点，比的是"持续停滞"的细胞比例。
+    # 但两个情境的 p53 **累积量按构造完全相同** —— 所以任何只读 AUC
+    # 或单个时间点的预筛，在这一条上是零信息。
+    DELTA_STAR_PP=20.0,
+    cost_keep_arm=6.0,      # 保留一组活细胞延时成像：比一次 WB 贵得多
+    cost_missed=15.0,
+    T_hours=48.0,           # 观察窗
+    dt=0.02,                # 积分步长（dt=0.02 相对 dt=0.005 差 0.26%）
+)
+
+D10_PRIORS = {
+    # --- p53–MDM2 振荡器 ---
+    "k_p": dict(
+        dist="lognorm", median=1.0, gsd=1.3, unit="任意单位/h",
+        provenance="calibrate", assay="损伤剂量–p53 合成速率标定",
+        label="损伤→p53 合成强度"),
+    "d_p": dict(
+        dist="lognorm", median=16.0, gsd=1.5, unit="/(任意单位·h)",
+        provenance="calibrate", assay="MDM2 依赖的 p53 降解速率（蛋白酶体抑制对照）",
+        label="MDM2 介导的 p53 降解"),
+    "b_p": dict(
+        dist="lognorm", median=0.06, gsd=1.5, unit="/h",
+        provenance="measure", assay="MDM2 无关的 p53 本底降解",
+        label="p53 本底降解"),
+    "k_m": dict(
+        dist="lognorm", median=10.0, gsd=1.5, unit="任意单位/h",
+        provenance="calibrate", assay="p53 诱导 MDM2 的最大转录速率",
+        label="MDM2 最大诱导速率"),
+    "K_p": dict(
+        dist="lognorm", median=0.8, gsd=1.4, unit="任意单位",
+        provenance="literature", assay="p53 激活 MDM2 启动子的半效浓度",
+        label="MDM2 诱导半效点"),
+    "h": dict(
+        dist="lognorm", median=6.0, gsd=1.25, unit="希尔系数",
+        provenance="literature", assay="p53→MDM2 转录响应的协同性",
+        label="MDM2 诱导协同性"),
+    "tau": dict(
+        dist="lognorm", median=1.5, gsd=1.35, unit="h",
+        provenance="measure",
+        assay="加损伤后 MDM2 蛋白相对 p53 的滞后（这一条最该测的量之一）",
+        label="MDM2 反馈延迟"),
+    "d_mp": dict(
+        dist="lognorm", median=2.0, gsd=1.4, unit="/h",
+        provenance="measure", assay="MDM2 蛋白半衰期（名义 ~20 min）",
+        label="MDM2 蛋白降解"),
+    # --- 下游解码器（p21 → 命运） ---
+    "k_q": dict(
+        dist="lognorm", median=1.0, gsd=1.3, unit="任意单位/h",
+        provenance="literature", assay="p21 最大转录速率",
+        label="p21 最大合成速率"),
+    "K_q": dict(
+        dist="lognorm", median=0.4, gsd=1.5, unit="任意单位",
+        provenance="calibrate",
+        assay="p53→p21 剂量响应的半效点（决定解码器工作在凸区还是凹区）",
+        label="p21 诱导半效点"),
+    "n": dict(
+        dist="lognorm", median=4.0, gsd=1.3, unit="希尔系数",
+        provenance="calibrate", assay="p53→p21 响应的协同性",
+        label="p21 诱导协同性"),
+    "d_q": dict(
+        dist="lognorm", median=0.1, gsd=1.4, unit="/h",
+        provenance="measure", assay="p21 蛋白半衰期",
+        label="p21 降解速率"),
+    # --- 适应（脱敏）：机制 05 的"急性 vs 慢性"靠它 ---
+    "k_a": dict(
+        dist="lognorm", median=0.15, gsd=1.8, unit="/h",
+        provenance="literature", assay="持续 p53 信号引起的脱敏累积速率",
+        label="脱敏累积速率"),
+    "d_a": dict(
+        dist="lognorm", median=0.3, gsd=1.5, unit="/h",
+        provenance="measure", assay="撤除信号后脱敏的消退速率",
+        label="脱敏消退速率"),
+    "K_a": dict(
+        dist="lognorm", median=2.5, gsd=1.6, unit="任意单位",
+        provenance="literature", assay="脱敏的半效强度",
+        label="脱敏半效点"),
+    # --- 命运判读 ---
+    "Q_star": dict(
+        dist="lognorm", median=167.0, gsd=1.4, unit="任意单位·h",
+        provenance="calibrate",
+        assay="p21 累积量与「持续停滞」的对应关系（延时成像 + 衰老标志）",
+        label="命运阈值（p21 累积）"),
+    "cv_Qstar": dict(
+        dist="lognorm", median=0.4, gsd=1.4, unit="变异系数",
+        provenance="measure",
+        assay="单细胞命运阈值的离散度（原表第 18 行指名要的单细胞跟踪）",
+        label="命运阈值的细胞间变异"),
+}
+
+# 固定的初值（不进 Sobol）
+D10_INIT = dict(P0=0.1, M0=0.5)
+
+# 采样定理：要查的采样间隔与测量噪声
+D10_SAMPLING = dict(
+    dt_sample_h=[0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0],
+    noise_cv=[0.05, 0.15, 0.30, 0.60],
+    n_rep=300,
+)
+
+# 群体平均：要查的细胞数
+D10_POPULATION = dict(n_cells=[1, 2, 4, 8, 16, 32, 64], T_hours=48.0, dt=0.04)
+
+# 机制 05：同一个终点抑制程度，不同的到达速度
+D10_RAMPS = dict(target_knockdown=0.6, ramp_h=[0.0, 6.0, 24.0, 72.0, 168.0],
+                 T_hours=240.0)

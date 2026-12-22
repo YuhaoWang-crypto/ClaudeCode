@@ -948,6 +948,7 @@ def main():
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
     d5, d6 = load("d5"), load("d6")
     d7, d8 = load("d7"), load("d8")
+    d9, d10 = load("d9"), load("d10")
     print("figures:")
     fig_d1_gap(d1); fig_d1_ranking(d1); fig_d1_boundary(d1)
     fig_d1_time(d1); fig_d1_backtest(d1)
@@ -959,6 +960,8 @@ def main():
     fig_d6_tau(d6); fig_d6_ablation(d6); fig_d6_basal(d6)
     fig_d7_averaging(d7); fig_d7_profiles(d7); fig_d7_backtest(d7)
     fig_d8_nonident(d8); fig_d8_rules(d8); fig_d8_schedule(d8)
+    fig_d9_hysteresis(d9); fig_d9_spike(d9); fig_d9_decision(d9)
+    fig_d10_matched(d10); fig_d10_sampling(d10); fig_d10_population(d10)
 
 
 # ---------------------------------------------------------------- D7 --------
@@ -1287,3 +1290,283 @@ def _np_nan():
 
 if __name__ == "__main__":
     main()
+
+
+# ---------------------------------------------------------------- D9 --------
+
+
+def fig_d9_hysteresis(d9):
+    """这一条的头条：同样的血清浓度，两种历史给出两个答案。"""
+    s = d9["serum_scan"]
+    S = np.array(s["S"])
+    up, dn = np.array(s["frac_up"]) * 100, np.array(s["frac_down"]) * 100
+    gap = np.array(s["gap_pp"])
+    dstar = d9["probability"]["delta_star_pp"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+
+    ax1.fill_between([s["S_off"], s["S_on"]], 0, 100, color=SEQ[0], alpha=0.55,
+                     linewidth=0, zorder=0)
+    ax1.plot(S, up, "-", color=S1, lw=2.6, label="历史：血清由低往高加")
+    ax1.plot(S, dn, "--", color=S2, lw=2.6, label="历史：血清由高往低撤")
+    ax1.set_xscale("log")
+    _plain_log(ax1, "x", [0.003, 0.03, 0.3, 3, 30])
+    ax1.set_xlabel("终点血清浓度  [%]")
+    ax1.set_ylabel("E2F 阳性细胞比例  [%]")
+    ax1.set_title("同一个血清浓度，两种历史")
+    ax1.set_ylim(-3, 103)
+    ax1.annotate(f"名义细胞的双稳窗口\n{s['S_off']:.2f} – {s['S_on']:.2f}%",
+                 (float(np.sqrt(s["S_off"] * s["S_on"])), 64),
+                 ha="center", va="center", color=INK2, fontsize=8.5)
+    z = s.get("frac_positive_at_zero_serum")
+    if z:
+        ax1.annotate(f"撤到几乎无血清，仍有 {100 * z:.0f}% 阳性 ——\n"
+                     "反馈够强的细胞关不掉了",
+                     (0.0035, 100 * z), xytext=(4, 16),
+                     textcoords="offset points", color=S2, fontsize=8.5)
+    ax1.legend(loc="upper left", fontsize=9)
+
+    ax2.plot(S, gap, "-", color=S1, lw=2.6)
+    ax2.axhline(dstar, color=CRIT, lw=1.8, ls=":")
+    ax2.annotate(f"判据 {dstar:.0f} pp", (S[0], dstar), xytext=(4, 5),
+                 textcoords="offset points", color=CRIT, fontsize=9)
+    if s.get("window_lo") and np.isfinite(s["window_lo"]):
+        ax2.axvspan(s["window_lo"], s["window_hi"], color="#ffe3d2",
+                    linewidth=0, zorder=0)
+        if s.get("window_left_censored"):
+            ax2.annotate(f"信息区是单侧的：\nS < {s['window_hi']:.2f}% 全在判据之上",
+                         (0.03, 0.72), xycoords="axes fraction", ha="left",
+                         color=S2, fontsize=9)
+    for x in s["uniform_S"]:
+        ax2.plot([x], [-3.5], marker="v", color=BASE, ms=7, clip_on=False)
+    for x in s["focused_S"]:
+        ax2.plot([x], [-9], marker="v", color=S3, ms=7, clip_on=False)
+    ax2.annotate(f"均匀布 8 点 → {s['uniform_n_informative']} 点有信息",
+                 (0.99, 0.34), xycoords="axes fraction", ha="right",
+                 color=INK2, fontsize=9)
+    ax2.annotate(f"集中布 8 点 → {s['focused_n_informative']} 点有信息",
+                 (0.99, 0.26), xycoords="axes fraction", ha="right",
+                 color=S3, fontsize=9)
+    ax2.set_xscale("log")
+    _plain_log(ax2, "x", [0.003, 0.03, 0.3, 3, 30])
+    ax2.set_xlabel("终点血清浓度  [%]")
+    ax2.set_ylabel("两种历史的 E2F 阳性比例差  [百分点]")
+    ax2.set_title("采样点该放哪")
+    ax2.set_ylim(-10, max(gap) * 1.12)
+    fig.text(0.0, -0.10,
+             "参数完全相同、当前刺激完全相同，结果仍然不同 —— 差别只在走过来的路。\n"
+             "原表写「采样集中在预测跳变区」。在这套先验下要修正一句：多数细胞的开关是\n"
+             "不可逆的（撤到零血清也关不掉），所以信息区不是一条窄带，而是单侧的 ——\n"
+             "规则是「别把血清加到 S_on 以上」，不是「挤在某个窄带附近」。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d9_hysteresis.png")
+
+
+def fig_d9_spike(d9):
+    """血清尖峰的不可逆性，以及它为什么由时长而非浓度决定。"""
+    sp = d9["spike"]
+    rows = [r for r in sp["rows"] if r["duration_h"] is not None]
+    x = np.array([r["spike_pct"] for r in rows])
+    y = np.array([r["duration_h"] for r in rows])
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.3))
+
+    ax1.plot(x, y, "o-", color=S2, lw=2.6, ms=8)
+    ax1.axvline(sp["S_on"], color=CRIT, lw=1.6, ls=":")
+    ax1.annotate(f"开关阈值 S_on = {sp['S_on']:.2f}%", (sp["S_on"], max(y) * 0.95),
+                 xytext=(6, 0), textcoords="offset points", color=CRIT,
+                 fontsize=9)
+    ax1.set_xscale("log")
+    ax1.set_yscale("log")
+    _plain_log(ax1, "x", [2.5, 5, 10, 20])
+    _plain_log(ax1, "y", [5, 10, 20, 40])
+    ax1.set_xlabel("尖峰血清浓度  [%]")
+    ax1.set_ylabel("永久翻上去所需的暴露时长  [h]")
+    ax1.set_title("一次换液就够：短暂越过阈值即不可逆")
+    if sp.get("saturation"):
+        ss = sp["saturation"]
+        ax1.annotate(f"血清加 {ss['serum_fold']:.0f} 倍，\n所需时长只缩短 "
+                     f"{ss['duration_fold']:.1f} 倍\n⇒ 风险由暴露时长决定，不由浓度决定",
+                     (0.97, 0.80), xycoords="axes fraction", ha="right",
+                     va="top", color=INK, fontsize=9.5)
+
+    rr = d9["selfcheck"]["ramp_rate_irrelevant"]["rows"]
+    ramps = [r["ramp_h"] for r in rr]
+    keep = [1 if r["history_preserved"] else 0 for r in rr]
+    ax2.bar(range(len(ramps)), keep, color=GOOD, width=0.62, linewidth=0)
+    ax2.set_xticks(range(len(ramps)))
+    ax2.set_xticklabels([("阶跃" if r == 0 else f"{r:g} h") for r in ramps])
+    ax2.set_ylim(0, 1.42)
+    ax2.set_yticks([0, 1])
+    ax2.set_yticklabels(["历史被抹掉", "历史有效"])
+    ax2.set_xlabel("把血清调进窗口所用的时间（坡度）")
+    ax2.set_title("反直觉：调得多快都没关系")
+    ax2.annotate("单调地调进窗口 —— 无论阶跃还是 600 h 慢坡 ——\n"
+                 "低态细胞都老实待在低态。\n"
+                 "危险的不是「调得快」，是「中途冲出去过」。",
+                 (0.5, 1.33), xycoords="axes fraction", ha="center", va="top",
+                 color=INK2, fontsize=9)
+    ax2.grid(axis="x", visible=False)
+    fig.tight_layout()
+    return _save(fig, "d9_spike.png")
+
+
+def fig_d9_decision(d9):
+    """这一条的决策结论：留一组对照，别去测。"""
+    R = d9["ranking"]
+    rows = R["rows"][:8]
+    lab = [r["label"] for r in rows][::-1]
+    ev = [r["evppi_groups"] for r in rows][::-1]
+    cost = [r["cost_groups"] for r in rows][::-1]
+    y = np.arange(len(lab))
+
+    fig, ax = plt.subplots(figsize=(8.8, 4.8))
+    ax.barh(y + 0.2, ev, height=0.38, color=S1, linewidth=0, label="留一价值 EVPPI")
+    ax.barh(y - 0.2, cost, height=0.38, color=BASE, linewidth=0, label="测量代价")
+    ax.set_yticks(y)
+    ax.set_yticklabels(lab, fontsize=9)
+    ax.axvline(R["evpi_groups"], color=CRIT, lw=2)
+    ax.annotate(f"EVPI 天花板 = {R['evpi_groups']:.2f} 组\n（任何测量的价值上限）",
+                (R["evpi_groups"], len(lab) - 0.5), xytext=(6, 0),
+                textcoords="offset points", color=CRIT, fontsize=9, va="top")
+    ax.set_xlabel("组数")
+    ax.set_title("每一项测量的代价都高于它的价值")
+    ax.legend(loc="lower right", fontsize=9)
+    ax.grid(axis="y", visible=False)
+    fig.text(0.0, -0.07,
+             f"先验失配概率 {R['p_prior']:.2f} 高于翻转阈值 {R['p_star']:.2f}，所以先验下最优动作\n"
+             f"已经是把两种历史各做一组（{d9['decision']['cost_keep_arm']:.0f} 组）。失配不源于参数未知，\n"
+             "而源于历史未记录 —— 只能靠设计消除，测量买不到。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d9_decision.png")
+
+
+# ---------------------------------------------------------------- D10 -------
+
+
+def fig_d10_matched(d10):
+    """同 AUC、不同波形：常规读数在构造上就分不开。"""
+    dec = d10["decoder"]
+    sc = d10["selfcheck"]["matched_auc"]
+    sn = dec["scenarios"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5),
+                                   gridspec_kw={"width_ratios": [1.3, 1]})
+    names = ["脉冲（组织）", "持续（细胞系）"]
+    keys = ["pulsatile", "sustained"]
+    xs = np.arange(2)
+    ax1.bar(xs - 0.21, [sn[k]["P_mean"] for k in keys], width=0.4,
+            color=SEQ[2], linewidth=0, label="p53 时间均值（= AUC / 时长）")
+    ax1.bar(xs + 0.21, [sn[k]["hill_mean"] for k in keys], width=0.4,
+            color=S2, linewidth=0, label="解码器输出的时间均值")
+    for i, k in enumerate(keys):
+        ax1.annotate(f"{sn[k]['P_mean']:.3f}", (i - 0.21, sn[k]["P_mean"]),
+                     ha="center", va="bottom", fontsize=9, color=INK)
+        ax1.annotate(f"{sn[k]['hill_mean']:.3f}", (i + 0.21, sn[k]["hill_mean"]),
+                     ha="center", va="bottom", fontsize=9, color=S2)
+    ax1.set_xticks(xs)
+    ax1.set_xticklabels(names)
+    ax1.set_ylim(0, 0.88)
+    ax1.set_title("p53 的量一模一样，下游收到的却不一样")
+    ax1.legend(loc="upper left", fontsize=9)
+    ax1.annotate(f"两条轨迹的 p53 累积量相对差 {sc['rel_diff']:.0e}\n"
+                 "按构造相同，不是拟合出来的",
+                 (0.5, 0.56), xycoords="axes fraction", ha="center",
+                 color=INK2, fontsize=9)
+
+    pp = np.linspace(0, 1.4, 300)
+    K, n = dec["K_q"], dec["n"]
+    ax2.plot(pp, pp ** n / (K ** n + pp ** n), color=S1, lw=2.6)
+    Pm = sn["pulsatile"]["P_mean"]
+    ax2.plot([Pm], [dec["f_of_mean"]], "o", color=S2, ms=9, zorder=5)
+    ax2.plot([Pm], [dec["mean_of_f_pulsatile"]], "s", color=S3, ms=9, zorder=5)
+    ax2.annotate(f"f(均值) = {dec['f_of_mean']:.3f}", (Pm, dec["f_of_mean"]),
+                 xytext=(10, 8), textcoords="offset points", color=S2, fontsize=9)
+    ax2.annotate(f"均值(f) = {dec['mean_of_f_pulsatile']:.3f}",
+                 (Pm, dec["mean_of_f_pulsatile"]), xytext=(10, -16),
+                 textcoords="offset points", color=S3, fontsize=9)
+    ax2.axvline(K, color=BASE, lw=1.2, ls=":")
+    ax2.annotate("K_q", (K, 0.04), xytext=(4, 0), textcoords="offset points",
+                 color=INK2, fontsize=9)
+    ax2.set_xlabel("p53 水平")
+    ax2.set_ylabel("p21 瞬时合成速率（归一化）")
+    ax2.set_title("为什么会差：Jensen 不等式")
+    fig.text(0.0, -0.055,
+             "解码器在工作区间是凹的，所以脉冲的峰被浪费、谷里不产 p21，"
+             f"同样面积下吃亏 {dec['p21_ratio']:.2f} 倍。\n"
+             "换一个在同区间凸的解码器，结论会整个翻过来 —— 这正是 K_q 必须标定的原因。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d10_matched.png")
+
+
+def fig_d10_sampling(d10):
+    """两个问题两个答案：看出在动不需要密采样，认出周期需要。"""
+    sm = d10["sampling"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.3))
+
+    for g, c in zip(sm["grid"], [SEQ[1], SEQ[3], SEQ[5], INK]):
+        xs = [x["dt_sample_h"] for x in g["points"]]
+        ax1.plot(xs, [x["power_detect_variability"] for x in g["points"]],
+                 "o-", color=c, lw=2.2, ms=6, label=f"噪声 cv={g['noise_cv']:.2f}")
+        ax2.plot(xs, [x["power_recover_period"] for x in g["points"]],
+                 "o-", color=c, lw=2.2, ms=6, label=f"噪声 cv={g['noise_cv']:.2f}")
+    nyq = sm["period_h"] / 2
+    for ax, title in [(ax1, "问题一：这条轨迹在动吗"),
+                      (ax2, "问题二：周期是多少")]:
+        ax.axhline(0.8, color=BASE, lw=1.2, ls=":")
+        ax.axvline(nyq, color=CRIT, lw=1.8, ls="--")
+        ax.set_xscale("log")
+        _plain_log(ax, "x", [0.25, 0.5, 1, 2, 4, 6])
+        ax.set_xlabel("采样间隔  [h]")
+        ax.set_ylabel("功效")
+        ax.set_ylim(-0.05, 1.18)
+        ax.set_title(title)
+    ax1.annotate("功效 1.00，一路到每周期不足 1 点 ——\n"
+                 "按任何间隔采样周期信号都不改变边缘分布。\n"
+                 "但它要单细胞：群体平均会把方差抹掉。",
+                 (0.03, 0.40), xycoords="axes fraction", color=INK2, fontsize=9)
+    ax2.annotate(f"奈奎斯特 {nyq:.2f} h", (nyq, 0.40), xytext=(-8, 0),
+                 textcoords="offset points", ha="right", color=CRIT, fontsize=9)
+    ax2.annotate("在奈奎斯特边界上直接掉到 0", (0.97, 0.58),
+                 xycoords="axes fraction", ha="right", color=INK, fontsize=9)
+    ax2.legend(loc="center left", fontsize=8.5)
+    fig.text(0.0, -0.055,
+             "四个噪声水平（cv 0.05→0.60，跨 12 倍）给出同一个阈值 —— "
+             "卡住这个实验的是采样率，不是测量噪声。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d10_sampling.png")
+
+
+def fig_d10_population(d10):
+    """群体平均把脉冲抹掉多少倍。"""
+    pop = d10["population"]
+    rows = pop["rows"]
+    n = np.array([r["n_cells"] for r in rows], float)
+    f = np.array([r["damping_fold"] for r in rows], float)
+    lo = np.array([r["damping_fold_q"][0] for r in rows], float)
+    hi = np.array([r["damping_fold_q"][2] for r in rows], float)
+
+    fig, ax = plt.subplots(figsize=(7.8, 4.4))
+    ax.fill_between(n, lo, hi, color=SEQ[0], alpha=0.65, linewidth=0,
+                    label="5–95% 区间")
+    ax.plot(n, f, "o-", color=S1, lw=2.6, ms=8, label="振幅衰减倍数（中位）")
+    ax.plot(n, np.sqrt(n), "--", color=INK2, lw=1.8, label="√n")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    _plain_log(ax, "x", [1, 2, 4, 8, 16, 32, 64])
+    _plain_log(ax, "y", [1, 2, 4, 8])
+    ax.set_xlabel("平均了多少个细胞")
+    ax.set_ylabel("平均曲线相对单细胞的振幅衰减倍数")
+    ax.set_title("「群体平滑曲线不能证明没有脉冲」的定量版")
+    ax.legend(loc="upper left", fontsize=9)
+    ax.annotate(f"拟合指数 {pop['fitted_exponent']:.3f}（期望 0.5）\n"
+                "每个细胞都在振荡，只是相位不同步。\n"
+                "平滑恰恰是脉冲存在时的预期结果。",
+                (0.97, 0.06), xycoords="axes fraction", ha="right", va="bottom",
+                color=INK, fontsize=10)
+    fig.tight_layout()
+    return _save(fig, "d10_population.png")
