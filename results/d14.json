@@ -1,0 +1,661 @@
+{
+ "demo": "D14",
+ "title": "菌群–抗 PD-L1 关联的可迁移性",
+ "mechanisms": "27 微生物组作用",
+ "model": "多中心混杂结构 + Mantel–Haenszel 分层 + 留一中心验证 + E 值",
+ "criterion": "合并 OR > 1.5 判为阳性，但留一中心方向一致率 ≤ 0.67 ⇒ 不可迁移（事先锁定）",
+ "decision": {
+  "OR_POSITIVE": 1.5,
+  "AGREE_STAR": 0.6666666666666666,
+  "cost_keep_arm": 6.0,
+  "cost_missed": 18.0
+ },
+ "priors": {
+  "beta_true": {
+   "dist": "norm",
+   "mean": 0.0,
+   "sd": 0.5,
+   "unit": "log odds",
+   "provenance": "calibrate",
+   "assay": "独立队列的因果估计（本研究要回答的量）",
+   "label": "菌群特征的真实效应"
+  },
+  "rho_center": {
+   "dist": "uniform",
+   "lo": 0.0,
+   "hi": 0.9,
+   "unit": "",
+   "provenance": "measure",
+   "assay": "中心层面 菌群流行度 vs 基线应答率 的相关",
+   "label": "中心混杂强度"
+  },
+  "center_sd_exposure": {
+   "dist": "lognorm",
+   "median": 0.9,
+   "gsd": 1.6,
+   "unit": "logit 单位",
+   "provenance": "measure",
+   "assay": "各中心菌群特征流行度的离散度",
+   "label": "中心间 菌群流行度 离散"
+  },
+  "center_sd_outcome": {
+   "dist": "lognorm",
+   "median": 0.8,
+   "gsd": 1.6,
+   "unit": "logit 单位",
+   "provenance": "measure",
+   "assay": "各中心基线应答率的离散度",
+   "label": "中心间 基线应答率 离散"
+  },
+  "prevalence": {
+   "dist": "logitnorm",
+   "median": 0.45,
+   "gsd": 1.6,
+   "unit": "",
+   "provenance": "measure",
+   "assay": "菌群特征在队列中的总体流行度",
+   "label": "菌群特征流行度"
+  },
+  "response_base": {
+   "dist": "logitnorm",
+   "median": 0.3,
+   "gsd": 1.5,
+   "unit": "",
+   "provenance": "measure",
+   "assay": "未暴露组的客观缓解率",
+   "label": "基线应答率"
+  },
+  "tau_between_centers": {
+   "dist": "lognorm",
+   "median": 0.45,
+   "gsd": 1.6,
+   "unit": "log odds",
+   "provenance": "measure",
+   "assay": "随机效应荟萃分析的 tau（中心间真实效应异质）",
+   "label": "中心间效应异质 tau"
+  }
+ },
+ "nominal": {
+  "beta_true": 0.0,
+  "rho_center": 0.45,
+  "center_sd_exposure": 0.9,
+  "center_sd_outcome": 0.8,
+  "prevalence": 0.45,
+  "response_base": 0.3,
+  "tau_between_centers": 0.45,
+  "n_centers": 6,
+  "n_per_center": 40,
+  "icc": 0.05
+ },
+ "design": {
+  "centers_grid": [
+   3,
+   4,
+   6,
+   8,
+   12,
+   16,
+   24,
+   40
+  ],
+  "n_per_center_grid": [
+   20,
+   40,
+   80,
+   160,
+   320
+  ]
+ },
+ "selfcheck": {
+  "null": {
+   "mean_log_or": -0.020388238450774383,
+   "se": 0.014245279326425902,
+   "within_2se": true,
+   "median_or": 0.9774008921674625
+  },
+  "confounding": {
+   "pooled_log_or": 0.2108820087794369,
+   "strat_log_or": -0.0020430390525024533,
+   "pooled_or": 1.2347666548411746,
+   "strat_or": 0.9979590465312311,
+   "pooled_se": 0.014338462513310583,
+   "strat_se": 0.013072728980885483,
+   "bias_removed": 0.9903119328940039
+  },
+  "icc": {
+   "icc_simulated": 0.10809425476867084,
+   "icc_sd": 0.07229823083103962
+  },
+  "note": "`_or` 早先参数顺序写反了，null_check 当场抓到：零效应零混杂下合并 OR 本该是 1，却给出 0.21。"
+ },
+ "probability": {
+  "n_mc": 2500,
+  "or_positive": 1.5,
+  "agree_star": 0.6666666666666666,
+  "p_mismatch": 0.182,
+  "ci": [
+   0.16687489449160767,
+   0.19712510550839232
+  ],
+  "p_pooled_positive": 0.3664,
+  "p_not_transferable": 0.6112,
+  "p_not_transferable_given_positive": 0.49672489082969434,
+  "p_near_null_given_positive": 0.1146288209606987,
+  "pooled_or_quantiles": [
+   0.4472831605333459,
+   0.8133449261171068,
+   1.2240322809846553,
+   1.849340906453143,
+   3.572311445197753
+  ],
+  "strat_or_quantiles": [
+   0.33457501147165974,
+   0.6603692669101839,
+   0.9819873042375867,
+   1.488674327582211,
+   2.699379084507483
+  ],
+  "agreement_quantiles": [
+   0.0,
+   0.5,
+   0.6666666666666666,
+   0.8333333333333334,
+   1.0
+  ],
+  "or_hist": [
+   7,
+   2,
+   0,
+   4,
+   3,
+   17,
+   10,
+   27,
+   34,
+   45,
+   88,
+   96,
+   111,
+   115,
+   179,
+   204,
+   197,
+   180,
+   217,
+   182,
+   173,
+   136,
+   103,
+   108,
+   68,
+   57,
+   48,
+   30,
+   19,
+   17,
+   14,
+   3,
+   0,
+   3,
+   2,
+   0,
+   1,
+   0,
+   0,
+   0
+  ]
+ },
+ "null_slice": {
+  "beta_true": 0.0,
+  "pooled_or_median": 1.2478933076227632,
+  "pooled_or_q": [
+   0.709465235596827,
+   1.2478933076227632,
+   2.221927573862676
+  ],
+  "strat_or_median": 1.0036214480732593,
+  "strat_or_q": [
+   0.5847801438874347,
+   1.0036214480732593,
+   1.7225251508035941
+  ],
+  "p_pooled_calls_positive": 0.29333333333333333,
+  "p_strat_calls_positive": 0.112,
+  "agreement_mean": 0.49533333333333335,
+  "mean_centers_reversed": 3.028,
+  "K": 6
+ },
+ "effect_scan": {
+  "rows": [
+   {
+    "beta": 0.0,
+    "or_true": 1.0,
+    "pooled_or_median": 1.2208414341582043,
+    "inflation": 1.2208414341582043,
+    "agreement": 0.503,
+    "p_transferable": 0.196
+   },
+   {
+    "beta": 0.2,
+    "or_true": 1.2214027581601699,
+    "pooled_or_median": 1.488760442606175,
+    "inflation": 1.2188939583276632,
+    "agreement": 0.5563333333333332,
+    "p_transferable": 0.246
+   },
+   {
+    "beta": 0.4,
+    "or_true": 1.4918246976412703,
+    "pooled_or_median": 1.7694745334182542,
+    "inflation": 1.1861142506998155,
+    "agreement": 0.6606666666666667,
+    "p_transferable": 0.41
+   },
+   {
+    "beta": 0.6,
+    "or_true": 1.8221188003905089,
+    "pooled_or_median": 2.1409976684266177,
+    "inflation": 1.175004433282708,
+    "agreement": 0.7706666666666667,
+    "p_transferable": 0.618
+   },
+   {
+    "beta": 0.8,
+    "or_true": 2.225540928492468,
+    "pooled_or_median": 2.4034674975381174,
+    "inflation": 1.079947560958213,
+    "agreement": 0.8353333333333333,
+    "p_transferable": 0.764
+   },
+   {
+    "beta": 1.1,
+    "or_true": 3.0041660239464334,
+    "pooled_or_median": 3.259856338996544,
+    "inflation": 1.0851119122618336,
+    "agreement": 0.9203333333333333,
+    "p_transferable": 0.918
+   },
+   {
+    "beta": 1.6,
+    "or_true": 4.953032424395115,
+    "pooled_or_median": 5.294404425092288,
+    "inflation": 1.0689218182816282,
+    "agreement": 0.9776666666666668,
+    "p_transferable": 0.99
+   },
+   {
+    "beta": 2.3,
+    "or_true": 9.974182454814718,
+    "pooled_or_median": 9.542028185439039,
+    "inflation": 0.9566727126425213,
+    "agreement": 0.9953333333333333,
+    "p_transferable": 1.0
+   }
+  ]
+ },
+ "evalue": {
+  "rows": [
+   {
+    "or_obs": 1.3,
+    "rr": 1.1926605504587158,
+    "e_value": 1.672012861563785
+   },
+   {
+    "or_obs": 1.5,
+    "rr": 1.3043478260869565,
+    "e_value": 1.9344076846169322
+   },
+   {
+    "or_obs": 2.0,
+    "rr": 1.5384615384615388,
+    "e_value": 2.448627658938403
+   },
+   {
+    "or_obs": 2.5,
+    "rr": 1.7241379310344829,
+    "e_value": 2.841507016966873
+   },
+   {
+    "or_obs": 3.0,
+    "rr": 1.8750000000000002,
+    "e_value": 3.1558688457449504
+   },
+   {
+    "or_obs": 4.0,
+    "rr": 2.1052631578947367,
+    "e_value": 3.6306712364409934
+   },
+   {
+    "or_obs": 6.0,
+    "rr": 2.4,
+    "e_value": 4.233030277982336
+   }
+  ],
+  "median_pooled_or": 1.224086959269441,
+  "or_fully_explicable_by_center": 1.7642844841612648,
+  "median_rr": 1.1469799822967053,
+  "e_value_at_median": 1.5575687029073002,
+  "center_or_strength": 2.225540928492468,
+  "note": "中心本身的强度就按 exp(中心间应答离散) 算；它若超过 E 值，中心一个因素就够把关联解释光。"
+ },
+ "design_power": {
+  "effective_n": {
+   "n_total": 240.0,
+   "deff": 5.351179813762011,
+   "n_effective": 44.84992251293348,
+   "ceiling_from_K": 53.778517555146635,
+   "frac_of_ceiling": 0.833974690115669
+  },
+  "rows": [
+   {
+    "beta": 0.4,
+    "K_needed": 105.0,
+    "K_floor_infinite_n": 10.0,
+    "var_within": 1.924001924001924,
+    "tau2": 0.2025,
+    "or_target": 1.4918246976412703
+   },
+   {
+    "beta": 0.6,
+    "K_needed": 47.0,
+    "K_floor_infinite_n": 5.0,
+    "var_within": 1.924001924001924,
+    "tau2": 0.2025,
+    "or_target": 1.8221188003905089
+   },
+   {
+    "beta": 1.1,
+    "K_needed": 14.0,
+    "K_floor_infinite_n": 2.0,
+    "var_within": 1.924001924001924,
+    "tau2": 0.2025,
+    "or_target": 3.0041660239464334
+   }
+  ],
+  "per_center_grid": [
+   {
+    "n_per_center": 20,
+    "K_needed": 89.0,
+    "K_floor": 5.0
+   },
+   {
+    "n_per_center": 40,
+    "K_needed": 47.0,
+    "K_floor": 5.0
+   },
+   {
+    "n_per_center": 80,
+    "K_needed": 26.0,
+    "K_floor": 5.0
+   },
+   {
+    "n_per_center": 160,
+    "K_needed": 15.0,
+    "K_floor": 5.0
+   },
+   {
+    "n_per_center": 320,
+    "K_needed": 10.0,
+    "K_floor": 5.0
+   }
+  ],
+  "K_now": 6,
+  "n_now": 40
+ },
+ "tipping": {
+  "params": {
+   "beta_true": {
+    "found": false,
+    "f_lo": -41.66666666666667,
+    "f_hi": -50.0,
+    "nominal": 0.0,
+    "search_lo": -0.30902323061678133,
+    "search_hi": 7.725580765419533,
+    "metric_at_nominal": 23.333333333333332,
+    "metric_min": 0.0,
+    "metric_max": 25.0,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "菌群特征的真实效应",
+    "unit": "log odds",
+    "provenance": "calibrate",
+    "assay": "独立队列的因果估计（本研究要回答的量）"
+   },
+   "rho_center": {
+    "found": false,
+    "f_lo": -41.66666666666667,
+    "f_hi": -1.6666666666666643,
+    "nominal": 0.45,
+    "search_lo": 0.0,
+    "search_hi": 0.9,
+    "metric_at_nominal": 23.333333333333332,
+    "metric_min": 8.333333333333329,
+    "metric_max": 48.333333333333336,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "中心混杂强度",
+    "unit": "",
+    "provenance": "measure",
+    "assay": "中心层面 菌群流行度 vs 基线应答率 的相关"
+   },
+   "center_sd_exposure": {
+    "found": true,
+    "x_star": 9.362182148819407,
+    "nominal": 0.9,
+    "search_lo": 0.042120579765283724,
+    "search_hi": 19.23050453041512,
+    "crossings": [
+     9.362182148819407
+    ],
+    "n_crossings": 1,
+    "margin_log2": -3.3788479275658525,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -48.333333333333336,
+    "f_hi": 8.333333333333336,
+    "label": "中心间 菌群流行度 离散",
+    "unit": "logit 单位",
+    "provenance": "measure",
+    "assay": "各中心菌群特征流行度的离散度"
+   },
+   "center_sd_outcome": {
+    "found": true,
+    "x_star": 8.43056557233101,
+    "nominal": 0.8,
+    "search_lo": 0.03744051534691886,
+    "search_hi": 17.09378180481344,
+    "crossings": [
+     8.43056557233101
+    ],
+    "n_crossings": 1,
+    "margin_log2": -3.3975575138396867,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -48.333333333333336,
+    "f_hi": 3.3333333333333357,
+    "label": "中心间 基线应答率 离散",
+    "unit": "logit 单位",
+    "provenance": "measure",
+    "assay": "各中心基线应答率的离散度"
+   },
+   "prevalence": {
+    "found": false,
+    "f_lo": -35.0,
+    "f_hi": -18.333333333333336,
+    "nominal": 0.45,
+    "search_lo": 0.12470369926863023,
+    "search_hi": 0.8245206116471109,
+    "metric_at_nominal": 23.333333333333332,
+    "metric_min": 10.0,
+    "metric_max": 36.666666666666664,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "菌群特征流行度",
+    "unit": "",
+    "provenance": "measure",
+    "assay": "菌群特征在队列中的总体流行度"
+   },
+   "response_base": {
+    "found": false,
+    "f_lo": -25.0,
+    "f_hi": -26.666666666666668,
+    "nominal": 0.3,
+    "search_lo": 0.08665101783534969,
+    "search_hi": 0.6594026947655214,
+    "metric_at_nominal": 23.333333333333332,
+    "metric_min": 15.0,
+    "metric_max": 30.0,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "基线应答率",
+    "unit": "",
+    "provenance": "measure",
+    "assay": "未暴露组的客观缓解率"
+   },
+   "tau_between_centers": {
+    "found": false,
+    "f_lo": -26.666666666666668,
+    "f_hi": -26.666666666666668,
+    "nominal": 0.45,
+    "search_lo": 0.021060289882641862,
+    "search_hi": 9.61525226520756,
+    "metric_at_nominal": 23.333333333333332,
+    "metric_min": 23.333333333333332,
+    "metric_max": 23.333333333333332,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "中心间效应异质 tau",
+    "unit": "log odds",
+    "provenance": "measure",
+    "assay": "随机效应荟萃分析的 tau（中心间真实效应异质）"
+   }
+  },
+  "nominal": {
+   "beta_true": 0.0,
+   "rho_center": 0.45,
+   "center_sd_exposure": 0.9,
+   "center_sd_outcome": 0.8,
+   "prevalence": 0.45,
+   "response_base": 0.3,
+   "tau_between_centers": 0.45,
+   "n_centers": 6,
+   "n_per_center": 40,
+   "icc": 0.05
+  },
+  "target_pct": 50.0,
+  "n_two_sided": 0,
+  "note": "metric 带蒙特卡洛噪声（每点 60 个队列，固定种子），精度低于前几条"
+ },
+ "ranking": {
+  "rows": [
+   {
+    "key": "beta_true",
+    "label": "菌群特征的真实效应",
+    "provenance": "calibrate",
+    "assay": "独立队列的因果估计（本研究要回答的量）",
+    "unit": "log odds",
+    "S1_decision": 0.391660970608339,
+    "ST_decision": 0.6527682843472317,
+    "S1_gap": 0.391660970608339,
+    "ST_gap": 0.6527682843472317,
+    "evppi_groups": 0.06000000000000005,
+    "cost_groups": 2.0,
+    "net_groups": -1.94
+   },
+   {
+    "key": "rho_center",
+    "label": "中心混杂强度",
+    "provenance": "measure",
+    "assay": "中心层面 菌群流行度 vs 基线应答率 的相关",
+    "unit": "",
+    "S1_decision": 0.0,
+    "ST_decision": 0.4895762132604237,
+    "S1_gap": 0.0,
+    "ST_gap": 0.4895762132604237,
+    "evppi_groups": 0.026399999999999757,
+    "cost_groups": 0.5,
+    "net_groups": -0.47360000000000024
+   },
+   {
+    "key": "center_sd_exposure",
+    "label": "中心间 菌群流行度 离散",
+    "provenance": "measure",
+    "assay": "各中心菌群特征流行度的离散度",
+    "unit": "logit 单位",
+    "S1_decision": 0.2611073137388926,
+    "ST_decision": 0.4895762132604237,
+    "S1_gap": 0.2611073137388926,
+    "ST_gap": 0.4895762132604237,
+    "evppi_groups": 0.0023999999999997357,
+    "cost_groups": 0.5,
+    "net_groups": -0.49760000000000026
+   },
+   {
+    "key": "center_sd_outcome",
+    "label": "中心间 基线应答率 离散",
+    "provenance": "measure",
+    "assay": "各中心基线应答率的离散度",
+    "unit": "logit 单位",
+    "S1_decision": -0.06527682843472316,
+    "ST_decision": 0.42429938482570057,
+    "S1_gap": -0.06527682843472316,
+    "ST_gap": 0.42429938482570057,
+    "evppi_groups": 0.0,
+    "cost_groups": 0.5,
+    "net_groups": -0.5
+   },
+   {
+    "key": "prevalence",
+    "label": "菌群特征流行度",
+    "provenance": "measure",
+    "assay": "菌群特征在队列中的总体流行度",
+    "unit": "",
+    "S1_decision": 0.1305536568694463,
+    "ST_decision": 0.42429938482570057,
+    "S1_gap": 0.1305536568694463,
+    "ST_gap": 0.42429938482570057,
+    "evppi_groups": 0.0,
+    "cost_groups": 0.5,
+    "net_groups": -0.5
+   },
+   {
+    "key": "response_base",
+    "label": "基线应答率",
+    "provenance": "measure",
+    "assay": "未暴露组的客观缓解率",
+    "unit": "",
+    "S1_decision": 0.06527682843472316,
+    "ST_decision": 0.391660970608339,
+    "S1_gap": 0.06527682843472316,
+    "ST_gap": 0.391660970608339,
+    "evppi_groups": 0.0,
+    "cost_groups": 0.5,
+    "net_groups": -0.5
+   },
+   {
+    "key": "tau_between_centers",
+    "label": "中心间效应异质 tau",
+    "provenance": "measure",
+    "assay": "随机效应荟萃分析的 tau（中心间真实效应异质）",
+    "unit": "log odds",
+    "S1_decision": 0.0,
+    "ST_decision": 0.0,
+    "S1_gap": 0.0,
+    "ST_gap": 0.0,
+    "evppi_groups": 0.0,
+    "cost_groups": 0.5,
+    "net_groups": -0.5
+   }
+  ],
+  "p_prior": 0.182,
+  "p_star": 0.3333333333333333,
+  "ST_sum_decision": 2.8721804511278193,
+  "n_model_evals": 864
+ },
+ "consequence": {
+  "pooled_or_under_null": 1.2478933076227632,
+  "strat_or_under_null": 1.0036214480732593,
+  "p_false_positive_pooled": 0.29333333333333333,
+  "p_false_positive_stratified": 0.112,
+  "agreement_under_null": 0.49533333333333335,
+  "e_value_of_spurious": 1.5946426796623834,
+  "center_strength": 2.225540928492468,
+  "centers_reversed_under_null": 3.028,
+  "K": 6
+ }
+}

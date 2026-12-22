@@ -285,7 +285,7 @@ function barTable(rows,opts){
 
 /* ========================= 页面 ========================= */
 const D = await (await fetch('data.json')).json();
-const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6, d7=D.d7, d8=D.d8, d9=D.d9, d10=D.d10, d11=D.d11, d12=D.d12;
+const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6, d7=D.d7, d8=D.d8, d9=D.d9, d10=D.d10, d11=D.d11, d12=D.d12, d13=D.d13, d14=D.d14;
 
 /* ================= Demo 5 · FBA（现场解线性规划） =================
    有界变量两阶段单纯形。对 480 个先验样本与 scipy/HiGHS 对拍：
@@ -577,6 +577,157 @@ const SLIDERS8=[
 ];
 const N7=121, CORE7=d7.decision.core_fraction, T7=d7.decision.T_readout_h;
 const CYC8=d8.decision.cycle_total_h;
+
+/* ---------- Demo 13 内核：分子离合器 + 机械记忆 ------------------------ */
+const SLIDERS13=[
+  {k:'E_tissue', lab:'组织基质刚度',      lo:0.2,hi:5000,log:true, unit:'kPa',tag:'可实测'},
+  {k:'ligand_tissue',lab:'黏附配体密度',  lo:0.05,hi:3,  log:true, unit:'', tag:'可实测'},
+  {k:'n_clutch', lab:'可用离合器数',      lo:15, hi:400, log:true, unit:'个',tag:'可实测'},
+  {k:'tau_mem',  lab:'机械记忆衰减时标',  lo:5,  hi:300, log:true, unit:'h',tag:'可实测'},
+  {k:'T_adapt',  lab:'铺板到读数的时间',  lo:4,  hi:400, log:true, unit:'h',tag:'设计'},
+  {k:'w_fak',    lab:'FAK→ERK 回补权重',  lo:0.1,hi:4,  log:true, unit:'', tag:'可实测'},
+  {k:'w_mem',    lab:'记忆→ERK 回补权重', lo:0,  hi:3,  log:false,unit:'', tag:'可实测'},
+  {k:'dose',     lab:'RAF 抑制剂浓度',    lo:0.1,hi:30, log:true, unit:'µM',tag:'设计'},
+  {k:'A_star',   lab:'增殖 ERK 阈值',     lo:0.4,hi:2,  log:true, unit:'', tag:'需标定'},
+];
+const P13=Object.fromEntries(SLIDERS13.map(s=>[s.k,d13.nominal[s.k]]));
+function clutch13(p,E){
+  const ks=p.k_sub_coef*E, N=p.n_clutch;
+  let n=Math.max(N*0.5,p.n_eng_min), T=0, Fb=0;
+  for(let i=0;i<300;i++){
+    const v=p.v_max/(1+T/p.F_stall);
+    const keff=p.k_c*ks/(n*p.k_c+ks);
+    const r=Math.max(keff*v,1e-12);
+    Fb=p.F_b0*Math.log1p(r*p.tau_0/p.F_b0);
+    const tb=Fb/r, frac=tb/(tb+1/p.k_on);
+    const nn=Math.max(N*frac,p.n_eng_min);
+    n=0.6*n+0.4*nn; T=0.6*T+0.4*(nn*Fb);
+  }
+  return T;
+}
+function trac13(p,E,lig){const l=lig===undefined?1:lig;
+  return clutch13(p,E)*(l/(p.K_lig+l));}
+function hill(x,K,h){const a=Math.pow(Math.max(x,0),h); return a/(Math.pow(K,h)+a);}
+function pfak13(p,E,l){return hill(trac13(p,E,l),p.T_fak,p.h_fak);}
+function yap13(p,E,l){return hill(trac13(p,E,l),p.T_yap,p.h_yap);}
+function mem13(p,hist,dt){
+  const DT=dt||0.5;
+  let M=yap13(p,hist[0][0],hist[0][1]);
+  for(const [E,l,dur] of hist){
+    const tgt=yap13(p,E,l), n=Math.max(Math.round(dur/DT),1);
+    for(let i=0;i<n;i++) M+=(tgt-M)/p.tau_mem*DT;
+  }
+  return M;
+}
+function growth13(p,E,l,drug,M){
+  const raf=1/(1+drug/p.IC50_raf);
+  const f=pfak13(p,E,l), m=(M===null||M===undefined)?f:M;
+  const raw=raf+p.w_fak*f+p.w_mem*m;
+  const a=raw/(1+raw/p.E_max_erk);
+  return p.g_max*hill(a,p.A_star,p.h_growth);
+}
+function inh13(p,E,l,M){
+  const g0=growth13(p,E,l,0,M);
+  if(g0<=1e-9) return 0;
+  return Math.max(0,1-growth13(p,E,l,p.dose,M)/g0);
+}
+function P13p(over){return {...d13.nominal,...P13,...(over||{})};}
+function gap13(over){
+  const p=P13p(over);
+  const Ma=yap13(p,p.E_plastic,p.ligand_plastic);
+  const Mb=mem13(p,[[p.E_plastic,p.ligand_plastic,p.T_expand],
+                    [p.E_tissue,p.ligand_tissue,p.T_adapt]]);
+  const Ea=inh13(p,p.E_plastic,p.ligand_plastic,Ma);
+  const Eb=inh13(p,p.E_tissue,p.ligand_tissue,Mb);
+  return {E_cellline:Ea,E_tissue:Eb,gap_pp:100*(Ea-Eb),M_cl:Ma,M_ti:Mb,p,
+          T_plastic:trac13(p,p.E_plastic,p.ligand_plastic),
+          T_tissue:trac13(p,p.E_tissue,p.ligand_tissue)};
+}
+function histPair13(T){
+  const p=P13p();
+  const mp=mem13(p,[[p.E_plastic,p.ligand_plastic,p.T_expand],
+                    [p.E_tissue,p.ligand_tissue,T]]);
+  const ms=mem13(p,[[p.E_tissue,p.ligand_tissue,p.T_expand+T]]);
+  return 100*(inh13(p,p.E_tissue,p.ligand_tissue,ms)
+             -inh13(p,p.E_tissue,p.ligand_tissue,mp));
+}
+
+/* ---------- Demo 14 内核：多中心队列 + 混杂 + 留一中心 ----------------- */
+const SLIDERS14=[
+  {k:'beta_true', lab:'菌群特征的真实效应', lo:-1,hi:2.3,log:false,unit:'log odds',tag:'未知'},
+  {k:'rho_center',lab:'中心混杂强度 ρ',     lo:0, hi:0.95,log:false,unit:'',tag:'可实测'},
+  {k:'n_centers', lab:'中心数 K',            lo:3, hi:40, log:true, unit:'个',tag:'设计'},
+  {k:'n_per_center',lab:'每中心例数 n',      lo:15,hi:400,log:true, unit:'例',tag:'设计'},
+  {k:'center_sd_outcome',lab:'中心间 基线应答率 离散',lo:0.05,hi:2,log:true,unit:'logit',tag:'可实测'},
+  {k:'center_sd_exposure',lab:'中心间 菌群流行度 离散',lo:0.05,hi:2,log:true,unit:'logit',tag:'可实测'},
+  {k:'prevalence',lab:'菌群特征流行度',      lo:0.1,hi:0.9,log:false,unit:'',tag:'可实测'},
+  {k:'response_base',lab:'基线应答率',       lo:0.05,hi:0.7,log:false,unit:'',tag:'可实测'},
+];
+const P14=Object.fromEntries(SLIDERS14.map(s=>[s.k,d14.nominal[s.k]]));
+let RNG14=mulberry(20261222);
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;
+  let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;};}
+function gauss14(){let u=0,v=0;while(!u)u=RNG14();while(!v)v=RNG14();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const logit=q=>Math.log(q/(1-q)), expit=a=>1/(1+Math.exp(-a));
+function cohort14(over){
+  const p={...d14.nominal,...P14,...(over||{})};
+  const K=Math.max(2,Math.round(p.n_centers)), n=Math.max(4,Math.round(p.n_per_center));
+  const rho=p.rho_center;
+  const cells=[];
+  for(let k=0;k<K;k++){
+    const z1=gauss14(), z2=rho*z1+Math.sqrt(Math.max(1-rho*rho,0))*gauss14();
+    const pi=expit(logit(p.prevalence)+p.center_sd_exposure*z1);
+    const base=logit(p.response_base)+p.center_sd_outcome*z2;
+    let a=0,b=0,c=0,dd=0;
+    for(let i=0;i<n;i++){
+      const x=RNG14()<pi?1:0;
+      const y=RNG14()<expit(base+p.beta_true*x)?1:0;
+      if(x&&y)a++; else if(x&&!y)b++; else if(!x&&y)c++; else dd++;
+    }
+    cells.push([a,b,c,dd]);
+  }
+  return {cells,K,n,p};
+}
+const orOf=(a,b,c,d,e)=>{const q=e===undefined?0.5:e;
+  return ((a+q)*(d+q))/((b+q)*(c+q));};
+function pooled14(co){let A=0,B=0,C=0,D=0;
+  for(const [a,b,c,d] of co.cells){A+=a;B+=b;C+=c;D+=d;}
+  return orOf(A,B,C,D);}
+function strat14(co){let num=0,den=0;
+  for(const [a,b,c,d] of co.cells){const t=a+b+c+d; if(t<=0)continue;
+    num+=a*d/t; den+=b*c/t;}
+  return (num+1e-9)/(den+1e-9);}
+function perCenter14(co){return co.cells.map(([a,b,c,d])=>orOf(a,b,c,d));}
+function loco14(co){
+  let agree=0;
+  for(let k=0;k<co.K;k++){
+    let num=0,den=0;
+    for(let j=0;j<co.K;j++){ if(j===k)continue;
+      const [a,b,c,d]=co.cells[j], t=a+b+c+d; if(t<=0)continue;
+      num+=a*d/t; den+=b*c/t;}
+    const otr=(num+1e-9)/(den+1e-9);
+    const [a,b,c,d]=co.cells[k];
+    const ote=orOf(a,b,c,d);
+    if((otr>1)===(ote>1)) agree++;
+  }
+  return agree/co.K;
+}
+function analyze14(over,reps){
+  const R=reps||25; let po=[],so=[],ag=[]; let last=null;
+  RNG14=mulberry(20261222);
+  for(let i=0;i<R;i++){const co=cohort14(over);
+    po.push(pooled14(co)); so.push(strat14(co)); ag.push(loco14(co));
+    if(i===0) last=co;}
+  const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
+  return {pooled:med(po),strat:med(so),agree:ag.reduce((a,b)=>a+b,0)/R,co:last};
+}
+function eValue14(or_obs,p0){
+  const rr=or_obs/(1-p0+p0*or_obs);
+  const r=rr<1?1/rr:rr;
+  return r+Math.sqrt(r*(r-1));
+}
 
 /* ---------- Demo 11 内核：四室弱电解质分配（通量平衡） ----------------- */
 const SLIDERS11=[
@@ -2703,7 +2854,206 @@ ${d12.readout_window.rows.map(r=>`<tr><td>${fmt(r.T_h,0)} h</td>
 <div class="hr"></div>
 
 <div class="sec">
-<div class="sechead"><h2>对实验的指导：这十二条做完该怎么排组</h2></div>
+<div class="sechead"><h2>Demo 13 · BRAF 黑色素瘤 / RAF 抑制剂 / 基质硬度与机械记忆</h2>
+<span class="tag">机制 13 + 21 + 14</span><span class="tag">分子离合器 + 一阶记忆</span></div>
+<p class="sub">原表第 13 行："成纤维细胞重塑基质后，黏附信号可能恢复 ERK。<b>硬塑料培养难以代表组织。</b>"
+第 21 行："终末基底相同，但<b>既往硬度和暴露时长不同</b>，可能长期偏移分化状态。"
+第 14 行："不同三维体系的变化方向<b>可相反</b>。"</p>
+
+<div class="banner" style="border-left-color:var(--s2)">
+<b>这一条和 Demo 11 正好相反。</b>D11 证明了弱碱药物的落差<u>恒正</u>，符号翻不了；
+这里落差的<b>符号由一个可测量的量决定</b> —— 而那个量正是成纤维细胞重塑所改变的东西。
+变号发生在 <b>${fmt(d13.sign.sign_flips[0],0)} kPa</b>
+（还有第二个变号点 ${fmt(d13.sign.sign_flips[1],0)} kPa，那里组织已经硬得接近塑料了）。
+先验下 <b>${d13.n_sign_flipping}/${d13.ranking.length} 个因素</b>单独改动就能把符号翻过来，
+对照 D11 的 361 点网格无一负值。</div>
+
+<div class="grid2">
+<div class="card"><h3>双相从哪来</h3>
+<p class="note">分子离合器里，力的传递对刚度是<b>双相</b>的。两个极限决定了峰在中间：</p>
+<p class="note" style="margin-top:6px"><b>很软</b>：基质一拉就动，单键加载速率趋零 ——
+键活得久，却几乎不受力。<br>
+<b>很硬</b>：加载快，键断裂力只按<b>对数</b>涨，而寿命按 1/加载速率掉 ——
+接合的键数塌掉。</p>
+<p class="note" style="margin-top:8px">牵引力最优在 <b>${fmt(d13.sign.E_optimal_traction,0)} kPa</b>，
+比最软处高 ${fmt(d13.sign.fold_over_soft,0)} 倍。
+<b>关键是硬塑料落在哪：它掉到了下降支上</b>，牵引力只有最优的
+${fmt(100*d13.sign.T_plastic_vs_optimum,0)}%
+（${fmt(d13.sign.T_plastic,0)} vs 组织 ${fmt(d13.sign.T_tissue,0)}）。
+所以"塑料更硬所以黏附信号更强"是错的。</p>
+</div>
+<div class="card"><h3>原表担心的那一侧，算出来反而罕见</h3>
+<table><thead><tr><th>方向</th><th class="num">先验概率</th></tr></thead><tbody>
+<tr><td>组织<b>更耐药</b>（原表担心的）</td>
+ <td class="num" style="color:var(--crit)"><b>${fmt(d13.p_tissue_resistant,3)}</b></td></tr>
+<tr><td>组织<b>更敏感</b>（未重塑的软基质）</td>
+ <td class="num" style="color:var(--good)"><b>${fmt(d13.p_tissue_sensitive,3)}</b></td></tr>
+</tbody></table>
+<p class="note">重塑基质恢复 ERK 这件事是真的，但幅度小：落差最大只到
+<b>${fmt(d13.sign.gap_max,1)} pp</b>（@${fmt(d13.sign.E_at_max,0)} kPa），<b>够不到 20 pp 的判据</b>。
+反方向却能到 <b>${fmt(d13.sign.gap_min,1)} pp</b>：在<b>未重塑</b>的软组织里，
+细胞黏附不上、ERK 本就低，RAF 抑制剂看起来比塑料上好得多。</p>
+<p class="note" style="margin-top:8px"><b>实验含义是反的：</b>该补的那一组不是"更硬的基质"，
+而是<b>软到 1–5 kPa 的未重塑基质</b> —— 那一侧才跨得过判据。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动本底，现场解离合器稳态</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl13"></div>
+    <p class="note" style="margin-top:10px">每拖一次重解一遍离合器不动点并重算两个情境。
+    <b>把"组织基质刚度"从 1 拖到 100 kPa</b>，看落差从深负穿过零点变正 ——
+    这是前十二条里没有过的现象。</p>
+    <div id="verdict13" style="margin-top:14px"></div>
+    <div id="tiles13" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="curve13"></div>
+    <p class="note">牵引力对刚度的双相曲线。竖线是当前的组织刚度与硬塑料。</p>
+    <div id="mem13" style="margin-top:10px"></div>
+    <p class="note">机械记忆：铺板后两组（塑料扩增 vs 软基底扩增）的假差异随时间消退。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>这是十四条里<u>唯一</u>一项该去测的东西</h3>
+<p class="note">先验失配概率 <b>${fmt(d13.p_prior,3)}</b>，翻转阈值 ${fmt(d13.p_star,3)} ——
+两者<b>很接近</b>。这正是信息有价值的那个区间。</p>
+<table><thead><tr><th>要测的量</th><th class="num">EVPPI</th><th class="num">成本</th><th class="num">净值</th></tr></thead><tbody>
+${d13.ranking.slice(0,5).map(r=>`<tr><td>${r.label}<span class="prov">${r.provenance}</span></td>
+ <td class="num">${fmt(r.evppi_groups,2)}</td><td class="num">${fmt(r.cost_groups,1)}</td>
+ <td class="num" style="color:${r.net_groups>0?'var(--good)':'var(--ink2)'}"><b>${fmt(r.net_groups,2)}</b></td></tr>`).join('')}
+</tbody></table>
+<p class="note"><b>组织基质刚度：净值 +${fmt(d13.ranking[0].net_groups,2)} 组。</b>
+前十二条里每一条的结论都是"别测，直接保留对照" —— 因为先验要么远高于阈值（D11 的 0.771）
+要么远低于。这一条不一样：<b>先去做一次 AFM，再决定排几组。</b></p>
+</div>
+<div class="card"><h3>两件排期上的事</h3>
+<p class="note"><b>一、铺板后别急着读。</b>塑料记忆的衰减时标是
+${fmt(d13.memory.washout.tau_mem_h,0)} h，洗掉 90% 要
+<b>${fmt(d13.memory.washout.t_90_h,0)} h（${fmt(d13.memory.washout.passages,1)} 代）</b>。
+常规 ${fmt(d13.memory.T_adapt_h,0)} h 读数时，仅由历史造成的假差异还有
+<b>${fmt(d13.memory.artifact_at_standard_pp,1)} pp</b>；6 h 读数时是
+${fmt(d13.memory.rows[0].history_artifact_pp,1)} pp。</p>
+<p class="note" style="margin-top:8px"><b>二、软基底那一组要做更久。</b>
+1 kPa 上溶剂对照在 72 h 只长
+${fmt(d13.precision['未重塑 1 kPa'].doublings_tissue,2)} 个倍增，塑料上是
+${fmt(d13.precision['未重塑 1 kPa'].doublings_plastic,2)} 个。
+同样的相对抑制率精度需要
+<b>${fmt(d13.precision['未重塑 1 kPa'].n_fold_for_equal_precision,1)} 倍的细胞</b>，
+或把窗口拉到 <b>${fmt(d13.precision['未重塑 1 kPa'].T_needed_h,0)} h</b>。
+把软基底组和塑料组排成同样的 72 h、同样的孔数，那一组的误差条会宽得多。</p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 14 · 菌群–抗 PD-L1 关联的可迁移性</h2>
+<span class="tag">机制 27</span><span class="tag">多中心混杂 + 留一中心验证 + E 值</span></div>
+<p class="sub">原表第 27 行把这一条判成 <b>C 实验优先</b>（不是 B 机制模拟），方法栏写的是
+"用既有配对队列按<b>中心、饮食、合并用药和免疫状态分层</b>，进行<b>独立队列留出评估</b>"，
+失效信号是"<b>换中心后关联消失或反向</b>"，第 11 列明说
+"<b>不可据此为患者判定疗效或推导菌群干预</b>"。</p>
+
+<div class="banner" style="border-left-color:var(--crit)">
+<b>这一条没有 ODE。</b>原表自己把它判成了设计/统计问题，所以这里用的是因果推断：
+混杂、E 值、设计效应、功效。结论是个诚实的否定 ——
+<b>在 ${d14.nominal.n_centers} 个中心、每中心 ${d14.nominal.n_per_center} 例的规模上，
+"关联真实" 与 "关联是中心造出来的" 在数据上分不开。</b></div>
+
+<div class="grid2">
+<div class="card"><h3>把真实效应设成<u>恰好零</u>，然后跑分析</h3>
+<table><thead><tr><th>分析方式</th><th class="num">估出的 OR</th><th class="num">判成阳性的比例</th></tr></thead><tbody>
+<tr><td>合并（忽略中心）</td><td class="num" style="color:var(--crit)"><b>${fmt(d14.null_slice.pooled_or_median,2)}</b></td>
+ <td class="num" style="color:var(--crit)"><b>${fmt(100*d14.null_slice.p_pooled_calls_positive,1)}%</b></td></tr>
+<tr><td>按中心分层 (MH)</td><td class="num">${fmt(d14.null_slice.strat_or_median,2)}</td>
+ <td class="num">${fmt(100*d14.null_slice.p_strat_calls_positive,1)}%</td></tr>
+</tbody></table>
+<p class="note">数据里<b>一点效应都没有</b>，合并分析却给出 OR=${fmt(d14.null_slice.pooled_or_median,2)}，
+并且有 <b>${fmt(100*d14.null_slice.p_pooled_calls_positive,1)}% 的概率判成阳性</b>（名义应当是 5%）。
+分层把偏倚去掉了 ${fmt(100*d14.selfcheck.confounding.bias_removed,0)}%，
+但假阳性仍有 ${fmt(100*d14.null_slice.p_strat_calls_positive,1)}% ——
+因为分层去掉的是<b>混杂</b>，去不掉中心间<b>效应本身的异质</b>。</p>
+<p class="note" style="margin-top:8px">留一中心方向一致率 <b>${fmt(d14.null_slice.agreement_mean,3)}</b> —— 抛硬币。
+平均 <b>${fmt(d14.null_slice.mean_centers_reversed,1)}/${d14.null_slice.K}</b> 个中心反向。
+这就是原表"换中心后关联消失或反向"的定量版本。</p>
+</div>
+<div class="card"><h3>E 值：中心一个因素就够了</h3>
+<p class="note">E 值问的是：未测混杂要多强，才能把观察到的关联完全解释掉
+（VanderWeele–Ding：E = RR + √(RR·(RR−1))）。</p>
+<table><thead><tr><th>观察到的 OR</th><th class="num">E 值</th></tr></thead><tbody>
+${d14.evalue.rows.map(r=>`<tr><td>${fmt(r.or_obs,1)}</td>
+ <td class="num" style="color:${r.e_value<d14.evalue.center_or_strength?'var(--crit)':'var(--good)'}">${fmt(r.e_value,2)}</td></tr>`).join('')}
+</tbody></table>
+<p class="note"><b>中心自己的强度是 ${fmt(d14.evalue.center_or_strength,2)}</b>
+（按中心间基线应答率的离散算）。红色那几行的 E 值低于它 ——
+<b>合并 OR 低于 ${fmt(d14.evalue.or_fully_explicable_by_center,2)} 的关联，
+单靠"病人来自哪个中心"就能解释光，不需要任何菌群作用。</b></p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动队列参数，现场重跑分析</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl14"></div>
+    <p class="note" style="margin-top:10px">每拖一次重新生成整个多中心队列并跑三种分析。
+    <b>把"真实效应"拖到 0、同时把"中心混杂强度"拉满</b>，
+    看合并 OR 怎么从 1 爬上去而分层 OR 待在 1。
+    <b>把"中心数"从 6 拖到 40</b>，看留一中心一致率怎么变。</p>
+    <div id="verdict14" style="margin-top:14px"></div>
+    <div id="tiles14" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="forest14"></div>
+    <p class="note">各中心自己的 OR（森林图）。竖线是合并 OR 与分层 OR。
+    点分散在 1 两侧就是"换中心后反向"。</p>
+    <div id="scan14" style="margin-top:10px"></div>
+    <p class="note">留一中心方向一致率 vs 真实 OR。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>有效样本量：再多收病人也到不了</h3>
+<p class="note">聚集抽样的设计效应 DEFF = 1 + (n−1)·ICC。实测 ICC =
+${fmt(d14.selfcheck.icc.icc_simulated,3)}，每中心 ${d14.nominal.n_per_center} 例 ⇒
+<b>DEFF = ${fmt(d14.design_power.effective_n.deff,2)}</b>。</p>
+<table><tbody>
+<tr><td>名义样本量</td><td class="num">${fmt(d14.design_power.effective_n.n_total,0)} 例</td></tr>
+<tr><td>有效样本量</td><td class="num"><b>${fmt(d14.design_power.effective_n.n_effective,0)} 例</b></td></tr>
+<tr><td>${d14.nominal.n_centers} 个中心的<b>上界</b>（每中心无限大）</td>
+ <td class="num" style="color:var(--crit)"><b>${fmt(d14.design_power.effective_n.ceiling_from_K,0)} 例</b></td></tr>
+</tbody></table>
+<p class="note"><b>已经用掉了上界的 ${fmt(100*d14.design_power.effective_n.frac_of_ceiling,0)}%。</b>
+往现有中心里再加病人，最多只能再买到
+${fmt(d14.design_power.effective_n.ceiling_from_K - d14.design_power.effective_n.n_effective,0)} 个有效观测。
+<b>要信息只能加中心。</b>这和 Demo 4 里"n×ICC 是供体数的硬下界"是同一个恒等式。</p>
+</div>
+<div class="card"><h3>要多少个中心</h3>
+<table><thead><tr><th>真实 OR</th><th class="num">需要中心数</th><th class="num">每中心无限大时</th></tr></thead><tbody>
+${d14.design_power.rows.map(r=>`<tr><td>${fmt(r.or_target,2)}</td>
+ <td class="num" style="color:var(--crit)"><b>${fmt(r.K_needed,0)}</b></td>
+ <td class="num">${fmt(r.K_floor_infinite_n,0)}</td></tr>`).join('')}
+</tbody></table>
+<p class="note">现有 <b>${d14.design_power.K_now} 个</b>。
+要检出 OR=1.5 这种量级的效应需要 <b>${fmt(d14.design_power.rows[0].K_needed,0)} 个中心</b>；
+即使每个中心无限大，中心间异质 tau 也撑着一个
+<b>${fmt(d14.design_power.rows[0].K_floor_infinite_n,0)} 个中心</b>的下界。</p>
+<p class="note" style="margin-top:8px"><b>决策结论是"别做"。</b>
+先验失配概率 ${fmt(d14.p_prior,3)} 低于翻转阈值 ${fmt(d14.p_star,3)}，
+且<b>没有任何一项测量净值为正</b>。原表第 9 列写"先在既有数据排查混杂，
+对缺乏外部复现的菌群特征暂缓扩大组合验证" —— 这里给出的是那句话的数：
+<b>在这个规模上扩大验证买不到结论。</b></p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>对实验的指导：这十四条做完该怎么排组</h2></div>
 <div class="grid2">
 <div class="card"><h3>Demo 1 · 必须保留</h3><ul>
 <li><b>基础与 HGF 背景各配溶剂对照与吉非替尼</b> —— 失配概率 ${fmt(d1.p_mismatch,2)} 远高于决策翻转阈值，不要靠预筛省掉它。</li>
@@ -2824,10 +3174,12 @@ ${fmt((1-d5.probability_viability_frac)*100,0)}% 的参数组合让溶剂对照�
   const c10=$('#ctl10'); SLIDERS10.forEach(s=>c10.appendChild(sliderRow(s,P10,update10)));
   const c11=$('#ctl11'); SLIDERS11.forEach(s=>c11.appendChild(sliderRow(s,P11,update11)));
   const c12=$('#ctl12'); SLIDERS12.forEach(s=>c12.appendChild(sliderRow(s,P12,update12)));
+  const c13=$('#ctl13'); SLIDERS13.forEach(s=>c13.appendChild(sliderRow(s,P13,update13)));
+  const c14=$('#ctl14'); SLIDERS14.forEach(s=>c14.appendChild(sliderRow(s,P14,update14)));
   $('#sl_t4').addEventListener('input',e=>{T4.v=+e.target.value;
     $('#vl_t4').textContent=T4.v+' h'; update4();});
   update1(); update2(); update3(); update4(); update5(); update6(); update7(); update8();
-  update9(); update10(); update11(); update12();
+  update9(); update10(); update11(); update12(); update13(); update14();
   addEventListener('resize',()=>{clearTimeout(window.__rz);
     window.__rz=setTimeout(()=>{drawBoundary($('#bd')); drawBoundary3($('#bd3'));},150);});
 }
@@ -3164,6 +3516,155 @@ function ttpPair8(){
 
 /* ---------- Demo 9 / 10 渲染 ---------------------------------------- */
 /* ---------- Demo 11 / 12 渲染 ---------------------------------------- */
+/* ---------- Demo 13 / 14 渲染 ---------------------------------------- */
+function curve13SVG(r){
+  const W=520,H=235,ml=50,mr=12,mt=16,mb=38,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=0.05,hi=1e6,pts=[];
+  for(let i=0;i<=70;i++){const E=lo*Math.pow(hi/lo,i/70);
+    pts.push([E,trac13(r.p,E,r.p.ligand_tissue)]);}
+  const ymax=Math.max(...pts.map(v=>v[1]),1)*1.15;
+  const lx=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const ly=v=>mt+ih-v/ymax*ih;
+  let g='';
+  for(let i=0;i<=4;i++){const v=ymax*i/4;
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="10.5" fill="${css('--ink2')}">${fmt(v,0)}</text>`;}
+  g+=`<path d="${pts.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ')}" fill="none" stroke="${css('--s2')}" stroke-width="2.8"/>`;
+  g+=`<line x1="${lx(r.p.E_tissue)}" y1="${mt}" x2="${lx(r.p.E_tissue)}" y2="${mt+ih}" stroke="${S1C()}" stroke-width="2"/>`;
+  g+=`<text x="${lx(r.p.E_tissue)+5}" y="${mt+13}" font-size="10.5" fill="${S1C()}">组织 ${fmt(r.p.E_tissue,1)} kPa</text>`;
+  g+=`<line x1="${lx(r.p.E_plastic)}" y1="${mt}" x2="${lx(r.p.E_plastic)}" y2="${mt+ih}" stroke="${css('--base')}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  g+=`<text x="${lx(r.p.E_plastic)-5}" y="${mt+13}" text-anchor="end" font-size="10.5" fill="${css('--ink2')}">塑料</text>`;
+  [0.1,10,1000,100000].forEach(v=>g+=`<text x="${lx(v)}" y="${mt+ih+18}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${v>=1000?(v/1000)+'k':v}</text>`);
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">基质刚度 [kPa] · 纵轴 牵引力</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function mem13SVG(){
+  const W=520,H=175,ml=50,mr=12,mt=14,mb=34,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=3,hi=500,pts=[];
+  for(let i=0;i<=26;i++){const T=lo*Math.pow(hi/lo,i/26); pts.push([T,histPair13(T)]);}
+  const ymax=Math.max(...pts.map(v=>Math.abs(v[1])),1)*1.2;
+  const lx=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const ly=v=>mt+ih/2-v/ymax*(ih/2);
+  let g=`<line x1="${ml}" y1="${ly(0)}" x2="${ml+iw}" y2="${ly(0)}" stroke="${css('--ink2')}"/>`;
+  g+=`<path d="${pts.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ')}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  const Ta=P13.T_adapt;
+  g+=`<line x1="${lx(Ta)}" y1="${mt}" x2="${lx(Ta)}" y2="${mt+ih}" stroke="${css('--crit')}" stroke-width="1.8"/>`;
+  g+=`<text x="${lx(Ta)+5}" y="${mt+12}" font-size="10.5" fill="${css('--crit')}">当前读数 ${fmt(Ta,0)} h ⇒ ${fmt(histPair13(Ta),1)} pp</text>`;
+  [3,24,100,500].forEach(v=>g+=`<text x="${lx(v)}" y="${mt+ih+17}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${v}</text>`);
+  g+=`<text x="${ml+iw/2}" y="${H-3}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">铺板到读数 [h] · 纵轴 仅由历史造成的假差异 [pp]</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function update13(){
+  const r=gap13();
+  const bad=Math.abs(r.gap_pp)>d13.criterion_pp;
+  const art=histPair13(P13.T_adapt);
+  let txt;
+  if(r.gap_pp<-d13.criterion_pp){txt=`<b>判为失配，而且是原表没预期的那个方向：</b>
+    组织里药效<u>更好</u>（${fmt(r.E_tissue,3)} vs 细胞系 ${fmt(r.E_cellline,3)}，
+    落差 ${fmt(r.gap_pp,1)} pp）。基质软 ⇒ 离合器带不动 ⇒ 牵引力只有
+    ${fmt(r.T_tissue,1)}（塑料 ${fmt(r.T_plastic,1)}）⇒ FAK 回补不上来。`;}
+  else if(r.gap_pp>d13.criterion_pp){txt=`<b>判为失配，方向与原表一致：</b>
+    组织更耐药，落差 ${fmt(r.gap_pp,1)} pp。基质刚度
+    ${fmt(r.p.E_tissue,0)} kPa 接近离合器最优，牵引力 ${fmt(r.T_tissue,1)}
+    高于塑料的 ${fmt(r.T_plastic,1)} ⇒ FAK 把 ERK 顶了回来。`;}
+  else{txt=`<b>判为不失配：</b>落差 ${fmt(r.gap_pp,1)} pp，绝对值小于 ${d13.criterion_pp}。
+    当前刚度下组织的牵引力 ${fmt(r.T_tissue,1)} 与塑料 ${fmt(r.T_plastic,1)} 接近 ——
+    <b>注意这不是"塑料像组织"，是两者恰好落在双相曲线的两侧同高处。</b>`;}
+  $('#verdict13').innerHTML=`<div class="verdict ${bad?'bad':'ok'}">${txt}</div>`;
+  $('#tiles13').innerHTML=`
+   <div class="tile"><div class="k">相对抑制率落差</div>
+     <div class="v" style="color:${bad?'var(--crit)':'var(--good)'}">${fmt(r.gap_pp,1)} pp</div>
+     <div class="n">判据 ±${d13.criterion_pp} 个百分点（双向）</div></div>
+   <div class="tile"><div class="k">牵引力</div>
+     <div class="v">${fmt(r.T_plastic,1)} / ${fmt(r.T_tissue,1)}</div>
+     <div class="n">塑料 / 组织。比值 ${fmt(r.T_tissue/Math.max(r.T_plastic,1e-9),2)}×</div></div>
+   <div class="tile"><div class="k">核 YAP（记忆变量）</div>
+     <div class="v">${fmt(r.M_cl,3)} / ${fmt(r.M_ti,3)}</div>
+     <div class="n">塑料 / 铺板 ${fmt(P13.T_adapt,0)} h 后</div></div>
+   <div class="tile"><div class="k">历史造成的假差异</div>
+     <div class="v" style="color:${Math.abs(art)>5?'var(--crit)':'var(--ink)'}">${fmt(art,1)} pp</div>
+     <div class="n">同终末基底、不同既往硬度的两组之差</div></div>`;
+  $('#curve13').innerHTML=curve13SVG(r);
+  $('#mem13').innerHTML=mem13SVG();
+}
+
+function forest14SVG(a){
+  const W=520,H=250,ml=58,mr=16,mt=16,mb=38,iw=W-ml-mr,ih=H-mt-mb;
+  const per=perCenter14(a.co);
+  const all=per.concat([a.pooled,a.strat]).map(v=>Math.max(Math.min(v,40),0.025));
+  const lo=Math.min(...all)*0.7, hi=Math.max(...all)*1.4;
+  const lx=v=>ml+(Math.log(Math.max(Math.min(v,hi),lo))-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const n=per.length, step=ih/(n+1);
+  let g=`<line x1="${lx(1)}" y1="${mt}" x2="${lx(1)}" y2="${mt+ih}" stroke="${css('--ink2')}" stroke-width="1.4"/>`;
+  g+=`<text x="${lx(1)}" y="${mt-4}" text-anchor="middle" font-size="10.5" fill="${css('--ink2')}">OR=1</text>`;
+  g+=`<line x1="${lx(a.pooled)}" y1="${mt}" x2="${lx(a.pooled)}" y2="${mt+ih}" stroke="${css('--crit')}" stroke-width="2"/>`;
+  g+=`<line x1="${lx(a.strat)}" y1="${mt}" x2="${lx(a.strat)}" y2="${mt+ih}" stroke="${css('--s2')}" stroke-width="2" stroke-dasharray="5 3"/>`;
+  per.forEach((v,i)=>{const y=mt+step*(i+1);
+    const col=v>1?css('--crit'):css('--good');
+    g+=`<circle cx="${lx(v)}" cy="${y}" r="5" fill="${col}"/>`;
+    g+=`<text x="${ml-7}" y="${y+4}" text-anchor="end" font-size="10" fill="${css('--ink2')}">中心 ${i+1}</text>`;});
+  g+=`<text x="${lx(a.pooled)}" y="${mt+ih+16}" text-anchor="middle" font-size="10" fill="${css('--crit')}">合并 ${fmt(a.pooled,2)}</text>`;
+  g+=`<text x="${lx(a.strat)}" y="${mt+ih+29}" text-anchor="middle" font-size="10" fill="${css('--s2')}">分层 ${fmt(a.strat,2)}</text>`;
+  g+=`<text x="${ml+iw/2}" y="${H-3}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">各中心的 OR（对数刻度）</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function scan14SVG(){
+  const W=520,H=180,ml=50,mr=12,mt=14,mb=36,iw=W-ml-mr,ih=H-mt-mb;
+  const betas=[0,0.2,0.4,0.6,0.8,1.1,1.6,2.3], pts=[];
+  for(const b of betas) pts.push([Math.exp(b),analyze14({beta_true:b},12).agree]);
+  const lo=1,hi=11;
+  const lx=v=>ml+(Math.log(Math.max(v,lo))-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const ly=v=>mt+ih-v*ih;
+  let g='';
+  for(let v=0;v<=1.001;v+=0.25){
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="10.5" fill="${css('--ink2')}">${fmt(v,2)}</text>`;}
+  g+=`<line x1="${ml}" y1="${ly(0.5)}" x2="${ml+iw}" y2="${ly(0.5)}" stroke="${css('--base')}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+  g+=`<text x="${ml+iw-4}" y="${ly(0.5)-5}" text-anchor="end" font-size="10" fill="${css('--ink2')}">抛硬币</text>`;
+  g+=`<path d="${pts.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ')}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  pts.forEach(v=>g+=`<circle cx="${lx(v[0])}" cy="${ly(v[1])}" r="3.5" fill="${S1C()}"/>`);
+  [1,2,3,5,10].forEach(v=>g+=`<text x="${lx(v)}" y="${mt+ih+17}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${v}</text>`);
+  g+=`<text x="${ml+iw/2}" y="${H-3}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">真实 OR · 纵轴 留一中心方向一致率</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function update14(){
+  const a=analyze14(null,25);
+  const pos=a.pooled>d14.decision.OR_POSITIVE;
+  const bad=pos&&a.agree<=d14.decision.AGREE_STAR;
+  const ev=eValue14(a.pooled,P14.response_base);
+  const strength=Math.exp(P14.center_sd_outcome);
+  const trueOR=Math.exp(P14.beta_true);
+  let txt;
+  if(bad){txt=`<b>判为失配：</b>合并分析给出 OR=${fmt(a.pooled,2)}（判阳），
+    但留一中心方向一致率只有 <b>${fmt(a.agree,3)}</b> —— 换个中心就站不住。
+    真实效应其实是 OR=${fmt(trueOR,2)}。`;}
+  else if(pos){txt=`<b>判为不失配：</b>合并 OR=${fmt(a.pooled,2)}，
+    留一中心一致率 ${fmt(a.agree,3)} > ${fmt(d14.decision.AGREE_STAR,2)} —— 这个方向迁移得过去。
+    真实效应 OR=${fmt(trueOR,2)}。`;}
+  else{txt=`<b>合并分析没判阳</b>（OR=${fmt(a.pooled,2)} < ${d14.decision.OR_POSITIVE}），
+    所以"不可迁移"这一判据不适用。分层 OR=${fmt(a.strat,2)}，
+    真实效应 OR=${fmt(trueOR,2)}。`;}
+  $('#verdict14').innerHTML=`<div class="verdict ${bad?'bad':'ok'}">${txt}</div>`;
+  const K=Math.round(P14.n_centers), n=Math.round(P14.n_per_center);
+  const icc=d14.selfcheck.icc.icc_simulated;
+  const deff=1+(n-1)*icc, neff=K*n/deff, ceil=K/icc;
+  $('#tiles14').innerHTML=`
+   <div class="tile"><div class="k">合并 OR / 分层 OR</div>
+     <div class="v" style="color:${Math.abs(Math.log(a.pooled/Math.max(a.strat,1e-9)))>0.2?'var(--crit)':'var(--ink)'}">${fmt(a.pooled,2)} / ${fmt(a.strat,2)}</div>
+     <div class="n">真值 ${fmt(trueOR,2)}。${Math.abs(Math.log(a.pooled/Math.max(a.strat,1e-9)))>0.2?'两者分开 ⇒ 中心在混杂':'两者一致 ⇒ 中心没造成混杂'}</div></div>
+   <div class="tile"><div class="k">留一中心方向一致率</div>
+     <div class="v" style="color:${a.agree<=d14.decision.AGREE_STAR?'var(--crit)':'var(--good)'}">${fmt(a.agree,3)}</div>
+     <div class="n">0.5 = 抛硬币</div></div>
+   <div class="tile"><div class="k">E 值 vs 中心强度</div>
+     <div class="v" style="color:${ev<strength?'var(--crit)':'var(--good)'}">${fmt(ev,2)} / ${fmt(strength,2)}</div>
+     <div class="n">${ev<strength?'中心一个因素就能解释光':'中心不足以解释'}</div></div>
+   <div class="tile"><div class="k">有效样本量</div>
+     <div class="v">${fmt(neff,0)} / ${fmt(K*n,0)}</div>
+     <div class="n">DEFF ${fmt(deff,2)}；${K} 个中心的上界是 ${fmt(ceil,0)}</div></div>`;
+  $('#forest14').innerHTML=forest14SVG(a);
+  $('#scan14').innerHTML=scan14SVG();
+}
+
 function comp11SVG(r){
   const W=520,H=250,ml=50,mr=12,mt=16,mb=44,iw=W-ml-mr,ih=H-mt-mb;
   const names=['胞质','核内游离','核内结合','溶酶体'];

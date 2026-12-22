@@ -33,6 +33,7 @@ def main():
     d7, d8 = load("d7"), load("d8")
     d9, d10 = load("d9"), load("d10")
     d11, d12 = load("d11"), load("d12")
+    d13, d14 = load("d13"), load("d14")
 
     p1 = d1["probability"]
     t1 = d1["tipping"]
@@ -411,6 +412,66 @@ def main():
             ST_sum=d12["ranking"]["ST_sum_decision"],
             consequence=d12["consequence"],
             selfcheck=d12["selfcheck"],
+        ),
+        d13=dict(
+            title=d13["title"], mechanisms=d13["mechanisms"], model=d13["model"],
+            criterion=d13["criterion"], decision=d13["decision"],
+            nominal=d13["nominal"],
+            criterion_pp=d13["probability"]["delta_star_pp"],
+            p_mismatch=d13["probability"]["p_mismatch"],
+            ci=d13["probability"]["ci"],
+            p_tissue_resistant=d13["probability"]["p_tissue_resistant"],
+            p_tissue_sensitive=d13["probability"]["p_tissue_sensitive"],
+            p_gap_positive=d13["probability"]["p_gap_positive"],
+            gap_quantiles=d13["probability"]["gap_pp_quantiles"],
+            gap_hist=d13["probability"]["gap_hist"],
+            sign=d13["sign"],
+            memory=d13["memory"],
+            precision=d13["precision"],
+            tipping=d13["tipping"]["params"],
+            n_two_sided=d13["tipping"]["n_two_sided"],
+            n_sign_flipping=d13["tipping"]["n_sign_flipping"],
+            nominal_gap_pp=d13["tipping"]["nominal_gap_pp"],
+            ranking=[{k: r[k] for k in ("key", "label", "provenance", "assay", "unit",
+                       "S1_gap", "ST_gap", "S1_decision", "ST_decision",
+                       "evppi_groups", "cost_groups", "net_groups")}
+                     for r in d13["ranking"]["rows"]],
+            p_prior=d13["ranking"]["p_prior"],
+            p_star=d13["ranking"]["p_star"],
+            ST_sum=d13["ranking"]["ST_sum_decision"],
+            ST_sum_sign=d13["ranking"]["ST_sum_sign"],
+            consequence=d13["consequence"],
+            selfcheck=d13["selfcheck"],
+        ),
+        d14=dict(
+            title=d14["title"], mechanisms=d14["mechanisms"], model=d14["model"],
+            criterion=d14["criterion"], decision=d14["decision"],
+            nominal=d14["nominal"],
+            p_mismatch=d14["probability"]["p_mismatch"],
+            ci=d14["probability"]["ci"],
+            p_pooled_positive=d14["probability"]["p_pooled_positive"],
+            p_not_transferable=d14["probability"]["p_not_transferable"],
+            p_cond=d14["probability"]["p_not_transferable_given_positive"],
+            p_near_null_given_positive=d14["probability"]["p_near_null_given_positive"],
+            pooled_or_quantiles=d14["probability"]["pooled_or_quantiles"],
+            strat_or_quantiles=d14["probability"]["strat_or_quantiles"],
+            agreement_quantiles=d14["probability"]["agreement_quantiles"],
+            or_hist=d14["probability"]["or_hist"],
+            null_slice=d14["null_slice"],
+            effect_scan=d14["effect_scan"],
+            evalue=d14["evalue"],
+            design_power=d14["design_power"],
+            tipping=d14["tipping"]["params"],
+            n_two_sided=d14["tipping"]["n_two_sided"],
+            ranking=[{k: r[k] for k in ("key", "label", "provenance", "assay", "unit",
+                       "S1_gap", "ST_gap", "S1_decision", "ST_decision",
+                       "evppi_groups", "cost_groups", "net_groups")}
+                     for r in d14["ranking"]["rows"]],
+            p_prior=d14["ranking"]["p_prior"],
+            p_star=d14["ranking"]["p_star"],
+            ST_sum=d14["ranking"]["ST_sum_decision"],
+            consequence=d14["consequence"],
+            selfcheck=d14["selfcheck"],
         ),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)

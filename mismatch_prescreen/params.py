@@ -1118,3 +1118,218 @@ D12_PRIORS = {
 
 D12_FIXED = dict(g_max=0.0288811, T_readout=336.0)   # g_max = ln2/24
 D12_READOUTS = [72.0, 120.0, 168.0, 240.0, 336.0, 504.0, 720.0]
+
+
+# ----------------------------------------------------------------------------
+# Demo 13 — BRAF 黑色素瘤 / RAF 抑制剂 / 基质硬度与机械记忆（机制 13 + 21 + 14）
+# ----------------------------------------------------------------------------
+# 这一条和 D11 正相反：D11 证明了落差的**符号不可能翻**；这里符号由一个
+# 可测量的量（组织刚度）决定，而刚度正是成纤维细胞重塑所改变的东西。
+
+D13_DECISION = {
+    "DELTA_STAR_PP": 20.0,
+    "cost_keep_arm": 5.0,     # 两种硬度 × (溶剂 + 药)，加一次 FAK 核查
+    "cost_missed": 15.0,
+}
+
+D13_SCENARIO = dict(
+    E_plastic=2.0e6,          # 组织培养塑料 ~2 GPa = 2e6 kPa
+    ligand_plastic=1.0,       # 包被密度按饱和算
+    T_expand=400.0,           # 塑料上扩增时长 (h)
+)
+
+D13_PRIORS = {
+    # --- 可直接实测 ---
+    "E_tissue": dict(
+        dist="lognorm", median=15.0, gsd=3.0, unit="kPa",
+        provenance="measure", assay="AFM / 流变仪测肿瘤基质弹性模量",
+        label="组织基质刚度",
+    ),
+    "ligand_tissue": dict(
+        dist="lognorm", median=0.8, gsd=2.0, unit="相对饱和包被",
+        provenance="measure", assay="基质蛋白定量 / 整合素配体密度",
+        label="黏附配体密度",
+    ),
+    "n_clutch": dict(
+        dist="lognorm", median=75.0, gsd=1.7, unit="个/黏附斑",
+        provenance="measure", assay="黏附斑 TIRF 计数 / 整合素 β1 流式",
+        label="可用离合器数",
+    ),
+    "v_max": dict(
+        dist="lognorm", median=120.0, gsd=1.5, unit="nm/s",
+        provenance="measure", assay="肌动蛋白逆流 speckle 成像",
+        label="肌动蛋白逆流速度",
+    ),
+    "tau_mem": dict(
+        dist="lognorm", median=40.0, gsd=2.0, unit="h",
+        provenance="measure", assay="换基底后核 YAP 时间序列拟合",
+        label="机械记忆衰减时标",
+    ),
+    "w_fak": dict(
+        dist="lognorm", median=1.1, gsd=1.6, unit="相对单位",
+        provenance="measure", assay="pFAK(Y397) WB 对 pERK 的回归",
+        label="FAK→ERK 回补权重",
+    ),
+    "w_mem": dict(
+        dist="lognorm", median=0.5, gsd=2.0, unit="相对单位",
+        provenance="measure", assay="同终末基底、不同历史两组的 pERK 差",
+        label="记忆→ERK 回补权重",
+    ),
+    # --- 需要标定 ---
+    "T_fak": dict(
+        dist="lognorm", median=20.0, gsd=1.8, unit="牵引力单位",
+        provenance="calibrate", assay="牵引力显微 + pFAK 剂量-响应",
+        label="pFAK 半效牵引力",
+    ),
+    "T_yap": dict(
+        dist="lognorm", median=28.0, gsd=1.8, unit="牵引力单位",
+        provenance="calibrate", assay="牵引力显微 + 核 YAP 剂量-响应",
+        label="核 YAP 半效牵引力",
+    ),
+    "A_star": dict(
+        dist="lognorm", median=0.95, gsd=1.3, unit="ERK 活性单位",
+        provenance="calibrate", assay="ERK 活性-增殖标定曲线",
+        label="增殖 ERK 阈值",
+    ),
+    "IC50_raf": dict(
+        dist="lognorm", median=1.0, gsd=2.0, unit="µM",
+        provenance="calibrate", assay="pERK 对 RAF 抑制剂的剂量-响应",
+        label="RAF 抑制剂 IC50",
+    ),
+    # --- 文献量级 ---
+    "k_sub_coef": dict(
+        dist="lognorm", median=0.02, gsd=2.2, unit="(pN/nm)/kPa",
+        provenance="literature", assay="基质刚度到黏附斑局部弹簧常数的换算",
+        label="基质弹簧换算系数",
+    ),
+    "F_b0": dict(
+        dist="lognorm", median=2.0, gsd=1.5, unit="pN",
+        provenance="literature", assay="单分子力谱滑移键特征力",
+        label="键断裂特征力",
+    ),
+    "k_c": dict(
+        dist="lognorm", median=0.8, gsd=1.4, unit="pN/nm",
+        provenance="literature", assay="talin/整合素复合体弹簧常数",
+        label="离合器弹簧常数",
+    ),
+    "k_on": dict(
+        dist="lognorm", median=1.0, gsd=1.8, unit="1/s",
+        provenance="literature", assay="整合素结合速率",
+        label="离合器结合速率",
+    ),
+    "tau_0": dict(
+        dist="lognorm", median=1.0, gsd=1.6, unit="s",
+        provenance="literature", assay="零力下键寿命",
+        label="零力键寿命",
+    ),
+    "F_stall": dict(
+        dist="lognorm", median=1000.0, gsd=1.8, unit="牵引力单位",
+        provenance="literature", assay="肌球蛋白失速力",
+        label="逆流失速载荷",
+    ),
+    "K_lig": dict(
+        dist="lognorm", median=0.5, gsd=1.8, unit="相对饱和包被",
+        provenance="literature", assay="整合素-配体半饱和密度",
+        label="配体半饱和密度",
+    ),
+    "h_fak": dict(
+        dist="lognorm", median=2.0, gsd=1.4, unit="",
+        provenance="literature", assay="pFAK 响应陡度",
+        label="pFAK Hill 系数",
+    ),
+    "h_yap": dict(
+        dist="lognorm", median=3.0, gsd=1.4, unit="",
+        provenance="literature", assay="核 YAP 响应陡度",
+        label="YAP Hill 系数",
+    ),
+    "h_growth": dict(
+        dist="lognorm", median=4.0, gsd=1.3, unit="",
+        provenance="literature", assay="ERK-增殖响应陡度",
+        label="增殖 Hill 系数",
+    ),
+    "E_max_erk": dict(
+        dist="lognorm", median=3.0, gsd=1.4, unit="ERK 活性单位",
+        provenance="literature", assay="ERK 信号饱和上限",
+        label="ERK 饱和上限",
+    ),
+    "g_max": dict(
+        dist="lognorm", median=0.03, gsd=1.4, unit="1/h",
+        provenance="literature", assay="最大净增长率",
+        label="最大净增长率",
+    ),
+}
+
+D13_FIXED = dict(
+    n_eng_min=1.0,
+    dose=3.0,                 # µM，设计量
+    T_adapt=48.0,             # 铺板到读数的时间 (h)，设计量
+    T_passage=72.0,
+    T_readout_h=72.0,
+    E_scan_lo=0.05, E_scan_hi=1.0e6,
+)
+
+# ----------------------------------------------------------------------------
+# Demo 14 — 菌群–抗 PD-L1 关联的可迁移性（机制 27）
+# ----------------------------------------------------------------------------
+# 原表自己把这一条判成「C 实验优先」而不是「B 机制模拟」，并明说方法是
+# 「按中心、饮食、合并用药和免疫状态分层，进行独立队列留出评估」。
+# 所以这一条没有 ODE，只有因果推断与功效计算。
+
+D14_DECISION = {
+    # 失配判据（事先锁定）：合并分析判为阳性，但方向在留出中心上站不住。
+    "OR_POSITIVE": 1.5,          # 合并 OR 超过这个才算"判为阳性"
+    "AGREE_STAR": 2.0 / 3.0,     # 留一中心方向一致率低于这个算"不可迁移"
+    "cost_keep_arm": 6.0,        # 再收一个独立中心的队列
+    "cost_missed": 18.0,         # 据此推进菌群干预却不成立的后果
+}
+
+D14_PRIORS = {
+    # --- 真实效应本身就是未知量，先验以零为中心（原表第 11 列：证据来自动物）---
+    "beta_true": dict(
+        dist="norm", mean=0.0, sd=0.5, unit="log odds",
+        provenance="calibrate", assay="独立队列的因果估计（本研究要回答的量）",
+        label="菌群特征的真实效应",
+    ),
+    # --- 可实测（在既有数据里就能查）---
+    "rho_center": dict(
+        dist="uniform", lo=0.0, hi=0.9, unit="",
+        provenance="measure", assay="中心层面 菌群流行度 vs 基线应答率 的相关",
+        label="中心混杂强度",
+    ),
+    "center_sd_exposure": dict(
+        dist="lognorm", median=0.9, gsd=1.6, unit="logit 单位",
+        provenance="measure", assay="各中心菌群特征流行度的离散度",
+        label="中心间 菌群流行度 离散",
+    ),
+    "center_sd_outcome": dict(
+        dist="lognorm", median=0.8, gsd=1.6, unit="logit 单位",
+        provenance="measure", assay="各中心基线应答率的离散度",
+        label="中心间 基线应答率 离散",
+    ),
+    "prevalence": dict(
+        dist="logitnorm", median=0.45, gsd=1.6, unit="",
+        provenance="measure", assay="菌群特征在队列中的总体流行度",
+        label="菌群特征流行度",
+    ),
+    "response_base": dict(
+        dist="logitnorm", median=0.30, gsd=1.5, unit="",
+        provenance="measure", assay="未暴露组的客观缓解率",
+        label="基线应答率",
+    ),
+    "tau_between_centers": dict(
+        dist="lognorm", median=0.45, gsd=1.6, unit="log odds",
+        provenance="measure", assay="随机效应荟萃分析的 tau（中心间真实效应异质）",
+        label="中心间效应异质 tau",
+    ),
+}
+
+D14_FIXED = dict(
+    n_centers=6,              # 设计量：现有配对队列的中心数
+    n_per_center=40,          # 设计量：每中心病例数
+    icc=0.05,                 # 仅作占位；实际用模拟实测值
+)
+
+D14_DESIGN = dict(
+    centers_grid=[3, 4, 6, 8, 12, 16, 24, 40],
+    n_per_center_grid=[20, 40, 80, 160, 320],
+)

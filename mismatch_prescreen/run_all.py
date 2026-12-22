@@ -1,7 +1,8 @@
-"""跑完整个 demo：十二条机制的定量内核 + 全部图 + 仪表板数据。"""
+"""跑完整个 demo：十四条机制的定量内核 + 全部图 + 仪表板数据。"""
 
 from . import (d1_run, d2_run, d3_run, d4_run, d5_run, d6_run, d7_run,
                d8_run, d9_run, d10_run, d11_run, d12_run,
+               d13_run, d14_run,
                figures, make_dashboard_data)
 
 
@@ -101,11 +102,37 @@ def main():
     print(f"   把分裂速度调成一样，落差只从 {dv['gap_nominal_pp']:.1f} 掉到 "
           f"{dv['gap_if_division_matched_pp']:.1f} pp")
 
+    print("== Demo 13: BRAF 黑色素瘤 / RAFi / 基质硬度与机械记忆（机制 13+21+14）")
+    r13 = d13_run.main()
+    p13, s13 = r13["probability"], r13["sign"]
+    print(f"   P(失配)={p13['p_mismatch']:.3f}  组织更敏感 {p13['p_tissue_sensitive']:.3f} "
+          f"vs 更耐药 {p13['p_tissue_resistant']:.3f} —— 符号会翻")
+    print(f"   变号刚度 {s13['sign_flips'][0]:.0f} kPa；牵引力最优 "
+          f"{s13['E_optimal_traction']:.0f} kPa，塑料只有最优的 "
+          f"{100 * s13['T_plastic_vs_optimum']:.0f}%")
+    k13 = r13["ranking"]
+    print(f"   先验 {k13['p_prior']:.3f} vs 阈值 {k13['p_star']:.3f} ⇒ "
+          f"{k13['rows'][0]['label']} 净值 {k13['rows'][0]['net_groups']:+.2f} 组"
+          f"（十四条里唯一为正的一项）")
+
+    print("== Demo 14: 菌群 / 抗 PD-L1 关联的可迁移性（机制 27）")
+    r14 = d14_run.main()
+    n14, e14, dp14 = r14["null_slice"], r14["evalue"], r14["design_power"]
+    print(f"   真实效应恰好为零时：合并 OR {n14['pooled_or_median']:.2f}、"
+          f"判阳 {100 * n14['p_pooled_calls_positive']:.0f}%（名义 5%）；"
+          f"留一中心一致率 {n14['agreement_mean']:.3f}")
+    print(f"   合并 OR 低于 {e14['or_fully_explicable_by_center']:.2f} 的关联，"
+          f"单靠中心（强度 {e14['center_or_strength']:.2f}）就能解释光")
+    print(f"   有效 n {dp14['effective_n']['n_effective']:.0f}/"
+          f"{dp14['effective_n']['n_total']:.0f}，"
+          f"{dp14['K_now']} 个中心的上界是 "
+          f"{dp14['effective_n']['ceiling_from_K']:.0f} ⇒ 要信息只能加中心")
+
     print("== 出图")
     figures.main()
     print("== 仪表板数据")
     make_dashboard_data.main()
-    print("\n结果 JSON: results/d1.json … d12.json")
+    print("\n结果 JSON: results/d1.json … d14.json")
     print("图:        figures/mismatch/*.png")
     print("仪表板:    mismatch_prescreen/dashboard/（index.html + data.json）")
 

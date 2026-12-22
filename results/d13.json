@@ -1,0 +1,1832 @@
+{
+ "demo": "D13",
+ "title": "BRAF 黑色素瘤 / RAF 抑制剂 / 基质硬度与机械记忆",
+ "mechanisms": "13 基质硬度与黏附 + 21 机械记忆 + 14 二维与三维结构",
+ "model": "分子离合器（力-寿命耦合的平均场）+ 一阶机械记忆 + FAK/ERK 回补",
+ "criterion": "相对抑制率落差绝对值 > 20 个百分点（双向，事先锁定）",
+ "decision": {
+  "DELTA_STAR_PP": 20.0,
+  "cost_keep_arm": 5.0,
+  "cost_missed": 15.0
+ },
+ "priors": {
+  "E_tissue": {
+   "dist": "lognorm",
+   "median": 15.0,
+   "gsd": 3.0,
+   "unit": "kPa",
+   "provenance": "measure",
+   "assay": "AFM / 流变仪测肿瘤基质弹性模量",
+   "label": "组织基质刚度"
+  },
+  "ligand_tissue": {
+   "dist": "lognorm",
+   "median": 0.8,
+   "gsd": 2.0,
+   "unit": "相对饱和包被",
+   "provenance": "measure",
+   "assay": "基质蛋白定量 / 整合素配体密度",
+   "label": "黏附配体密度"
+  },
+  "n_clutch": {
+   "dist": "lognorm",
+   "median": 75.0,
+   "gsd": 1.7,
+   "unit": "个/黏附斑",
+   "provenance": "measure",
+   "assay": "黏附斑 TIRF 计数 / 整合素 β1 流式",
+   "label": "可用离合器数"
+  },
+  "v_max": {
+   "dist": "lognorm",
+   "median": 120.0,
+   "gsd": 1.5,
+   "unit": "nm/s",
+   "provenance": "measure",
+   "assay": "肌动蛋白逆流 speckle 成像",
+   "label": "肌动蛋白逆流速度"
+  },
+  "tau_mem": {
+   "dist": "lognorm",
+   "median": 40.0,
+   "gsd": 2.0,
+   "unit": "h",
+   "provenance": "measure",
+   "assay": "换基底后核 YAP 时间序列拟合",
+   "label": "机械记忆衰减时标"
+  },
+  "w_fak": {
+   "dist": "lognorm",
+   "median": 1.1,
+   "gsd": 1.6,
+   "unit": "相对单位",
+   "provenance": "measure",
+   "assay": "pFAK(Y397) WB 对 pERK 的回归",
+   "label": "FAK→ERK 回补权重"
+  },
+  "w_mem": {
+   "dist": "lognorm",
+   "median": 0.5,
+   "gsd": 2.0,
+   "unit": "相对单位",
+   "provenance": "measure",
+   "assay": "同终末基底、不同历史两组的 pERK 差",
+   "label": "记忆→ERK 回补权重"
+  },
+  "T_fak": {
+   "dist": "lognorm",
+   "median": 20.0,
+   "gsd": 1.8,
+   "unit": "牵引力单位",
+   "provenance": "calibrate",
+   "assay": "牵引力显微 + pFAK 剂量-响应",
+   "label": "pFAK 半效牵引力"
+  },
+  "T_yap": {
+   "dist": "lognorm",
+   "median": 28.0,
+   "gsd": 1.8,
+   "unit": "牵引力单位",
+   "provenance": "calibrate",
+   "assay": "牵引力显微 + 核 YAP 剂量-响应",
+   "label": "核 YAP 半效牵引力"
+  },
+  "A_star": {
+   "dist": "lognorm",
+   "median": 0.95,
+   "gsd": 1.3,
+   "unit": "ERK 活性单位",
+   "provenance": "calibrate",
+   "assay": "ERK 活性-增殖标定曲线",
+   "label": "增殖 ERK 阈值"
+  },
+  "IC50_raf": {
+   "dist": "lognorm",
+   "median": 1.0,
+   "gsd": 2.0,
+   "unit": "µM",
+   "provenance": "calibrate",
+   "assay": "pERK 对 RAF 抑制剂的剂量-响应",
+   "label": "RAF 抑制剂 IC50"
+  },
+  "k_sub_coef": {
+   "dist": "lognorm",
+   "median": 0.02,
+   "gsd": 2.2,
+   "unit": "(pN/nm)/kPa",
+   "provenance": "literature",
+   "assay": "基质刚度到黏附斑局部弹簧常数的换算",
+   "label": "基质弹簧换算系数"
+  },
+  "F_b0": {
+   "dist": "lognorm",
+   "median": 2.0,
+   "gsd": 1.5,
+   "unit": "pN",
+   "provenance": "literature",
+   "assay": "单分子力谱滑移键特征力",
+   "label": "键断裂特征力"
+  },
+  "k_c": {
+   "dist": "lognorm",
+   "median": 0.8,
+   "gsd": 1.4,
+   "unit": "pN/nm",
+   "provenance": "literature",
+   "assay": "talin/整合素复合体弹簧常数",
+   "label": "离合器弹簧常数"
+  },
+  "k_on": {
+   "dist": "lognorm",
+   "median": 1.0,
+   "gsd": 1.8,
+   "unit": "1/s",
+   "provenance": "literature",
+   "assay": "整合素结合速率",
+   "label": "离合器结合速率"
+  },
+  "tau_0": {
+   "dist": "lognorm",
+   "median": 1.0,
+   "gsd": 1.6,
+   "unit": "s",
+   "provenance": "literature",
+   "assay": "零力下键寿命",
+   "label": "零力键寿命"
+  },
+  "F_stall": {
+   "dist": "lognorm",
+   "median": 1000.0,
+   "gsd": 1.8,
+   "unit": "牵引力单位",
+   "provenance": "literature",
+   "assay": "肌球蛋白失速力",
+   "label": "逆流失速载荷"
+  },
+  "K_lig": {
+   "dist": "lognorm",
+   "median": 0.5,
+   "gsd": 1.8,
+   "unit": "相对饱和包被",
+   "provenance": "literature",
+   "assay": "整合素-配体半饱和密度",
+   "label": "配体半饱和密度"
+  },
+  "h_fak": {
+   "dist": "lognorm",
+   "median": 2.0,
+   "gsd": 1.4,
+   "unit": "",
+   "provenance": "literature",
+   "assay": "pFAK 响应陡度",
+   "label": "pFAK Hill 系数"
+  },
+  "h_yap": {
+   "dist": "lognorm",
+   "median": 3.0,
+   "gsd": 1.4,
+   "unit": "",
+   "provenance": "literature",
+   "assay": "核 YAP 响应陡度",
+   "label": "YAP Hill 系数"
+  },
+  "h_growth": {
+   "dist": "lognorm",
+   "median": 4.0,
+   "gsd": 1.3,
+   "unit": "",
+   "provenance": "literature",
+   "assay": "ERK-增殖响应陡度",
+   "label": "增殖 Hill 系数"
+  },
+  "E_max_erk": {
+   "dist": "lognorm",
+   "median": 3.0,
+   "gsd": 1.4,
+   "unit": "ERK 活性单位",
+   "provenance": "literature",
+   "assay": "ERK 信号饱和上限",
+   "label": "ERK 饱和上限"
+  },
+  "g_max": {
+   "dist": "lognorm",
+   "median": 0.03,
+   "gsd": 1.4,
+   "unit": "1/h",
+   "provenance": "literature",
+   "assay": "最大净增长率",
+   "label": "最大净增长率"
+  }
+ },
+ "nominal": {
+  "E_tissue": 15.0,
+  "ligand_tissue": 0.8,
+  "n_clutch": 75.0,
+  "v_max": 120.0,
+  "tau_mem": 40.0,
+  "w_fak": 1.1,
+  "w_mem": 0.5,
+  "T_fak": 20.0,
+  "T_yap": 28.0,
+  "A_star": 0.95,
+  "IC50_raf": 1.0,
+  "k_sub_coef": 0.02,
+  "F_b0": 2.0,
+  "k_c": 0.8,
+  "k_on": 1.0,
+  "tau_0": 1.0,
+  "F_stall": 1000.0,
+  "K_lig": 0.5,
+  "h_fak": 2.0,
+  "h_yap": 3.0,
+  "h_growth": 4.0,
+  "E_max_erk": 3.0,
+  "g_max": 0.03,
+  "n_eng_min": 1.0,
+  "dose": 3.0,
+  "T_adapt": 48.0,
+  "T_passage": 72.0,
+  "T_readout_h": 72.0,
+  "E_scan_lo": 0.05,
+  "E_scan_hi": 1000000.0,
+  "E_plastic": 2000000.0,
+  "ligand_plastic": 1.0,
+  "T_expand": 400.0
+ },
+ "selfcheck": {
+  "biphasic": {
+   "E_optimal": 121.38341470172188,
+   "T_max": 44.008736266428194,
+   "T_at_lo": 0.0737758201796244,
+   "T_at_hi": 27.464889159912953,
+   "is_biphasic": true,
+   "peak_is_interior": true,
+   "fold_over_soft": 596.5197833013402,
+   "fold_over_stiff": 1.6023635125628766
+  },
+  "memory": {
+   "ok": true,
+   "monotone_washout": true,
+   "steady_soft": 0.18758449459276993,
+   "reached": 0.18759974698468815
+  },
+  "vectorized_max_rel_err": 0.0
+ },
+ "probability": {
+  "n_mc": 3000,
+  "n_valid": 3000,
+  "delta_star_pp": 20.0,
+  "p_mismatch": 0.38466666666666666,
+  "ci": [
+   0.36725690034151753,
+   0.4020764329918158
+  ],
+  "p_tissue_resistant": 0.05266666666666667,
+  "p_tissue_sensitive": 0.332,
+  "p_gap_positive": 0.2856666666666667,
+  "gap_pp_quantiles": [
+   -70.88764352788156,
+   -29.763506234805817,
+   -5.418830704853688,
+   0.5391670697106138,
+   20.562951692917252
+  ],
+  "gap_hist": [
+   6,
+   18,
+   24,
+   31,
+   38,
+   43,
+   42,
+   53,
+   77,
+   63,
+   81,
+   72,
+   90,
+   107,
+   113,
+   138,
+   116,
+   155,
+   250,
+   626,
+   407,
+   163,
+   79,
+   50,
+   52,
+   26,
+   17,
+   16,
+   13,
+   13,
+   7,
+   2,
+   3,
+   2,
+   1,
+   2,
+   1,
+   2,
+   1,
+   0
+  ]
+ },
+ "sign": {
+  "rows": [
+   {
+    "E": 0.05,
+    "gap_pp": -58.18298582251791
+   },
+   {
+    "E": 0.07002197856980218,
+    "gap_pp": -58.18260869760423
+   },
+   {
+    "E": 0.09806154965659672,
+    "gap_pp": -58.18186980909746
+   },
+   {
+    "E": 0.13732927457151622,
+    "gap_pp": -58.18042265018292
+   },
+   {
+    "E": 0.1923213504210638,
+    "gap_pp": -58.17758961755089
+   },
+   {
+    "E": 0.2693344295539829,
+    "gap_pp": -58.172046714899835
+   },
+   {
+    "E": 0.3771865930867779,
+    "gap_pp": -58.16120900627626
+   },
+   {
+    "E": 0.5282270307587813,
+    "gap_pp": -58.14003216832242
+   },
+   {
+    "E": 0.7397500365556324,
+    "gap_pp": -58.09866747896595
+   },
+   {
+    "E": 1.0359752241341775,
+    "gap_pp": -58.01783133570265
+   },
+   {
+    "E": 1.450820698863388,
+    "gap_pp": -57.85948871705968
+   },
+   {
+    "E": 2.0317867176887527,
+    "gap_pp": -57.54753121713087
+   },
+   {
+    "E": 2.8453945200882114,
+    "gap_pp": -56.92638224463965
+   },
+   {
+    "E": 3.984803082164986,
+    "gap_pp": -55.672586317195424
+   },
+   {
+    "E": 5.58047592048477,
+    "gap_pp": -53.129518945415334
+   },
+   {
+    "E": 7.815119306269629,
+    "gap_pp": -48.14020248398702
+   },
+   {
+    "E": 10.944602331681192,
+    "gap_pp": -39.385891644185946
+   },
+   {
+    "E": 15.327254198479757,
+    "gap_pp": -26.954678575832535
+   },
+   {
+    "E": 21.46489330039719,
+    "gap_pp": -13.637530748341808
+   },
+   {
+    "E": 30.06028597367007,
+    "gap_pp": -2.825825835536966
+   },
+   {
+    "E": 42.09761400500899,
+    "gap_pp": 4.319908990258769
+   },
+   {
+    "E": 58.955164513970914,
+    "gap_pp": 8.471679142776223
+   },
+   {
+    "E": 82.56314532352872,
+    "gap_pp": 10.59170690636979
+   },
+   {
+    "E": 115.62469584999177,
+    "gap_pp": 11.290761702806517
+   },
+   {
+    "E": 161.92539949896045,
+    "gap_pp": 10.836985252476605
+   },
+   {
+    "E": 226.76673707245746,
+    "gap_pp": 9.40311427241226
+   },
+   {
+    "E": 317.5731120726315,
+    "gap_pp": 7.334890942309535
+   },
+   {
+    "E": 444.741952957904,
+    "gap_pp": 5.112101217769416
+   },
+   {
+    "E": 622.8342299822069,
+    "gap_pp": 3.0956931218600436
+   },
+   {
+    "E": 872.2417020870671,
+    "gap_pp": 1.437757566884812
+   },
+   {
+    "E": 1221.521795424566,
+    "gap_pp": 0.1490234450044925
+   },
+   {
+    "E": 1710.667459635306,
+    "gap_pp": -0.8208178466419525
+   },
+   {
+    "E": 2395.686403972828,
+    "gap_pp": -1.5368665016420757
+   },
+   {
+    "E": 3355.014040779038,
+    "gap_pp": -2.059435102834628
+   },
+   {
+    "E": 4698.494425296308,
+    "gap_pp": -2.438041472625352
+   },
+   {
+    "E": 6579.957519168652,
+    "gap_pp": -2.71106597037144
+   },
+   {
+    "E": 9214.832887948725,
+    "gap_pp": -2.907346529640309
+   },
+   {
+    "E": 12904.816620085088,
+    "gap_pp": -3.0481632188172902
+   },
+   {
+    "E": 18072.415856376512,
+    "gap_pp": -3.1490461732479935
+   },
+   {
+    "E": 25309.326315995,
+    "gap_pp": -3.2212496524917977
+   },
+   {
+    "E": 35444.182098294594,
+    "gap_pp": -3.2728917108951316
+   },
+   {
+    "E": 49637.43518621903,
+    "gap_pp": -3.309810047346795
+   },
+   {
+    "E": 69514.22845738751,
+    "gap_pp": -3.336193699424672
+   },
+   {
+    "E": 97350.47630679049,
+    "gap_pp": -3.3550442728398577
+   },
+   {
+    "E": 136333.45931428243,
+    "gap_pp": -3.368510349114917
+   },
+   {
+    "E": 190926.77132903377,
+    "gap_pp": -3.378128810215697
+   },
+   {
+    "E": 267381.40580806206,
+    "gap_pp": -3.3849984367268604
+   },
+   {
+    "E": 374451.5013491143,
+    "gap_pp": -3.3899045131747796
+   },
+   {
+    "E": 524396.700057959,
+    "gap_pp": -3.3934081309094144
+   },
+   {
+    "E": 734385.8898706681,
+    "gap_pp": -3.395910121817969
+   }
+  ],
+  "sign_flips": [
+   33.70576290929966,
+   1278.7979221511512
+  ],
+  "n_flips": 2,
+  "gap_at_soft": -58.18298582251791,
+  "gap_at_stiff": -3.3975697966420526,
+  "gap_min": -58.18298582251791,
+  "gap_max": 11.294851953129214,
+  "E_at_min": 0.05,
+  "E_at_max": 118.9157286037074,
+  "E_optimal_traction": 121.38341470172188,
+  "biphasic": true,
+  "fold_over_soft": 596.5197833013402,
+  "fold_over_stiff": 1.6023635125628766,
+  "T_plastic": 29.75210517432946,
+  "T_tissue": 17.177670819846504,
+  "T_plastic_vs_optimum": 0.6760499777637486,
+  "nominal": {
+   "E_cellline": 0.3888129375918482,
+   "E_tissue": 0.6670022220745024,
+   "gap_pp": -27.818928448265424,
+   "M_cellline": 0.5453961781273882,
+   "M_tissue": 0.29454329661572776
+  }
+ },
+ "memory": {
+  "rows": [
+   {
+    "T_read_h": 6.0,
+    "M_from_plastic": 0.4952648502810913,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.5930198419884374,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 11.360417642759945
+   },
+   {
+    "T_read_h": 12.0,
+    "M_from_plastic": 0.4521571892049984,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.6087458171484034,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 9.787820126763346
+   },
+   {
+    "T_read_h": 24.0,
+    "M_from_plastic": 0.38321452557135066,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.6341250729404546,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 7.249894547558222
+   },
+   {
+    "T_read_h": 48.0,
+    "M_from_plastic": 0.29454329661572776,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.6670022220745024,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 3.96217963415344
+   },
+   {
+    "T_read_h": 72.0,
+    "M_from_plastic": 0.24606317127119284,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.6849949129999733,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 2.1629105416063554
+   },
+   {
+    "T_read_h": 120.0,
+    "M_from_plastic": 0.20506522395192422,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.7001720200666461,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 0.6451998349390697
+   },
+   {
+    "T_read_h": 168.0,
+    "M_from_plastic": 0.19280991890612054,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.7046968287708875,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 0.19271896451493742
+   },
+   {
+    "T_read_h": 336.0,
+    "M_from_plastic": 0.1876608058495317,
+    "M_from_soft": 0.18758449459276993,
+    "E_from_plastic": 0.7065958836299957,
+    "E_from_soft": 0.7066240184160368,
+    "history_artifact_pp": 0.0028134786041134063
+   }
+  ],
+  "washout": {
+   "tau_mem_h": 40.0,
+   "t_frac_h": 92.10340371976184,
+   "frac": 0.9,
+   "t_90_h": 92.10340371976181,
+   "passages": 1.2792139405522478
+  },
+  "artifact_at_standard_pp": 3.96217963415344,
+  "gap_with_memory_pp": -27.818928448265424,
+  "gap_equilibrated_pp": -26.75916119412969,
+  "memory_contribution_pp": -1.0597672541357355,
+  "T_adapt_h": 48.0
+ },
+ "precision": {
+  "组织（名义）": {
+   "doublings_plastic": 2.3100148575935573,
+   "doublings_tissue": 1.9400384062112788,
+   "ratio": 0.8398380641725832,
+   "n_fold_for_equal_precision": 1.4177801488318649,
+   "T_needed_h": 85.73081296444346
+  },
+  "未重塑 1 kPa": {
+   "doublings_plastic": 2.3100148575935573,
+   "doublings_tissue": 0.8876033608207794,
+   "ratio": 0.38424140775675975,
+   "n_fold_for_equal_precision": 6.773165233041851,
+   "T_needed_h": 187.3821991761463
+  },
+  "重塑 50 kPa": {
+   "doublings_plastic": 2.3100148575935573,
+   "doublings_tissue": 2.38734772336466,
+   "ratio": 1.0334772157490206,
+   "n_fold_for_equal_precision": 0.9362637028643909,
+   "T_needed_h": 69.66771874870744
+  }
+ },
+ "tipping": {
+  "params": {
+   "E_tissue": {
+    "found": false,
+    "f_lo": -78.18179000718153,
+    "f_hi": -21.40781056804238,
+    "nominal": 15.0,
+    "search_lo": 0.10062496433009079,
+    "search_hi": 2236.0256373548473,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -58.18179000718153,
+    "metric_max": 11.27080949864937,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "组织基质刚度",
+    "unit": "kPa",
+    "provenance": "measure",
+    "assay": "AFM / 流变仪测肿瘤基质弹性模量"
+   },
+   "ligand_tissue": {
+    "found": false,
+    "f_lo": -78.10887748832852,
+    "f_hi": -23.324276346898692,
+    "nominal": 0.8,
+    "search_lo": 0.018787429544362893,
+    "search_hi": 34.06533067702335,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -58.10887748832852,
+    "metric_max": -3.3242763468986922,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "黏附配体密度",
+    "unit": "相对饱和包被",
+    "provenance": "measure",
+    "assay": "基质蛋白定量 / 整合素配体密度"
+   },
+   "n_clutch": {
+    "found": false,
+    "f_lo": -20.939394013170013,
+    "f_hi": -53.09402728602255,
+    "nominal": 75.0,
+    "search_lo": 2.9103857632976293,
+    "search_hi": 1932.7334784741943,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -35.544723612937965,
+    "metric_max": 4.250343794958733,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "可用离合器数",
+    "unit": "个/黏附斑",
+    "provenance": "measure",
+    "assay": "黏附斑 TIRF 计数 / 整合素 β1 流式"
+   },
+   "v_max": {
+    "found": true,
+    "x_star": 264.2000015853093,
+    "nominal": 120.0,
+    "search_lo": 6.855645368536445,
+    "search_hi": 2100.458706059666,
+    "crossings": [
+     264.2000015853093
+    ],
+    "n_crossings": 1,
+    "margin_log2": -1.1385960694077137,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -88.87085113120156,
+    "f_hi": 21.757027772138585,
+    "label": "肌动蛋白逆流速度",
+    "unit": "nm/s",
+    "provenance": "measure",
+    "assay": "肌动蛋白逆流 speckle 成像"
+   },
+   "tau_mem": {
+    "found": false,
+    "f_lo": -51.78110808241887,
+    "f_hi": -38.96747530145609,
+    "nominal": 40.0,
+    "search_lo": 0.9393714772181447,
+    "search_hi": 1703.2665338511674,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -31.781108082418868,
+    "metric_max": -18.96747530145609,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "机械记忆衰减时标",
+    "unit": "h",
+    "provenance": "measure",
+    "assay": "换基底后核 YAP 时间序列拟合"
+   },
+   "w_fak": {
+    "found": false,
+    "f_lo": -26.63052580256074,
+    "f_hi": -20.11033599293535,
+    "nominal": 1.1,
+    "search_lo": 0.05148070860201344,
+    "search_hi": 23.50394998161848,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -28.435657216924305,
+    "metric_max": -0.1103359929353509,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "FAK→ERK 回补权重",
+    "unit": "相对单位",
+    "provenance": "measure",
+    "assay": "pFAK(Y397) WB 对 pERK 的回归"
+   },
+   "w_mem": {
+    "found": false,
+    "f_lo": -41.44110039788822,
+    "f_hi": -20.351156996504464,
+    "nominal": 0.5,
+    "search_lo": 0.011742143465226808,
+    "search_hi": 21.290831673139593,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.53692852285372,
+    "metric_max": -0.3511569965044643,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "记忆→ERK 回补权重",
+    "unit": "相对单位",
+    "provenance": "measure",
+    "assay": "同终末基底、不同历史两组的 pERK 差"
+   },
+   "T_fak": {
+    "found": false,
+    "f_lo": -24.680755675689362,
+    "f_hi": -25.61670790058384,
+    "nominal": 20.0,
+    "search_lo": 0.6504421088140283,
+    "search_hi": 614.966335327417,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.597607153849104,
+    "metric_max": -4.680755675689362,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "pFAK 半效牵引力",
+    "unit": "牵引力单位",
+    "provenance": "calibrate",
+    "assay": "牵引力显微 + pFAK 剂量-响应"
+   },
+   "T_yap": {
+    "found": false,
+    "f_lo": -34.3370122087896,
+    "f_hi": -41.23045301043254,
+    "nominal": 28.0,
+    "search_lo": 0.9106189523396397,
+    "search_hi": 860.9528694583838,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -27.818928448265424,
+    "metric_max": -14.337012208789602,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "核 YAP 半效牵引力",
+    "unit": "牵引力单位",
+    "provenance": "calibrate",
+    "assay": "牵引力显微 + 核 YAP 剂量-响应"
+   },
+   "A_star": {
+    "found": false,
+    "f_lo": -20.01542853415173,
+    "f_hi": -33.463278062118874,
+    "nominal": 0.95,
+    "search_lo": 0.0844582683017115,
+    "search_hi": 10.68575070443057,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -28.75941010362358,
+    "metric_max": -0.015428534151730844,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "增殖 ERK 阈值",
+    "unit": "ERK 活性单位",
+    "provenance": "calibrate",
+    "assay": "ERK 活性-增殖标定曲线"
+   },
+   "IC50_raf": {
+    "found": false,
+    "f_lo": -48.450964078716744,
+    "f_hi": -22.210179171125446,
+    "nominal": 1.0,
+    "search_lo": 0.023484286930453617,
+    "search_hi": 42.581663346279186,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.376359211930982,
+    "metric_max": -2.2101791711254464,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "RAF 抑制剂 IC50",
+    "unit": "µM",
+    "provenance": "calibrate",
+    "assay": "pERK 对 RAF 抑制剂的剂量-响应"
+   },
+   "k_sub_coef": {
+    "found": false,
+    "f_lo": -78.29691516577697,
+    "f_hi": -18.485365053031515,
+    "nominal": 0.02,
+    "search_lo": 0.00034986005549005446,
+    "search_hi": 1.1433142873075741,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -58.296915165776966,
+    "metric_max": 11.285195141821813,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "基质弹簧换算系数",
+    "unit": "(pN/nm)/kPa",
+    "provenance": "literature",
+    "assay": "基质刚度到黏附斑局部弹簧常数的换算"
+   },
+   "F_b0": {
+    "found": false,
+    "f_lo": -19.929099497804085,
+    "f_hi": -53.76294443039899,
+    "nominal": 2.0,
+    "search_lo": 0.11426075614227407,
+    "search_hi": 35.00764510099443,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -37.06146284509481,
+    "metric_max": 10.67707019444849,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "键断裂特征力",
+    "unit": "pN",
+    "provenance": "literature",
+    "assay": "单分子力谱滑移键特征力"
+   },
+   "k_c": {
+    "found": true,
+    "x_star": 5.999890604914642,
+    "nominal": 0.8,
+    "search_lo": 0.0565653405291119,
+    "search_hi": 11.314348928397555,
+    "crossings": [
+     5.999890604914642
+    ],
+    "n_crossings": 1,
+    "margin_log2": -2.9068642914108644,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -63.17912777119757,
+    "f_hi": 1.4602960435359762,
+    "label": "离合器弹簧常数",
+    "unit": "pN/nm",
+    "provenance": "literature",
+    "assay": "talin/整合素复合体弹簧常数"
+   },
+   "k_on": {
+    "found": false,
+    "f_lo": -20.939394013170013,
+    "f_hi": -58.305555620402146,
+    "nominal": 1.0,
+    "search_lo": 0.032522105440701415,
+    "search_hi": 30.748316766370852,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -38.65309933807725,
+    "metric_max": 8.024191166657591,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "离合器结合速率",
+    "unit": "1/s",
+    "provenance": "literature",
+    "assay": "整合素结合速率"
+   },
+   "tau_0": {
+    "found": false,
+    "f_lo": -20.339283767827602,
+    "f_hi": -19.203158026047646,
+    "nominal": 1.0,
+    "search_lo": 0.04680064418364858,
+    "search_hi": 21.367227256016797,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -33.78986744077882,
+    "metric_max": 0.9659011527457189,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "零力键寿命",
+    "unit": "s",
+    "provenance": "literature",
+    "assay": "零力下键寿命"
+   },
+   "F_stall": {
+    "found": false,
+    "f_lo": -73.09850682612267,
+    "f_hi": -46.00443189009748,
+    "nominal": 1000.0,
+    "search_lo": 32.52210544070142,
+    "search_hi": 30748.31676637085,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -53.09850682612267,
+    "metric_max": -26.00443189009748,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "逆流失速载荷",
+    "unit": "牵引力单位",
+    "provenance": "literature",
+    "assay": "肌球蛋白失速力"
+   },
+   "K_lig": {
+    "found": false,
+    "f_lo": -34.09235691019326,
+    "f_hi": -20.25967630190662,
+    "nominal": 0.5,
+    "search_lo": 0.016261052720350708,
+    "search_hi": 15.374158383185426,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.49608287320264,
+    "metric_max": -0.2596763019066195,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "配体半饱和密度",
+    "unit": "相对饱和包被",
+    "provenance": "literature",
+    "assay": "整合素-配体半饱和密度"
+   },
+   "h_fak": {
+    "found": false,
+    "f_lo": -30.363149216383526,
+    "f_hi": -90.56663896549323,
+    "nominal": 2.0,
+    "search_lo": 0.14141335132277974,
+    "search_hi": 28.28587232099389,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -70.56663896549323,
+    "metric_max": -10.363149216383526,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "pFAK Hill 系数",
+    "unit": "",
+    "provenance": "literature",
+    "assay": "pFAK 响应陡度"
+   },
+   "h_yap": {
+    "found": false,
+    "f_lo": -39.70316990320584,
+    "f_hi": -57.717189309271106,
+    "nominal": 3.0,
+    "search_lo": 0.2121200269841696,
+    "search_hi": 42.42880848149083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -37.717189309271106,
+    "metric_max": -19.70316990320584,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "YAP Hill 系数",
+    "unit": "",
+    "provenance": "literature",
+    "assay": "核 YAP 响应陡度"
+   },
+   "h_growth": {
+    "found": false,
+    "f_lo": -22.703727869267524,
+    "f_hi": -27.14435445488738,
+    "nominal": 4.0,
+    "search_lo": 0.35561376127036426,
+    "search_hi": 44.99263454497083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -35.919105257992534,
+    "metric_max": -2.7037278692675244,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "增殖 Hill 系数",
+    "unit": "",
+    "provenance": "literature",
+    "assay": "ERK-增殖响应陡度"
+   },
+   "E_max_erk": {
+    "found": false,
+    "f_lo": -32.48382327499166,
+    "f_hi": -54.744561948363526,
+    "nominal": 3.0,
+    "search_lo": 0.2121200269841696,
+    "search_hi": 42.42880848149083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -34.744561948363526,
+    "metric_max": -12.483823274991657,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "ERK 饱和上限",
+    "unit": "ERK 活性单位",
+    "provenance": "literature",
+    "assay": "ERK 信号饱和上限"
+   },
+   "g_max": {
+    "found": false,
+    "f_lo": -47.81892844826541,
+    "f_hi": -47.818928448265396,
+    "nominal": 0.03,
+    "search_lo": 0.002121200269841696,
+    "search_hi": 0.4242880848149083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -27.818928448265424,
+    "metric_max": -27.81892844826539,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "最大净增长率",
+    "unit": "1/h",
+    "provenance": "literature",
+    "assay": "最大净增长率"
+   }
+  },
+  "sign_params": {
+   "E_tissue": {
+    "found": true,
+    "x_star": 33.704414513173965,
+    "nominal": 15.0,
+    "search_lo": 0.10062496433009079,
+    "search_hi": 2236.0256373548473,
+    "crossings": [
+     33.704414513173965,
+     1278.6973404474488
+    ],
+    "n_crossings": 2,
+    "margin_log2": -1.167975063361406,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -58.18179000718153,
+    "f_hi": -1.407810568042378,
+    "label": "组织基质刚度",
+    "unit": "kPa"
+   },
+   "ligand_tissue": {
+    "found": false,
+    "f_lo": -58.10887748832852,
+    "f_hi": -3.3242763468986913,
+    "nominal": 0.8,
+    "search_lo": 0.018787429544362893,
+    "search_hi": 34.06533067702335,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -58.10887748832852,
+    "metric_max": -3.3242763468986913,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "黏附配体密度",
+    "unit": "相对饱和包被"
+   },
+   "n_clutch": {
+    "found": true,
+    "x_star": 34.854410282669974,
+    "nominal": 75.0,
+    "search_lo": 2.9103857632976293,
+    "search_hi": 1932.7334784741943,
+    "crossings": [
+     8.867832804911151,
+     34.854410282669974
+    ],
+    "n_crossings": 2,
+    "margin_log2": 1.1055493773808152,
+    "direction": "越小越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -0.939394013170014,
+    "f_hi": -33.09402728602255,
+    "label": "可用离合器数",
+    "unit": "个/黏附斑"
+   },
+   "v_max": {
+    "found": true,
+    "x_star": 189.00945322751025,
+    "nominal": 120.0,
+    "search_lo": 6.855645368536445,
+    "search_hi": 2100.458706059666,
+    "crossings": [
+     189.00945322751025
+    ],
+    "n_crossings": 1,
+    "margin_log2": -0.6554239861966349,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -68.87085113120156,
+    "f_hi": 41.757027772138585,
+    "label": "肌动蛋白逆流速度",
+    "unit": "nm/s"
+   },
+   "tau_mem": {
+    "found": false,
+    "f_lo": -31.781108082418864,
+    "f_hi": -18.967475301456094,
+    "nominal": 40.0,
+    "search_lo": 0.9393714772181447,
+    "search_hi": 1703.2665338511674,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -31.781108082418864,
+    "metric_max": -18.967475301456094,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "机械记忆衰减时标",
+    "unit": "h"
+   },
+   "w_fak": {
+    "found": false,
+    "f_lo": -6.630525802560738,
+    "f_hi": -0.1103359929353509,
+    "nominal": 1.1,
+    "search_lo": 0.05148070860201344,
+    "search_hi": 23.50394998161848,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -28.435657216924305,
+    "metric_max": -0.1103359929353509,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "FAK→ERK 回补权重",
+    "unit": "相对单位"
+   },
+   "w_mem": {
+    "found": false,
+    "f_lo": -21.441100397888224,
+    "f_hi": -0.35115699650446475,
+    "nominal": 0.5,
+    "search_lo": 0.011742143465226808,
+    "search_hi": 21.290831673139593,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.53692852285372,
+    "metric_max": -0.35115699650446475,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "记忆→ERK 回补权重",
+    "unit": "相对单位"
+   },
+   "T_fak": {
+    "found": false,
+    "f_lo": -4.680755675689364,
+    "f_hi": -5.616707900583839,
+    "nominal": 20.0,
+    "search_lo": 0.6504421088140283,
+    "search_hi": 614.966335327417,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.597607153849104,
+    "metric_max": -4.680755675689364,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "pFAK 半效牵引力",
+    "unit": "牵引力单位"
+   },
+   "T_yap": {
+    "found": false,
+    "f_lo": -14.337012208789602,
+    "f_hi": -21.230453010432537,
+    "nominal": 28.0,
+    "search_lo": 0.9106189523396397,
+    "search_hi": 860.9528694583838,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -27.818928448265424,
+    "metric_max": -14.337012208789602,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "核 YAP 半效牵引力",
+    "unit": "牵引力单位"
+   },
+   "A_star": {
+    "found": false,
+    "f_lo": -0.015428534151729068,
+    "f_hi": -13.463278062118878,
+    "nominal": 0.95,
+    "search_lo": 0.0844582683017115,
+    "search_hi": 10.68575070443057,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -28.759410103623583,
+    "metric_max": -0.015428534151729068,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "增殖 ERK 阈值",
+    "unit": "ERK 活性单位"
+   },
+   "IC50_raf": {
+    "found": false,
+    "f_lo": -28.450964078716744,
+    "f_hi": -2.210179171125448,
+    "nominal": 1.0,
+    "search_lo": 0.023484286930453617,
+    "search_hi": 42.581663346279186,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.376359211930982,
+    "metric_max": -2.210179171125448,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "RAF 抑制剂 IC50",
+    "unit": "µM"
+   },
+   "k_sub_coef": {
+    "found": true,
+    "x_star": 0.0449369735244289,
+    "nominal": 0.02,
+    "search_lo": 0.00034986005549005446,
+    "search_hi": 1.1433142873075741,
+    "crossings": [
+     0.0449369735244289
+    ],
+    "n_crossings": 1,
+    "margin_log2": -1.167902963228822,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -58.296915165776966,
+    "f_hi": 1.514634946968485,
+    "label": "基质弹簧换算系数",
+    "unit": "(pN/nm)/kPa"
+   },
+   "F_b0": {
+    "found": true,
+    "x_star": 1.2864436193646305,
+    "nominal": 2.0,
+    "search_lo": 0.11426075614227407,
+    "search_hi": 35.00764510099443,
+    "crossings": [
+     1.2864436193646305
+    ],
+    "n_crossings": 1,
+    "margin_log2": 0.6366117701692189,
+    "direction": "越小越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": 0.07090050219591415,
+    "f_hi": -33.76294443039899,
+    "label": "键断裂特征力",
+    "unit": "pN"
+   },
+   "k_c": {
+    "found": true,
+    "x_star": 2.3026240215128673,
+    "nominal": 0.8,
+    "search_lo": 0.0565653405291119,
+    "search_hi": 11.314348928397555,
+    "crossings": [
+     2.3026240215128673
+    ],
+    "n_crossings": 1,
+    "margin_log2": -1.5252069582193692,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -43.17912777119757,
+    "f_hi": 21.460296043535976,
+    "label": "离合器弹簧常数",
+    "unit": "pN/nm"
+   },
+   "k_on": {
+    "found": true,
+    "x_star": 0.4976310576296969,
+    "nominal": 1.0,
+    "search_lo": 0.032522105440701415,
+    "search_hi": 30.748316766370852,
+    "crossings": [
+     0.09474785387431424,
+     0.4976310576296969
+    ],
+    "n_crossings": 2,
+    "margin_log2": 1.0068515666332714,
+    "direction": "越小越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -0.939394013170014,
+    "f_hi": -38.305555620402146,
+    "label": "离合器结合速率",
+    "unit": "1/s"
+   },
+   "tau_0": {
+    "found": true,
+    "x_star": 4.268521205293997,
+    "nominal": 1.0,
+    "search_lo": 0.04680064418364858,
+    "search_hi": 21.367227256016797,
+    "crossings": [
+     4.268521205293997
+    ],
+    "n_crossings": 1,
+    "margin_log2": -2.0937363463552736,
+    "direction": "越大越易失配",
+    "nominal_side": "名义值在安全侧",
+    "f_lo": -0.33928376782760283,
+    "f_hi": 0.7968419739523558,
+    "label": "零力键寿命",
+    "unit": "s"
+   },
+   "F_stall": {
+    "found": false,
+    "f_lo": -53.09850682612267,
+    "f_hi": -26.00443189009748,
+    "nominal": 1000.0,
+    "search_lo": 32.52210544070142,
+    "search_hi": 30748.31676637085,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -53.09850682612267,
+    "metric_max": -26.00443189009748,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "逆流失速载荷",
+    "unit": "牵引力单位"
+   },
+   "K_lig": {
+    "found": false,
+    "f_lo": -14.09235691019326,
+    "f_hi": -0.2596763019066195,
+    "nominal": 0.5,
+    "search_lo": 0.016261052720350708,
+    "search_hi": 15.374158383185426,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -29.496082873202635,
+    "metric_max": -0.2596763019066195,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "配体半饱和密度",
+    "unit": "相对饱和包被"
+   },
+   "h_fak": {
+    "found": false,
+    "f_lo": -10.363149216383526,
+    "f_hi": -70.56663896549323,
+    "nominal": 2.0,
+    "search_lo": 0.14141335132277974,
+    "search_hi": 28.28587232099389,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -70.56663896549323,
+    "metric_max": -10.363149216383526,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "pFAK Hill 系数",
+    "unit": ""
+   },
+   "h_yap": {
+    "found": false,
+    "f_lo": -19.70316990320584,
+    "f_hi": -37.717189309271106,
+    "nominal": 3.0,
+    "search_lo": 0.2121200269841696,
+    "search_hi": 42.42880848149083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -37.717189309271106,
+    "metric_max": -19.70316990320584,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "YAP Hill 系数",
+    "unit": ""
+   },
+   "h_growth": {
+    "found": false,
+    "f_lo": -2.703727869267525,
+    "f_hi": -7.144354454887381,
+    "nominal": 4.0,
+    "search_lo": 0.35561376127036426,
+    "search_hi": 44.99263454497083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -35.919105257992534,
+    "metric_max": -2.703727869267525,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "增殖 Hill 系数",
+    "unit": ""
+   },
+   "E_max_erk": {
+    "found": false,
+    "f_lo": -12.483823274991657,
+    "f_hi": -34.744561948363526,
+    "nominal": 3.0,
+    "search_lo": 0.2121200269841696,
+    "search_hi": 42.42880848149083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -34.744561948363526,
+    "metric_max": -12.483823274991657,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "ERK 饱和上限",
+    "unit": "ERK 活性单位"
+   },
+   "g_max": {
+    "found": false,
+    "f_lo": -27.81892844826541,
+    "f_hi": -27.8189284482654,
+    "nominal": 0.03,
+    "search_lo": 0.002121200269841696,
+    "search_hi": 0.4242880848149083,
+    "metric_at_nominal": -27.818928448265424,
+    "metric_min": -27.818928448265424,
+    "metric_max": -27.81892844826539,
+    "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+    "label": "最大净增长率",
+    "unit": "1/h"
+   }
+  },
+  "nominal": {
+   "E_tissue": 15.0,
+   "ligand_tissue": 0.8,
+   "n_clutch": 75.0,
+   "v_max": 120.0,
+   "tau_mem": 40.0,
+   "w_fak": 1.1,
+   "w_mem": 0.5,
+   "T_fak": 20.0,
+   "T_yap": 28.0,
+   "A_star": 0.95,
+   "IC50_raf": 1.0,
+   "k_sub_coef": 0.02,
+   "F_b0": 2.0,
+   "k_c": 0.8,
+   "k_on": 1.0,
+   "tau_0": 1.0,
+   "F_stall": 1000.0,
+   "K_lig": 0.5,
+   "h_fak": 2.0,
+   "h_yap": 3.0,
+   "h_growth": 4.0,
+   "E_max_erk": 3.0,
+   "g_max": 0.03,
+   "n_eng_min": 1.0,
+   "dose": 3.0,
+   "T_adapt": 48.0,
+   "T_passage": 72.0,
+   "T_readout_h": 72.0,
+   "E_scan_lo": 0.05,
+   "E_scan_hi": 1000000.0,
+   "E_plastic": 2000000.0,
+   "ligand_plastic": 1.0,
+   "T_expand": 400.0
+  },
+  "nominal_gap_pp": -27.818928448265424,
+  "n_two_sided": 0,
+  "n_sign_flipping": 8
+ },
+ "ranking": {
+  "rows": [
+   {
+    "key": "E_tissue",
+    "label": "组织基质刚度",
+    "provenance": "measure",
+    "assay": "AFM / 流变仪测肿瘤基质弹性模量",
+    "unit": "kPa",
+    "S1_gap": 0.06917518784380834,
+    "ST_gap": 0.3461623013076308,
+    "S1_decision": -0.03207547169811321,
+    "ST_decision": 0.4971698113207547,
+    "ST_sign": 0.42346014492753625,
+    "evppi_groups": 0.6799999999999997,
+    "cost_groups": 0.5,
+    "net_groups": 0.17999999999999972
+   },
+   {
+    "key": "n_clutch",
+    "label": "可用离合器数",
+    "provenance": "measure",
+    "assay": "黏附斑 TIRF 计数 / 整合素 β1 流式",
+    "unit": "个/黏附斑",
+    "S1_gap": 0.07433756954461286,
+    "ST_gap": 0.1830567730097759,
+    "S1_decision": 0.12830188679245283,
+    "ST_decision": 0.4169811320754717,
+    "ST_sign": 0.2694746376811594,
+    "evppi_groups": 0.28500000000000014,
+    "cost_groups": 0.5,
+    "net_groups": -0.21499999999999986
+   },
+   {
+    "key": "F_b0",
+    "label": "键断裂特征力",
+    "provenance": "literature",
+    "assay": "单分子力谱滑移键特征力",
+    "unit": "pN",
+    "S1_gap": 0.11689064182908322,
+    "ST_gap": 0.16861392690381247,
+    "S1_decision": 0.03207547169811321,
+    "ST_decision": 0.4169811320754717,
+    "ST_sign": 0.3272192028985507,
+    "evppi_groups": 0.21999999999999975,
+    "cost_groups": 1.0,
+    "net_groups": -0.7800000000000002
+   },
+   {
+    "key": "k_sub_coef",
+    "label": "基质弹簧换算系数",
+    "provenance": "literature",
+    "assay": "基质刚度到黏附斑局部弹簧常数的换算",
+    "unit": "(pN/nm)/kPa",
+    "S1_gap": 0.09476277321742367,
+    "ST_gap": 0.17389297812232046,
+    "S1_decision": 0.09622641509433963,
+    "ST_decision": 0.3688679245283019,
+    "ST_sign": 0.4427083333333333,
+    "evppi_groups": 0.4500000000000002,
+    "cost_groups": 1.0,
+    "net_groups": -0.5499999999999998
+   },
+   {
+    "key": "k_on",
+    "label": "离合器结合速率",
+    "provenance": "literature",
+    "assay": "整合素结合速率",
+    "unit": "1/s",
+    "S1_gap": 0.07306774597210387,
+    "ST_gap": 0.12234870567044676,
+    "S1_decision": 0.0,
+    "ST_decision": 0.32075471698113206,
+    "ST_sign": 0.3657155797101449,
+    "evppi_groups": 0.23499999999999943,
+    "cost_groups": 1.0,
+    "net_groups": -0.7650000000000006
+   },
+   {
+    "key": "T_fak",
+    "label": "pFAK 半效牵引力",
+    "provenance": "calibrate",
+    "assay": "牵引力显微 + pFAK 剂量-响应",
+    "unit": "牵引力单位",
+    "S1_gap": 0.023146624327970877,
+    "ST_gap": 0.0947354387906465,
+    "S1_decision": 0.06415094339622641,
+    "ST_decision": 0.28867924528301886,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.09999999999999964,
+    "cost_groups": 2.0,
+    "net_groups": -1.9000000000000004
+   },
+   {
+    "key": "v_max",
+    "label": "肌动蛋白逆流速度",
+    "provenance": "measure",
+    "assay": "肌动蛋白逆流 speckle 成像",
+    "unit": "nm/s",
+    "S1_gap": 0.02430992336126027,
+    "ST_gap": 0.10259020666464908,
+    "S1_decision": 0.12830188679245283,
+    "ST_decision": 0.24056603773584906,
+    "ST_sign": 0.3657155797101449,
+    "evppi_groups": 0.15500000000000025,
+    "cost_groups": 0.5,
+    "net_groups": -0.34499999999999975
+   },
+   {
+    "key": "w_fak",
+    "label": "FAK→ERK 回补权重",
+    "provenance": "measure",
+    "assay": "pFAK(Y397) WB 对 pERK 的回归",
+    "unit": "相对单位",
+    "S1_gap": 0.0033275680516026735,
+    "ST_gap": 0.06280771926298365,
+    "S1_decision": 0.09622641509433963,
+    "ST_decision": 0.24056603773584906,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.15500000000000025,
+    "cost_groups": 0.5,
+    "net_groups": -0.34499999999999975
+   },
+   {
+    "key": "tau_0",
+    "label": "零力键寿命",
+    "provenance": "literature",
+    "assay": "零力下键寿命",
+    "unit": "s",
+    "S1_gap": -0.03133940616244017,
+    "ST_gap": 0.06986899087305141,
+    "S1_decision": -0.06415094339622641,
+    "ST_decision": 0.19245283018867926,
+    "ST_sign": 0.11548913043478261,
+    "evppi_groups": 0.10999999999999943,
+    "cost_groups": 1.0,
+    "net_groups": -0.8900000000000006
+   },
+   {
+    "key": "k_c",
+    "label": "离合器弹簧常数",
+    "provenance": "literature",
+    "assay": "talin/整合素复合体弹簧常数",
+    "unit": "pN/nm",
+    "S1_gap": 0.019501043981154206,
+    "ST_gap": 0.01685391101208818,
+    "S1_decision": -0.06415094339622641,
+    "ST_decision": 0.17641509433962266,
+    "ST_sign": 0.1347373188405797,
+    "evppi_groups": 0.0649999999999995,
+    "cost_groups": 1.0,
+    "net_groups": -0.9350000000000005
+   },
+   {
+    "key": "ligand_tissue",
+    "label": "黏附配体密度",
+    "provenance": "measure",
+    "assay": "基质蛋白定量 / 整合素配体密度",
+    "unit": "相对饱和包被",
+    "S1_gap": 0.08380225521594156,
+    "ST_gap": 0.07891939715646819,
+    "S1_decision": -0.03207547169811321,
+    "ST_decision": 0.16037735849056603,
+    "ST_sign": 0.2502264492753623,
+    "evppi_groups": 0.08499999999999996,
+    "cost_groups": 0.5,
+    "net_groups": -0.41500000000000004
+   },
+   {
+    "key": "IC50_raf",
+    "label": "RAF 抑制剂 IC50",
+    "provenance": "calibrate",
+    "assay": "pERK 对 RAF 抑制剂的剂量-响应",
+    "unit": "µM",
+    "S1_gap": -0.015026536617128824,
+    "ST_gap": 0.03950471097395589,
+    "S1_decision": 0.0,
+    "ST_decision": 0.16037735849056603,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.14000000000000057,
+    "cost_groups": 2.0,
+    "net_groups": -1.8599999999999994
+   },
+   {
+    "key": "T_yap",
+    "label": "核 YAP 半效牵引力",
+    "provenance": "calibrate",
+    "assay": "牵引力显微 + 核 YAP 剂量-响应",
+    "unit": "牵引力单位",
+    "S1_gap": -0.013585433698653891,
+    "ST_gap": 0.019560125069286203,
+    "S1_decision": 0.0,
+    "ST_decision": 0.14433962264150943,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.08000000000000007,
+    "cost_groups": 2.0,
+    "net_groups": -1.92
+   },
+   {
+    "key": "A_star",
+    "label": "增殖 ERK 阈值",
+    "provenance": "calibrate",
+    "assay": "ERK 活性-增殖标定曲线",
+    "unit": "ERK 活性单位",
+    "S1_gap": 0.038504486322431045,
+    "ST_gap": 0.05340677026198362,
+    "S1_decision": -0.09622641509433963,
+    "ST_decision": 0.12830188679245283,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.10500000000000043,
+    "cost_groups": 2.0,
+    "net_groups": -1.8949999999999996
+   },
+   {
+    "key": "w_mem",
+    "label": "记忆→ERK 回补权重",
+    "provenance": "measure",
+    "assay": "同终末基底、不同历史两组的 pERK 差",
+    "unit": "相对单位",
+    "S1_gap": 0.0074447181904150435,
+    "ST_gap": 0.022944214466841972,
+    "S1_decision": 0.06415094339622641,
+    "ST_decision": 0.11226415094339623,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.08499999999999996,
+    "cost_groups": 0.5,
+    "net_groups": -0.41500000000000004
+   },
+   {
+    "key": "K_lig",
+    "label": "配体半饱和密度",
+    "provenance": "literature",
+    "assay": "整合素-配体半饱和密度",
+    "unit": "相对饱和包被",
+    "S1_gap": -0.007179178391011174,
+    "ST_gap": 0.03519679859075098,
+    "S1_decision": -0.03207547169811321,
+    "ST_decision": 0.11226415094339623,
+    "ST_sign": 0.0192481884057971,
+    "evppi_groups": 0.13000000000000078,
+    "cost_groups": 1.0,
+    "net_groups": -0.8699999999999992
+   },
+   {
+    "key": "h_growth",
+    "label": "增殖 Hill 系数",
+    "provenance": "literature",
+    "assay": "ERK-增殖响应陡度",
+    "unit": "",
+    "S1_gap": -0.008396591453805634,
+    "ST_gap": 0.02655591340552031,
+    "S1_decision": -0.03207547169811321,
+    "ST_decision": 0.09622641509433963,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.08499999999999996,
+    "cost_groups": 1.0,
+    "net_groups": -0.915
+   },
+   {
+    "key": "tau_mem",
+    "label": "机械记忆衰减时标",
+    "provenance": "measure",
+    "assay": "换基底后核 YAP 时间序列拟合",
+    "unit": "h",
+    "S1_gap": -0.0047325804916414655,
+    "ST_gap": 0.02696233287429582,
+    "S1_decision": 0.0,
+    "ST_decision": 0.08018867924528301,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.1850000000000005,
+    "cost_groups": 0.5,
+    "net_groups": -0.3149999999999995
+   },
+   {
+    "key": "E_max_erk",
+    "label": "ERK 饱和上限",
+    "provenance": "literature",
+    "assay": "ERK 信号饱和上限",
+    "unit": "ERK 活性单位",
+    "S1_gap": -0.011618875616810955,
+    "ST_gap": 0.007168466860323932,
+    "S1_decision": 0.0,
+    "ST_decision": 0.06415094339622641,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.09499999999999975,
+    "cost_groups": 1.0,
+    "net_groups": -0.9050000000000002
+   },
+   {
+    "key": "h_fak",
+    "label": "pFAK Hill 系数",
+    "provenance": "literature",
+    "assay": "pFAK 响应陡度",
+    "unit": "",
+    "S1_gap": 0.01039018362649379,
+    "ST_gap": 0.015147756074761994,
+    "S1_decision": 0.0,
+    "ST_decision": 0.03207547169811321,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.07500000000000018,
+    "cost_groups": 1.0,
+    "net_groups": -0.9249999999999998
+   },
+   {
+    "key": "F_stall",
+    "label": "逆流失速载荷",
+    "provenance": "literature",
+    "assay": "肌球蛋白失速力",
+    "unit": "牵引力单位",
+    "S1_gap": 0.0057635512888712555,
+    "ST_gap": 0.0003803552809703598,
+    "S1_decision": 0.0,
+    "ST_decision": 0.016037735849056604,
+    "ST_sign": 0.0192481884057971,
+    "evppi_groups": 0.0649999999999995,
+    "cost_groups": 1.0,
+    "net_groups": -0.9350000000000005
+   },
+   {
+    "key": "h_yap",
+    "label": "YAP Hill 系数",
+    "provenance": "literature",
+    "assay": "核 YAP 响应陡度",
+    "unit": "",
+    "S1_gap": -0.0012244277061406047,
+    "ST_gap": 0.000767116031591027,
+    "S1_decision": 0.0,
+    "ST_decision": 0.016037735849056604,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.08999999999999986,
+    "cost_groups": 1.0,
+    "net_groups": -0.9100000000000001
+   },
+   {
+    "key": "g_max",
+    "label": "最大净增长率",
+    "provenance": "literature",
+    "assay": "最大净增长率",
+    "unit": "1/h",
+    "S1_gap": 6.402638786882495e-17,
+    "ST_gap": 8.48829807429585e-32,
+    "S1_decision": 0.0,
+    "ST_decision": 0.0,
+    "ST_sign": 0.0,
+    "evppi_groups": 0.1299999999999999,
+    "cost_groups": 1.0,
+    "net_groups": -0.8700000000000001
+   }
+  ],
+  "p_prior": 0.38466666666666666,
+  "p_star": 0.3333333333333333,
+  "ST_sum_decision": 4.282075471698113,
+  "ST_sum_sign": 2.7332427536231885,
+  "evpi_groups": null,
+  "n_model_evals": 3200
+ },
+ "consequence": {
+  "nominal_gap_pp": -27.818928448265424,
+  "arms": {
+   "硬塑料": {
+    "E_kPa": 2000000.0,
+    "inhibition": 0.42281158056321766,
+    "traction": 27.463481699381045,
+    "pFAK": 0.6534524706369285
+   },
+   "未重塑 1 kPa": {
+    "E_kPa": 1.0,
+    "inhibition": 0.9691036935016759,
+    "traction": 1.4492830157030412,
+    "pFAK": 0.005223623623734582
+   },
+   "名义组织": {
+    "E_kPa": 15.0,
+    "inhibition": 0.6670022220745024,
+    "traction": 17.177670819846504,
+    "pFAK": 0.42452036003017696
+   },
+   "重塑 50 kPa": {
+    "E_kPa": 50.0,
+    "inhibition": 0.32132661777969473,
+    "traction": 36.246188095724946,
+    "pFAK": 0.7665986507962251
+   }
+  },
+  "E_cellline": 0.3888129375918482,
+  "E_tissue": 0.6670022220745024
+ }
+}

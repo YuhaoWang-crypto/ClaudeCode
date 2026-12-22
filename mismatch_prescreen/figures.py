@@ -950,6 +950,7 @@ def main():
     d7, d8 = load("d7"), load("d8")
     d9, d10 = load("d9"), load("d10")
     d11, d12 = load("d11"), load("d12")
+    d13, d14 = load("d13"), load("d14")
     print("figures:")
     fig_d1_gap(d1); fig_d1_ranking(d1); fig_d1_boundary(d1)
     fig_d1_time(d1); fig_d1_backtest(d1)
@@ -965,6 +966,8 @@ def main():
     fig_d10_matched(d10); fig_d10_sampling(d10); fig_d10_population(d10)
     fig_d11_direction(d11); fig_d11_arms(d11)
     fig_d12_decompose(d12); fig_d12_arms(d12)
+    fig_d13_sign(d13); fig_d13_memory(d13)
+    fig_d14_null(d14); fig_d14_power(d14)
 
 
 # ---------------------------------------------------------------- D7 --------
@@ -1797,3 +1800,246 @@ def fig_d12_arms(d12):
              color=INK2, fontsize=9)
     fig.tight_layout()
     return _save(fig, "d12_arms.png")
+
+
+# ---------------------------------------------------------------- D13 -------
+
+
+def fig_d13_sign(d13):
+    """D11 证明符号翻不了；这一条的符号由一个可测量的量决定。"""
+    S = d13["sign"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.6))
+
+    x = [r["E"] for r in S["rows"]]
+    y = [r["gap_pp"] for r in S["rows"]]
+    ylo, yhi = min(y) * 1.15 - 4, max(max(y) * 1.9 + 8, 26)
+    ax1.axhspan(0, yhi, color="#ffe3d2", linewidth=0, zorder=0)
+    ax1.axhspan(ylo, 0, color="#d6f0e4", linewidth=0, zorder=0)
+    ax1.set_ylim(ylo, yhi)
+    ax1.plot(x, y, "-", color=S1, lw=2.8, zorder=3)
+    ax1.axhline(0, color=INK, lw=1.4, zorder=2)
+    for t in (d13["probability"]["delta_star_pp"],
+              -d13["probability"]["delta_star_pp"]):
+        ax1.axhline(t, color=CRIT, lw=1.4, ls=":", zorder=2)
+    for f in S["sign_flips"]:
+        ax1.plot([f], [0], "o", color=CRIT, ms=9, zorder=5)
+        ax1.annotate(f"变号 {f:.0f} kPa", (f, 0), xytext=(2, -16),
+                     textcoords="offset points", color=CRIT, fontsize=9)
+    nom = d13["nominal"]["E_tissue"]
+    ax1.axvline(nom, color=S3, lw=1.8, zorder=4)
+    ax1.annotate(f"名义 {nom:.0f} kPa", (nom, min(y) * 0.72), xytext=(5, 0),
+                 textcoords="offset points", color=S3, fontsize=9)
+    ax1.set_xscale("log")
+    _plain_log(ax1, "x", [0.1, 1, 10, 100, 1000, 100000])
+    ax1.set_xlabel("组织基质刚度  [kPa]")
+    ax1.set_ylabel("相对抑制率落差  [百分点]")
+    ax1.set_title("落差的符号由刚度决定")
+    ax1.annotate("组织更耐药（原表担心的那一侧）", (0.97, 0.955),
+                 xycoords="axes fraction", ha="right", va="top",
+                 color=CRIT, fontsize=9.5)
+    ax1.annotate("组织更敏感（算出来更常见的那一侧）", (0.97, 0.10),
+                 xycoords="axes fraction", ha="right", va="bottom",
+                 color="#0a7a1c", fontsize=9.5)
+
+    # 牵引力的双相曲线，标出塑料落在哪
+    E = np.geomspace(0.05, 1e6, 300)
+    import importlib
+    MC = importlib.import_module("mismatch_prescreen.model_clutch")
+    p = dict(d13["nominal"])
+    T = np.asarray(MC.traction(p, E, p["ligand_tissue"]))
+    ax2.plot(E, T, "-", color=S2, lw=2.8)
+    ax2.plot([S["E_optimal_traction"]], [T.max()], "o", color=S2, ms=9)
+    ax2.annotate(f"最优 {S['E_optimal_traction']:.0f} kPa", 
+                 (S["E_optimal_traction"], T.max()), xytext=(6, -14),
+                 textcoords="offset points", color=S2, fontsize=9)
+    ax2.axhline(S["T_plastic"], color=BASE, lw=1.5, ls="--")
+    ax2.annotate(f"硬塑料 {S['T_plastic']:.0f}\n"
+                 f"（只有最优的 {100 * S['T_plastic_vs_optimum']:.0f}%）",
+                 (0.09, S["T_plastic"]), xytext=(0, 6),
+                 textcoords="offset points", color=INK2, fontsize=9)
+    for v, lab, col in ((1.0, "未重塑\n~1 kPa", GOOD),
+                        (50.0, "重塑基质\n~50 kPa", CRIT)):
+        ax2.axvline(v, color=col, lw=1.5, ls=":")
+        ax2.annotate(lab, (v, T.max() * (0.62 if v < 10 else 0.30)),
+                     xytext=(4, 0), textcoords="offset points", color=col,
+                     fontsize=8.5, va="top")
+    ax2.set_xscale("log")
+    _plain_log(ax2, "x", [0.1, 1, 10, 100, 1000, 100000])
+    ax2.set_xlabel("基质刚度  [kPa]")
+    ax2.set_ylabel("牵引力  [相对单位]")
+    ax2.set_title("分子离合器：力的传递对刚度是双相的")
+    fig.text(0.0, -0.055,
+             f"双相来自两个极限：很软则加载速率趋零、键活得久却不受力；"
+             f"很硬则加载快、键寿命按 1/r 掉而断裂力只按对数涨。\n"
+             f"所以塑料不是「更硬所以信号更强」—— 它掉到了下降支上，"
+             f"牵引力反而和 {S['T_tissue']:.0f} 量级的组织差不多。"
+             f"先验下组织更敏感 {d13['probability']['p_tissue_sensitive']:.3f}，"
+             f"更耐药只有 {d13['probability']['p_tissue_resistant']:.3f}。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d13_sign.png")
+
+
+def fig_d13_memory(d13):
+    """机制 21：同终末基底、不同历史。"""
+    M = d13["memory"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.3))
+
+    t = [r["T_read_h"] for r in M["rows"]]
+    a = [r["history_artifact_pp"] for r in M["rows"]]
+    ax1.plot(t, a, "o-", color=S1, lw=2.6, ms=7)
+    ax1.axhline(0, color=INK2, lw=1.0)
+    std = M["T_adapt_h"]
+    ax1.axvline(std, color=CRIT, lw=1.6)
+    ax1.annotate(f"常规 {std:.0f} h 读数\n还剩 {M['artifact_at_standard_pp']:.1f} pp 假差异",
+                 (std, M["artifact_at_standard_pp"]), xytext=(10, 20),
+                 textcoords="offset points", color=CRIT, fontsize=9.5)
+    w = M["washout"]
+    ax1.axvline(w["t_90_h"], color=S2, lw=1.5, ls=":")
+    ax1.annotate(f"洗掉 90% 要 {w['t_90_h']:.0f} h\n= {w['passages']:.1f} 代",
+                 (w["t_90_h"], max(a) * 0.55), xytext=(8, 0),
+                 textcoords="offset points", color=S2, fontsize=9)
+    ax1.set_xscale("log")
+    _plain_log(ax1, "x", [6, 24, 72, 336])
+    ax1.set_xlabel("铺板到读数的时间  [h]")
+    ax1.set_ylabel("两组相对抑制率之差  [百分点]")
+    ax1.set_title("两组当下环境完全一样，差异只来自历史")
+
+    labs = ["平衡态\n（历史洗净）", "常规方案\n（塑料扩增后铺板）"]
+    vals = [M["gap_equilibrated_pp"], M["gap_with_memory_pp"]]
+    cols = [GOOD if v < 0 else CRIT for v in vals]
+    ax2.bar(range(2), vals, color=cols, width=0.5, linewidth=0)
+    ax2.axhline(0, color=INK, lw=1.2)
+    for i, v in enumerate(vals):
+        ax2.annotate(f"{v:+.1f} pp", (i, v), ha="center",
+                     va="top" if v < 0 else "bottom", fontsize=11)
+    ax2.set_xticks(range(2))
+    ax2.set_xticklabels(labs, fontsize=9.5)
+    ax2.set_ylabel("相对抑制率落差  [百分点]")
+    ax2.set_title("记忆把落差改了多少")
+    ax2.grid(axis="x", visible=False)
+    ax2.annotate(f"记忆贡献 {M['memory_contribution_pp']:+.1f} pp", (0.5, 0.12),
+                 xycoords="axes fraction", ha="center", color=INK, fontsize=10)
+    fig.text(0.0, -0.05,
+             "原表第 21 行第 8 列要的就是这两组：终末基底相同、既往硬度不同。"
+             "量化之后它变成一句排期：铺板后至少等 "
+             f"{w['t_90_h']:.0f} h 再读，否则读到的是塑料。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d13_memory.png")
+
+
+# ---------------------------------------------------------------- D14 -------
+
+
+def fig_d14_null(d14):
+    """真实效应恰好为零时会发生什么。"""
+    N = d14["null_slice"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.4))
+
+    labs = ["合并分析\n（忽略中心）", "按中心分层\n(Mantel–Haenszel)"]
+    med = [N["pooled_or_median"], N["strat_or_median"]]
+    lo = [N["pooled_or_q"][0], N["strat_or_q"][0]]
+    hi = [N["pooled_or_q"][2], N["strat_or_q"][2]]
+    xs = np.arange(2)
+    ax1.errorbar(xs, med, yerr=[np.array(med) - np.array(lo),
+                                np.array(hi) - np.array(med)],
+                 fmt="o", color=S1, ms=11, lw=2.4, capsize=7)
+    ax1.axhline(1.0, color=GOOD, lw=2)
+    ax1.annotate("真值 OR = 1（没有任何效应）", (-0.42, 1.0), xytext=(0, 7),
+                 textcoords="offset points", ha="left", color="#0a7a1c",
+                 fontsize=9.5)
+    ax1.axhline(d14["decision"]["OR_POSITIVE"], color=CRIT, lw=1.5, ls=":")
+    ax1.annotate(f"判阳线 OR={d14['decision']['OR_POSITIVE']:g}",
+                 (1.45, d14["decision"]["OR_POSITIVE"]), xytext=(0, 5),
+                 textcoords="offset points", ha="right", color=CRIT,
+                 fontsize=9.5)
+    for i, v in enumerate(med):
+        ax1.annotate(f"{v:.2f}", (i, v), xytext=(11, -4),
+                     textcoords="offset points", fontsize=10.5)
+    ax1.set_xticks(xs)
+    ax1.set_xticklabels(labs, fontsize=9.5)
+    ax1.set_yscale("log")
+    _plain_log(ax1, "y", [0.5, 1, 2, 4])
+    ax1.set_ylabel("估出来的 OR（中位与 5–95%）")
+    ax1.set_title("数据里没有效应，分析却造出一个")
+    ax1.set_xlim(-0.6, 1.6)
+    ax1.grid(axis="x", visible=False)
+
+    fp = [100 * N["p_pooled_calls_positive"], 100 * N["p_strat_calls_positive"]]
+    ax2.bar(xs, fp, color=[CRIT, SEQ[3]], width=0.5, linewidth=0)
+    ax2.axhline(5.0, color=GOOD, lw=1.8, ls="--")
+    ax2.annotate("名义 5%", (1.45, 5.0), xytext=(0, 5), ha="right",
+                 textcoords="offset points", color=GOOD, fontsize=9.5)
+    for i, v in enumerate(fp):
+        ax2.annotate(f"{v:.1f}%", (i, v), ha="center", va="bottom",
+                     fontsize=11)
+    ax2.set_xticks(xs)
+    ax2.set_xticklabels(labs, fontsize=9.5)
+    ax2.set_ylabel("把「没有效应」判成阳性的比例  [%]")
+    ax2.set_title("假阳性率")
+    ax2.grid(axis="x", visible=False)
+    ax2.annotate(f"留一中心方向一致率 {N['agreement_mean']:.3f} = 抛硬币\n"
+                 f"{N['mean_centers_reversed']:.1f}/{N['K']} 个中心反向",
+                 (0.97, 0.80), xycoords="axes fraction", ha="right",
+                 va="top", color=INK, fontsize=10)
+    C = d14["consequence"]
+    fig.text(0.0, -0.05,
+             f"中心本身的强度是 {C['center_strength']:.2f}（按中心间应答离散算）；"
+             f"而这个虚假关联的 E 值只有 {C['e_value_of_spurious']:.2f}。\n"
+             f"强度大于 E 值 ⇒ 中心一个因素就足以把关联完全解释掉，"
+             f"不需要任何菌群作用。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d14_null.png")
+
+
+def fig_d14_power(d14):
+    """真实效应要多大才站得住，以及 E 值。"""
+    E = d14["evalue"]
+    S = d14["effect_scan"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.4))
+
+    x = [r["or_true"] for r in S["rows"]]
+    ax1.plot(x, [r["agreement"] for r in S["rows"]], "o-", color=S1,
+             lw=2.6, ms=7, label="留一中心方向一致率")
+    ax1.plot(x, [r["p_transferable"] for r in S["rows"]], "s--", color=S2,
+             lw=2.2, ms=6, label="判为可迁移的比例")
+    ax1.axhline(0.5, color=BASE, lw=1.4, ls=":")
+    ax1.annotate("抛硬币", (x[-1], 0.5), xytext=(-4, 5), ha="right",
+                 textcoords="offset points", color=INK2, fontsize=9)
+    ax1.axhline(d14["decision"]["AGREE_STAR"], color=CRIT, lw=1.5, ls=":")
+    ax1.set_xscale("log")
+    _plain_log(ax1, "x", [1, 2, 3, 5, 10])
+    ax1.set_xlabel("真实 OR")
+    ax1.set_ylabel("比例")
+    ax1.set_ylim(0, 1.05)
+    ax1.set_title(f"{d14['nominal']['n_centers']:.0f} 个中心、每中心 "
+                  f"{d14['nominal']['n_per_center']:.0f} 例时的可迁移性")
+    ax1.legend(loc="lower right", fontsize=9)
+
+    xo = [r["or_obs"] for r in E["rows"]]
+    ev = [r["e_value"] for r in E["rows"]]
+    ax2.plot(xo, ev, "o-", color=S1, lw=2.6, ms=7)
+    ax2.axhline(E["center_or_strength"], color=CRIT, lw=2)
+    ax2.annotate(f"中心自己的强度 {E['center_or_strength']:.2f}",
+                 (xo[-1], E["center_or_strength"]), xytext=(-4, 6),
+                 ha="right", textcoords="offset points", color=CRIT,
+                 fontsize=9.5)
+    thr = E["or_fully_explicable_by_center"]
+    ax2.axvline(thr, color=S2, lw=1.8, ls="--")
+    ax2.annotate(f"OR < {thr:.2f} 的关联\n单靠中心就能解释光",
+                 (thr, max(ev) * 0.72), xytext=(8, 0),
+                 textcoords="offset points", color=S2, fontsize=9.5)
+    ax2.fill_betweenx([0, max(ev) * 1.1], xo[0], thr, color="#ffe3d2",
+                      linewidth=0, zorder=0)
+    ax2.set_xlabel("观察到的合并 OR")
+    ax2.set_ylabel("E 值（未测混杂需要的最小强度）")
+    ax2.set_title("要推翻这个关联，混杂得多强")
+    ax2.set_ylim(0, max(ev) * 1.1)
+    fig.text(0.0, -0.05,
+             "原表第 11 列写「代表证据来自动物，不可据此为患者判定疗效或推导菌群干预」——"
+             "这两张图是那句话的定量版本。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d14_power.png")
