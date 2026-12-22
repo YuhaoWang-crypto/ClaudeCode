@@ -589,3 +589,153 @@ D6_PRIORS = {
         dist="uniform", lo=2.0, hi=12.0, unit="人",
         provenance="design", assay="纳入的独立供体数", label="原代供体数"),
 }
+
+
+# ----------------------------------------------------------------------------
+# Demo 7 — HCT116 肿瘤球 / 多柔比星 / 空间梯度（机制 17 + 08 + 15）
+# ----------------------------------------------------------------------------
+# 名义值全部取自文献量级，**没有按结果挑**：
+#   D_O2 组织内 ~2e-5 cm²/s = 2000 µm²/s
+#   耗氧 ~1e-17 mol/cell/s × ~1e9 cells/mL ≈ 15 µM/s
+#   多柔比星组织内有效扩散远低于水中，~1e-6 cm²/s 量级 → 160 µm²/s
+#   k_bind 由"球内穿透深度约 100 µm"定：k = D/L² = 160/100² ≈ 0.016 /s
+
+D7_DECISION = dict(
+    T_readout_h=72.0,
+    core_fraction=0.30,       # "核心" = 内层 30% 半径
+    cost_keep_arm=5.0,        # 保留一组肿瘤球对照的代价（比单层贵）
+    cost_missed=15.0,
+)
+
+D7_PRIORS = {
+    # --- 几何：这是你自己定的，也是最该先定的 ---
+    "R_spheroid": dict(
+        dist="lognorm", median=200.0, gsd=1.5, unit="µm",
+        provenance="design", assay="肿瘤球半径（接种数与培养时长决定）",
+        label="肿瘤球半径",
+    ),
+    # --- 氧（机制 08）---
+    "V_O2": dict(
+        dist="lognorm", median=15.0, gsd=1.8, unit="µM/s",
+        provenance="measure", assay="Seahorse OCR × 细胞密度",
+        label="单位体积耗氧速率",
+    ),
+    "D_O2": dict(
+        dist="lognorm", median=2000.0, gsd=1.3, unit="µm²/s",
+        provenance="literature", assay="组织内氧扩散系数", label="氧扩散系数"),
+    "K_O2": dict(
+        dist="lognorm", median=1.0, gsd=2.0, unit="µM",
+        provenance="literature", assay="线粒体呼吸的氧 Km", label="耗氧半饱和点"),
+    "O2_surface": dict(
+        dist="lognorm", median=160.0, gsd=1.2, unit="µM",
+        provenance="design", assay="培养箱氧分压（21% O₂ ≈ 160 µM）",
+        label="表面氧浓度"),
+    # --- 密度（机制 15）---
+    "rho_cell": dict(
+        dist="lognorm", median=1.0, gsd=1.4, unit="相对密度",
+        provenance="measure", assay="球内细胞密度（切片计数）",
+        label="细胞堆积密度"),
+    # --- 药物渗透（机制 17 的主干）---
+    "D_drug": dict(
+        dist="lognorm", median=160.0, gsd=2.2, unit="µm²/s",
+        provenance="measure", assay="球内药物荧光的时间-深度剖面",
+        label="药物有效扩散系数"),
+    "k_bind": dict(
+        dist="lognorm", median=0.016, gsd=2.2, unit="1/s",
+        provenance="calibrate", assay="同上，由稳态穿透深度反解",
+        label="药物结合/截留速率"),
+    "drug_surface": dict(
+        dist="uniform", lo=0.3, hi=3.0, unit="相对浓度",
+        provenance="design", assay="给药浓度", label="表面药物浓度"),
+    # --- 局部酸度 ---
+    "dpH_per_hypoxia": dict(
+        dist="lognorm", median=0.6, gsd=1.6, unit="pH 单位",
+        provenance="measure", assay="比率荧光或 pH 微电极的球内剖面",
+        label="缺氧引起的 pH 下降"),
+    "pH_surface": dict(
+        dist="uniform", lo=7.2, hi=7.5, unit="pH",
+        provenance="design", assay="培养液 pH", label="表面 pH"),
+    "pKa_drug": dict(
+        dist="lognorm", median=8.2, gsd=1.04, unit="",
+        provenance="literature", assay="多柔比星 pKa", label="药物 pKa"),
+    # --- 增殖与杀伤 ---
+    "g_max": dict(
+        dist="lognorm", median=0.035, gsd=1.3, unit="1/h",
+        provenance="measure", assay="常氧单层倍增时间", label="最大净增长率"),
+    "K_g": dict(
+        dist="lognorm", median=5.0, gsd=2.0, unit="µM",
+        provenance="calibrate", assay="分级氧浓度下的增殖曲线",
+        label="增殖的氧半效点"),
+    "d_base": dict(
+        dist="lognorm", median=0.005, gsd=1.6, unit="1/h",
+        provenance="measure", assay="溶剂对照的基础死亡率", label="基础死亡率"),
+    "k_kill": dict(
+        dist="lognorm", median=0.25, gsd=2.0, unit="1/h/浓度",
+        provenance="calibrate", assay="单层剂量-响应", label="杀伤速率常数"),
+    "m_cycle": dict(
+        dist="uniform", lo=0.5, hi=2.5, unit="指数",
+        provenance="calibrate", assay="同步化细胞的 S 期依赖性测定",
+        label="S 期依赖指数"),
+}
+
+
+# ----------------------------------------------------------------------------
+# Demo 8 — WM989 黑色素瘤 / 维莫非尼 / 预存 vs 诱导（机制 22 + 20 + 24）
+# ----------------------------------------------------------------------------
+
+D8_DECISION = dict(
+    FOLD_STAR=1.5,            # 失配判据：TTP 预测与真实差 > 1.5 倍
+    cycle_total_h=216.0,
+    cost_keep_arm=4.0,
+    cost_missed=15.0,
+    alpha=0.05,
+)
+
+D8_PRIORS = {
+    "f_star_tissue": dict(
+        dist="lognorm", median=1e-3, gsd=4.0, unit="比例",
+        provenance="measure", assay="组织/原发样本中耐受亚群占比（单细胞或克隆形成）",
+        label="组织耐受亚群占比"),
+    "w_tissue": dict(
+        dist="uniform", lo=0.0, hi=1.0, unit="比例",
+        provenance="calibrate",
+        assay="涨落检验（多个平行独立培养）+ 撤药再攻击",
+        label="耐受中可遗传的份额 w"),
+    "g_net": dict(
+        dist="lognorm", median=0.030, gsd=1.3, unit="1/h",
+        provenance="measure", assay="溶剂对照倍增时间", label="敏感细胞净增长率"),
+    "g_res_ratio": dict(
+        dist="uniform", lo=0.70, hi=1.00, unit="相对",
+        provenance="calibrate", assay="耐受克隆单独培养的生长曲线",
+        label="耐受细胞的相对增长（适应度代价）"),
+    "d_sens": dict(
+        dist="lognorm", median=0.055, gsd=1.5, unit="1/h",
+        provenance="measure", assay="给药后敏感细胞的死亡速率", label="药物杀伤速率"),
+    "k_off": dict(
+        dist="lognorm", median=0.005, gsd=3.0, unit="1/h",
+        provenance="calibrate", assay="撤药后耐受比例的弛豫曲线",
+        label="可逆耐受的回复速率"),
+    "n_passages": dict(
+        dist="uniform", lo=5.0, hi=40.0, unit="代",
+        provenance="design", assay="细胞系传代记录", label="传代次数"),
+    "bottleneck": dict(
+        dist="lognorm", median=1e5, gsd=4.0, unit="细胞",
+        provenance="design", assay="每次传代带过去的细胞数（分种比×汇合数）",
+        label="传代瓶颈大小"),
+    "selection": dict(
+        dist="uniform", lo=-0.03, hi=0.03, unit="每代相对适应度",
+        provenance="measure", assay="长期传代中耐受比例的变化趋势",
+        label="培养对耐受态的选择"),
+    "holiday_frac": dict(
+        dist="uniform", lo=0.0, hi=0.35, unit="比例",
+        provenance="design", assay="给药方案（0 = 连续给药）",
+        label="药物假期占周期的比例"),
+}
+
+# 涨落检验的设计量（不进 Sobol，单独扫）
+D8_FLUCTUATION = dict(
+    generations=20,        # 扩增代数：N = n0·2^20 ≈ 1e6
+    n0=1,                  # 起始细胞数（单细胞来源）
+    n_rep=600,             # 每个 C 重复多少次来估功效
+    culture_counts=[2, 3, 4, 5, 6, 8, 12, 20, 40],
+)

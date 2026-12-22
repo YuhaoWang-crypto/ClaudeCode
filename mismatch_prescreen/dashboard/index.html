@@ -285,7 +285,7 @@ function barTable(rows,opts){
 
 /* ========================= 页面 ========================= */
 const D = await (await fetch('data.json')).json();
-const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6;
+const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6, d7=D.d7, d8=D.d8;
 
 /* ================= Demo 5 · FBA（现场解线性规划） =================
    有界变量两阶段单纯形。对 480 个先验样本与 scipy/HiGHS 对拍：
@@ -553,6 +553,282 @@ const SLIDERS6=[
    tag:'设计', round:true},
 ];
 const T_READ={v:72}, T3={v:72}, T4={v:72};
+
+const P7 = {...d7.nominal};
+const P8 = {...d8.nominal};
+const SLIDERS7=[
+  {k:'R_spheroid', lab:'肿瘤球半径',        lo:40, hi:600, log:false, unit:'µm', tag:'设计'},
+  {k:'V_O2',       lab:'单位体积耗氧速率',   lo:2,  hi:80,  log:true,  unit:'µM/s', tag:'可实测'},
+  {k:'D_drug',     lab:'药物有效扩散系数',   lo:10, hi:2000,log:true,  unit:'µm²/s',tag:'可实测'},
+  {k:'k_bind',     lab:'药物结合/截留速率',  lo:0.001,hi:0.3,log:true, unit:'1/s',  tag:'需标定'},
+  {k:'rho_cell',   lab:'细胞堆积密度',       lo:0.3,hi:3,   log:true,  unit:'',     tag:'可实测'},
+  {k:'drug_surface',lab:'表面药物浓度',      lo:0.2,hi:5,   log:true,  unit:'',     tag:'设计'},
+  {k:'m_cycle',    lab:'S 期依赖指数',       lo:0,  hi:3,   log:false, unit:'',     tag:'需标定'},
+  {k:'dpH_per_hypoxia',lab:'缺氧引起的 pH 下降',lo:0,hi:1.6,log:false, unit:'pH',   tag:'可实测'},
+];
+const SLIDERS8=[
+  {k:'f_star_tissue',lab:'组织耐受亚群占比', lo:1e-6,hi:0.1,log:true, unit:'',  tag:'可实测'},
+  {k:'w_tissue',   lab:'耐受中可遗传的份额 w',lo:0, hi:1,  log:false,unit:'',  tag:'需标定'},
+  {k:'k_off',      lab:'可逆耐受回复速率',   lo:1e-4,hi:0.3,log:true, unit:'1/h',tag:'需标定'},
+  {k:'holiday_frac',lab:'药物假期占周期比例', lo:0,  hi:0.45,log:false,unit:'', tag:'设计'},
+  {k:'n_passages', lab:'传代次数',           lo:0,  hi:60, log:false,unit:'代',tag:'设计',round:true},
+  {k:'bottleneck', lab:'传代瓶颈大小',       lo:300,hi:3e6,log:true, unit:'细胞',tag:'设计'},
+  {k:'d_sens',     lab:'药物杀伤速率',       lo:0.01,hi:0.3,log:true,unit:'1/h',tag:'可实测'},
+];
+const N7=121, CORE7=d7.decision.core_fraction, T7=d7.decision.T_readout_h;
+const CYC8=d8.decision.cycle_total_h;
+
+/* ---------- Demo 7 / 8 内核（对 Python 逐样本验过：D7 相对抑制率 4e-16，
+   穿透深度 6e-14，拆分 3e-13；D8 的 TTP 逐位相同，n=120 个先验抽样） ---------- */
+
+// ---------------- D7 ----------------
+function thomas7(lo, di, up, b) {
+  const n = b.length, c = new Float64Array(n), d = new Float64Array(n);
+  c[0] = up[0] / di[0]; d[0] = b[0] / di[0];
+  for (let i = 1; i < n; i++) {
+    const m = di[i] - lo[i] * c[i - 1];
+    c[i] = i < n - 1 ? up[i] / m : 0;
+    d[i] = (b[i] - lo[i] * d[i - 1]) / m;
+  }
+  const x = new Float64Array(n); x[n - 1] = d[n - 1];
+  for (let i = n - 2; i >= 0; i--) x[i] = d[i] - c[i] * x[i + 1];
+  return x;
+}
+
+function lap7(n, dr) {
+  const lo = new Float64Array(n), di = new Float64Array(n), up = new Float64Array(n);
+  di[0] = -6 / (dr * dr); up[0] = 6 / (dr * dr);
+  for (let i = 1; i < n - 1; i++) {
+    const r = i * dr;
+    lo[i] = (1 - dr / r) / (dr * dr);
+    di[i] = -2 / (dr * dr);
+    up[i] = (1 + dr / r) / (dr * dr);
+  }
+  di[n - 1] = 1;
+  return { lo, di, up };
+}
+
+function oxygen7(p, R, n) {
+  if (R <= 1e-9) return new Float64Array(n).fill(p.O2_surface);
+  const dr = R / (n - 1), { lo, di, up } = lap7(n, dr);
+  const D = p.D_O2, V = p.rho_cell * p.V_O2, K = p.K_O2;
+  let C = new Float64Array(n).fill(p.O2_surface);
+  for (let it = 0; it < 80; it++) {
+    const f = new Float64Array(n), df = new Float64Array(n);
+    for (let i = 0; i < n; i++) { f[i] = V * C[i] / (K + C[i]); df[i] = V * K / ((K + C[i]) * (K + C[i])); }
+    const aLo = new Float64Array(n), aDi = new Float64Array(n), aUp = new Float64Array(n), rhs = new Float64Array(n);
+    for (let i = 0; i < n; i++) { aLo[i] = D * lo[i]; aDi[i] = D * di[i] - df[i]; aUp[i] = D * up[i]; }
+    let lap0 = D * (di[0] * C[0] + up[0] * C[1]);
+    rhs[0] = f[0] - lap0;
+    for (let i = 1; i < n - 1; i++) rhs[i] = f[i] - D * (lo[i] * C[i - 1] + di[i] * C[i] + up[i] * C[i + 1]);
+    rhs[n - 1] = 0; aDi[n - 1] = 1; aLo[n - 1] = 0; aUp[n - 1] = 0;
+    const dl = thomas7(aLo, aDi, aUp, rhs);
+    let mx = 0;
+    for (let i = 0; i < n; i++) { C[i] = Math.max(C[i] + dl[i], 0); mx = Math.max(mx, Math.abs(dl[i])); }
+    C[n - 1] = p.O2_surface;
+    if (mx < 1e-10 * Math.max(p.O2_surface, 1e-12)) break;
+  }
+  return C;
+}
+
+function drug7(p, R, n) {
+  if (R <= 1e-9) return new Float64Array(n).fill(p.drug_surface);
+  const dr = R / (n - 1), { lo, di, up } = lap7(n, dr);
+  const D = p.D_drug, k = p.rho_cell * p.k_bind;
+  const aLo = new Float64Array(n), aDi = new Float64Array(n), aUp = new Float64Array(n), b = new Float64Array(n);
+  for (let i = 0; i < n; i++) { aLo[i] = D * lo[i]; aDi[i] = D * di[i] - k; aUp[i] = D * up[i]; }
+  aDi[n - 1] = 1; aLo[n - 1] = 0; aUp[n - 1] = 0; b[n - 1] = p.drug_surface;
+  const x = thomas7(aLo, aDi, aUp, b);
+  for (let i = 0; i < n; i++) x[i] = Math.max(x[i], 0);
+  return x;
+}
+
+function thiele7(p, R) { return R * Math.sqrt(p.rho_cell * p.k_bind / p.D_drug); }
+
+function profile7(p, R, T, n, uniDrug, uniO2) {
+  const r = new Float64Array(n);
+  if (R > 1e-9) for (let i = 0; i < n; i++) r[i] = R * i / (n - 1);
+  const O2 = (uniO2 || R <= 1e-9) ? new Float64Array(n).fill(p.O2_surface) : oxygen7(p, R, n);
+  const Cd = (uniDrug || R <= 1e-9) ? new Float64Array(n).fill(p.drug_surface) : drug7(p, R, n);
+  const g = new Float64Array(n), cyc = new Float64Array(n), free = new Float64Array(n);
+  const lnV = new Float64Array(n), lnD = new Float64Array(n), w = new Float64Array(n);
+  let wsum = 0;
+  for (let i = 0; i < n; i++) {
+    const def = 1 - Math.min(Math.max(O2[i] / Math.max(p.O2_surface, 1e-12), 0), 1);
+    const pH = p.pH_surface - p.dpH_per_hypoxia * def;
+    const fn = 1 / (1 + Math.pow(10, p.pKa_drug - pH));
+    free[i] = Cd[i] * fn;
+    g[i] = p.g_max * O2[i] / (p.K_g + O2[i]);
+    cyc[i] = Math.pow(g[i] / Math.max(p.g_max, 1e-12), p.m_cycle);
+    lnV[i] = (g[i] - p.d_base) * T;
+    lnD[i] = (g[i] - (p.d_base + p.k_kill * free[i] * cyc[i])) * T;
+    w[i] = R > 1e-9 ? r[i] * r[i] : 1;
+    wsum += w[i];
+  }
+  if (wsum <= 0) { for (let i = 0; i < n; i++) w[i] = 1; wsum = n; }
+  let Nv = 0, Nd = 0;
+  for (let i = 0; i < n; i++) { w[i] /= wsum; Nv += w[i] * Math.exp(lnV[i]); Nd += w[i] * Math.exp(lnD[i]); }
+  return { r, O2, drug: Cd, free, g, cyc, lnV, lnD, w, Nv, Nd };
+}
+
+function inh7(p, R, T, n, uniDrug, uniO2) {
+  const pr = profile7(p, R, T, n, uniDrug, uniO2);
+  return 1 - pr.Nd / Math.max(pr.Nv, 1e-300);
+}
+
+function coreInh7(p, R, T, coreFrac, n) {
+  const pr = profile7(p, R, T, n, false, false);
+  // 按下标切核心，与 Python 完全一致（浮点半径比较会在边界上差一个格点）
+  const iCore = Math.max(Math.round(coreFrac * (n - 1)), 0);
+  let ws = 0, nv = 0, nd = 0;
+  for (let i = 0; i <= iCore; i++) ws += pr.w[i];
+  for (let i = 0; i <= iCore; i++) {
+    const ww = pr.w[i] / Math.max(ws, 1e-300);
+    nv += ww * Math.exp(pr.lnV[i]); nd += ww * Math.exp(pr.lnD[i]);
+  }
+  return 1 - nd / Math.max(nv, 1e-300);
+}
+
+function decomp7(p, R, T, n) {
+  const Em = inh7(p, 0, T, n, false, false);
+  const Eb = inh7(p, R, T, n, false, false);
+  const Eq = inh7(p, R, T, n, true, false);   // 抹平药物梯度 → 只剩静息
+  const Ep = inh7(p, R, T, n, false, true);   // 抹平氧梯度 → 只剩渗透
+  const tot = (Em - Eb) * 100, q = (Em - Eq) * 100, pe = (Em - Ep) * 100;
+  const s = q + pe;
+  return { Em, Eb, tot, quiescence: q, penetration: pe, inter: tot - s,
+           shareQ: Math.abs(s) > 1e-12 ? q / s : NaN,
+           shareP: Math.abs(s) > 1e-12 ? pe / s : NaN };
+}
+
+function pen7(p, R, frac, n) {
+  if (R <= 1e-9) return Infinity;
+  const C = drug7(p, R, n);
+  for (let i = 0; i < n; i++) {
+    if (C[i] / p.drug_surface >= frac) {
+      if (i === 0) return R;
+      const a = C[i - 1] / p.drug_surface, b = C[i] / p.drug_surface;
+      const w = (frac - a) / (b - a);
+      return R - (R * (i - 1) / (n - 1) + w * R / (n - 1));
+    }
+  }
+  return 0;
+}
+
+// ---------------- D8 ----------------
+function mulberry8(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function poisson8(lam, rnd) {
+  if (lam <= 0) return 0;
+  if (lam < 30) {                       // Knuth
+    const L = Math.exp(-lam); let k = 0, pp = 1;
+    do { k++; pp *= rnd(); } while (pp > L);
+    return k - 1;
+  }
+  // 正态近似（lam 大时 Knuth 太慢）
+  const u1 = Math.max(rnd(), 1e-12), u2 = rnd();
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return Math.max(0, Math.round(lam + Math.sqrt(lam) * z));
+}
+
+function muFor8(fStar, g) { return 1 - Math.pow(1 - fStar, 1 / Math.max(g, 1)); }
+
+// Luria–Delbrück：逐代精确模拟
+function ldCounts8(mu, g, n0, nCult, rnd) {
+  const out = new Float64Array(nCult);
+  for (let c = 0; c < nCult; c++) {
+    let W = n0, M = 0;
+    for (let t = 0; t < g; t++) {
+      const K = Math.min(poisson8(2 * W * mu, rnd), 2 * W);
+      W = 2 * W - K; M = 2 * M + K;
+    }
+    out[c] = M;
+  }
+  return out;
+}
+
+function binom8(n, p, rnd) {
+  if (p <= 0) return 0; if (p >= 1) return n;
+  if (n * p > 30 && n * (1 - p) > 30) {
+    const u1 = Math.max(rnd(), 1e-12), u2 = rnd();
+    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    return Math.min(n, Math.max(0, Math.round(n * p + Math.sqrt(n * p * (1 - p)) * z)));
+  }
+  return poisson8(n * p, rnd);
+}
+
+function vmr8(a) {
+  let m = 0; for (const v of a) m += v; m /= a.length;
+  if (m <= 0) return NaN;
+  let s = 0; for (const v of a) s += (v - m) * (v - m);
+  return (s / (a.length - 1)) / m;
+}
+
+function power8(fStar, g, n0, nCult, nRep, rnd, alpha) {
+  const N = n0 * Math.pow(2, g), mu = muFor8(fStar, g);
+  const si = [], sp = [], mi = [], mp = [];
+  for (let i = 0; i < nRep; i++) {
+    const a = new Float64Array(nCult), b = ldCounts8(mu, g, n0, nCult, rnd);
+    for (let j = 0; j < nCult; j++) a[j] = binom8(N, fStar, rnd);
+    const va = vmr8(a), vb = vmr8(b);
+    if (!isFinite(va) || !isFinite(vb)) continue;
+    si.push(va); sp.push(vb);
+    let ma = 0, mb = 0;
+    for (let j = 0; j < nCult; j++) { ma += a[j]; mb += b[j]; }
+    mi.push(ma / nCult); mp.push(mb / nCult);
+  }
+  if (si.length < 10) return { power: NaN, powerMean: NaN };
+  const q = (arr, p) => { const s = arr.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+  const crit = q(si, 1 - alpha), critM = q(mi, 1 - alpha);
+  return { power: sp.filter(v => v > crit).length / sp.length,
+           powerMean: mp.filter(v => v > critM).length / mp.length,
+           vmrInd: q(si, 0.5), vmrPre: q(sp, 0.5) };
+}
+
+// 三室 TTP
+function ttp8(p, w, fStar, sched, Tmax, dt) {
+  let S = 1 - fStar, Rh = fStar * w, Rv = fStar * (1 - w);
+  const K = 1e3, kOn = fStar * p.k_off / Math.max(1 - fStar, 1e-12);
+  const n = Math.max(Math.floor(Tmax / dt), 1);
+  let best = Infinity, bestI = 0;
+  const traj = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i * dt;
+    const on = sched === "continuous" ? true : (t % (p.cycle_on_h + p.cycle_off_h)) < p.cycle_on_h;
+    const crowd = Math.max(1 - (S + Rh + Rv) / K, 0);
+    let dS = p.g_net * S * crowd, dRh = p.g_res * Rh * crowd, dRv = p.g_res * Rv * crowd;
+    if (on) { dS -= p.d_sens * S; const c = kOn * S; dS -= c; dRv += c; }
+    else { const b = p.k_off * Rv; dRv -= b; dS += b; }
+    S = Math.max(S + dS * dt, 0); Rh = Math.max(Rh + dRh * dt, 0); Rv = Math.max(Rv + dRv * dt, 0);
+    traj[i] = S + Rh + Rv;
+    if (traj[i] < best) { best = traj[i]; bestI = i; }
+  }
+  for (let i = bestI; i < n; i++) if (traj[i] >= 1) return i * dt;
+  return Infinity;
+}
+
+function drift8(p0, nPass, bn, sel, nLines, rnd) {
+  const out = new Float64Array(nLines);
+  for (let l = 0; l < nLines; l++) {
+    let p = p0;
+    for (let t = 0; t < nPass; t++) {
+      const w = p * (1 + sel);
+      p = w / Math.max(w + (1 - p), 1e-300);
+      p = binom8(bn, Math.min(Math.max(p, 0), 1), rnd) / bn;
+    }
+    out[l] = p;
+  }
+  return out;
+}
+
+
 
 function sliderRow(s,store,onchange){
   const el=document.createElement('div'); el.className='row';
@@ -1610,10 +1886,194 @@ ${d6.donors.vs_d4}</p>
 </div>
 </div>
 
+
 <div class="hr"></div>
 
 <div class="sec">
-<div class="sechead"><h2>对实验的指导：这六条做完该怎么排组</h2></div>
+<div class="sechead"><h2>Demo 7 · HCT116 肿瘤球 / 多柔比星 / 空间梯度</h2>
+<span class="tag">机制 17 + 08 + 15</span><span class="tag">反应扩散偏微分方程</span></div>
+<p class="sub">原表第 17 行自己写了这句话："表层细胞响应强，核心可能因供氧、酸度或药物渗透不足而残存。
+<b>整球平均会掩盖差异</b>。"这一条把这句话变成一个可以算的数。</p>
+
+<div class="banner" style="border-left-color:var(--crit)">
+<b>头条不是失配概率，是两种读法会给出相反结论。</b>
+同一批肿瘤球：整球活力读数判失配的概率 ${fmt(d7.p_bulk,3)}，核心读数判失配的概率 ${fmt(d7.p_core,3)}。
+<b>整球说"没事"而核心已经失配的概率是 ${fmt(d7.p_disagree,3)}</b>
+（95% CI ${fmt(d7.ci_disagree[0],3)}–${fmt(d7.ci_disagree[1],3)}）—— 差不多三次里有一次。
+原因是体积权重：核心只占 ${fmt(100*Math.pow(d7.decision.core_fraction,3),1)}% 的体积，平均把它稀释掉了。</div>
+
+<div class="grid2">
+<div class="card"><h3>模型与自检</h3>
+<p class="note">球对称稳态反应扩散，有限差分 + 牛顿迭代：<br>
+氧 D∇²C = ρ·V·C/(K+C)（米氏消耗，会耗尽）；药 D∇²C = ρ·k·C（一级结合/截留）；
+缺氧驱动局部酸化，多柔比星是弱碱 ⇒ 中性分数降低 ⇒ 能进细胞的游离药更少。
+杀伤按 S 期依赖：d = d₀ + k·C_free·(增殖分数)^m。<br>
+<b>单层情境 = 同一个模型取 R → 0</b>，两边同一套参数。</p>
+<p class="note" style="margin-top:8px"><b>两个自检。</b>药物方程线性，有闭式解
+C(r)/C_s = (R/r)·sinh(φr/R)/sinh(φ)，φ = R√(k/D) 就是 Thiele 模数 ——
+数值解对得上到 ${d7.selfcheck.analytic.map(a=>a.max_abs_err).reduce((a,b)=>Math.max(a,b)).toExponential(0)}。
+氧方程非线性没有闭式解，只能查网格收敛：n=81 相对 n=481 差
+${(100*d7.selfcheck.grid.find(g=>g.n===81).rel_err).toFixed(2)}%。</p>
+</div>
+<div class="card"><h3>失配的两个来源，补救方向相反</h3>
+<p class="note">核心细胞活下来有两个完全不同的原因，而<b>它们的补救措施相反</b>：</p>
+<ul class="tight">
+<li><b>药进不去</b>（渗透）：多柔比星与 DNA 结合极强，边扩散边被吃掉。先验均值占
+  ${fmt(100*d7.decomposition.mean_share_penetration,0)}%。<b>→ 改递送</b></li>
+<li><b>那里的细胞不分裂</b>（低氧静息，机制 08）：S 期依赖的药杀不动静息细胞。占
+  ${fmt(100*d7.decomposition.mean_share_quiescence,0)}%。<b>→ 换药物类别，改递送一点用都没有</b></li>
+</ul>
+<p class="note">真正失配的那些样本里，渗透占优的比例是
+${fmt(d7.decomposition.frac_penetration_dominant_given_mismatch,2)}。
+两者都不可忽略，所以这个拆分不是学术兴趣 —— 它直接决定下一步做什么。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动肿瘤球的几何与本底，现场解偏微分方程</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl7"></div>
+    <p class="note" style="margin-top:10px">每拖一次滑块，右边两张图都是现场解的：
+    左图一次牛顿迭代的氧方程加一次线性药物方程；右图沿半径扫 38 个点，每点解四次
+    （整球、核心，各含两个反事实）。不是贴图。</p>
+    <div id="verdict7" style="margin-top:14px"></div>
+    <div id="tiles7" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="prof7"></div>
+    <p class="note">球内剖面。阴影是"核心"（内层 ${fmt(100*d7.decision.core_fraction,0)}% 半径）。
+    把<b>耗氧速率</b>或<b>密度</b>拉大，绿线会先塌下去；把<b>结合速率</b>拉大，蓝线塌得更快。</p>
+    <div id="rad7" style="margin-top:10px"></div>
+    <p class="note">落差随球径变化。<b>R* 是设计量的临界点</b>：球小于它，这个实验本身就看不见失配，
+    再多重复也没用。名义参数下 R*(整球) = ${fmt(d7.R_star_bulk,0)} µm，
+    R*(核心) = ${fmt(d7.R_star_core,0)} µm。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>回测：一个无量纲数就够了</h3>
+<table><thead><tr><th>分流依据</th><th class="num">归一化召回</th></tr></thead><tbody>
+${['random','bulk_viability','model_design','rule_R','model_measured','rule_thiele','model_calibrated','oracle']
+  .filter(k=>d7.backtest.methods[k])
+  .map(k=>{const m=d7.backtest.methods[k];
+    const hl=k==='rule_thiele'?' style="background:rgba(10,172,35,.07)"':'';
+    return `<tr${hl}><td>${m.label}</td><td class="num">${m.norm_recall>=0?'+':''}${fmt(m.norm_recall,3)}</td></tr>`;}).join('')}
+</tbody></table>
+<p class="note"><b>一个诚实的结果：只用可实测量时，Thiele 模数 φ = R·√(k/D) 比整套模型还准</b>
+（${fmt(d7.backtest.methods.rule_thiele.norm_recall,3)} vs
+${fmt(d7.backtest.methods.model_measured.norm_recall,3)}）。
+它把三个数捏成一个无量纲群，正好是这条机制的全部内容。
+模型只有拿到标定量之后才反超（${fmt(d7.backtest.methods.model_calibrated.norm_recall,3)}）。
+这对应你《模型选用》表里"深度模型未超过简单基线"那一行 —— <b>先算 φ，不够再上模型。</b></p>
+</div>
+<div class="card"><h3>因素排序与信息价值</h3>
+<table><thead><tr><th>因素</th><th class="num">ST（判定）</th><th class="num">留一净价值</th></tr></thead><tbody>
+${d7.ranking.slice(0,8).map(r=>`<tr><td>${r.label} <span class="tag ${r.provenance==='measure'?'m':'c'}">${
+  {measure:'可实测',calibrate:'需标定',literature:'文献',design:'设计'}[r.provenance]}</span></td>
+  <td class="num">${fmt(r.ST_decision,3)}</td>
+  <td class="num" style="color:${r.net_groups>0?'var(--good)':'var(--ink2)'}">${r.net_groups>=0?'+':''}${fmt(r.net_groups,2)}</td></tr>`).join('')}
+</tbody></table>
+<p class="note">留一净价值为正的只有 <b>${d7.ranking.filter(r=>r.net_groups>0).map(r=>r.label).join('、')||'无'}</b> ——
+而它是<b>设计量</b>，你不用测，你定。先验失配概率 ${fmt(d7.p_bulk,3)} 低于决策翻转阈值
+${fmt(d7.decision_meta.p_star,3)}，所以多数测量在这条机制上买不到决策改变。
+${d7.ranking.filter(r=>Math.abs(r.evppi_groups)<1e-9).length} 个因素的边际价值恰好为 0，
+其中包括<b>杀伤速率常数</b>和<b>S 期依赖指数</b>：它们决定药效的绝对值和失配的成分，
+却不改变落差会不会越过判据。</p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 8 · WM989 / 维莫非尼 / 预存还是诱导</h2>
+<span class="tag">机制 22 + 20 + 24</span><span class="tag">分支过程与涨落分析</span></div>
+<p class="sub">原表第 22 行："短时响应可能遗漏少数预存状态与后续重编程，造成晚期克隆复长。"
+第 20 行："少数细胞可进入<b>可逆</b>耐受。"第 24 行："培养选择使靶点拷贝数或药物依赖发生漂移。"
+三行问的是同一个问题：<b>残存细胞的耐受，是本来就有的，还是药逼出来的？</b></p>
+
+<div class="banner" style="border-left-color:var(--crit)">
+<b>前七条都在把均值算准，这一条的要害是均值<u>根本分不出来</u>。</b>
+三个机制假说按构造给出同一个耐受比例期望：预存可遗传（Luria–Delbrück）、药物诱导、可逆非遗传。
+数值验证：均值只差 ${fmt(100*d8.nonident.mean_relative_difference,1)}%，
+<b>但中位数差 ${fmt(1/d8.nonident.median_ratio,1)} 倍，方差-均值比差 ${sig(d8.nonident.vmr_ratio)} 倍</b>
+（${fmt(d8.nonident.pre.vmr,0)} vs ${fmt(d8.nonident.ind.vmr,2)}）。
+所以测均值零信息，测<b>方差</b>全信息 —— 而方差只有做<b>多个平行独立培养</b>才测得到。</div>
+
+<div class="grid2">
+<div class="card"><h3>该测什么：两个实验，各解一个比特</h3>
+<ul class="tight">
+<li><b>涨落检验</b>（多个平行独立培养，看方差）：分开"预存可遗传"与"另外两个"。
+  名义参数下只要 <b>${d8.fluctuation.n_cultures_for_power_80} 个平行培养</b>就到 0.8 功效。
+  同样预算下<b>用均值</b>做检验的功效只有
+  ${fmt(Math.min(...d8.fluctuation.curve.map(c=>c.power_mean_test)),2)}–${fmt(Math.max(...d8.fluctuation.curve.map(c=>c.power_mean_test)),2)}，
+  而且<b>不随平行培养数接近 0.8</b> —— 不是样本量不够，是统计量在原理上没有区分力。</li>
+<li><b>撤药再攻击</b>（看弛豫）：分开"可逆"与"可遗传"。名义 k_off 下差 2 倍需撤药
+  ${fmt(d8.washout.time_for_fold['2.0'],0)} h。但 k_off 先验跨三个数量级，
+  所需时长 5–95% 为 ${fmt(d8.washout.washout_h_for_2x_quantiles[0],0)}–${fmt(d8.washout.washout_h_for_2x_quantiles[4],0)} h ⇒
+  <b>先做一条弛豫曲线再定正式时长。</b></li>
+</ul>
+<p class="note"><b>三个平行培养皿，胜过同一个皿里的任意多次重复。</b>这是这一条最该带走的一句话。</p>
+</div>
+<div class="card"><h3>机制 24：一条可以贴在培养间墙上的规则</h3>
+<p class="note">传代瓶颈是 Wright–Fisher 抽样。耐受亚群会不会被丢掉，<b>只取决于每次分种带过去多少个耐受细胞</b>
+= 瓶颈 × f*，与两者各自的大小无关。数值验证了这个标度坍缩：瓶颈跨 100 倍，曲线最大只差
+${fmt(100*d8.loss_rule.max_spread_across_bottlenecks,1)} 个百分点。</p>
+<table><thead><tr><th>每次带过去</th><th class="num">传 30 代后丢光的概率</th></tr></thead><tbody>
+${d8.loss_rule.collapse.map(c=>`<tr><td>${fmt(c.carried_per_passage,0)} 个</td>
+  <td class="num" style="color:${c.loss_mean>0.3?'var(--crit)':c.loss_mean<0.02?'var(--good)':'var(--ink)'}">${fmt(100*c.loss_mean,1)}%</td></tr>`).join('')}
+</tbody></table>
+<p class="note"><b>${d8.loss_rule.bench_translation}</b></p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动本底与传代史，现场重算</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl8"></div>
+    <p class="note" style="margin-top:10px"><b>把"药物假期占周期比例"拖到 0，右下角那块会变成恰好 1.000。</b>
+    连续给药时可逆态没有机会回复，它与可遗传态在<b>动力学上完全等价</b> ——
+    这时花钱去测 w 是纯浪费。只有留了假期，w 才开始决定结果。
+    这是"信息价值依赖于你要做的决策"的教科书例子。</p>
+    <div id="verdict8" style="margin-top:14px"></div>
+    <div id="tiles8" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="loss8"></div>
+    <p class="note">丢失概率 vs 每次带过去的耐受细胞数（现场跑 16×220 条传代谱系）。
+    红线是你当前的设定。</p>
+    <div id="wash8" style="margin-top:10px"></div>
+    <p class="note">撤药弛豫。拖 <b>k_off</b> 看两条线何时分得开。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>为什么这里 Sobol 给的是"正确但无用"的答案</h3>
+<p class="note">${d8.degeneracy_note}</p>
+<p class="note" style="margin-top:8px"><b>消融才是这条的排序工具：</b>
+把传代漂移关掉，失配概率从 ${fmt(d8.p_mismatch,3)} 直接<b>归零</b>（${fmt(d8.p_with_drift_off,3)}）；
+把 w 的不确定性关掉，它<b>纹丝不动</b>（${fmt(d8.p_with_w_off,3)}）。
+在这套先验与这个给药方案下，失配全部来自机制 24，没有一点来自机制 22/20。</p>
+</div>
+<div class="card"><h3>一个让人松口气的解析结果</h3>
+<p class="note">复长由 R(t) = f*·exp(g_res·t) 触及阈值决定，于是
+<b>TTP = −ln(f*)/g_res</b>，<b>dTTP/dln f* = −1/g_res</b>。
+解析预测斜率 ${fmt(d8.analytic.predicted_slope_h_per_ln,1)} h，数值实测
+${fmt(d8.analytic.measured_slope_h_per_ln,1)} h，相对误差
+${(100*d8.analytic.rel_error).toFixed(1)}%。</p>
+<p class="note"><b>所以 f* 错一倍，TTP 只错 ${fmt(d8.analytic.ttp_shift_per_2x_h,0)} 小时</b>
+（约占 TTP 的 ${fmt(100*d8.analytic.ttp_shift_per_2x_h/d8.ttp_med.true,0)}%）。
+这解释了为什么传代漂移虽然能把 f* 搬动数倍，对复长预测的伤害却有限 ——
+<b>真正危险的是把耐受亚群整个丢掉</b>，而那正是上面那条规则要防的事。
+失配样本里有九成以上就是这种情况。</p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>对实验的指导：这八条做完该怎么排组</h2></div>
 <div class="grid2">
 <div class="card"><h3>Demo 1 · 必须保留</h3><ul>
 <li><b>基础与 HGF 背景各配溶剂对照与吉非替尼</b> —— 失配概率 ${fmt(d1.p_mismatch,2)} 远高于决策翻转阈值，不要靠预筛省掉它。</li>
@@ -1728,9 +2188,11 @@ ${fmt((1-d5.probability_viability_frac)*100,0)}% 的参数组合让溶剂对照�
   const c4=$('#ctl4'); SLIDERS4.forEach(s=>c4.appendChild(sliderRow(s,P4,update4)));
   const c5=$('#ctl5'); SLIDERS5.forEach(s=>c5.appendChild(sliderRow(s,P5,update5)));
   const c6=$('#ctl6'); SLIDERS6.forEach(s=>c6.appendChild(sliderRow(s,P6,update6)));
+  const c7=$('#ctl7'); SLIDERS7.forEach(s=>c7.appendChild(sliderRow(s,P7,update7)));
+  const c8=$('#ctl8'); SLIDERS8.forEach(s=>c8.appendChild(sliderRow(s,P8,update8)));
   $('#sl_t4').addEventListener('input',e=>{T4.v=+e.target.value;
     $('#vl_t4').textContent=T4.v+' h'; update4();});
-  update1(); update2(); update3(); update4(); update5(); update6();
+  update1(); update2(); update3(); update4(); update5(); update6(); update7(); update8();
   addEventListener('resize',()=>{clearTimeout(window.__rz);
     window.__rz=setTimeout(()=>{drawBoundary($('#bd')); drawBoundary3($('#bd3'));},150);});
 }
@@ -1948,6 +2410,211 @@ function bas6SVG(){
   s+=`<text x="2" y="${mt-3}" fill="${css('--ink2')}" font-size="10.5">P(选错冠军)</text></svg>`;
   return s;
 }
+
+/* ---------- Demo 7 现场重算 ---------- */
+function prof7SVG(){
+  const W=520,H=300,ml=46,mr=12,mt=12,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+  const R=P7.R_spheroid, pr=profile7(P7,R,T7,N7,false,false);
+  const lx=v=>ml+v/Math.max(R,1e-9)*iw, ly=v=>mt+ih-v*ih;
+  const path=(arr,sc)=>arr.map((v,i)=>(i?'L':'M')+lx(pr.r[i]).toFixed(1)+' '+ly(v/sc).toFixed(1)).join(' ');
+  let g='';
+  for(let v=0;v<=1.0001;v+=0.25){
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="11" fill="${css('--ink2')}">${v.toFixed(2)}</text>`;
+  }
+  const iC=Math.round(CORE7*(N7-1));
+  g=`<rect x="${ml}" y="${mt}" width="${(lx(pr.r[iC])-ml).toFixed(1)}" height="${ih}" fill="${css('--s2')}" opacity="0.08"/>`+g;
+  const o2=Array.from(pr.O2), dr=Array.from(pr.drug), fr=Array.from(pr.free), cy=Array.from(pr.cyc);
+  const frTop=Math.max(fr[fr.length-1],1e-12);
+  g+=`<path d="${path(o2,P7.O2_surface)}" fill="none" stroke="${S3C()}" stroke-width="2.4"/>`;
+  g+=`<path d="${path(dr,P7.drug_surface)}" fill="none" stroke="${S1C()}" stroke-width="2.4"/>`;
+  g+=`<path d="${path(fr,frTop)}" fill="none" stroke="${S1C()}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${path(cy,1)}" fill="none" stroke="${S2C()}" stroke-width="2.4"/>`;
+  for(let i=0;i<=4;i++){const v=R*i/4;
+    g+=`<text x="${lx(v)}" y="${mt+ih+20}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${Math.round(v)}</text>`;}
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">离球心距离 (µm)</text>`;
+  const leg=[['氧',S3C(),0],['药物（总）',S1C(),1],['游离药',S1C(),2],['增殖分数',S2C(),3]];
+  leg.forEach(([t,c,i])=>{const y=mt+12+i*16;
+    g+=`<line x1="${ml+iw-108}" y1="${y}" x2="${ml+iw-88}" y2="${y}" stroke="${c}" stroke-width="2.4"${i===2?' stroke-dasharray="5 4"':''}/>`;
+    g+=`<text x="${ml+iw-83}" y="${y+4}" font-size="10.5" fill="${css('--ink2')}">${t}</text>`;});
+  g+=`<text x="${ml+6}" y="${mt+14}" font-size="10.5" fill="${S2C()}">核心</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+
+function rad7SVG(){
+  const W=520,H=270,ml=48,mr=12,mt=12,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=40,hi=600, pts=38;
+  const lx=v=>ml+(v-lo)/(hi-lo)*iw, ly=v=>mt+ih-Math.max(0,Math.min(100,v))/100*ih;
+  const q={...P7}; const A=[],B=[];
+  for(let i=0;i<pts;i++){const R=lo+(hi-lo)*i/(pts-1); q.R_spheroid=R;
+    const Em=inh7(q,0,T7,N7,false,false);
+    A.push([R,(Em-inh7(q,R,T7,N7,false,false))*100]);
+    B.push([R,(Em-coreInh7(q,R,T7,CORE7,N7))*100]);}
+  let g='';
+  for(let v=0;v<=100.1;v+=25){
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="11" fill="${css('--ink2')}">${v}</text>`;}
+  g+=`<line x1="${ml}" y1="${ly(d7.delta_star)}" x2="${ml+iw}" y2="${ly(d7.delta_star)}" stroke="${css('--crit')}" stroke-dasharray="3 3" stroke-width="1.5"/>`;
+  const pa=a=>a.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ');
+  g+=`<path d="${pa(A)}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  g+=`<path d="${pa(B)}" fill="none" stroke="${S2C()}" stroke-width="2.6" stroke-dasharray="6 4"/>`;
+  g+=`<line x1="${lx(P7.R_spheroid)}" y1="${mt}" x2="${lx(P7.R_spheroid)}" y2="${mt+ih}" stroke="${css('--ink2')}" stroke-width="1.4"/>`;
+  const root=arr=>{for(let i=1;i<arr.length;i++){const a=arr[i-1][1]-d7.delta_star,b=arr[i][1]-d7.delta_star;
+    if(a<=0&&b>0) return arr[i-1][0]+(arr[i][0]-arr[i-1][0])*(-a)/(b-a);} return null;};
+  const rb=root(A), rc=root(B);
+  [[rb,S1C(),'整球'],[rc,S2C(),'核心']].forEach(([r,c,t])=>{ if(r===null) return;
+    g+=`<line x1="${lx(r)}" y1="${mt}" x2="${lx(r)}" y2="${mt+ih}" stroke="${c}" stroke-width="1.2" opacity="0.6"/>`;
+    g+=`<text x="${lx(r)+4}" y="${mt+12}" font-size="10.5" fill="${c}">R*(${t}) ${Math.round(r)}</text>`;});
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;
+    g+=`<text x="${lx(v)}" y="${mt+ih+20}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${Math.round(v)}</text>`;}
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">肿瘤球半径 (µm)</text>`;
+  g+=`<text x="${ml+6}" y="${mt+ih-8}" font-size="10.5" fill="${S1C()}">实线 整球平均</text>`;
+  g+=`<text x="${ml+6}" y="${mt+ih-24}" font-size="10.5" fill="${S2C()}">虚线 核心</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+
+function update7(){
+  const R=P7.R_spheroid;
+  const Em=inh7(P7,0,T7,N7,false,false), Eb=inh7(P7,R,T7,N7,false,false);
+  const Ec=coreInh7(P7,R,T7,CORE7,N7);
+  const gb=(Em-Eb)*100, gc=(Em-Ec)*100;
+  const dc=decomp7(P7,R,T7,N7), phi=thiele7(P7,R), pe=pen7(P7,R,0.5,N7);
+  const o2c=oxygen7(P7,R,N7)[0];
+  const D=d7.delta_star;
+  const bulkBad=gb>D, coreBad=gc>D;
+  let cls,txt;
+  if(!bulkBad&&coreBad){cls='bad';txt=`<b>整球读数会把这个球判成「没失配」，核心其实已经失配。</b>
+    整球落差 ${fmt(gb,1)} pp（< ${D}），核心落差 ${fmt(gc,1)} pp（> ${D}）。
+    常规活力读数按体积加权，而核心只占 ${fmt(100*Math.pow(CORE7,3),1)}% 的体积 —— 它被稀释掉了。`;}
+  else if(bulkBad){cls='bad';txt=`<b>判为失配：</b>单层 ${fmt(Em,3)} → 整球 ${fmt(Eb,3)}，落差 ${fmt(gb,1)} pp > ${D}。
+    核心更差：${fmt(Ec,3)}（落差 ${fmt(gc,1)} pp）。这个球两种读数都看得见。`;}
+  else{cls='ok';txt=`<b>两种读数都判为不失配</b>（整球 ${fmt(gb,1)} pp，核心 ${fmt(gc,1)} pp，均 < ${D}）。
+    注意这不等于"安全"：把球做大到 R* 以上，同样的参数就会翻过去。`;}
+  $('#verdict7').innerHTML=`<div class="verdict ${cls}">${txt}</div>`;
+  const share=isFinite(dc.shareP)?`${fmt(100*dc.shareP,0)}% / ${fmt(100*dc.shareQ,0)}%`:'—';
+  $('#tiles7').innerHTML=`
+   <div class="tile"><div class="k">整球 vs 核心 相对抑制率</div>
+     <div class="v" style="font-size:1.45rem">${fmt(Eb,3)} / ${fmt(Ec,3)}</div>
+     <div class="n">单层是 ${fmt(Em,3)}</div></div>
+   <div class="tile"><div class="k">整球读数藏起来的量</div>
+     <div class="v" style="color:${gc-gb>D?'var(--crit)':'var(--ink)'}">${fmt(gc-gb,1)} pp</div>
+     <div class="n">核心落差 − 整球落差</div></div>
+   <div class="tile"><div class="k">Thiele 模数 φ</div>
+     <div class="v">${fmt(phi,2)}</div>
+     <div class="n">穿透深度 ${isFinite(pe)?fmt(pe,0)+' µm':'全透'}；中心氧 ${fmt(o2c,1)} µM</div></div>
+   <div class="tile"><div class="k">失配来源：渗透 / 静息</div>
+     <div class="v" style="font-size:1.45rem">${share}</div>
+     <div class="n">渗透占优→改递送；静息占优→换药物类别</div></div>`;
+  $('#prof7').innerHTML=prof7SVG();
+  $('#rad7').innerHTML=rad7SVG();
+}
+
+/* ---------- Demo 8 现场重算 ---------- */
+function ttpPair8(){
+  const off=CYC8*P8.holiday_frac;
+  const q={g_net:P8.g_net,g_res:P8.g_net*P8.g_res_ratio,d_sens:P8.d_sens,
+           k_off:P8.k_off,cycle_on_h:CYC8-off,cycle_off_h:Math.max(off,1e-9)};
+  const sch=P8.holiday_frac<1e-6?'continuous':'intermittent';
+  const rnd=mulberry8(20240617);
+  const dr=drift8(P8.f_star_tissue,Math.round(P8.n_passages),Math.round(P8.bottleneck),
+                  P8.selection,400,rnd);
+  let lost=0,sum=0; for(const v of dr){ if(v<=0) lost++; sum+=v; }
+  const fLine=Math.max(sum/dr.length,1e-9);
+  return {q,sch,fLine,fracLost:lost/dr.length,
+          tTrue:ttp8(q,P8.w_tissue,P8.f_star_tissue,sch,4000,2),
+          tPred:ttp8(q,1.0,fLine,sch,4000,2),
+          tW0:ttp8(q,0,P8.f_star_tissue,sch,4000,2),
+          tW1:ttp8(q,1,P8.f_star_tissue,sch,4000,2)};
+}
+
+function loss8SVG(){
+  const W=520,H=270,ml=48,mr=12,mt=14,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=0.3,hi=1000;
+  const lx=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const ly=v=>mt+ih-v*ih;
+  const rnd=mulberry8(777);
+  const np=Math.max(Math.round(P8.n_passages),0), bn=Math.round(P8.bottleneck);
+  const pts=[];
+  for(let i=0;i<16;i++){
+    const carried=Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*i/15);
+    const d=drift8(carried/bn,np,bn,P8.selection,220,rnd);
+    let l=0; for(const v of d) if(v<=0) l++;
+    pts.push([carried,l/d.length]);
+  }
+  let g='';
+  for(let v=0;v<=1.001;v+=0.25){
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="11" fill="${css('--ink2')}">${Math.round(v*100)}%</text>`;}
+  g+=`<path d="${pts.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ')}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  const carriedNow=P8.bottleneck*P8.f_star_tissue;
+  if(carriedNow>=lo&&carriedNow<=hi){
+    g+=`<line x1="${lx(carriedNow)}" y1="${mt}" x2="${lx(carriedNow)}" y2="${mt+ih}" stroke="${css('--crit')}" stroke-width="1.6"/>`;
+    g+=`<text x="${lx(carriedNow)+5}" y="${mt+13}" font-size="10.5" fill="${css('--crit')}">你现在带 ${sig(carriedNow)} 个</text>`;}
+  [1,10,100,1000].forEach(v=>{
+    g+=`<text x="${lx(v)}" y="${mt+ih+20}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${v}</text>`;});
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">每次分种带过去的耐受细胞数 = 瓶颈 × f*</text>`;
+  g+=`<text x="${ml+6}" y="${mt+13}" font-size="10.5" fill="${css('--ink2')}">传 ${np} 代后整个丢掉的概率</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+
+function wash8SVG(){
+  const W=520,H=250,ml=48,mr=12,mt=14,mb=40,iw=W-ml-mr,ih=H-mt-mb;
+  const Tm=Math.min(Math.max(5*Math.log(2)/Math.max(P8.k_off,1e-6),120),1400);
+  const lx=v=>ml+v/Tm*iw, ly=v=>mt+ih-v*ih;
+  let g='';
+  for(let v=0;v<=1.001;v+=0.25){
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="11" fill="${css('--ink2')}">${v.toFixed(2)}</text>`;}
+  const pr=[]; for(let i=0;i<=60;i++){const t=Tm*i/60; pr.push([t,Math.exp(-P8.k_off*t)]);}
+  g+=`<path d="${pr.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ')}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  g+=`<line x1="${ml}" y1="${ly(1)}" x2="${ml+iw}" y2="${ly(1)}" stroke="${S2C()}" stroke-width="2.6" stroke-dasharray="6 4"/>`;
+  const t2=Math.log(2)/Math.max(P8.k_off,1e-9);
+  if(t2<=Tm){ g+=`<line x1="${lx(t2)}" y1="${mt}" x2="${lx(t2)}" y2="${mt+ih}" stroke="${css('--crit')}" stroke-dasharray="3 3" stroke-width="1.5"/>`;
+    g+=`<text x="${lx(t2)+5}" y="${mt+13}" font-size="10.5" fill="${css('--crit')}">差 2 倍需 ${Math.round(t2)} h</text>`;}
+  for(let i=0;i<=4;i++){const v=Tm*i/4;
+    g+=`<text x="${lx(v)}" y="${mt+ih+20}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${Math.round(v)}</text>`;}
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">撤药时长 (h)</text>`;
+  g+=`<text x="${ml+iw-6}" y="${ly(1)-6}" text-anchor="end" font-size="10.5" fill="${S2C()}">可遗传：不退</text>`;
+  g+=`<text x="${ml+iw-6}" y="${ly(0.12)}" text-anchor="end" font-size="10.5" fill="${S1C()}">可逆：按 k_off 退</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+
+function update8(){
+  const r=ttpPair8();
+  const fold=(isFinite(r.tTrue)&&isFinite(r.tPred)&&r.tTrue>0&&r.tPred>0)
+    ? Math.max(r.tPred/r.tTrue, r.tTrue/r.tPred) : Infinity;
+  const FS=d8.fold_star;
+  const wFold=(isFinite(r.tW0)&&isFinite(r.tW1))
+    ? Math.max(r.tW0,r.tW1)/Math.max(Math.min(r.tW0,r.tW1),1e-9) : Infinity;
+  let cls,txt;
+  if(!isFinite(fold)||fold>FS){cls='bad';
+    txt=`<b>判为失配：</b>用细胞系数据预测复长时间 ${isFinite(r.tPred)?fmt(r.tPred,0)+' h':'不复长'}，
+      组织真实是 ${isFinite(r.tTrue)?fmt(r.tTrue,0)+' h':'不复长'}，
+      差 ${isFinite(fold)?fmt(fold,2)+' 倍':'无穷'} > ${FS}。
+      细胞系测到的耐受比例已漂到 ${sig(r.fLine)}（组织是 ${sig(P8.f_star_tissue)}），
+      ${r.fracLost>0.02?`而且有 ${fmt(100*r.fracLost,0)}% 的传代谱系把它整个丢光了。`:''}`;}
+  else{cls='ok';
+    txt=`<b>判为不失配：</b>预测 ${fmt(r.tPred,0)} h vs 真实 ${fmt(r.tTrue,0)} h，差 ${fmt(fold,2)} 倍 < ${FS}。
+      注意复长时间只对耐受比例取<b>对数</b>依赖（TTP = −ln f*/g_res），
+      所以 f* 漂个两三倍伤害有限 —— 真正危险的是把亚群整个丢掉。`;}
+  $('#verdict8').innerHTML=`<div class="verdict ${cls}">${txt}</div>`;
+  $('#tiles8').innerHTML=`
+   <div class="tile"><div class="k">TTP：细胞系预测 / 组织真实</div>
+     <div class="v" style="font-size:1.45rem">${isFinite(r.tPred)?fmt(r.tPred,0):'∞'} / ${isFinite(r.tTrue)?fmt(r.tTrue,0):'∞'}</div>
+     <div class="n">小时；判据是差 ${FS} 倍</div></div>
+   <div class="tile"><div class="k">传代后耐受比例</div>
+     <div class="v">${sig(r.fLine)}</div>
+     <div class="n">组织是 ${sig(P8.f_star_tissue)}；整个丢光的谱系 ${fmt(100*r.fracLost,1)}%</div></div>
+   <div class="tile"><div class="k">每次分种带过去</div>
+     <div class="v" style="color:${P8.bottleneck*P8.f_star_tissue<30?'var(--crit)':'var(--good)'}">${sig(P8.bottleneck*P8.f_star_tissue)} 个</div>
+     <div class="n">带 100 个以上才稳；带 10 个丢一半</div></div>
+   <div class="tile"><div class="k">w 值得测吗（TTP 倍差）</div>
+     <div class="v" style="color:${wFold>1.2?'var(--s2)':'var(--ink)'}">${isFinite(wFold)?fmt(wFold,3):'∞'}×</div>
+     <div class="n">${P8.holiday_frac<1e-6?'连续给药 ⇒ 恰好 1，测 w 是浪费':'w=0 与 w=1 的复长时间之比'}</div></div>`;
+  $('#loss8').innerHTML=loss8SVG();
+  $('#wash8').innerHTML=wash8SVG();
+}
+
 function update6(){
   const r=mc6(P6,N6,7);
   const thr=d6.tipping.flip_threshold;

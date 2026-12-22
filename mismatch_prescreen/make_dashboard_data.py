@@ -30,6 +30,7 @@ def main():
     load = lambda n: json.loads((ROOT / "results" / f"{n}.json").read_text())
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
     d5, d6 = load("d5"), load("d6")
+    d7, d8 = load("d7"), load("d8")
 
     p1 = d1["probability"]
     t1 = d1["tipping"]
@@ -214,6 +215,70 @@ def main():
             tipping=d6["tipping"],
             donors=d6["donors"],
             consequence=d6["consequence"],
+        ),
+        d7=dict(
+            title=d7["title"], mechanisms=d7["mechanisms"], model=d7["model"],
+            criterion=d7["criterion"], decision=d7["decision"],
+            nominal=d7["nominal"],
+            p_bulk=d7["probability"]["p_mismatch_bulk"],
+            ci_bulk=d7["probability"]["ci_bulk"],
+            p_core=d7["probability"]["p_mismatch_core"],
+            ci_core=d7["probability"]["ci_core"],
+            p_disagree=d7["probability"]["p_bulk_says_fine_core_says_mismatch"],
+            ci_disagree=d7["probability"]["ci_disagree"],
+            delta_star=d7["probability"]["delta_star"],
+            gap_bulk_quantiles=d7["probability"]["gap_bulk_quantiles"],
+            gap_core_quantiles=d7["probability"]["gap_core_quantiles"],
+            quantile_levels=d7["probability"]["quantile_levels"],
+            E_med=dict(mono=d7["probability"]["E_monolayer_median"],
+                       sph=d7["probability"]["E_spheroid_median"],
+                       core=d7["probability"]["E_core_median"]),
+            thiele_quantiles=d7["probability"]["thiele_quantiles"],
+            penetration_quantiles=d7["probability"]["penetration_um_quantiles"],
+            frac_anoxic=d7["probability"]["frac_anoxic_core"],
+            decomposition=d7["decomposition"],
+            R_star_bulk=d7["tipping"]["R_star_bulk"],
+            R_star_core=d7["tipping"]["R_star_core"],
+            R_curve=d7["tipping"]["R_curve"],
+            tipping=d7["tipping"]["params"],
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "assay", "unit",
+                       "S1_gap", "ST_gap", "S1_decision", "ST_decision",
+                       "evppi_groups", "net_groups")}
+                     for r in d7["ranking"]["rows"]],
+            decision_meta=d7["ranking"]["decision"],
+            consequence=d7["consequence"],
+            backtest=d7["backtest"],
+            selfcheck=d7["selfcheck"],
+        ),
+        d8=dict(
+            title=d8["title"], mechanisms=d8["mechanisms"], model=d8["model"],
+            criterion=d8["criterion"], decision=d8["decision"],
+            nominal=d8["nominal"], fluctuation_design=d8["fluctuation_design"],
+            p_mismatch=d8["probability"]["p_mismatch"],
+            ci=d8["probability"]["ci"],
+            fold_star=d8["probability"]["fold_star"],
+            fold_quantiles=d8["probability"]["fold_quantiles"],
+            p_with_drift_off=d8["probability"]["p_with_drift_off"],
+            p_with_w_off=d8["probability"]["p_with_w_off"],
+            ttp_med=dict(true=d8["probability"]["ttp_true_median_h"],
+                         pred=d8["probability"]["ttp_pred_median_h"]),
+            nonident=d8["nonidentifiability"],
+            fluctuation=d8["fluctuation"],
+            washout=d8["washout"],
+            loss_rule=d8["loss_rule"],
+            drift=d8["drift"],
+            schedule=d8["schedule"],
+            analytic=d8["analytic"],
+            ranking=[{k: r[k] for k in
+                      ("key", "label", "provenance", "assay", "unit",
+                       "S1_fold", "ST_fold", "S1_decision", "ST_decision",
+                       "evppi_groups", "net_groups")}
+                     for r in d8["ranking"]["rows"]],
+            degeneracy_note=d8["ranking"]["degeneracy_note"],
+            ST_sum=d8["ranking"]["ST_sum"],
+            tipping=d8["tipping"]["params"],
+            nominal_fold=d8["tipping"]["nominal_fold"],
         ),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)

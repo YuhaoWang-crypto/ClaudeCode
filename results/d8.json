@@ -1,0 +1,1287 @@
+{
+  "demo": "D8",
+  "title": "WM989 黑色素瘤 / 维莫非尼 / 预存 vs 诱导",
+  "mechanisms": [
+    "22 长期适应与重编程",
+    "20 表观遗传记忆",
+    "24 克隆选择与演化"
+  ],
+  "model": "Luria–Delbrück 分支过程（扩增期）+ 三室耐受动力学（给药期）+ Wright–Fisher 传代漂移",
+  "criterion": "用细胞系数据预测的复长时间 TTP 与真实 TTP 差 > 1.5 倍",
+  "decision": {
+    "FOLD_STAR": 1.5,
+    "cycle_total_h": 216.0,
+    "cost_keep_arm": 4.0,
+    "cost_missed": 15.0,
+    "alpha": 0.05
+  },
+  "fluctuation_design": {
+    "generations": 20,
+    "n0": 1,
+    "n_rep": 600,
+    "culture_counts": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      12,
+      20,
+      40
+    ]
+  },
+  "priors": {
+    "f_star_tissue": {
+      "dist": "lognorm",
+      "median": 0.001,
+      "gsd": 4.0,
+      "unit": "比例",
+      "provenance": "measure",
+      "assay": "组织/原发样本中耐受亚群占比（单细胞或克隆形成）",
+      "label": "组织耐受亚群占比"
+    },
+    "w_tissue": {
+      "dist": "uniform",
+      "lo": 0.0,
+      "hi": 1.0,
+      "unit": "比例",
+      "provenance": "calibrate",
+      "assay": "涨落检验（多个平行独立培养）+ 撤药再攻击",
+      "label": "耐受中可遗传的份额 w"
+    },
+    "g_net": {
+      "dist": "lognorm",
+      "median": 0.03,
+      "gsd": 1.3,
+      "unit": "1/h",
+      "provenance": "measure",
+      "assay": "溶剂对照倍增时间",
+      "label": "敏感细胞净增长率"
+    },
+    "g_res_ratio": {
+      "dist": "uniform",
+      "lo": 0.7,
+      "hi": 1.0,
+      "unit": "相对",
+      "provenance": "calibrate",
+      "assay": "耐受克隆单独培养的生长曲线",
+      "label": "耐受细胞的相对增长（适应度代价）"
+    },
+    "d_sens": {
+      "dist": "lognorm",
+      "median": 0.055,
+      "gsd": 1.5,
+      "unit": "1/h",
+      "provenance": "measure",
+      "assay": "给药后敏感细胞的死亡速率",
+      "label": "药物杀伤速率"
+    },
+    "k_off": {
+      "dist": "lognorm",
+      "median": 0.005,
+      "gsd": 3.0,
+      "unit": "1/h",
+      "provenance": "calibrate",
+      "assay": "撤药后耐受比例的弛豫曲线",
+      "label": "可逆耐受的回复速率"
+    },
+    "n_passages": {
+      "dist": "uniform",
+      "lo": 5.0,
+      "hi": 40.0,
+      "unit": "代",
+      "provenance": "design",
+      "assay": "细胞系传代记录",
+      "label": "传代次数"
+    },
+    "bottleneck": {
+      "dist": "lognorm",
+      "median": 100000.0,
+      "gsd": 4.0,
+      "unit": "细胞",
+      "provenance": "design",
+      "assay": "每次传代带过去的细胞数（分种比×汇合数）",
+      "label": "传代瓶颈大小"
+    },
+    "selection": {
+      "dist": "uniform",
+      "lo": -0.03,
+      "hi": 0.03,
+      "unit": "每代相对适应度",
+      "provenance": "measure",
+      "assay": "长期传代中耐受比例的变化趋势",
+      "label": "培养对耐受态的选择"
+    },
+    "holiday_frac": {
+      "dist": "uniform",
+      "lo": 0.0,
+      "hi": 0.35,
+      "unit": "比例",
+      "provenance": "design",
+      "assay": "给药方案（0 = 连续给药）",
+      "label": "药物假期占周期的比例"
+    }
+  },
+  "nominal": {
+    "f_star_tissue": 0.001,
+    "w_tissue": 0.5,
+    "g_net": 0.03,
+    "g_res_ratio": 0.85,
+    "d_sens": 0.055,
+    "k_off": 0.005,
+    "n_passages": 22.5,
+    "bottleneck": 100000.0,
+    "selection": 0.0,
+    "holiday_frac": 0.175
+  },
+  "nonidentifiability": {
+    "pre": {
+      "mean": 1036.189,
+      "median": 488.0,
+      "vmr": 48418.06680666903,
+      "max": 264535.0,
+      "p90": 1339.1999999999998,
+      "p99": 6901.669999999629,
+      "frac_zero": 0.0,
+      "frac_jackpot": 0.0045
+    },
+    "ind": {
+      "mean": 1049.00875,
+      "median": 1049.0,
+      "vmr": 0.9487856936952531,
+      "max": 1160.0,
+      "p90": 1090.0,
+      "p99": 1120.0,
+      "frac_zero": 0.0,
+      "frac_jackpot": 0.0
+    },
+    "target_mean": 1048.576,
+    "N_cells": 1048576,
+    "mu_solved": 5.002376544893661e-05,
+    "mean_relative_difference": 0.012220822752908292,
+    "median_ratio": 0.4652049571020019,
+    "vmr_ratio": 51031.615599192155,
+    "note": "均值按构造相同（数值上差 <1%），中位数差一倍，方差-均值比差四到五个数量级。所以测均值零信息，测方差全信息。"
+  },
+  "fluctuation": {
+    "generations": 20,
+    "n0": 1,
+    "f_star": 0.001,
+    "alpha": 0.05,
+    "n_rep": 600,
+    "curve": [
+      {
+        "n_cultures": 2,
+        "power": 0.85,
+        "crit_vmr": 3.7582590309267756,
+        "power_mean_test": 0.11166666666666666,
+        "median_vmr_ind": 0.4000974112904303,
+        "median_vmr_pre": 58.12362286051544
+      },
+      {
+        "n_cultures": 3,
+        "power": 0.9683333333333334,
+        "crit_vmr": 3.344097064612836,
+        "power_mean_test": 0.14166666666666666,
+        "median_vmr_ind": 0.6907529030524,
+        "median_vmr_pre": 102.74033315664127
+      },
+      {
+        "n_cultures": 4,
+        "power": 0.9933333333333333,
+        "crit_vmr": 2.604863972812728,
+        "power_mean_test": 0.12166666666666667,
+        "median_vmr_ind": 0.7698143319902031,
+        "median_vmr_pre": 113.76851380941034
+      },
+      {
+        "n_cultures": 5,
+        "power": 0.9983333333333333,
+        "crit_vmr": 2.3822201327334227,
+        "power_mean_test": 0.15,
+        "median_vmr_ind": 0.8258853468963865,
+        "median_vmr_pre": 158.0887596202857
+      },
+      {
+        "n_cultures": 6,
+        "power": 0.9983333333333333,
+        "crit_vmr": 2.111460410865402,
+        "power_mean_test": 0.16333333333333333,
+        "median_vmr_ind": 0.8816766869710626,
+        "median_vmr_pre": 159.17015313188386
+      },
+      {
+        "n_cultures": 8,
+        "power": 1.0,
+        "crit_vmr": 2.0210688496735565,
+        "power_mean_test": 0.18333333333333332,
+        "median_vmr_ind": 0.8707736753073814,
+        "median_vmr_pre": 243.385746612738
+      },
+      {
+        "n_cultures": 12,
+        "power": 1.0,
+        "crit_vmr": 1.8221629023632127,
+        "power_mean_test": 0.19333333333333333,
+        "median_vmr_ind": 0.9693694758095655,
+        "median_vmr_pre": 355.98678546653576
+      },
+      {
+        "n_cultures": 20,
+        "power": 1.0,
+        "crit_vmr": 1.624882335094612,
+        "power_mean_test": 0.20833333333333334,
+        "median_vmr_ind": 0.9710003562860821,
+        "median_vmr_pre": 520.8370285844643
+      },
+      {
+        "n_cultures": 40,
+        "power": 1.0,
+        "crit_vmr": 1.36261820347432,
+        "power_mean_test": 0.24833333333333332,
+        "median_vmr_ind": 0.9693677858416063,
+        "median_vmr_pre": 1016.7030922345593
+      }
+    ],
+    "n_cultures_for_power_80": 2,
+    "by_f_star": [
+      {
+        "f_star": 1e-05,
+        "power": 0.6442953020134228,
+        "power_mean_test": 0.08389261744966443,
+        "median_vmr_pre": 3.892543859649123,
+        "median_vmr_ind": 0.8052884615384616
+      },
+      {
+        "f_star": 0.0001,
+        "power": 0.9666666666666667,
+        "power_mean_test": 0.11333333333333333,
+        "median_vmr_pre": 21.323234941073768,
+        "median_vmr_ind": 0.8105048056294517
+      },
+      {
+        "f_star": 0.001,
+        "power": 0.9966666666666667,
+        "power_mean_test": 0.14666666666666667,
+        "median_vmr_pre": 150.352031331533,
+        "median_vmr_ind": 0.8470455391925018
+      },
+      {
+        "f_star": 0.01,
+        "power": 1.0,
+        "power_mean_test": 0.23,
+        "median_vmr_pre": 1330.9370403726389,
+        "median_vmr_ind": 0.8424387000063003
+      }
+    ],
+    "note": "均值检验的功效不随平行培养数上升 —— 它不是样本量不够，是这个统计量**在原理上**没有区分力。"
+  },
+  "washout": {
+    "k_off_nominal": 0.005,
+    "curve": [
+      {
+        "t_h": 0.0,
+        "rev_rel": 1.0,
+        "pre_rel": 1.0,
+        "separation_fold": 1.0
+      },
+      {
+        "t_h": 24.0,
+        "rev_rel": 0.8869204367171575,
+        "pre_rel": 1.0,
+        "separation_fold": 1.1274968515793757
+      },
+      {
+        "t_h": 48.0,
+        "rev_rel": 0.7866278610665534,
+        "pre_rel": 1.0,
+        "separation_fold": 1.2712491503214047
+      },
+      {
+        "t_h": 72.0,
+        "rev_rel": 0.697676326071031,
+        "pre_rel": 1.0,
+        "separation_fold": 1.4333294145603404
+      },
+      {
+        "t_h": 120.0,
+        "rev_rel": 0.5488116360940264,
+        "pre_rel": 1.0,
+        "separation_fold": 1.8221188003905093
+      },
+      {
+        "t_h": 168.0,
+        "rev_rel": 0.43171052342907973,
+        "pre_rel": 1.0,
+        "separation_fold": 2.3163669767810915
+      },
+      {
+        "t_h": 240.0,
+        "rev_rel": 0.3011942119122021,
+        "pre_rel": 1.0,
+        "separation_fold": 3.3201169227365477
+      },
+      {
+        "t_h": 336.0,
+        "rev_rel": 0.18637397603940997,
+        "pre_rel": 1.0,
+        "separation_fold": 5.3655559711219745
+      },
+      {
+        "t_h": 504.0,
+        "rev_rel": 0.08045960674953243,
+        "pre_rel": 1.0,
+        "separation_fold": 12.428596663577546
+      },
+      {
+        "t_h": 672.0,
+        "rev_rel": 0.03473525894473856,
+        "pre_rel": 1.0,
+        "separation_fold": 28.78919087924268
+      }
+    ],
+    "time_for_fold": {
+      "1.5": 81.09302162163287,
+      "2.0": 138.62943611198907,
+      "5.0": 321.88758248682007,
+      "10.0": 460.51701859880916
+    },
+    "washout_h_for_2x_quantiles": [
+      23.6309302633046,
+      66.5277659565914,
+      138.87918638370928,
+      296.7609422993418,
+      875.8987780990636
+    ],
+    "quantile_levels": [
+      5,
+      25,
+      50,
+      75,
+      95
+    ],
+    "note": "撤药时长要按 k_off 的不确定性来定，不是按一个点估。k_off 先验跨三个数量级 → 需要的撤药时长也跨三个数量级，所以**先做一条弛豫曲线**，再定正式实验的撤药时长。"
+  },
+  "drift": {
+    "f_star_start": 0.001,
+    "grid": [
+      {
+        "n_passages": 5,
+        "bottleneck": 1000000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.001,
+        "p5": 0.000888,
+        "p95": 0.0011240999999999994,
+        "spread_fold_among_survivors": 1.2658783783783778
+      },
+      {
+        "n_passages": 5,
+        "bottleneck": 100000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.00098,
+        "p5": 0.00065,
+        "p95": 0.00139,
+        "spread_fold_among_survivors": 2.1384615384615384
+      },
+      {
+        "n_passages": 5,
+        "bottleneck": 10000.0,
+        "frac_lost_entirely": 0.03966666666666667,
+        "median": 0.0009,
+        "p5": 0.0001,
+        "p95": 0.002304999999999973,
+        "spread_fold_among_survivors": 11.999999999999998
+      },
+      {
+        "n_passages": 10,
+        "bottleneck": 1000000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.001001,
+        "p5": 0.000837,
+        "p95": 0.0011710499999999997,
+        "spread_fold_among_survivors": 1.3991039426523293
+      },
+      {
+        "n_passages": 10,
+        "bottleneck": 100000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.00097,
+        "p5": 0.00052,
+        "p95": 0.00154,
+        "spread_fold_among_survivors": 2.9615384615384617
+      },
+      {
+        "n_passages": 10,
+        "bottleneck": 10000.0,
+        "frac_lost_entirely": 0.18033333333333335,
+        "median": 0.0007,
+        "p5": 0.0,
+        "p95": 0.0029,
+        "spread_fold_among_survivors": 15.499999999999998
+      },
+      {
+        "n_passages": 20,
+        "bottleneck": 1000000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.000994,
+        "p5": 0.00077695,
+        "p95": 0.0012361999999999987,
+        "spread_fold_among_survivors": 1.5910933779522476
+      },
+      {
+        "n_passages": 20,
+        "bottleneck": 100000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.00095,
+        "p5": 0.00034,
+        "p95": 0.0017804999999999971,
+        "spread_fold_among_survivors": 5.2367647058823446
+      },
+      {
+        "n_passages": 20,
+        "bottleneck": 10000.0,
+        "frac_lost_entirely": 0.4026666666666667,
+        "median": 0.0004,
+        "p5": 0.0,
+        "p95": 0.004,
+        "spread_fold_among_survivors": 23.5
+      },
+      {
+        "n_passages": 30,
+        "bottleneck": 1000000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.0009995,
+        "p5": 0.000728,
+        "p95": 0.0013090499999999998,
+        "spread_fold_among_survivors": 1.798145604395604
+      },
+      {
+        "n_passages": 30,
+        "bottleneck": 100000.0,
+        "frac_lost_entirely": 0.0006666666666666666,
+        "median": 0.00095,
+        "p5": 0.00024,
+        "p95": 0.0020204999999999976,
+        "spread_fold_among_survivors": 8.422916666666671
+      },
+      {
+        "n_passages": 30,
+        "bottleneck": 10000.0,
+        "frac_lost_entirely": 0.5386666666666666,
+        "median": 0.0,
+        "p5": 0.0,
+        "p95": 0.0046,
+        "spread_fold_among_survivors": 31.424999999999955
+      },
+      {
+        "n_passages": 40,
+        "bottleneck": 1000000.0,
+        "frac_lost_entirely": 0.0,
+        "median": 0.000995,
+        "p5": 0.00068395,
+        "p95": 0.0013600499999999998,
+        "spread_fold_among_survivors": 1.9885225528181882
+      },
+      {
+        "n_passages": 40,
+        "bottleneck": 100000.0,
+        "frac_lost_entirely": 0.009666666666666667,
+        "median": 0.00088,
+        "p5": 0.00016,
+        "p95": 0.00225,
+        "spread_fold_among_survivors": 12.499999999999998
+      },
+      {
+        "n_passages": 40,
+        "bottleneck": 10000.0,
+        "frac_lost_entirely": 0.6323333333333333,
+        "median": 0.0,
+        "p5": 0.0,
+        "p95": 0.005004999999999973,
+        "spread_fold_among_survivors": 36.0
+      }
+    ],
+    "by_selection": [
+      {
+        "selection": -0.03,
+        "median": 0.00035,
+        "fold_vs_start": 0.35,
+        "frac_lost": 0.025
+      },
+      {
+        "selection": -0.01,
+        "median": 0.00066,
+        "fold_vs_start": 0.66,
+        "frac_lost": 0.004666666666666667
+      },
+      {
+        "selection": 0.0,
+        "median": 0.00095,
+        "fold_vs_start": 0.95,
+        "frac_lost": 0.001
+      },
+      {
+        "selection": 0.01,
+        "median": 0.00127,
+        "fold_vs_start": 1.27,
+        "frac_lost": 0.0003333333333333333
+      },
+      {
+        "selection": 0.03,
+        "median": 0.00233,
+        "fold_vs_start": 2.33,
+        "frac_lost": 0.0
+      }
+    ],
+    "note": "瓶颈是 Wright–Fisher 抽样：每代方差 ≈ p(1−p)/瓶颈。常规 1:10 分种（瓶颈 ~1e5）传 30 代，同名细胞系之间就能差出接近一个数量级，**这不是生物学差异**。"
+  },
+  "loss_rule": {
+    "collapse": [
+      {
+        "carried_per_passage": 1.0,
+        "loss_by_bottleneck": {
+          "1e4": 0.924,
+          "1e5": 0.9425,
+          "1e6": 0.9355
+        },
+        "loss_mean": 0.934,
+        "max_spread": 0.01849999999999996
+      },
+      {
+        "carried_per_passage": 3.0,
+        "loss_by_bottleneck": {
+          "1e4": 0.8055,
+          "1e5": 0.821,
+          "1e6": 0.833
+        },
+        "loss_mean": 0.8198333333333334,
+        "max_spread": 0.02749999999999997
+      },
+      {
+        "carried_per_passage": 10.0,
+        "loss_by_bottleneck": {
+          "1e4": 0.523,
+          "1e5": 0.5455,
+          "1e6": 0.5215
+        },
+        "loss_mean": 0.5299999999999999,
+        "max_spread": 0.02400000000000002
+      },
+      {
+        "carried_per_passage": 30.0,
+        "loss_by_bottleneck": {
+          "1e4": 0.155,
+          "1e5": 0.1715,
+          "1e6": 0.154
+        },
+        "loss_mean": 0.16016666666666668,
+        "max_spread": 0.017500000000000016
+      },
+      {
+        "carried_per_passage": 100.0,
+        "loss_by_bottleneck": {
+          "1e4": 0.0,
+          "1e5": 0.0015,
+          "1e6": 0.001
+        },
+        "loss_mean": 0.0008333333333333334,
+        "max_spread": 0.0015
+      },
+      {
+        "carried_per_passage": 300.0,
+        "loss_by_bottleneck": {
+          "1e4": 0.0,
+          "1e5": 0.0,
+          "1e6": 0.0
+        },
+        "loss_mean": 0.0,
+        "max_spread": 0.0
+      }
+    ],
+    "by_passages": [
+      {
+        "n_passages": 5,
+        "loss_by_carried": {
+          "1": 0.736,
+          "10": 0.03933333333333333,
+          "100": 0.0
+        }
+      },
+      {
+        "n_passages": 10,
+        "loss_by_carried": {
+          "1": 0.8473333333333334,
+          "10": 0.17333333333333334,
+          "100": 0.0
+        }
+      },
+      {
+        "n_passages": 20,
+        "loss_by_carried": {
+          "1": 0.906,
+          "10": 0.384,
+          "100": 0.0
+        }
+      },
+      {
+        "n_passages": 30,
+        "loss_by_carried": {
+          "1": 0.94,
+          "10": 0.56,
+          "100": 0.0006666666666666666
+        }
+      },
+      {
+        "n_passages": 50,
+        "loss_by_carried": {
+          "1": 0.9653333333333334,
+          "10": 0.6853333333333333,
+          "100": 0.016666666666666666
+        }
+      }
+    ],
+    "max_spread_across_bottlenecks": 0.02749999999999997,
+    "carried_for_1pct_loss_30_passages": 100.0,
+    "rule": "每次分种带过去的耐受细胞数 = 瓶颈 × f*。带 100 个 → 传 30 代几乎不丢；带 10 个 → 丢一半；带 1 个 → 九成以上丢掉。",
+    "bench_translation": "若耐受亚群是千分之一，每次分种至少要带 1e5 个细胞。从汇合的 T25（约 1e6）按 1:10 分种正好是 1e5 —— 刚好在边上；按 1:100 分种只带 1e4，就会有一半的机会把它丢光。",
+    "note": "标度坍缩经数值验证：瓶颈跨 100 倍，乘积相同则丢失率相同（最大差 <2 个百分点）。"
+  },
+  "probability": {
+    "n": 3000,
+    "fold_star": 1.5,
+    "frac_finite": 0.895,
+    "p_mismatch": 0.12104283054003724,
+    "ci": [
+      0.10870504212014998,
+      0.1333806189599245
+    ],
+    "fold_quantiles": [
+      1.0,
+      1.0289855072463767,
+      1.072992700729927,
+      1.1699346405228757,
+      2.529763937719738
+    ],
+    "quantile_levels": [
+      5,
+      25,
+      50,
+      75,
+      95
+    ],
+    "ttp_true_median_h": 268.0,
+    "ttp_pred_median_h": 272.0,
+    "p_with_drift_off": 0.0,
+    "p_with_w_off": 0.12104283054003724,
+    "f_star_line_over_tissue_quantiles": [
+      3.539445764079967e-06,
+      0.47169319570797463,
+      0.8840801720213,
+      1.3309738348578732,
+      2.65282457602509
+    ],
+    "note": "两个误差源：传代漂移（机制 24）和 w 未知（机制 22/20）。分别关掉就能看出各自贡献多少。"
+  },
+  "schedule": {
+    "by_holiday": [
+      {
+        "holiday_frac": 0.0,
+        "cycle_off_h": 0.0,
+        "ttp_w0": 272.0,
+        "ttp_w1": 272.0,
+        "fold": 1.0
+      },
+      {
+        "holiday_frac": 0.024999999999999998,
+        "cycle_off_h": 5.3999999999999995,
+        "ttp_w0": 274.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0
+      },
+      {
+        "holiday_frac": 0.049999999999999996,
+        "cycle_off_h": 10.799999999999999,
+        "ttp_w0": 274.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0
+      },
+      {
+        "holiday_frac": 0.075,
+        "cycle_off_h": 16.2,
+        "ttp_w0": 276.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0072992700729928
+      },
+      {
+        "holiday_frac": 0.09999999999999999,
+        "cycle_off_h": 21.599999999999998,
+        "ttp_w0": 276.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0072992700729928
+      },
+      {
+        "holiday_frac": 0.12499999999999999,
+        "cycle_off_h": 26.999999999999996,
+        "ttp_w0": 278.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0145985401459854
+      },
+      {
+        "holiday_frac": 0.15,
+        "cycle_off_h": 32.4,
+        "ttp_w0": 278.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0145985401459854
+      },
+      {
+        "holiday_frac": 0.175,
+        "cycle_off_h": 37.8,
+        "ttp_w0": 280.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0218978102189782
+      },
+      {
+        "holiday_frac": 0.19999999999999998,
+        "cycle_off_h": 43.199999999999996,
+        "ttp_w0": 280.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0218978102189782
+      },
+      {
+        "holiday_frac": 0.22499999999999998,
+        "cycle_off_h": 48.599999999999994,
+        "ttp_w0": 282.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0291970802919708
+      },
+      {
+        "holiday_frac": 0.24999999999999997,
+        "cycle_off_h": 53.99999999999999,
+        "ttp_w0": 282.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0291970802919708
+      },
+      {
+        "holiday_frac": 0.27499999999999997,
+        "cycle_off_h": 59.39999999999999,
+        "ttp_w0": 284.0,
+        "ttp_w1": 272.0,
+        "fold": 1.0441176470588236
+      },
+      {
+        "holiday_frac": 0.3,
+        "cycle_off_h": 64.8,
+        "ttp_w0": 284.0,
+        "ttp_w1": 272.0,
+        "fold": 1.0441176470588236
+      },
+      {
+        "holiday_frac": 0.32499999999999996,
+        "cycle_off_h": 70.19999999999999,
+        "ttp_w0": 284.0,
+        "ttp_w1": 272.0,
+        "fold": 1.0441176470588236
+      },
+      {
+        "holiday_frac": 0.35,
+        "cycle_off_h": 75.6,
+        "ttp_w0": 286.0,
+        "ttp_w1": 272.0,
+        "fold": 1.0514705882352942
+      }
+    ],
+    "by_k_off": [
+      {
+        "k_off": 0.0005,
+        "half_life_h": 1386.2943611198905,
+        "ttp_w0": 276.0,
+        "ttp_w1": 276.0,
+        "fold": 1.0
+      },
+      {
+        "k_off": 0.0007112665040279459,
+        "half_life_h": 974.5252681443737,
+        "ttp_w0": 278.0,
+        "ttp_w1": 276.0,
+        "fold": 1.0072463768115942
+      },
+      {
+        "k_off": 0.001011800079504272,
+        "half_life_h": 685.0633782313502,
+        "ttp_w0": 278.0,
+        "ttp_w1": 276.0,
+        "fold": 1.0072463768115942
+      },
+      {
+        "k_off": 0.0014393190106484026,
+        "half_life_h": 481.57995234683074,
+        "ttp_w0": 278.0,
+        "ttp_w1": 276.0,
+        "fold": 1.0072463768115942
+      },
+      {
+        "k_off": 0.0020474788017697024,
+        "half_life_h": 338.5369264682182,
+        "ttp_w0": 278.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0145985401459854
+      },
+      {
+        "k_off": 0.002912606178812128,
+        "half_life_h": 237.98177233924469,
+        "ttp_w0": 280.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0218978102189782
+      },
+      {
+        "k_off": 0.004143278428827794,
+        "half_life_h": 167.29437629323135,
+        "ttp_w0": 280.0,
+        "ttp_w1": 274.0,
+        "fold": 1.0218978102189782
+      },
+      {
+        "k_off": 0.005893950326573497,
+        "half_life_h": 117.6031595371305,
+        "ttp_w0": 282.0,
+        "ttp_w1": 272.0,
+        "fold": 1.036764705882353
+      },
+      {
+        "k_off": 0.008384338887392595,
+        "half_life_h": 82.6716560326802,
+        "ttp_w0": 284.0,
+        "ttp_w1": 272.0,
+        "fold": 1.0441176470588236
+      },
+      {
+        "k_off": 0.011926998818042584,
+        "half_life_h": 58.11580860655288,
+        "ttp_w0": 288.0,
+        "ttp_w1": 270.0,
+        "fold": 1.0666666666666667
+      },
+      {
+        "k_off": 0.016966549505709184,
+        "half_life_h": 40.85375051224786,
+        "ttp_w0": 294.0,
+        "ttp_w1": 270.0,
+        "fold": 1.0888888888888888
+      },
+      {
+        "k_off": 0.02413547670468569,
+        "half_life_h": 28.719017612168265,
+        "ttp_w0": 304.0,
+        "ttp_w1": 270.0,
+        "fold": 1.125925925925926
+      },
+      {
+        "k_off": 0.03433351227757946,
+        "half_life_h": 20.188647609251024,
+        "ttp_w0": 318.0,
+        "ttp_w1": 270.0,
+        "fold": 1.1777777777777778
+      },
+      {
+        "k_off": 0.048840554497349004,
+        "half_life_h": 14.192041587029244,
+        "ttp_w0": 338.0,
+        "ttp_w1": 270.0,
+        "fold": 1.2518518518518518
+      },
+      {
+        "k_off": 0.0694773009042316,
+        "half_life_h": 9.976599141572702,
+        "ttp_w0": 372.0,
+        "ttp_w1": 270.0,
+        "fold": 1.3777777777777778
+      },
+      {
+        "k_off": 0.09883375384690092,
+        "half_life_h": 7.013263723987146,
+        "ttp_w0": 412.0,
+        "ttp_w1": 270.0,
+        "fold": 1.525925925925926
+      },
+      {
+        "k_off": 0.14059427715728753,
+        "half_life_h": 4.930123718936997,
+        "ttp_w0": null,
+        "ttp_w1": 268.0,
+        "fold": null
+      },
+      {
+        "k_off": 0.2,
+        "half_life_h": 3.465735902799726,
+        "ttp_w0": 206.0,
+        "ttp_w1": 206.0,
+        "fold": 1.0
+      }
+    ],
+    "continuous_fold": 1.0,
+    "max_fold": 1.0514705882352942,
+    "max_fold_vs_koff_finite": 1.525925925925926,
+    "k_off_no_progression": 0.14059427715728753,
+    "half_life_no_progression_h": 4.930123718936997,
+    "frac_koff_no_progression": 0.05555555555555555,
+    "note": "连续给药下 w 完全不影响 TTP（倍差恰好 1.000）：可逆态没有机会回复，行为与可遗传态**在动力学上完全一样**。只有留了药物假期，w 才开始决定结果。所以「要不要花钱测 w」取决于你打算用哪种方案 —— 这是信息价值依赖决策的教科书例子。回复够快时（k_off 超过某个值），可逆耐受加药物假期可以让负荷**根本不复长** —— 而同样的方案对可遗传耐受毫无用处。"
+  },
+  "ranking": {
+    "n_saltelli": 256,
+    "decision": {
+      "p_prior": 0.10066666666666667,
+      "L_prior": 1.51,
+      "prior_decision": "defer"
+    },
+    "rows": [
+      {
+        "key": "f_star_tissue",
+        "label": "组织耐受亚群占比",
+        "provenance": "measure",
+        "assay": "组织/原发样本中耐受亚群占比（单细胞或克隆形成）",
+        "unit": "比例",
+        "cost": 0.5,
+        "S1_fold": 0.08852355198337955,
+        "ST_fold": 0.77482640438428,
+        "S1_decision": 0.17387605801539704,
+        "ST_decision": 0.9563183190846838,
+        "evppi_groups": 0.16599999999999993,
+        "net_groups": -0.3340000000000001
+      },
+      {
+        "key": "k_off",
+        "label": "可逆耐受的回复速率",
+        "provenance": "calibrate",
+        "assay": "撤药后耐受比例的弛豫曲线",
+        "unit": "1/h",
+        "cost": 2.0,
+        "S1_fold": -0.1278804593210112,
+        "ST_fold": 0.6949597969575481,
+        "S1_decision": 0.04346901450384926,
+        "ST_decision": 0.8041767683212113,
+        "evppi_groups": 0.0,
+        "net_groups": -2.0
+      },
+      {
+        "key": "bottleneck",
+        "label": "传代瓶颈大小",
+        "provenance": "design",
+        "assay": "每次传代带过去的细胞数（分种比×汇合数）",
+        "unit": "细胞",
+        "cost": 0.0,
+        "S1_fold": -0.04231329944947725,
+        "ST_fold": 0.7910701445264029,
+        "S1_decision": 0.13040704351154778,
+        "ST_decision": 0.8041767683212113,
+        "evppi_groups": 0.10333333333333328,
+        "net_groups": 0.10333333333333328
+      },
+      {
+        "key": "selection",
+        "label": "培养对耐受态的选择",
+        "provenance": "measure",
+        "assay": "长期传代中耐受比例的变化趋势",
+        "unit": "每代相对适应度",
+        "cost": 0.5,
+        "S1_fold": 0.1475496656033519,
+        "ST_fold": 0.6379111400708748,
+        "S1_decision": 0.04346901450384926,
+        "ST_decision": 0.7389732465654375,
+        "evppi_groups": 0.0,
+        "net_groups": -0.5
+      },
+      {
+        "key": "d_sens",
+        "label": "药物杀伤速率",
+        "provenance": "measure",
+        "assay": "给药后敏感细胞的死亡速率",
+        "unit": "1/h",
+        "cost": 0.5,
+        "S1_fold": 0.10033314326088238,
+        "ST_fold": 0.648835271909692,
+        "S1_decision": 0.08693802900769852,
+        "ST_decision": 0.6955042320615882,
+        "evppi_groups": 0.0,
+        "net_groups": -0.5
+      },
+      {
+        "key": "g_res_ratio",
+        "label": "耐受细胞的相对增长（适应度代价）",
+        "provenance": "calibrate",
+        "assay": "耐受克隆单独培养的生长曲线",
+        "unit": "相对",
+        "cost": 2.0,
+        "S1_fold": -0.03379775214655646,
+        "ST_fold": 0.5226171125844893,
+        "S1_decision": 0.08693802900769852,
+        "ST_decision": 0.652035217557739,
+        "evppi_groups": 0.0,
+        "net_groups": -2.0
+      },
+      {
+        "key": "g_net",
+        "label": "敏感细胞净增长率",
+        "provenance": "measure",
+        "assay": "溶剂对照倍增时间",
+        "unit": "1/h",
+        "cost": 0.5,
+        "S1_fold": -0.13688834998885582,
+        "ST_fold": 0.4794130992478758,
+        "S1_decision": 0.0,
+        "ST_decision": 0.6303007103058142,
+        "evppi_groups": 0.0,
+        "net_groups": -0.5
+      },
+      {
+        "key": "n_passages",
+        "label": "传代次数",
+        "provenance": "design",
+        "assay": "细胞系传代记录",
+        "unit": "代",
+        "cost": 0.0,
+        "S1_fold": 0.23772855138374682,
+        "ST_fold": 0.7113083805805662,
+        "S1_decision": 0.0,
+        "ST_decision": 0.586831695801965,
+        "evppi_groups": 0.0,
+        "net_groups": 0.0
+      },
+      {
+        "key": "w_tissue",
+        "label": "耐受中可遗传的份额 w",
+        "provenance": "calibrate",
+        "assay": "涨落检验（多个平行独立培养）+ 撤药再攻击",
+        "unit": "比例",
+        "cost": 2.0,
+        "S1_fold": -0.0005431007436564011,
+        "ST_fold": 0.4923020300389229,
+        "S1_decision": 0.04346901450384926,
+        "ST_decision": 0.4781591595423419,
+        "evppi_groups": 2.220446049250313e-16,
+        "net_groups": -1.9999999999999998
+      },
+      {
+        "key": "holiday_frac",
+        "label": "药物假期占周期的比例",
+        "provenance": "design",
+        "assay": "给药方案（0 = 连续给药）",
+        "unit": "比例",
+        "cost": 0.0,
+        "S1_fold": -0.08886851028014861,
+        "ST_fold": 0.4339913135968963,
+        "S1_decision": 0.0,
+        "ST_decision": 0.4781591595423419,
+        "evppi_groups": 0.028666666666666618,
+        "net_groups": 0.028666666666666618
+      }
+    ],
+    "ST_sum": 6.824635277104334,
+    "degenerate": true,
+    "degeneracy_note": "ST 之和 = 6.8，而所有 S1 都接近 0。这**不是噪声**：模型已经用定长随机数表做成确定性的，重复调用逐位相同，而且 N 加大四倍后 ST 基本不动。它是真实的高阶交互 —— 失配几乎等同于一个**合取事件**（耐受亚群在传代中被整个丢掉），而合取的一阶效应本来就是 0。换句话说，Sobol 在这里给的是正确但无用的答案；真正的排序要看消融（关掉漂移 → P 归零）和丢失规则。"
+  },
+  "tipping": {
+    "params": {
+      "f_star_tissue": {
+        "found": true,
+        "x_star": 6.467356356533465e-05,
+        "nominal": 0.001,
+        "search_lo": 2.757558663159373e-06,
+        "search_hi": 0.36263961066717115,
+        "crossings": [
+          6.467356356533465e-05
+        ],
+        "n_crossings": 1,
+        "margin_log2": 3.9506800835424345,
+        "direction": "越小越易失配",
+        "nominal_side": "名义值在安全侧",
+        "f_lo": 0.10852713178294571,
+        "f_hi": -0.3999999999999999,
+        "label": "组织耐受亚群占比",
+        "unit": "比例",
+        "provenance": "measure"
+      },
+      "w_tissue": {
+        "found": false,
+        "f_lo": -0.5,
+        "f_hi": -0.35401459854014594,
+        "nominal": 0.5,
+        "search_lo": 0.0,
+        "search_hi": 1.0,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0,
+        "metric_max": 1.2043795620437956,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "耐受中可遗传的份额 w",
+        "unit": "比例",
+        "provenance": "calibrate"
+      },
+      "g_net": {
+        "found": false,
+        "f_lo": -0.4326059050064184,
+        "f_hi": -0.5,
+        "nominal": 0.03,
+        "search_lo": 0.0026671032095277316,
+        "search_hi": 0.33744475908728117,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0,
+        "metric_max": 1.4166666666666665,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "敏感细胞净增长率",
+        "unit": "1/h",
+        "provenance": "measure"
+      },
+      "g_res_ratio": {
+        "found": false,
+        "f_lo": -0.4880239520958083,
+        "f_hi": -0.3547008547008548,
+        "nominal": 0.85,
+        "search_lo": 0.7,
+        "search_hi": 1.0,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0,
+        "metric_max": 1.1984126984126984,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "耐受细胞的相对增长（适应度代价）",
+        "unit": "相对",
+        "provenance": "calibrate"
+      },
+      "d_sens": {
+        "found": false,
+        "f_lo": -0.5,
+        "f_hi": -0.3642857142857143,
+        "nominal": 0.055,
+        "search_lo": 0.003142170793912537,
+        "search_hi": 0.9627102402773469,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0,
+        "metric_max": 1.1928571428571428,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "药物杀伤速率",
+        "unit": "1/h",
+        "provenance": "measure"
+      },
+      "k_off": {
+        "found": false,
+        "f_lo": -0.4782608695652173,
+        "f_hi": -0.34337349397590367,
+        "nominal": 0.005,
+        "search_lo": 3.354165477669693e-05,
+        "search_hi": 0.7453418791182824,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0,
+        "metric_max": 1.6145833333333333,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "可逆耐受的回复速率",
+        "unit": "1/h",
+        "provenance": "calibrate"
+      },
+      "n_passages": {
+        "found": false,
+        "f_lo": -0.4927007299270072,
+        "f_hi": -0.26086956521739135,
+        "nominal": 22.5,
+        "search_lo": 5.0,
+        "search_hi": 40.0,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0072463768115942,
+        "metric_max": 1.2391304347826086,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "传代次数",
+        "unit": "代",
+        "provenance": "design"
+      },
+      "bottleneck": {
+        "found": true,
+        "x_star": 6466.5004058732375,
+        "nominal": 100000.0,
+        "search_lo": 275.7558663159373,
+        "search_hi": 36263961.06671712,
+        "crossings": [
+          6466.5004058732375
+        ],
+        "n_crossings": 1,
+        "margin_log2": 3.950871035985661,
+        "direction": "越小越易失配",
+        "nominal_side": "名义值在安全侧",
+        "f_lo": 1.5072463768115942,
+        "f_hi": -0.4927007299270072,
+        "label": "传代瓶颈大小",
+        "unit": "细胞",
+        "provenance": "design"
+      },
+      "selection": {
+        "found": false,
+        "f_lo": -0.3840579710144927,
+        "f_hi": -0.49275362318840576,
+        "nominal": 0.0,
+        "search_lo": -0.03,
+        "search_hi": 0.03,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0072463768115942,
+        "metric_max": 1.1896551724137931,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "培养对耐受态的选择",
+        "unit": "每代相对适应度",
+        "provenance": "measure"
+      },
+      "holiday_frac": {
+        "found": false,
+        "f_lo": -0.47058823529411775,
+        "f_hi": -0.3705035971223021,
+        "nominal": 0.175,
+        "search_lo": 0.0,
+        "search_hi": 0.35,
+        "metric_at_nominal": 1.0144927536231885,
+        "metric_min": 1.0,
+        "metric_max": 1.1942446043165467,
+        "note": "在先验可信区间内未跨过判据——该因素单独不足以翻转结论",
+        "label": "药物假期占周期的比例",
+        "unit": "比例",
+        "provenance": "design"
+      }
+    },
+    "nominal": {
+      "f_star_tissue": 0.001,
+      "w_tissue": 0.5,
+      "g_net": 0.03,
+      "g_res_ratio": 0.85,
+      "d_sens": 0.055,
+      "k_off": 0.005,
+      "n_passages": 22.5,
+      "bottleneck": 100000.0,
+      "selection": 0.0,
+      "holiday_frac": 0.175
+    },
+    "nominal_fold": 1.0144927536231885
+  },
+  "analytic": {
+    "predicted_slope_h_per_ln": -39.21568627450981,
+    "measured_slope_h_per_ln": -39.52984412035755,
+    "rel_error": 0.008011025069117508,
+    "ttp_shift_per_2x_h": 27.18224237489982,
+    "points": [
+      {
+        "ln_f": -8.294049640102028,
+        "ttp_h": 328.0
+      },
+      {
+        "ln_f": -7.600902459542082,
+        "ttp_h": 300.0
+      },
+      {
+        "ln_f": -6.907755278982137,
+        "ttp_h": 272.0
+      },
+      {
+        "ln_f": -6.214608098422191,
+        "ttp_h": 246.0
+      },
+      {
+        "ln_f": -5.521460917862246,
+        "ttp_h": 218.0
+      }
+    ],
+    "note": "TTP = −ln(f*)/g_res，所以 f* 的倍数误差只进对数。"
+  }
+}

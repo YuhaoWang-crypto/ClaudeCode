@@ -1,7 +1,7 @@
-"""跑完整个 demo：六条机制的定量内核 + 全部图 + 仪表板数据。"""
+"""跑完整个 demo：八条机制的定量内核 + 全部图 + 仪表板数据。"""
 
-from . import (d1_run, d2_run, d3_run, d4_run, d5_run, d6_run, figures,
-               make_dashboard_data)
+from . import (d1_run, d2_run, d3_run, d4_run, d5_run, d6_run, d7_run,
+               d8_run, figures, make_dashboard_data)
 
 
 def main():
@@ -39,11 +39,27 @@ def main():
     print(f"   P(选错冠军)={p6['p_mismatch']:.3f}  结构性盲区={p6['p_false_inert']:.3f}"
           f"  换 PTEN 完好亚株后 ={ab['cells']['PTEN 完好 / 有超激动类']['p_mismatch']:.3f}")
 
+    print("== Demo 7: HCT116 肿瘤球 / 多柔比星 / 空间梯度（机制 17+08+15）")
+    r7 = d7_run.main()
+    p7 = r7["probability"]
+    sc7 = max(a["max_abs_err"] for a in r7["selfcheck"]["analytic"])
+    print(f"   P(整球判失配)={p7['p_mismatch_bulk']:.3f}  P(核心判失配)={p7['p_mismatch_core']:.3f}"
+          f"  P(整球说没事/核心说失配)={p7['p_bulk_says_fine_core_says_mismatch']:.3f}"
+          f"  解析自检 {sc7:.0e}")
+
+    print("== Demo 8: WM989 / 维莫非尼 / 预存 vs 诱导（机制 22+20+24）")
+    r8 = d8_run.main()
+    ni = r8["nonidentifiability"]
+    fl = r8["fluctuation"]
+    print(f"   均值只差 {100 * ni['mean_relative_difference']:.1f}% 而方差-均值比差 "
+          f"{ni['vmr_ratio']:.0e} 倍；涨落检验要 {fl['n_cultures_for_power_80']} 个平行培养"
+          f"（均值检验永远到不了 0.8）")
+
     print("== 出图")
     figures.main()
     print("== 仪表板数据")
     make_dashboard_data.main()
-    print("\n结果 JSON: results/d1.json … d6.json")
+    print("\n结果 JSON: results/d1.json … d8.json")
     print("图:        figures/mismatch/*.png")
     print("仪表板:    mismatch_prescreen/dashboard/（index.html + data.json）")
 

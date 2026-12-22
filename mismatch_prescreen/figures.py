@@ -16,9 +16,24 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import colors as mcolors
 from matplotlib import font_manager  # noqa: F401
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, NullFormatter
 
 PLAIN = FuncFormatter(lambda v, _: f"{v:g}")
+
+
+def _plain_log(ax, axis="x", ticks=None):
+    """log 轴写成普通数字（默认会变成 2×10⁰ 这种）。
+
+    给了 ticks 就只标这些刻度，并把次刻度标签关掉 —— 否则 log 轴会把
+    0.8、0.9、2、3…全标出来，和主刻度挤成一团。
+    """
+    a = ax.xaxis if axis == "x" else ax.yaxis
+    a.set_major_formatter(PLAIN)
+    if ticks is None:
+        a.set_minor_formatter(PLAIN)
+    else:
+        (ax.set_xticks if axis == "x" else ax.set_yticks)(list(ticks))
+        a.set_minor_formatter(NullFormatter())
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIGDIR = ROOT / "figures" / "mismatch"
@@ -932,6 +947,7 @@ def main():
     load = lambda n: json.loads((RESULTS / f"{n}.json").read_text())
     d1, d2, d3, d4 = load("d1"), load("d2"), load("d3"), load("d4")
     d5, d6 = load("d5"), load("d6")
+    d7, d8 = load("d7"), load("d8")
     print("figures:")
     fig_d1_gap(d1); fig_d1_ranking(d1); fig_d1_boundary(d1)
     fig_d1_time(d1); fig_d1_backtest(d1)
@@ -941,6 +957,332 @@ def main():
     fig_d4_backtest(d4)
     fig_d5_cystine(d5); fig_d5_shadow(d5); fig_d5_fva(d5)
     fig_d6_tau(d6); fig_d6_ablation(d6); fig_d6_basal(d6)
+    fig_d7_averaging(d7); fig_d7_profiles(d7); fig_d7_backtest(d7)
+    fig_d8_nonident(d8); fig_d8_rules(d8); fig_d8_schedule(d8)
+
+
+# ---------------------------------------------------------------- D7 --------
+
+
+def fig_d7_averaging(d7):
+    """这一条的头条：同一个实验，整球读数与核心读数给出相反的结论。"""
+    p, t = d7["probability"], d7["tipping"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+
+    qs = p["quantile_levels"]
+    ax1.plot(qs, p["gap_bulk_quantiles"], "o-", color=S1, lw=2.4, ms=7,
+             label="整球平均读数")
+    ax1.plot(qs, p["gap_core_quantiles"], "s--", color=S2, lw=2.4, ms=7,
+             label="核心（内层 30% 半径）")
+    ax1.axhline(p["delta_star"], color=CRIT, ls=":", lw=1.6)
+    ax1.annotate(f"判据 {p['delta_star']:.0f} pp", (qs[0], p["delta_star"]),
+                 xytext=(2, 6), textcoords="offset points", color=CRIT, fontsize=9)
+    ax1.set_xlabel("先验分位数 (%)"); ax1.set_ylabel("相对抑制率落差 (pp)")
+    ax1.set_title("整球平均把失配藏了起来")
+    ax1.legend(loc="upper left", fontsize=9)
+    ax1.annotate(f"P(整球判失配) = {p['p_mismatch_bulk']:.3f}\n"
+                 f"P(核心判失配) = {p['p_mismatch_core']:.3f}\n"
+                 f"P(整球说没事 / 核心说失配) = {p['p_bulk_says_fine_core_says_mismatch']:.3f}",
+                 (0.04, 0.72), xycoords="axes fraction", ha="left", va="top",
+                 color=INK2, fontsize=9.5)
+
+    c = t["R_curve"]
+    R = [x["R_um"] for x in c]
+    ax2.plot(R, [x["gap_bulk_pp"] for x in c], color=S1, lw=2.4, label="整球平均")
+    ax2.plot(R, [x["gap_core_pp"] for x in c], color=S2, lw=2.4, ls="--", label="核心")
+    ax2.axhline(p["delta_star"], color=CRIT, ls=":", lw=1.4)
+    for key, col, lab in ((t["R_star_core"], S2, "核心"),
+                          (t["R_star_bulk"], S1, "整球")):
+        if key:
+            ax2.axvline(key, color=col, ls="-", lw=1.2, alpha=0.6)
+            ax2.annotate(f"R*({lab})\n{key:.0f} µm", (key, 99),
+                         xytext=(4, 0), textcoords="offset points",
+                         color=col, fontsize=8.5, va="top")
+    ax2.axvline(t["R_nominal"], color=INK2, ls="--", lw=1.2)
+    ax2.annotate(f"名义 {t['R_nominal']:.0f} µm", (t["R_nominal"], 2),
+                 xytext=(-4, 0), textcoords="offset points", color=INK2,
+                 fontsize=8.5, ha="right", va="bottom")
+    ax2.set_xlabel("肿瘤球半径 (µm)"); ax2.set_ylabel("落差 (pp)")
+    ax2.set_ylim(0, 100)
+    ax2.set_title("球多大才看得见失配 —— 而球多大是你定的")
+    ax2.legend(loc="upper left", fontsize=9)
+    fig.tight_layout()
+    fig.text(0.0, -0.045,
+             f"球小于 R*(整球) = {t['R_star_bulk']:.0f} µm 时，整球活力读数在原理上就"
+             f"看不见这条失配：不是重复次数不够，是读数本身被体积权重稀释了。",
+             color=INK2, fontsize=9)
+    return _save(fig, "d7_averaging.png")
+
+
+def fig_d7_profiles(d7):
+    """球内剖面 + 失配来源拆分。"""
+    import numpy as _np
+    from . import model_spatial as _MS
+    nom = d7["nominal"]
+    R = nom["R_spheroid"]
+    pr = _MS.profile(nom, R, d7["decision"]["T_readout_h"], 241)
+    dc = d7["decomposition"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5),
+                                   gridspec_kw={"width_ratios": [1.25, 1]})
+    r = pr["r"]
+    ax1.plot(r, pr["O2"] / nom["O2_surface"], color=S3, lw=2.4, label="氧")
+    ax1.plot(r, pr["drug"] / nom["drug_surface"], color=S1, lw=2.4, label="药物（总）")
+    ax1.plot(r, pr["free"] / (nom["drug_surface"] * pr["free"][-1]
+                              / max(pr["drug"][-1], 1e-12)),
+             color=S1, lw=2.0, ls="--", label="可进入细胞的游离药")
+    ax1.plot(r, pr["cyc"], color=S2, lw=2.4, label="增殖分数（S 期可杀性）")
+    ax1.axvspan(0, 0.3 * R, color=S2, alpha=0.07)
+    ax1.annotate("核心", (0.15 * R, 1.03), color=S2, fontsize=9, ha="center")
+    ax1.set_xlabel("离球心距离 (µm)"); ax1.set_ylabel("相对表面值")
+    ax1.set_ylim(0, 1.08)
+    ax1.set_title(f"球内剖面（R = {R:.0f} µm）")
+    ax1.legend(loc="lower right", fontsize=8.5)
+
+    q = dc["nominal"]
+    labs = ["药进不去\n（渗透）", "细胞不分裂\n（低氧静息）", "两者的交互"]
+    vals = [q["gap_penetration_pp"], q["gap_quiescence_pp"], q["interaction_pp"]]
+    cols = [S1, S2, BASE]
+    b = ax2.bar(labs, vals, color=cols, width=0.62)
+    ax2.bar_label(b, fmt="%.1f pp", padding=3, color=INK, fontsize=10)
+    ax2.set_ylabel("对落差的贡献 (pp)")
+    ax2.set_ylim(0, max(vals) * 1.52)
+    ax2.set_axisbelow(True)
+    ax2.set_title("两个原因，相反的补救")
+    ax2.annotate(f"先验均值份额：渗透 {100 * dc['mean_share_penetration']:.0f}% / "
+                 f"静息 {100 * dc['mean_share_quiescence']:.0f}%\n"
+                 f"真失配样本里渗透占优的比例 "
+                 f"{dc['frac_penetration_dominant_given_mismatch']:.2f}\n\n"
+                 f"渗透占优 → 改递送\n静息占优 → 换药物类别，改递送没用",
+                 (0.5, 0.97), xycoords="axes fraction", ha="center", va="top",
+                 color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d7_profiles.png")
+
+
+def fig_d7_backtest(d7):
+    b, rk = d7["backtest"], d7["ranking"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.6),
+                                   gridspec_kw={"width_ratios": [1.15, 1]})
+    ms = b["methods"]
+    order = ["random", "bulk_viability", "model_design", "rule_R",
+             "model_measured", "rule_thiele", "model_calibrated", "oracle"]
+    order = [k for k in order if k in ms]
+    labs = [ms[k]["label"] for k in order]
+    vals = [ms[k]["norm_recall"] for k in order]
+    cols = []
+    for k in order:
+        cols.append(GOOD if k == "rule_thiele" else
+                    BASE if k in ("random", "oracle") else
+                    S2 if k == "bulk_viability" else S1)
+    bars = ax1.barh(range(len(order)), vals, color=cols, height=0.66)
+    ax1.set_yticks(range(len(order)))
+    ax1.set_yticklabels(labs, fontsize=9)
+    ax1.invert_yaxis()
+    ax1.bar_label(bars, fmt="%+.3f", padding=3, color=INK, fontsize=9)
+    ax1.set_xlabel("归一化召回（0 = 随机，1 = 全知）")
+    ax1.set_xlim(-0.05, 1.18)
+    ax1.set_axisbelow(True)
+    ax1.set_title("同预算回测：一个无量纲数就够了")
+    ax1.annotate("只用可实测量时，Thiele 模数 φ = R·√(k/D)\n"
+                 "比整套模型还准 —— 把三个数捏成一个群",
+                 (0.98, 0.97), xycoords="axes fraction", ha="right", va="top",
+                 color=GOOD, fontsize=9)
+
+    rows = [r for r in rk["rows"]][:8]
+    y = range(len(rows))
+    ax2.barh(y, [r["ST_decision"] for r in rows], color=SEQ[3], height=0.42,
+             label="ST（判定）")
+    ax2.barh([v + 0.44 for v in y], [r["S1_decision"] for r in rows],
+             color=SEQ[1], height=0.42, label="S1（判定）")
+    ax2.set_yticks([v + 0.22 for v in y])
+    ax2.set_yticklabels([r["label"] for r in rows], fontsize=9)
+    ax2.invert_yaxis()
+    ax2.set_xlabel("Sobol 指数（对二值判定）")
+    ax2.set_axisbelow(True)
+    ax2.set_title("因素排序")
+    ax2.legend(loc="lower right", fontsize=9)
+    pos = [r for r in rk["rows"] if r["net_groups"] > 0]
+    ax2.annotate("留一净价值为正的只有："
+                 + ("、".join(r["label"] for r in pos) if pos else "无")
+                 + "\n—— 而它是设计量，你不用测，你定",
+                 (0.98, 0.03), xycoords="axes fraction", ha="right", va="bottom",
+                 color=GOOD, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d7_backtest.png")
+
+
+# ---------------------------------------------------------------- D8 --------
+
+
+def fig_d8_nonident(d8):
+    """均值相同、方差差五个数量级。"""
+    import numpy as _np
+    from . import model_clonal as _MC
+    ni = d8["nonidentifiability"]
+    rng = _np.random.default_rng(7)
+    g, n0 = d8["fluctuation_design"]["generations"], d8["fluctuation_design"]["n0"]
+    f = d8["nominal"]["f_star_tissue"]
+    a = _MC.resistant_counts("pre", f, g, n0, 4000, rng)
+    b = _MC.resistant_counts("ind", f, g, n0, 4000, rng)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+    lo = max(min(a[a > 0].min(), b.min()) * 0.5, 1.0)
+    bins = _np.geomspace(lo, max(a.max(), b.max()) * 1.2, 46)
+    ax1.hist(b, bins=bins, color=S1, alpha=0.75, label="诱导 / 可逆（二项）")
+    ax1.hist(a, bins=bins, color=S2, alpha=0.65, label="预存且可遗传（LD）")
+    ax1.axvline(ni["target_mean"], color=CRIT, lw=1.8)
+    ax1.annotate(f"两者均值相同 = {ni['target_mean']:.0f}\n（数值上只差 "
+                 f"{100 * ni['mean_relative_difference']:.1f}%）",
+                 (ni["target_mean"], ax1.get_ylim()[1] * 0.92),
+                 xytext=(8, 0), textcoords="offset points",
+                 color=CRIT, fontsize=9.5, va="top")
+    ax1.set_xscale("log"); ax1.xaxis.set_major_formatter(PLAIN)
+    ax1.set_xlabel("单个培养皿里的耐受细胞数"); ax1.set_ylabel("培养皿数")
+    ax1.set_title("同一个均值，两种完全不同的分布")
+    ax1.legend(loc="upper left", fontsize=9)
+
+    fl = d8["fluctuation"]
+    n = [r["n_cultures"] for r in fl["curve"]]
+    ax2.plot(n, [r["power"] for r in fl["curve"]], "o-", color=S3, lw=2.6, ms=7,
+             label="方差检验（VMR）")
+    ax2.plot(n, [r["power_mean_test"] for r in fl["curve"]], "s--", color=S2,
+             lw=2.2, ms=6, label="均值检验（同样预算）")
+    ax2.axhline(0.8, color=CRIT, ls=":", lw=1.4)
+    ax2.annotate("功效 0.8", (n[-1], 0.8), xytext=(-2, 5),
+                 textcoords="offset points", color=CRIT, fontsize=9, ha="right")
+    need = fl["n_cultures_for_power_80"]
+    if need:
+        ax2.plot([need], [next(r["power"] for r in fl["curve"]
+                               if r["n_cultures"] == need)],
+                 "o", color=GOOD, ms=11, zorder=5)
+        ax2.annotate(f"{need} 个平行培养就够", (need, 0.85),
+                     xytext=(14, 12), textcoords="offset points",
+                     color=GOOD, fontsize=10)
+    ax2.set_xscale("log"); _plain_log(ax2, ticks=n)
+    ax2.set_xlabel("平行独立培养的个数"); ax2.set_ylabel("区分两个假说的功效")
+    ax2.set_ylim(0, 1.05)
+    ax2.set_title("方差能分开，均值永远分不开")
+    ax2.legend(loc="center right", fontsize=9)
+    fig.tight_layout()
+    lo = min(r["power_mean_test"] for r in fl["curve"])
+    hi = max(r["power_mean_test"] for r in fl["curve"])
+    fig.text(0.0, -0.05,
+             f"均值检验的功效始终在 {lo:.2f}–{hi:.2f} 之间爬行，从不接近 0.8："
+             f"两个假说的均值按构造相同，它那点微弱上升只来自 LD 分布的右偏，"
+             f"不是真的在分辨机制。加平行培养救不了这个统计量 —— 要换统计量。",
+             color=INK2, fontsize=9)
+    return _save(fig, "d8_nonident.png")
+
+
+def fig_d8_rules(d8):
+    """传代丢失的标度规则 + 撤药弛豫。"""
+    L, w = d8["loss_rule"], d8["washout"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+
+    x = [c["carried_per_passage"] for c in L["collapse"]]
+    for i, (bn, col) in enumerate(zip(("1e4", "1e5", "1e6"), (SEQ[1], SEQ[3], SEQ[5]))):
+        ax1.plot(x, [100 * c["loss_by_bottleneck"][bn] for c in L["collapse"]],
+                 "o-", color=col, lw=2.2, ms=7, label=f"瓶颈 {bn} 细胞")
+    ax1.set_xscale("log"); _plain_log(ax1, ticks=x)
+    ax1.set_xlabel("每次分种带过去的耐受细胞数 = 瓶颈 × f*")
+    ax1.set_ylabel("传 30 代后整个丢掉的概率 (%)")
+    ax1.set_title("三条曲线重合 —— 只有乘积要紧")
+    ax1.legend(loc="upper right", fontsize=9)
+    safe = L["carried_for_1pct_loss_30_passages"]
+    if safe:
+        ax1.axvline(safe, color=GOOD, lw=1.6)
+        ax1.annotate(f"带 {safe:.0f} 个 → 丢失 <1%", (safe, 95),
+                     xytext=(-8, 0), textcoords="offset points", color=GOOD,
+                     fontsize=9.5, ha="right", va="top")
+    ax1.annotate(f"瓶颈跨 100 倍，三条曲线最大只差 "
+                 f"{100 * L['max_spread_across_bottlenecks']:.1f} 个百分点",
+                 (0.03, 0.10), xycoords="axes fraction", color=INK2, fontsize=9)
+
+    t = [r["t_h"] for r in w["curve"]]
+    ax2.plot(t, [r["rev_rel"] for r in w["curve"]], "o-", color=S1, lw=2.4, ms=6,
+             label="可逆耐受（会退回去）")
+    ax2.plot(t, [r["pre_rel"] for r in w["curve"]], "s--", color=S2, lw=2.4, ms=6,
+             label="可遗传耐受（不退）")
+    t2 = w["time_for_fold"]["2.0"]
+    ax2.axvline(t2, color=CRIT, ls=":", lw=1.5)
+    ax2.annotate(f"差 2 倍需撤药 {t2:.0f} h", (t2, 0.95),
+                 xytext=(6, 0), textcoords="offset points", color=CRIT, fontsize=9)
+    ax2.set_xlabel("撤药时长 (h)"); ax2.set_ylabel("耐受比例（相对给药前）")
+    ax2.set_ylim(0, 1.08)
+    ax2.set_title("撤药再攻击：分开「可逆」与「可遗传」")
+    ax2.legend(loc="upper right", fontsize=9)
+    q = w["washout_h_for_2x_quantiles"]
+    ax2.annotate(f"但 k_off 先验跨三个数量级：\n所需撤药时长 5–95% 为 "
+                 f"{q[0]:.0f}–{q[-1]:.0f} h\n⇒ 先做一条弛豫曲线再定正式时长",
+                 (0.97, 0.40), xycoords="axes fraction", ha="right", va="top",
+                 color=INK2, fontsize=9)
+    fig.tight_layout()
+    fig.text(0.0, -0.05, L["bench_translation"], color=INK2, fontsize=9)
+    return _save(fig, "d8_rules.png")
+
+
+def fig_d8_schedule(d8):
+    """w 什么时候才值得测。"""
+    s, p = d8["schedule"], d8["probability"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+
+    hf = [r["holiday_frac"] for r in s["by_holiday"]]
+    ax1.plot(hf, [r["ttp_w0"] for r in s["by_holiday"]], "o-", color=S1, lw=2.4,
+             ms=6, label="w = 0（全是可逆耐受）")
+    ax1.plot(hf, [r["ttp_w1"] for r in s["by_holiday"]], "s--", color=S2, lw=2.4,
+             ms=6, label="w = 1（全是可遗传耐受）")
+    ax1.set_xlabel("药物假期占周期的比例（0 = 连续给药）")
+    ax1.set_ylabel("复长时间 TTP (h)")
+    ax1.set_title("假期越长，两种耐受才越分得开")
+    ax1.legend(loc="center left", fontsize=9)
+    ax1.margins(y=0.14)
+    ax1.annotate(f"连续给药处（x = 0）两条线重合，倍差恰好 "
+                 f"{s['continuous_fold']:.3f}：\n可逆态没机会回复 ⇒ 与可遗传态"
+                 f"动力学上等价 ⇒ 这时测 w 是浪费。\n"
+                 f"但纵轴只跨 {min(r['ttp_w1'] for r in s['by_holiday']):.0f}–"
+                 f"{max(r['ttp_w0'] for r in s['by_holiday']):.0f} h —— "
+                 f"名义参数下这是个 {100 * (s['max_fold'] - 1):.0f}% 的效应。",
+                 (0.03, 0.97), xycoords="axes fraction", va="top",
+                 color=INK2, fontsize=8.5)
+
+    k = [r["k_off"] for r in s["by_k_off"]]
+    f0 = [r["ttp_w0"] if _finite(r["ttp_w0"]) else _np_nan() for r in s["by_k_off"]]
+    ax2.plot(k, f0, "o-", color=S1, lw=2.4, ms=6, label="w = 0（可逆）")
+    ax2.plot(k, [r["ttp_w1"] for r in s["by_k_off"]], "s--", color=S2, lw=2.4,
+             ms=6, label="w = 1（可遗传）")
+    ax2.set_xscale("log")
+    _plain_log(ax2, ticks=[0.0005, 0.001, 0.005, 0.01, 0.05, 0.1, 0.2])
+    ax2.set_xlim(min(k) * 0.85, max(k) * 1.2)
+    ax2.set_xlabel("可逆耐受的回复速率 k_off (1/h)")
+    ax2.set_ylabel("复长时间 TTP (h)")
+    ax2.set_title("留了假期之后，w 才开始决定结果")
+    ax2.legend(loc="upper left", fontsize=9)
+    kno = s.get("k_off_no_progression")
+    if kno:
+        ax2.axvline(kno, color=GOOD, lw=1.6)
+        ax2.annotate(f"k_off > {kno:.2f}/h（半衰期 < "
+                     f"{s['half_life_no_progression_h']:.0f} h）：\n"
+                     "可逆耐受 + 假期 ⇒ 根本不复长\n同样方案对可遗传耐受毫无用处",
+                     (kno, ax2.get_ylim()[0] * 1.04), xytext=(-10, 0),
+                     textcoords="offset points", color=GOOD, fontsize=9,
+                     ha="right", va="bottom")
+    fig.tight_layout()
+    fig.text(0.0, -0.05,
+             f"所以「该不该花钱测 w」取决于你打算用哪种给药方案。"
+             f"消融也印证了这一点：把 w 的不确定性关掉，失配概率从 "
+             f"{p['p_mismatch']:.3f} 变成 {p['p_with_w_off']:.3f}（纹丝不动）；"
+             f"把传代漂移关掉，它直接归零。",
+             color=INK2, fontsize=9)
+    return _save(fig, "d8_schedule.png")
+
+
+def _finite(v):
+    return v is not None and np.isfinite(v)
+
+
+def _np_nan():
+    return float("nan")
 
 
 if __name__ == "__main__":
