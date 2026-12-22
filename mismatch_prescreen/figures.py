@@ -949,6 +949,7 @@ def main():
     d5, d6 = load("d5"), load("d6")
     d7, d8 = load("d7"), load("d8")
     d9, d10 = load("d9"), load("d10")
+    d11, d12 = load("d11"), load("d12")
     print("figures:")
     fig_d1_gap(d1); fig_d1_ranking(d1); fig_d1_boundary(d1)
     fig_d1_time(d1); fig_d1_backtest(d1)
@@ -962,6 +963,8 @@ def main():
     fig_d8_nonident(d8); fig_d8_rules(d8); fig_d8_schedule(d8)
     fig_d9_hysteresis(d9); fig_d9_spike(d9); fig_d9_decision(d9)
     fig_d10_matched(d10); fig_d10_sampling(d10); fig_d10_population(d10)
+    fig_d11_direction(d11); fig_d11_arms(d11)
+    fig_d12_decompose(d12); fig_d12_arms(d12)
 
 
 # ---------------------------------------------------------------- D7 --------
@@ -1570,3 +1573,227 @@ def fig_d10_population(d10):
                 color=INK, fontsize=10)
     fig.tight_layout()
     return _save(fig, "d10_population.png")
+
+
+# ---------------------------------------------------------------- D11 -------
+
+
+def fig_d11_direction(d11):
+    """这一条的头条：方向是稳的，原表那句话要修正。"""
+    D = d11["direction"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+
+    cs = D["pH_c_scan"]
+    x = [r["pH_c"] for r in cs]
+    y = [r["gap_pp"] for r in cs]
+    ax1.axhspan(-200, 0, color="#ffe3d2", linewidth=0, zorder=0)
+    ax1.plot(x, y, "-", color=S1, lw=2.8)
+    ax1.axhline(0, color=INK2, lw=1.2)
+    ax1.axhline(d11["probability"]["delta_star_pp"], color=CRIT, lw=1.6, ls=":")
+    nom = d11["nominal"]["pH_c_tissue"]
+    ax1.axvline(nom, color=S2, lw=1.8)
+    ax1.annotate(f"名义组织胞质 pH {nom:.2f}", (nom, max(y) * 0.92),
+                 xytext=(-6, 0), textcoords="offset points", ha="right",
+                 color=S2, fontsize=9)
+    fl = D["pH_c_flip"]
+    if fl.get("pH_c_star"):
+        ax1.annotate(f"要翻转得掉到 pH {fl['pH_c_star']:.2f} —— 在图外左侧，\n"
+                     "而那早就不是活细胞了",
+                     (0.03, 0.08), xycoords="axes fraction", color=CRIT,
+                     fontsize=9.5)
+    ax1.set_xlabel("组织胞质 pH")
+    ax1.set_ylabel("相对抑制率落差  [百分点]")
+    ax1.set_title("胞质 pH 在整个可活范围内都翻不了方向")
+    ax1.set_ylim(min(-8, min(y) - 4), max(y) * 1.1)
+
+    names = list(D["charge"].keys())
+    vals = [D["charge"][k]["gap_pp"] for k in names]
+    cols = [CRIT if v > 0 else GOOD for v in vals]
+    ax2.bar(range(len(names)), vals, color=cols, width=0.5, linewidth=0)
+    ax2.axhline(0, color=INK2, lw=1.2)
+    for i, v in enumerate(vals):
+        ax2.annotate(f"{v:+.1f} pp", (i, v), ha="center",
+                     va="bottom" if v > 0 else "top", fontsize=11, color=INK)
+    ax2.set_xticks(range(len(names)))
+    ax2.set_xticklabels(names)
+    ax2.set_ylabel("相对抑制率落差  [百分点]")
+    ax2.set_title("真正决定方向的是电荷类型")
+    ax2.set_ylim(min(vals) * 2.2 - 4, max(vals) * 1.25)
+    ax2.grid(axis="x", visible=False)
+    ax2.annotate("同一套 pH、同一个 pKa。\n组织「外酸内碱」\n对弱碱处处不利，\n对弱酸反而略有利。",
+                 (0.5, 0.60), xycoords="axes fraction", ha="center",
+                 va="top", color=INK2, fontsize=9.5)
+    st = D["sign_theorem"]
+    fig.text(0.0, -0.055,
+             f"符号定理：弱碱 + 组织外酸内碱 ⇒ 落差恒正。"
+             f"{st['n_grid']} 点网格上没有一个负值（范围 {st['min_gap_pp']:+.1f} … "
+             f"{st['max_gap_pp']:+.1f} pp），蒙特卡洛 {d11['probability']['n_mc']} 个样本里"
+             f"组织更敏感的比例是 {d11['probability']['p_tissue_better']:.3f}。\n"
+             "原表写「若胞内 pH 未知，方向可能不稳定」—— 要改成：胞内 pH 不确定影响的是幅度，不是符号。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d11_direction.png")
+
+
+def fig_d11_arms(d11):
+    """只酸化培养液的那个常规对照，能复现多少。"""
+    t = d11["three_arms"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.3),
+                                   gridspec_kw={"width_ratios": [1, 1.2]})
+    labs = ["A 标准培养\n外 7.4 / 内 7.2", "B 只酸化培养液\n外 6.7 / 内 7.2",
+            "C 真·组织\n外 6.7 / 内 7.4"]
+    vals = [t["E_standard"], t["E_acidified_medium_only"], t["E_true_tissue"]]
+    ax1.bar(range(3), vals, color=[SEQ[4], SEQ[2], S2], width=0.56, linewidth=0)
+    for i, v in enumerate(vals):
+        ax1.annotate(f"{v:.3f}", (i, v), ha="center", va="bottom", fontsize=10)
+    ax1.set_xticks(range(3))
+    ax1.set_xticklabels(labs, fontsize=9)
+    ax1.set_ylabel("相对抑制率")
+    ax1.set_ylim(0, max(vals) * 1.25)
+    ax1.set_title("三个臂")
+    ax1.grid(axis="x", visible=False)
+    ax1.annotate(f"B 复现了 {100 * t['frac_reproduced']:.0f}%，\n"
+                 f"漏掉 {t['missed_pp']:.1f} pp",
+                 (1.5, max(vals) * 0.72), ha="center", color=CRIT, fontsize=9.5)
+
+    ds = d11["dose"]
+    x = [r["dose"] for r in ds["rows"]]
+    ax2.plot(x, [r["gap_pp"] for r in ds["rows"]], "-", color=S1, lw=2.6)
+    ax2.axhline(d11["probability"]["delta_star_pp"], color=CRIT, lw=1.6, ls=":")
+    if ds.get("window_lo"):
+        ax2.axvspan(ds["window_lo"], ds["window_hi"], color="#ffe3d2",
+                    linewidth=0, zorder=0)
+        ax2.annotate(f"判据窗 {ds['window_lo']:.2f}–{ds['window_hi']:.1f} µM\n"
+                     f"（{ds['window_fold']:.0f} 倍宽）",
+                     (float(np.sqrt(ds["window_lo"] * ds["window_hi"])),
+                      ds["best_gap_pp"] * 0.42), ha="center", color=S2,
+                     fontsize=9)
+    ax2.set_xscale("log")
+    _plain_log(ax2, "x", [0.05, 0.5, 5, 50])
+    ax2.set_xlabel("培养液药物浓度  [µM]")
+    ax2.set_ylabel("落差  [百分点]")
+    ax2.set_title("落差不是剂量无关的（P-gp 会饱和）")
+    fig.text(0.0, -0.05,
+             "只把培养液酸化是最常做的那个对照，它已经抓到大部分 —— "
+             "但剩下那一截只有测了胞内 pH 才看得见，而胞内 pH 常规不测。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d11_arms.png")
+
+
+# ---------------------------------------------------------------- D12 -------
+
+
+def fig_d12_decompose(d12):
+    """原表点了一个机制，算出来另一个更大。"""
+    D = d12["decomposition"]
+    nom = D["nominal"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5))
+
+    labs = ["复制稀释\n（原表没点）", "旁系同源酶\n（原表点的）", "交互（负）"]
+    vals = [nom["dilution_pp"], nom["paralog_pp"], nom["interaction_pp"]]
+    cols = [S2, S1, BASE]
+    ax1.bar(range(3), vals, color=cols, width=0.55, linewidth=0)
+    ax1.axhline(nom["total_pp"], color=CRIT, lw=2)
+    ax1.annotate(f"总落差 {nom['total_pp']:.1f} pp", (2.4, nom["total_pp"]),
+                 ha="right", va="bottom", color=CRIT, fontsize=9.5)
+    ax1.axhline(0, color=INK2, lw=1.0)
+    for i, v in enumerate(vals):
+        ax1.annotate(f"{v:+.1f}", (i, v), ha="center",
+                     va="bottom" if v > 0 else "top", fontsize=10.5)
+    ax1.set_xticks(range(3))
+    ax1.set_xticklabels(labs, fontsize=9)
+    ax1.set_ylabel("对落差的贡献  [百分点]")
+    ax1.set_title("名义分解")
+    ax1.grid(axis="x", visible=False)
+
+    dv = d12["division"]
+    x = [r["T_div"] for r in dv["rows"]]
+    ax2.plot(x, [r["gap_pp"] for r in dv["rows"]], "-", color=S1, lw=2.8)
+    ax2.axhline(d12["probability"]["delta_star_pp"], color=CRIT, lw=1.6, ls=":")
+    tl = d12["nominal"]["T_div_line"]
+    ax2.axvline(tl, color=S3, lw=1.8)
+    ax2.annotate(f"细胞系 {tl:.0f} h", (tl, max(r["gap_pp"] for r in dv["rows"]) * 0.5),
+                 xytext=(6, 0), textcoords="offset points", color=S3, fontsize=9)
+    ax2.plot([tl], [dv["gap_if_division_matched_pp"]], "o", color=CRIT, ms=9,
+             zorder=5)
+    ax2.annotate(f"就算把分裂速度调成一样，\n还剩 {dv['gap_if_division_matched_pp']:.1f} pp "
+                 f"（原来的 {100 * dv['gap_if_division_matched_pp'] / dv['gap_nominal_pp']:.0f}%）",
+                 (tl, dv["gap_if_division_matched_pp"]), xytext=(12, -34),
+                 textcoords="offset points", color=CRIT, fontsize=9.5)
+    ax2.set_xscale("log")
+    _plain_log(ax2, "x", [18, 36, 72, 150, 300])
+    ax2.set_xlabel("组织倍增时间  [h]")
+    ax2.set_ylabel("落差  [百分点]")
+    ax2.set_title("只修一个修不好")
+    fig.text(0.0, -0.055,
+             f"两份是用「把组织那一面换回细胞系」算的，会重复计数 —— "
+             f"任一个单独就几乎吃掉整条落差，所以交互项为负。\n"
+             f"这不是算错，是两条机制互相冗余的真实表现。"
+             f"先验上稀释份额中位 {D['dilution_share_quantiles'][1]:.2f}，"
+             f"旁系 {D['paralog_share_quantiles'][1]:.2f}；"
+             f"稀释占优的样本有 {100 * D['dilution_dominates']:.0f}%。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d12_decompose.png")
+
+
+def fig_d12_arms(d12):
+    """原表要的四臂，在两个情境里的样子。"""
+    fa = d12["four_arms"]
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.3))
+
+    keys = ["vehicle", "ezh2_only", "ezh1_only", "both"]
+    labs = ["对照", "单 EZH2i", "单 EZH1 敲低", "联合"]
+    w = 0.36
+    xs = np.arange(4)
+    a, b = fa["cellline"], fa["tissue"]
+    ax1.bar(xs - w / 2, [a[k] for k in keys], width=w, color=S1,
+            linewidth=0, label="细胞系 Z-138")
+    ax1.bar(xs + w / 2, [b[k] for k in keys], width=w, color=S2,
+            linewidth=0, label="目标组织")
+    for i, k in enumerate(keys):
+        ax1.annotate(f"{a[k]:.3f}", (i - w / 2, a[k]), ha="center",
+                     va="bottom", fontsize=8.5, color=INK2)
+        ax1.annotate(f"{b[k]:.3f}", (i + w / 2, b[k]), ha="center",
+                     va="bottom", fontsize=8.5, color=INK2)
+    ax1.set_xticks(xs)
+    ax1.set_xticklabels(labs, fontsize=9)
+    ax1.set_ylabel("相对抑制率")
+    ax1.set_ylim(0, 0.95)
+    ax1.set_title("原表第 8 列要的四臂")
+    ax1.legend(loc="upper left", fontsize=9)
+    ax1.grid(axis="x", visible=False)
+
+    rw = d12["readout_window"]["rows"]
+    t = [r["T_h"] for r in rw]
+    ax2.plot(t, [100 * r["E_cellline"] for r in rw], "o-", color=S1, lw=2.4,
+             ms=6, label="细胞系")
+    ax2.plot(t, [100 * r["E_tissue"] for r in rw], "s-", color=S2, lw=2.4,
+             ms=6, label="组织")
+    ax2.fill_between(t, [100 * r["E_tissue"] for r in rw],
+                     [100 * r["E_cellline"] for r in rw], color=SEQ[0],
+                     alpha=0.5, linewidth=0)
+    ax2.axvline(72, color=BASE, lw=1.4, ls=":")
+    ax2.annotate("常规 72 h", (72, 72), xytext=(6, 0),
+                 textcoords="offset points", color=INK2, fontsize=9)
+    ax2.set_xscale("log")
+    _plain_log(ax2, "x", [72, 168, 336, 720])
+    ax2.set_xlabel("读数窗口  [h]")
+    ax2.set_ylabel("相对抑制率  [%]")
+    ax2.set_title("什么时候收板")
+    ax2.legend(loc="upper left", fontsize=9)
+    ax2.annotate(f"72 h 时细胞系自己也只走到 "
+                 f"{100 * rw[0]['E_cellline']:.0f}%，\n"
+                 f"两周才到 {100 * rw[4]['E_cellline']:.0f}% —— "
+                 "表观遗传读数本来就慢。",
+                 (0.97, 0.18), xycoords="axes fraction", ha="right",
+                 color=INK, fontsize=9.5)
+    fig.text(0.0, -0.05,
+             f"联合臂在细胞系里加 {a['combo_benefit_pp']:.1f} 个百分点，"
+             f"在组织里只加 {b['combo_benefit_pp']:.1f} —— "
+             f"超出 Bliss 独立性期望 {a['excess_over_bliss_pp']:+.1f} pp vs "
+             f"{b['excess_over_bliss_pp']:+.1f} pp —— 连「联合有效」这个结论本身都会失配。",
+             color=INK2, fontsize=9)
+    fig.tight_layout()
+    return _save(fig, "d12_arms.png")

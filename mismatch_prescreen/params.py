@@ -225,6 +225,8 @@ def sample_prior(spec: dict, n: int, rng: np.random.Generator) -> np.ndarray:
         return _expit(np.log(m / (1.0 - m)) + rng.normal(0.0, sigma, n))
     if spec["dist"] == "uniform":
         return rng.uniform(spec["lo"], spec["hi"], n)
+    if spec["dist"] == "norm":
+        return rng.normal(spec["mean"], spec["sd"], n)
     raise ValueError(f"unknown dist {spec['dist']}")
 
 
@@ -242,15 +244,22 @@ def quantile_to_value(spec: dict, u: np.ndarray) -> np.ndarray:
                       + norm.ppf(np.clip(u, 1e-9, 1 - 1e-9)) * sigma)
     if spec["dist"] == "uniform":
         return spec["lo"] + u * (spec["hi"] - spec["lo"])
+    if spec["dist"] == "norm":
+        # pH 本身就是对数尺度上的量，再取对数正态没有道理 —— 用正态。
+        return spec["mean"] + spec["sd"] * norm.ppf(np.clip(u, 1e-9, 1 - 1e-9))
     raise ValueError(f"unknown dist {spec['dist']}")
 
 
 def nominal(priors: dict) -> dict:
-    """先验中位数（lognorm）/ 中点（uniform），作为"名义本底状态"。"""
+    """先验中位数（lognorm / norm）/ 中点（uniform），作为"名义本底状态"。"""
     out = {}
     for k, s in priors.items():
-        out[k] = (s["median"] if s["dist"] in ("lognorm", "logitnorm")
-                  else 0.5 * (s["lo"] + s["hi"]))
+        if s["dist"] in ("lognorm", "logitnorm"):
+            out[k] = s["median"]
+        elif s["dist"] == "norm":
+            out[k] = s["mean"]
+        else:
+            out[k] = 0.5 * (s["lo"] + s["hi"])
     return out
 
 
@@ -930,3 +939,182 @@ D10_POPULATION = dict(n_cells=[1, 2, 4, 8, 16, 32, 64], T_hours=48.0, dt=0.04)
 # 机制 05：同一个终点抑制程度，不同的到达速度
 D10_RAMPS = dict(target_knockdown=0.6, ramp_h=[0.0, 6.0, 24.0, 72.0, 168.0],
                  T_hours=240.0)
+
+
+# ---------------------------------------------------------------------------
+# D11 — HCT116 / 多柔比星 / pH 与离子分布（机制 12）
+# ---------------------------------------------------------------------------
+
+D11_DECISION = dict(
+    DELTA_STAR_PP=20.0,
+    cost_keep_arm=4.0,      # 保留参考 + 酸性背景两种条件，各配溶剂与药
+    cost_missed=15.0,
+    dose_uM=1.0,            # 培养液总药物浓度
+)
+
+# 情境：细胞系按标准培养（外 7.4 / 内 7.2），组织按实体瘤（外 6.7 / 内 7.4）。
+# "外酸内碱"是肿瘤的标志性反转，而**内侧那个数常规实验根本不测**。
+D11_SCENARIO = dict(
+    pH_e_line=7.4, pH_c_line=7.2,
+    pH_e_tissue=6.7, pH_c_tissue=7.4,
+)
+
+D11_PRIORS = {
+    "pKa": dict(
+        dist="lognorm", median=8.3, gsd=1.03, unit="",
+        provenance="literature", assay="多柔比星柔红糖胺氨基的解离常数",
+        label="药物 pKa"),
+    "P_m": dict(
+        dist="lognorm", median=2.0, gsd=1.6, unit="µm/s",
+        provenance="measure", assay="中性态的被动膜通透性（PAMPA 或摄取初速率）",
+        label="中性态膜通透性"),
+    "V_pgp": dict(
+        dist="lognorm", median=0.25, gsd=2.0, unit="µM/h",
+        provenance="measure", assay="P-gp 外排最大速率（钙黄绿素或药物外排曲线）",
+        label="P-gp 外排能力"),
+    "K_pgp": dict(
+        dist="lognorm", median=4.0, gsd=1.6, unit="µM",
+        provenance="literature", assay="P-gp 的半饱和浓度",
+        label="P-gp 半饱和浓度"),
+    "k_exo": dict(
+        dist="lognorm", median=0.010, gsd=2.2, unit="1/h",
+        provenance="literature", assay="溶酶体胞吐速率（外泌体或 LAMP1 表面化）",
+        label="溶酶体胞吐速率"),
+    "V_lyso": dict(
+        dist="lognorm", median=0.05, gsd=1.6, unit="体积份额",
+        provenance="measure", assay="LysoTracker 体积份额",
+        label="溶酶体体积份额"),
+    "pH_l": dict(
+        dist="norm", mean=5.0, sd=0.30, unit="pH",
+        provenance="measure", assay="LysoSensor 比率法测溶酶体 pH",
+        label="溶酶体 pH"),
+    "beta_lyso": dict(
+        dist="uniform", lo=0.0, hi=1.0, unit="pH/pH",
+        provenance="literature", assay="胞外酸化对溶酶体 pH 的耦合斜率",
+        label="溶酶体 pH 对胞外的耦合"),
+    "Bmax": dict(
+        dist="lognorm", median=60.0, gsd=1.5, unit="µM",
+        provenance="literature", assay="核内 DNA 嵌入位点浓度",
+        label="核内结合位点容量"),
+    "Kd": dict(
+        dist="lognorm", median=2.0, gsd=1.6, unit="µM",
+        provenance="literature", assay="多柔比星–DNA 嵌入解离常数",
+        label="DNA 结合解离常数"),
+    "EC50_B": dict(
+        dist="lognorm", median=14.0, gsd=1.5, unit="µM",
+        provenance="calibrate", assay="核内结合药量–存活曲线的半效点",
+        label="药效半效核内药量"),
+    "g_hill": dict(
+        dist="lognorm", median=1.6, gsd=1.25, unit="",
+        provenance="calibrate", assay="同一条存活曲线的陡度",
+        label="药效曲线陡度"),
+    "dpH_nuc": dict(
+        dist="norm", mean=0.0, sd=0.12, unit="pH",
+        provenance="measure", assay="核内 pH 相对胞质的偏移（核定位 pH 探针）",
+        label="核–胞质 pH 偏移"),
+    "V_cyt": dict(
+        dist="norm", mean=0.60, sd=0.06, unit="体积份额",
+        provenance="literature", assay="胞质体积份额",
+        label="胞质体积份额"),
+    "V_nuc": dict(
+        dist="norm", mean=0.08, sd=0.02, unit="体积份额",
+        provenance="literature", assay="细胞核体积份额",
+        label="细胞核体积份额"),
+    "pH_c_tissue": dict(
+        dist="norm", mean=7.40, sd=0.15, unit="pH",
+        provenance="measure", assay="组织内胞质 pH（SNARF 或 pHluorin）——**常规不测**",
+        label="组织胞质 pH"),
+    "pH_e_tissue": dict(
+        dist="norm", mean=6.70, sd=0.20, unit="pH",
+        provenance="measure", assay="肿瘤间质 pH（微电极或 CEST-MRI）",
+        label="组织间质 pH"),
+}
+
+D11_FIXED = dict(A_m=1.0, charge=1.0)
+
+
+# ---------------------------------------------------------------------------
+# D12 — Z-138 / EZH2 抑制 / EZH1 冗余（机制 04）
+# ---------------------------------------------------------------------------
+
+D12_DECISION = dict(
+    DELTA_STAR_PP=20.0,
+    cost_keep_arm=6.0,      # 原表要的四臂：对照 / 各单独 / 联合
+    cost_missed=15.0,
+)
+
+D12_SCENARIO = dict(
+    T_div_line=24.0, T_div_tissue=120.0,
+    k1_line=0.012, k1_tissue=0.030,
+    alpha_line=0.6, alpha_tissue=1.8,
+)
+
+D12_PRIORS = {
+    "k2": dict(
+        dist="lognorm", median=0.090, gsd=1.4, unit="1/h",
+        provenance="calibrate", assay="EZH2 对 H3K27me3 的生成通量（剂量–标记曲线）",
+        label="EZH2 甲基化通量"),
+    "k1_line": dict(
+        dist="lognorm", median=0.012, gsd=1.8, unit="1/h",
+        provenance="measure", assay="细胞系 EZH1 蛋白量 × 比活",
+        label="细胞系 EZH1 通量"),
+    "k1_tissue": dict(
+        dist="lognorm", median=0.030, gsd=1.8, unit="1/h",
+        provenance="measure", assay="目标组织 EZH1 蛋白量 × 比活（原表要的共表达证据）",
+        label="组织 EZH1 通量"),
+    "IC50_2": dict(
+        dist="lognorm", median=0.05, gsd=1.5, unit="µM",
+        provenance="measure", assay="抑制剂对 EZH2 的酶学 IC50",
+        label="对 EZH2 的 IC50"),
+    "IC50_1": dict(
+        dist="lognorm", median=5.0, gsd=2.5, unit="µM",
+        provenance="measure", assay="同一抑制剂对 EZH1 的 IC50（选择性比）",
+        label="对 EZH1 的 IC50"),
+    "alpha_line": dict(
+        dist="lognorm", median=0.6, gsd=1.8, unit="",
+        provenance="measure", assay="细胞系中 EZH1 对标记丢失的转录上调幅度",
+        label="细胞系补偿强度"),
+    "alpha_tissue": dict(
+        dist="lognorm", median=1.8, gsd=1.8, unit="",
+        provenance="measure", assay="组织中同一上调幅度（原表的 GEARS/扰动数据）",
+        label="组织补偿强度"),
+    "q": dict(
+        dist="lognorm", median=2.0, gsd=1.4, unit="",
+        provenance="literature", assay="补偿响应对标记亏缺的协同性",
+        label="补偿协同性"),
+    "d_kdm": dict(
+        dist="lognorm", median=0.004, gsd=1.8, unit="1/h",
+        provenance="measure", assay="KDM6A/B 介导的主动去甲基化速率",
+        label="去甲基化酶速率"),
+    "T_div_line": dict(
+        dist="lognorm", median=24.0, gsd=1.2, unit="h",
+        provenance="measure", assay="细胞系倍增时间（生长曲线）",
+        label="细胞系倍增时间"),
+    "T_div_tissue": dict(
+        dist="lognorm", median=120.0, gsd=1.6, unit="h",
+        provenance="measure", assay="目标组织的增殖速率（Ki67/EdU 换算）",
+        label="组织倍增时间"),
+    "M_star": dict(
+        dist="lognorm", median=0.42, gsd=1.25, unit="相对标记",
+        provenance="calibrate", assay="增殖对 H3K27me3 的依赖阈值",
+        label="增殖所需标记阈值"),
+    "h_growth": dict(
+        dist="lognorm", median=4.0, gsd=1.3, unit="",
+        provenance="calibrate", assay="同一条依赖曲线的陡度",
+        label="标记–增殖曲线陡度"),
+    "M_max": dict(
+        dist="norm", mean=1.0, sd=0.0001, unit="相对标记",
+        provenance="design", assay="标记满度（归一化定义）",
+        label="标记满度"),
+    "combo_knockdown": dict(
+        dist="uniform", lo=0.05, hi=0.6, unit="残余份额",
+        provenance="design", assay="联合臂里 EZH1 被压到多低",
+        label="联合干预的 EZH1 残余"),
+    "dose": dict(
+        dist="lognorm", median=0.5, gsd=1.6, unit="µM",
+        provenance="design", assay="EZH2 抑制剂的使用浓度",
+        label="抑制剂浓度"),
+}
+
+D12_FIXED = dict(g_max=0.0288811, T_readout=336.0)   # g_max = ln2/24
+D12_READOUTS = [72.0, 120.0, 168.0, 240.0, 336.0, 504.0, 720.0]

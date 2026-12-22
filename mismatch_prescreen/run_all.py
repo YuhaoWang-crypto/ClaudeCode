@@ -1,7 +1,8 @@
-"""跑完整个 demo：十条机制的定量内核 + 全部图 + 仪表板数据。"""
+"""跑完整个 demo：十二条机制的定量内核 + 全部图 + 仪表板数据。"""
 
 from . import (d1_run, d2_run, d3_run, d4_run, d5_run, d6_run, d7_run,
-               d8_run, d9_run, d10_run, figures, make_dashboard_data)
+               d8_run, d9_run, d10_run, d11_run, d12_run,
+               figures, make_dashboard_data)
 
 
 def main():
@@ -77,11 +78,34 @@ def main():
           f"认出周期：间隔 ≤{rq['max_dt_recover_period']:g} h"
           f"（奈奎斯特 {r10['sampling']['period_h']/2:.2f} h）")
 
+    print("== Demo 11: HCT116 / 多柔比星 / 胞内外 pH（机制 12）")
+    r11 = d11_run.main()
+    p11, d11d = r11["probability"], r11["direction"]
+    print(f"   P(失配)={p11['p_mismatch']:.3f}  组织更敏感的比例 "
+          f"{p11['p_tissue_better']:.3f} —— 方向是单边的")
+    print(f"   符号定理：{d11d['sign_theorem']['n_grid']} 点网格无一负值；"
+          f"换成弱酸才翻号（"
+          f"{list(d11d['charge'].values())[1]['gap_pp']:+.1f} pp）")
+    ta = r11["three_arms"]
+    print(f"   只酸化培养液能复现 {100*ta['frac_reproduced']:.0f}%，"
+          f"漏 {ta['missed_pp']:.1f} pp")
+
+    print("== Demo 12: Z-138 / EZH2 抑制 / EZH1 冗余（机制 04）")
+    r12 = d12_run.main()
+    p12, dc, dv = r12["probability"], r12["decomposition"], r12["division"]
+    print(f"   P(失配)={p12['p_mismatch']:.3f}  落差中位 "
+          f"{p12['gap_pp_quantiles'][2]:.0f} pp")
+    print(f"   复制稀释份额中位 {dc['dilution_share_quantiles'][1]:.2f} > "
+          f"旁系同源酶 {dc['paralog_share_quantiles'][1]:.2f}"
+          f"（原表只点了后者）")
+    print(f"   把分裂速度调成一样，落差只从 {dv['gap_nominal_pp']:.1f} 掉到 "
+          f"{dv['gap_if_division_matched_pp']:.1f} pp")
+
     print("== 出图")
     figures.main()
     print("== 仪表板数据")
     make_dashboard_data.main()
-    print("\n结果 JSON: results/d1.json … d10.json")
+    print("\n结果 JSON: results/d1.json … d12.json")
     print("图:        figures/mismatch/*.png")
     print("仪表板:    mismatch_prescreen/dashboard/（index.html + data.json）")
 

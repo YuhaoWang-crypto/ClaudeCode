@@ -32,6 +32,7 @@ def main():
     d5, d6 = load("d5"), load("d6")
     d7, d8 = load("d7"), load("d8")
     d9, d10 = load("d9"), load("d10")
+    d11, d12 = load("d11"), load("d12")
 
     p1 = d1["probability"]
     t1 = d1["tipping"]
@@ -344,6 +345,72 @@ def main():
             p_star=d10["ranking"]["p_star"],
             consequence=d10["consequence"],
             selfcheck=d10["selfcheck"],
+        ),
+        d11=dict(
+            title=d11["title"], mechanisms=d11["mechanisms"], model=d11["model"],
+            criterion=d11["criterion"], decision=d11["decision"],
+            nominal=d11["nominal"],
+            criterion_pp=d11["probability"]["delta_star_pp"],
+            p_mismatch=d11["probability"]["p_mismatch"],
+            ci=d11["probability"]["ci"],
+            p_tissue_worse=d11["probability"]["p_tissue_worse"],
+            p_tissue_better=d11["probability"]["p_tissue_better"],
+            gap_quantiles=d11["probability"]["gap_pp_quantiles"],
+            gap_hist=d11["probability"]["gap_hist"],
+            accum_cellline_q=d11["probability"]["accum_cellline_quantiles"],
+            accum_tissue_q=d11["probability"]["accum_tissue_quantiles"],
+            direction=d11["direction"],
+            sign_theorem=d11["direction"]["sign_theorem"],
+            three_arms=d11["three_arms"],
+            dose=d11["dose"],
+            tipping=d11["tipping"]["params"],
+            n_two_sided=d11["tipping"]["n_two_sided"],
+            nominal_gap_pp=d11["tipping"]["nominal_gap_pp"],
+            ranking=[{k: r[k] for k in ("key", "label", "provenance", "assay", "unit",
+                       "S1_gap", "ST_gap", "S1_decision", "ST_decision",
+                       "evppi_groups", "cost_groups", "net_groups")}
+                     for r in d11["ranking"]["rows"]],
+            p_prior=d11["ranking"]["p_prior"],
+            p_star=d11["ranking"]["p_star"],
+            ST_sum=d11["ranking"]["ST_sum_decision"],
+            consequence=d11["consequence"],
+            selfcheck=d11["selfcheck"],
+        ),
+        d12=dict(
+            title=d12["title"], mechanisms=d12["mechanisms"], model=d12["model"],
+            criterion=d12["criterion"], decision=d12["decision"],
+            nominal=d12["nominal"],
+            criterion_pp=d12["probability"]["delta_star_pp"],
+            p_mismatch=d12["probability"]["p_mismatch"],
+            ci=d12["probability"]["ci"],
+            p_cellline_over=d12["probability"]["p_cellline_overestimates"],
+            p_tissue_over=d12["probability"]["p_tissue_overestimates"],
+            gap_quantiles=d12["probability"]["gap_pp_quantiles"],
+            gap_hist=d12["probability"]["gap_hist"],
+            mark_cellline_q=d12["probability"]["mark_rel_cellline_quantiles"],
+            mark_tissue_q=d12["probability"]["mark_rel_tissue_quantiles"],
+            decomposition=dict(
+                nominal=d12["decomposition"]["nominal"],
+                dilution_share_q=d12["decomposition"]["dilution_share_quantiles"],
+                paralog_share_q=d12["decomposition"]["paralog_share_quantiles"],
+                dilution_dominates=d12["decomposition"]["dilution_dominates"]),
+            readout_window=d12["readout_window"],
+            division=d12["division"],
+            four_arms=d12["four_arms"],
+            tipping=d12["tipping"]["params"],
+            n_two_sided=d12["tipping"]["n_two_sided"],
+            nominal_gap_pp=d12["tipping"]["nominal_gap_pp"],
+            ranking=[{k: r[k] for k in ("key", "label", "provenance", "assay", "unit",
+                       "S1_gap", "ST_gap", "S1_decision", "ST_decision",
+                       "evppi_groups", "cost_groups", "net_groups")}
+                     for r in d12["ranking"]["rows"]],
+            p_prior=d12["ranking"]["p_prior"],
+            p_star=d12["ranking"]["p_star"],
+            evpi_groups=d12["ranking"]["evpi_groups"],
+            best_measurement_evppi=d12["ranking"]["best_measurement_evppi"],
+            ST_sum=d12["ranking"]["ST_sum_decision"],
+            consequence=d12["consequence"],
+            selfcheck=d12["selfcheck"],
         ),
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)

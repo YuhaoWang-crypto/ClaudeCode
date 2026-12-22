@@ -285,7 +285,7 @@ function barTable(rows,opts){
 
 /* ========================= 页面 ========================= */
 const D = await (await fetch('data.json')).json();
-const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6, d7=D.d7, d8=D.d8, d9=D.d9, d10=D.d10;
+const d1=D.d1, d2=D.d2, d3=D.d3, d4=D.d4, d5=D.d5, d6=D.d6, d7=D.d7, d8=D.d8, d9=D.d9, d10=D.d10, d11=D.d11, d12=D.d12;
 
 /* ================= Demo 5 · FBA（现场解线性规划） =================
    有界变量两阶段单纯形。对 480 个先验样本与 scipy/HiGHS 对拍：
@@ -577,6 +577,120 @@ const SLIDERS8=[
 ];
 const N7=121, CORE7=d7.decision.core_fraction, T7=d7.decision.T_readout_h;
 const CYC8=d8.decision.cycle_total_h;
+
+/* ---------- Demo 11 内核：四室弱电解质分配（通量平衡） ----------------- */
+const SLIDERS11=[
+  {k:'pH_c_tissue',lab:'组织胞质 pH（常规不测）',lo:6.3,hi:7.9,log:false,unit:'',tag:'可实测'},
+  {k:'pH_e_tissue',lab:'组织间质 pH',       lo:6.0,hi:7.5,log:false,unit:'',tag:'可实测'},
+  {k:'pKa',       lab:'药物 pKa',           lo:5.0,hi:11.0,log:false,unit:'',tag:'文献'},
+  {k:'beta_lyso', lab:'溶酶体 pH 对胞外的耦合 β',lo:0,hi:3,log:false,unit:'',tag:'文献'},
+  {k:'V_pgp',     lab:'P-gp 外排能力',      lo:0.01,hi:5,log:true,unit:'µM/h',tag:'可实测'},
+  {k:'P_m',       lab:'中性态膜通透性',     lo:0.2,hi:20,log:true,unit:'µm/s',tag:'可实测'},
+  {k:'V_lyso',    lab:'溶酶体体积份额',     lo:0.005,hi:0.3,log:true,unit:'',tag:'可实测'},
+  {k:'k_exo',     lab:'溶酶体胞吐速率',     lo:0.001,hi:0.3,log:true,unit:'1/h',tag:'文献'},
+  {k:'Bmax',      lab:'核内结合位点容量',   lo:10,hi:300,log:true,unit:'µM',tag:'文献'},
+];
+const P11=Object.fromEntries(SLIDERS11.map(s=>[s.k,d11.nominal[s.k]]));
+const DOSE11=d11.decision.dose_uM, CHG11=1.0;
+function trap11(pKa,pH,z){return 1+Math.pow(10,Math.min(z*(pKa-pH),12));}
+function ss11(p,dose){
+  const Ne=dose/trap11(p.pKa,p.pH_e,p.charge);
+  if(!(Ne>0)) return {B_n:0,cell_accum:0,D_c:0,D_l:0,D_n_free:0};
+  const loss=x=>{const Dc=x*trap11(p.pKa,p.pH_c,p.charge),
+    Dl=x*trap11(p.pKa,p.pH_l,p.charge);
+    return p.V_pgp*Dc/(p.K_pgp+Dc)+p.k_exo*p.V_lyso*Dl;};
+  const g=x=>p.P_m*p.A_m*(Ne-x)-loss(x);
+  let lo=0,hi=Ne;
+  for(let i=0;i<80;i++){const m=0.5*(lo+hi); if(g(m)>0) lo=m; else hi=m;}
+  const Nc=0.5*(lo+hi);
+  const Dc=Nc*trap11(p.pKa,p.pH_c,p.charge);
+  const Dn=Nc*trap11(p.pKa,p.pH_n,p.charge);
+  const Dl=Nc*trap11(p.pKa,p.pH_l,p.charge);
+  const Bn=p.Bmax*Dn/(p.Kd+Dn);
+  const cell=(p.V_cyt*Dc+p.V_nuc*(Dn+Bn)+p.V_lyso*Dl)/dose;
+  return {D_c:Dc,D_n_free:Dn,D_l:Dl,B_n:Bn,cell_accum:cell};
+}
+function inh11(p,dose){const B=ss11(p,dose).B_n;
+  if(!(B>0)) return 0; const g=p.g_hill;
+  return Math.pow(B,g)/(Math.pow(p.EC50_B,g)+Math.pow(B,g));}
+function scen11(which,over){
+  const p={...d11.nominal,...P11,...(over||{}),charge:CHG11,A_m:1.0};
+  if(which==='cellline'){p.pH_e=p.pH_e_line; p.pH_c=p.pH_c_line;}
+  else {p.pH_e=p.pH_e_tissue; p.pH_c=p.pH_c_tissue;}
+  p.pH_n=p.pH_c+p.dpH_nuc;
+  p.pH_l=d11.nominal.pH_l+(p.beta_lyso||0)*(7.4-p.pH_e);
+  return p;
+}
+function gap11(over,dose){
+  const d=dose||DOSE11;
+  const a=scen11('cellline',over), b=scen11('tissue',over);
+  const sa=ss11(a,d), sb=ss11(b,d);
+  const Ea=inh11(a,d), Eb=inh11(b,d);
+  return {E_cellline:Ea,E_tissue:Eb,gap_pp:100*(Ea-Eb),sa,sb,a,b};
+}
+
+/* ---------- Demo 12 内核：两酶竞争 + 复制稀释 -------------------------- */
+const SLIDERS12=[
+  {k:'T_div_tissue',lab:'组织倍增时间',  lo:18,hi:400,log:true, unit:'h', tag:'可实测'},
+  {k:'T_readout', lab:'读数窗口',        lo:48,hi:720,log:true, unit:'h', tag:'设计'},
+  {k:'k1_tissue', lab:'组织 EZH1 通量',  lo:0.001,hi:0.12,log:true,unit:'1/h',tag:'可实测'},
+  {k:'alpha_tissue',lab:'组织补偿强度',  lo:0,  hi:6,  log:false,unit:'',  tag:'可实测'},
+  {k:'dose',      lab:'抑制剂浓度',      lo:0.02,hi:20,log:true, unit:'µM',tag:'设计'},
+  {k:'IC50_1',    lab:'对 EZH1 的 IC50', lo:0.1,hi:200,log:true, unit:'µM',tag:'可实测'},
+  {k:'M_star',    lab:'增殖所需标记阈值',lo:0.15,hi:0.85,log:false,unit:'',tag:'需标定'},
+  {k:'d_kdm',     lab:'去甲基化酶速率',  lo:0.0005,hi:0.05,log:true,unit:'1/h',tag:'可实测'},
+  {k:'combo_knockdown',lab:'联合臂 EZH1 残余',lo:0.02,hi:0.9,log:false,unit:'',tag:'设计'},
+];
+const P12=Object.fromEntries(SLIDERS12.map(s=>[s.k,d12.nominal[s.k]]));
+const LN2=Math.log(2), DT12=0.5;
+function clr12(p){return p.d_kdm+LN2/p.T_div;}
+function ssNo12(p,C){const a2=p.k2/(1+C/p.IC50_2), a1=p.k1/(1+C/p.IC50_1);
+  const sm=a2+a1, d=clr12(p); return sm*p.M_max/(d*p.M_max+sm);}
+function traj12(p,C,T){
+  const M0=ssNo12(p,0), n=Math.round(T/DT12), M=new Float64Array(n+1);
+  M[0]=M0; const d=clr12(p);
+  for(let i=0;i<n;i++){
+    const a2=p.k2/(1+C/p.IC50_2);
+    let a1=p.k1/(1+C/p.IC50_1);
+    if(p.alpha>0&&M0>0){const def=Math.max(0,1-M[i]/M0);
+      a1*=1+p.alpha*Math.pow(def,p.q);}
+    const dM=(a2+a1)*(1-M[i]/p.M_max)-d*M[i];
+    M[i+1]=Math.max(M[i]+dM*DT12,0);
+  }
+  return {M,M0,n};
+}
+function doub12(p,C,T){const tr=traj12(p,C,T); let s=0;
+  const h=p.h_growth;
+  const g=m=>p.g_max*Math.pow(m,h)/(Math.pow(p.M_star,h)+Math.pow(m,h));
+  for(let i=0;i<tr.n;i++) s+=0.5*(g(tr.M[i])+g(tr.M[i+1]))*DT12;
+  return s/LN2;}
+function inh12(p,C,T){const v=doub12(p,0,T); if(v<=1e-9) return 0;
+  return Math.max(0,1-doub12(p,C,T)/v);}
+function scen12(which,over){
+  const p={...d12.nominal,...P12,...(over||{})};
+  if(which==='cellline'){p.T_div=p.T_div_line; p.k1=p.k1_line; p.alpha=p.alpha_line;}
+  else {p.T_div=p.T_div_tissue; p.k1=p.k1_tissue; p.alpha=p.alpha_tissue;}
+  return p;
+}
+function gap12(over){
+  const T=(over&&over.T_readout)||P12.T_readout;
+  const a=scen12('cellline',over), b=scen12('tissue',over);
+  const Ea=inh12(a,a.dose,T), Eb=inh12(b,b.dose,T);
+  const ta=traj12(a,a.dose,T), tb=traj12(b,b.dose,T);
+  return {E_cellline:Ea,E_tissue:Eb,gap_pp:100*(Ea-Eb),
+          ta,tb,mark_a:ta.M[ta.n]/ta.M0,mark_b:tb.M[tb.n]/tb.M0,a,b,T};
+}
+function arms12(which){
+  // 四个臂必须除同一个分母 —— 未加药、未敲低的那个对照。各除各的溶剂对照
+  // 会让单敲低臂按构造恒等于 0，联合臂与单药臂也不可比。
+  const T=P12.T_readout, p=scen12(which), kd=p.combo_knockdown;
+  const ref=doub12(p,0,T);
+  const rel=(q,C)=>ref<=1e-9?0:Math.max(0,1-doub12(q,C,T)/ref);
+  const q_kd={...p,k1:p.k1*kd};
+  const e2=rel(p,p.dose), e1=rel(q_kd,0), bo=rel(q_kd,p.dose);
+  return {ezh2_only:e2,ezh1_only:e1,both:bo,combo_benefit_pp:100*(bo-e2),
+          excess_over_bliss_pp:100*(bo-(e2+e1-e2*e1))};
+}
 
 /* ---------- Demo 9 内核：Rb–E2F 双稳（闭式消元，对 Python 逐样本验过） ---- */
 const SLIDERS9=[
@@ -2397,7 +2511,199 @@ ${d10.consequence.readouts.map(r=>`<li><b style="color:${r.informative===true?'v
 <div class="hr"></div>
 
 <div class="sec">
-<div class="sechead"><h2>对实验的指导：这十条做完该怎么排组</h2></div>
+<div class="sechead"><h2>Demo 11 · HCT116 / 多柔比星 / 胞内外 pH</h2>
+<span class="tag">机制 12</span><span class="tag">通量平衡下的弱电解质分配</span></div>
+<p class="sub">原表第 12 行："弱碱药物的跨膜分配和核内结合均受 pH 影响。<b>只看培养液 pH 可能判断错方向。</b>"
+失效信号写得更具体："若<b>胞内</b> pH 未知，方向可能不稳定。"
+这一条我把那句话做成了可以证伪的命题 —— 然后它被证伪了。</p>
+
+<div class="banner" style="border-left-color:var(--good)">
+<b>符号定理：弱碱 + 组织「外酸内碱」⇒ 落差恒正，方向是<u>稳</u>的。</b>
+论证一句话：胞外越酸 ⇒ 可透膜的中性态越少；胞质越碱 ⇒ 胞内捕获越弱。
+两件事都减少核内药量，<b>方向一致、不互相抵消</b>，所以造不出翻转。
+数值上：${fmt(d11.sign_theorem.n_grid,0)} 点网格里没有一个负值，
+${fmt(d11.p_tissue_better,3)} 的蒙特卡洛样本里组织更敏感。
+<b>所以原表那句要改：胞内 pH 不确定影响的是幅度，不是符号。</b></div>
+
+<div class="grid2">
+<div class="card"><h3>那"方向"到底由什么定？电荷类型</h3>
+<table><thead><tr><th>药物类型</th><th class="num">落差</th></tr></thead><tbody>
+${Object.entries(d11.direction.charge).map(([k,v])=>`<tr><td>${k}</td>
+ <td class="num" style="color:${v.gap_pp>0?'var(--crit)':'var(--good)'}"><b>${fmt(v.gap_pp,1)} pp</b></td></tr>`).join('')}
+</tbody></table>
+<p class="note">同一套 pH、同一个 pKa，只把电荷从弱碱换成弱酸 —— 方向就反过来了。
+组织的"外酸内碱"对弱碱处处不利，对弱酸反而略有利。
+<b>所以该问的不是"胞内 pH 测了没"，而是"这药是酸是碱"。</b></p>
+<p class="note" style="margin-top:8px">要靠胞质 pH 把符号翻过来，得掉到
+<b>pH ${fmt(d11.direction.pH_c_flip.pH_c_star,2)}</b>
+（闭式平衡近似给 ${fmt(d11.direction.pH_c_flip.analytic,2)}，差的那
+${fmt(Math.abs(d11.direction.pH_c_flip.pH_c_star-d11.direction.pH_c_flip.analytic),2)}
+个 pH 单位正是两条不可逆损失通路的贡献）—— 细胞早活不成了。</p>
+</div>
+<div class="card"><h3>为什么非写成通量平衡不可</h3>
+<p class="note">如果只写热力学平衡（中性态各室相等），在培养液浓度被钳住的前提下
+核内浓度<b>只由 pH 决定</b>，溶酶体放多少个都不影响核内 —— 它只是个旁支水库。
+可现实里溶酶体捕获确实造成耐药。</p>
+<p class="note" style="margin-top:8px">代码里做了对照实验：把溶酶体体积放大 100 倍 ——</p>
+<table><thead><tr><th>条件</th><th class="num">核内游离浓度变化</th></tr></thead><tbody>
+<tr><td>热力学平衡（关掉 P-gp 与胞吐）</td><td class="num">${fmt(d11.selfcheck.lysosome.equilibrium_fold,3)}×</td></tr>
+<tr><td>通量平衡（打开）</td><td class="num" style="color:var(--crit)">${fmt(d11.selfcheck.lysosome.nonequilibrium_fold,4)}×</td></tr>
+</tbody></table>
+<p class="note"><b>有了不可逆损失，溶酶体才真正和细胞核抢药。</b>
+另一个自检：关掉损失后数值解必须退回 Henderson–Hasselbalch 闭式解 ——
+相对误差 ${sig(d11.selfcheck.equilibrium.rel_err)}。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动本底 pH 与转运参数，现场解通量平衡</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl11"></div>
+    <p class="note" style="margin-top:10px">每拖一次就重解一遍四室稳态（80 步二分）。
+    <b>把"组织胞质 pH"往下拖</b>，落差会缩小 —— 但一直拖到
+    pH ${fmt(d11.direction.pH_c_flip.pH_c_star,2)} 以下才变号，而那早已不是活细胞。
+    <b>把"溶酶体耦合 β"拉满</b>也翻不过来：它会饱和在
+    ${fmt(d11.direction.beta_flip.gap_at_hi,1)} pp。</p>
+    <div id="verdict11" style="margin-top:14px"></div>
+    <div id="tiles11" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="comp11"></div>
+    <p class="note">四室药物分布（对数刻度）。溶酶体那一柱不杀细胞，却占掉整细胞药量的大头 ——
+    这就是"整细胞药量"会骗人的原因。</p>
+    <div id="dose11" style="margin-top:10px"></div>
+    <p class="note">落差 vs 剂量。P-gp 会饱和，所以这条不是平的。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>只酸化培养液的那个常规对照，够不够</h3>
+<table><thead><tr><th>臂</th><th class="num">相对抑制率</th></tr></thead><tbody>
+<tr><td>A 标准培养（外 7.4 / 内 7.2）</td><td class="num">${fmt(d11.three_arms.E_standard,3)}</td></tr>
+<tr><td>B 只把培养液酸化（外 6.7 / 内 7.2）</td><td class="num">${fmt(d11.three_arms.E_acidified_medium_only,3)}</td></tr>
+<tr><td>C 连胞质一起换成组织值（外 6.7 / 内 7.4）</td><td class="num">${fmt(d11.three_arms.E_true_tissue,3)}</td></tr>
+</tbody></table>
+<p class="note">真实失配 A−C = <b>${fmt(d11.three_arms.true_gap_pp,1)} pp</b>；
+只酸化培养液能看到 ${fmt(d11.three_arms.gap_seen_pp,1)} pp，
+<b>复现了 ${fmt(100*d11.three_arms.frac_reproduced,0)}%</b>。
+剩下 ${fmt(d11.three_arms.missed_pp,1)} 个百分点要测胞内 pH 才看得见。</p>
+<p class="note" style="margin-top:8px"><b>这是个让人松口气的结果：</b>
+那个便宜对照已经抓到绝大部分。原表把"记录胞内外 pH"列为保留项是对的，
+但如果预算紧，<b>先做酸化培养液那一组</b>，胞内 pH 可以缓。</p>
+</div>
+<div class="card"><h3>这一条上没有一项测量值得做</h3>
+<p class="note">先验失配概率 <b>${fmt(d11.p_prior,3)}</b> 远高于翻转阈值 ${fmt(d11.p_star,2)}，
+所以先验下最优动作已经是把两种 pH 背景各做一组。
+<b>十七项参数的 EVPPI 全部恰好为 0</b> —— 不是"价值小"，是"价值精确为零"：
+无论测出什么值，最优动作都不变。</p>
+<p class="note" style="margin-top:8px">Sobol 还是有用的，但用途不同：
+ST 和为 ${fmt(d11.ST_sum,2)}（远大于 1，交互主导）。
+排前面的是 ${d11.ranking[0].label}（ST=${fmt(d11.ranking[0].ST_decision,3)}）
+和 ${d11.ranking[1].label}（ST=${fmt(d11.ranking[1].ST_decision,3)}）——
+都是<b>药效侧</b>而不是转运侧的参数。
+<b>想把这个模型做准，该标定的是核内药量–存活曲线，不是再去测一遍 pH。</b></p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>Demo 12 · Z-138 / EZH2 抑制 / EZH1 冗余</h2>
+<span class="tag">机制 04</span><span class="tag">共享底物池上的两酶竞争</span></div>
+<p class="sub">原表第 04 行："靶点受抑后，同源酶仍能维持部分功能。<b>单靶点读数可能高估增殖抑制。</b>"
+失效信号："EZH2 降低后 EZH1 上调或仍活跃，H3K27me3 部分保留，细胞继续增殖。"</p>
+
+<div class="banner" style="border-left-color:var(--s2)">
+<b>算出来有两个失配来源，而原表只点了一个。</b>
+H3K27me3 主要靠<b>细胞分裂稀释</b>掉 —— 新合成的组蛋白是空白的。
+细胞系一天一倍，组织可能五天一倍，于是同样抑制 EZH2，<b>慢分裂的组织里这个标记根本掉不下来</b>。
+名义分解：总落差 ${fmt(d12.decomposition.nominal.total_pp,1)} pp 里，
+复制稀释占 <b>${fmt(100*d12.decomposition.dilution_share_q[1],0)}%</b>（先验中位），
+旁系同源酶占 ${fmt(100*d12.decomposition.paralog_share_q[1],0)}% ——
+<b>原表没点的那一个更大</b>，而且在 ${fmt(100*d12.decomposition.dilution_dominates,0)}% 的先验样本里占优。</div>
+
+<div class="grid2">
+<div class="card"><h3>只修一个修不好</h3>
+<p class="note">把组织的倍增时间调到和细胞系一模一样（${fmt(d12.nominal.T_div_line,0)} h），
+落差从 ${fmt(d12.division.gap_nominal_pp,1)} pp 只掉到
+<b>${fmt(d12.division.gap_if_division_matched_pp,1)} pp</b> ——
+还剩 ${fmt(100*d12.division.gap_if_division_matched_pp/d12.division.gap_nominal_pp,0)}%。</p>
+<p class="note">这也解释了分解里那个<b>负交互项</b>
+（${fmt(d12.decomposition.nominal.interaction_pp,1)} pp）：两份不是独立相加的，
+任一个单独就几乎吃掉整条落差。<b>两条机制互相冗余</b> ——
+所以"换个分裂快的类器官"或"挑 EZH1 低的模型"，单独做哪个都救不回来。</p>
+</div>
+<div class="card"><h3>连「联合有效」这个结论本身都会失配</h3>
+<table><thead><tr><th>臂</th><th class="num">细胞系</th><th class="num">组织</th></tr></thead><tbody>
+${['vehicle','ezh2_only','ezh1_only','both'].map((k,i)=>`<tr>
+ <td>${['对照','单 EZH2i','单 EZH1 敲低','联合'][i]}</td>
+ <td class="num">${fmt(d12.four_arms.cellline[k],3)}</td>
+ <td class="num">${fmt(d12.four_arms.tissue[k],3)}</td></tr>`).join('')}
+</tbody></table>
+<p class="note">联合臂在细胞系里加 <b>${fmt(d12.four_arms.cellline.combo_benefit_pp,1)} 个百分点</b>，
+在组织里只加 ${fmt(d12.four_arms.tissue.combo_benefit_pp,1)}。
+<b>你在细胞系里验证了"联合优于单药"，到组织里这个结论会缩水
+${fmt(Math.abs(d12.four_arms.benefit_gap_pp),1)} 个百分点。</b></p>
+<p class="note" style="margin-top:8px">注意单 EZH1 敲低本身几乎没效（${fmt(d12.four_arms.cellline.ezh1_only,3)}）——
+EZH2 在岗时 EZH1 贡献很小。<b>这正是冗余的定义：平时看不见，顶上时才现形。</b></p>
+<p class="note" style="margin-top:8px">四臂同除一个对照（未加药、未敲低），所以 Bliss 独立性比较有意义：
+联合臂超出 Bliss 期望 <b>${fmt(d12.four_arms.cellline.excess_over_bliss_pp,1)} pp</b>（细胞系）
+vs <b>${fmt(d12.four_arms.tissue.excess_over_bliss_pp,1)} pp</b>（组织）——
+<b>协同本身也会失配</b>，不只是绝对药效。</p>
+</div>
+</div>
+
+<div class="card">
+<h3>拖动本底，现场积分标记动力学</h3>
+<div class="grid2">
+  <div><div class="ctl" id="ctl12"></div>
+    <p class="note" style="margin-top:10px">每拖一次重新积分 H3K27me3 的轨迹并重算四臂。
+    <b>把"组织倍增时间"拖到和细胞系一样</b>，看落差掉多少（掉不到零）。
+    <b>把"读数窗口"往左拖到 72 h</b>，会看到连细胞系自己都还没走完 ——
+    表观遗传读数本来就慢。</p>
+    <div id="verdict12" style="margin-top:14px"></div>
+    <div id="tiles12" class="tiles" style="margin-top:12px"></div>
+  </div>
+  <div><div id="mark12"></div>
+    <p class="note">H3K27me3 轨迹（相对未处理）。横线是增殖所需阈值 M*。
+    标记掉到线下才停增殖 —— 组织那条压根下不来。</p>
+    <div id="split12" style="margin-top:10px"></div>
+    <p class="note">落差分解随组织倍增时间的变化。</p>
+  </div>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card"><h3>靶点明明抑住了，功能却没动</h3>
+<p class="note">这一条最该带走的一句：<b>EZH2 的靶点占有率在两个情境里按设定完全相同</b> ——
+药确实抑住了酶。可 H3K27me3 剩余是
+${fmt(d12.consequence.mark_rel_cellline,2)}（细胞系）vs
+<b>${fmt(d12.consequence.mark_rel_tissue,2)}</b>（组织）。</p>
+<p class="note"><b>所以"证明药物击中靶点"完全不能证明药物有用。</b>
+原表第 8 列要求"确认两靶点均受到影响"，量化之后这个要求要补一句：
+<b>靶点 engagement 之外必须加测功能读数（H3K27me3）与增殖速率</b>，
+否则四臂设计也只是确认了药能结合。</p>
+</div>
+<div class="card"><h3>读数窗口：72 h 远远不够</h3>
+<table><thead><tr><th>收板时间</th><th class="num">细胞系</th><th class="num">组织</th><th class="num">落差</th></tr></thead><tbody>
+${d12.readout_window.rows.map(r=>`<tr><td>${fmt(r.T_h,0)} h</td>
+ <td class="num">${fmt(r.E_cellline,3)}</td><td class="num">${fmt(r.E_tissue,3)}</td>
+ <td class="num">${fmt(r.gap_pp,1)}</td></tr>`).join('')}
+</tbody></table>
+<p class="note">标记的弛豫时标：细胞系 ${fmt(d12.readout_window.relaxation[0].tau_h,0)} h，
+组织 ${fmt(d12.readout_window.relaxation[1].tau_h,0)} h。
+名义参数下标记在窗口内<b>来得及</b>走到新稳态，
+所以稀释那一份靠的是<b>新稳态更高</b>，不是"还没来得及掉"——
+<b>这一点与我最初的猜测相反，是算出来才确认的。</b></p>
+</div>
+</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="sec">
+<div class="sechead"><h2>对实验的指导：这十二条做完该怎么排组</h2></div>
 <div class="grid2">
 <div class="card"><h3>Demo 1 · 必须保留</h3><ul>
 <li><b>基础与 HGF 背景各配溶剂对照与吉非替尼</b> —— 失配概率 ${fmt(d1.p_mismatch,2)} 远高于决策翻转阈值，不要靠预筛省掉它。</li>
@@ -2516,10 +2822,12 @@ ${fmt((1-d5.probability_viability_frac)*100,0)}% 的参数组合让溶剂对照�
   const c8=$('#ctl8'); SLIDERS8.forEach(s=>c8.appendChild(sliderRow(s,P8,update8)));
   const c9=$('#ctl9'); SLIDERS9.forEach(s=>c9.appendChild(sliderRow(s,P9,update9)));
   const c10=$('#ctl10'); SLIDERS10.forEach(s=>c10.appendChild(sliderRow(s,P10,update10)));
+  const c11=$('#ctl11'); SLIDERS11.forEach(s=>c11.appendChild(sliderRow(s,P11,update11)));
+  const c12=$('#ctl12'); SLIDERS12.forEach(s=>c12.appendChild(sliderRow(s,P12,update12)));
   $('#sl_t4').addEventListener('input',e=>{T4.v=+e.target.value;
     $('#vl_t4').textContent=T4.v+' h'; update4();});
   update1(); update2(); update3(); update4(); update5(); update6(); update7(); update8();
-  update9(); update10();
+  update9(); update10(); update11(); update12();
   addEventListener('resize',()=>{clearTimeout(window.__rz);
     window.__rz=setTimeout(()=>{drawBoundary($('#bd')); drawBoundary3($('#bd3'));},150);});
 }
@@ -2855,6 +3163,156 @@ function ttpPair8(){
 }
 
 /* ---------- Demo 9 / 10 渲染 ---------------------------------------- */
+/* ---------- Demo 11 / 12 渲染 ---------------------------------------- */
+function comp11SVG(r){
+  const W=520,H=250,ml=50,mr=12,mt=16,mb=44,iw=W-ml-mr,ih=H-mt-mb;
+  const names=['胞质','核内游离','核内结合','溶酶体'];
+  const A=[r.sa.D_c,r.sa.D_n_free,r.sa.B_n,r.sa.D_l];
+  const B=[r.sb.D_c,r.sb.D_n_free,r.sb.B_n,r.sb.D_l];
+  const all=A.concat(B).filter(v=>v>0);
+  const hi=Math.max(...all,1e-6)*1.6, lo=Math.max(Math.min(...all)*0.5,1e-5);
+  const ly=v=>mt+ih-(Math.log(Math.max(v,lo))-Math.log(lo))/(Math.log(hi)-Math.log(lo))*ih;
+  const bw=iw/4*0.32;
+  let g='';
+  for(let e=Math.ceil(Math.log10(lo));e<=Math.log10(hi);e++){const v=Math.pow(10,e);
+    if(v<lo||v>hi) continue;
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="10.5" fill="${css('--ink2')}">${v>=1?v:v.toExponential(0)}</text>`;}
+  names.forEach((n,i)=>{const cx=ml+iw*(i+0.5)/4;
+    g+=`<rect x="${cx-bw-2}" y="${ly(A[i])}" width="${bw}" height="${mt+ih-ly(A[i])}" fill="${S1C()}"/>`;
+    g+=`<rect x="${cx+2}" y="${ly(B[i])}" width="${bw}" height="${mt+ih-ly(B[i])}" fill="${css('--s2')}"/>`;
+    g+=`<text x="${cx}" y="${mt+ih+18}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${n}</text>`;});
+  g+=`<rect x="${ml+4}" y="${mt+2}" width="10" height="10" fill="${S1C()}"/>`;
+  g+=`<text x="${ml+18}" y="${mt+11}" font-size="10.5" fill="${css('--ink2')}">细胞系</text>`;
+  g+=`<rect x="${ml+70}" y="${mt+2}" width="10" height="10" fill="${css('--s2')}"/>`;
+  g+=`<text x="${ml+84}" y="${mt+11}" font-size="10.5" fill="${css('--ink2')}">组织</text>`;
+  g+=`<text x="${ml+iw/2}" y="${H-5}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">各室药物浓度 [µM，对数]</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function dose11SVG(){
+  const W=520,H=200,ml=48,mr=12,mt=14,mb=36,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=0.05,hi=50, pts=[];
+  for(let i=0;i<=28;i++){const d=lo*Math.pow(hi/lo,i/28); pts.push([d,gap11(null,d).gap_pp]);}
+  const ymax=Math.max(...pts.map(p=>p[1]),25)*1.15, ymin=Math.min(...pts.map(p=>p[1]),0);
+  const lx=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const ly=v=>mt+ih-(v-ymin)/(ymax-ymin+1e-9)*ih;
+  let g=`<line x1="${ml}" y1="${ly(0)}" x2="${ml+iw}" y2="${ly(0)}" stroke="${css('--grid')}"/>`;
+  g+=`<line x1="${ml}" y1="${ly(d11.criterion_pp)}" x2="${ml+iw}" y2="${ly(d11.criterion_pp)}" stroke="${css('--crit')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  g+=`<path d="${pts.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ')}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  g+=`<line x1="${lx(DOSE11)}" y1="${mt}" x2="${lx(DOSE11)}" y2="${mt+ih}" stroke="${css('--s3')}" stroke-width="1.6"/>`;
+  g+=`<text x="${lx(DOSE11)+5}" y="${mt+12}" font-size="10.5" fill="${css('--s3')}">当前 ${DOSE11} µM</text>`;
+  [0.05,0.5,5,50].forEach(v=>g+=`<text x="${lx(v)}" y="${mt+ih+18}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${v}</text>`);
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">培养液浓度 [µM] · 纵轴 落差 pp</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function update11(){
+  const r=gap11();
+  const bad=Math.abs(r.gap_pp)>d11.criterion_pp;
+  const fold=r.sa.cell_accum/Math.max(r.sb.cell_accum,1e-9);
+  const lysoShare=v=>{const p=v===1?r.a:r.b, sv=v===1?r.sa:r.sb;
+    const tot=p.V_cyt*sv.D_c+p.V_nuc*(sv.D_n_free+sv.B_n)+p.V_lyso*sv.D_l;
+    return p.V_lyso*sv.D_l/Math.max(tot,1e-12);};
+  let txt;
+  if(r.gap_pp<0){txt=`<b>方向翻过来了：</b>组织反而更敏感（落差 ${fmt(r.gap_pp,1)} pp）。
+    注意这需要你把参数推到生理范围之外 —— 名义先验下
+    ${fmt(d11.p_tissue_better,3)} 的样本会这样。`;}
+  else if(bad){txt=`<b>判为失配：</b>相对抑制率 ${fmt(r.E_cellline,3)}（细胞系）vs
+    ${fmt(r.E_tissue,3)}（组织），差 <b>${fmt(r.gap_pp,1)} 个百分点</b>。
+    核内结合药量差 ${fmt(r.sa.B_n/Math.max(r.sb.B_n,1e-9),1)} 倍 ——
+    而培养液浓度两边完全一样。`;}
+  else{txt=`<b>判为不失配：</b>落差 ${fmt(r.gap_pp,1)} pp < ${d11.criterion_pp}。
+    当前 pH 组合下两个情境的核内药量差不多。注意这不等于"方向变了"——
+    在这个模型里落差只会趋近 0，不会变负。`;}
+  $('#verdict11').innerHTML=`<div class="verdict ${bad?'bad':'ok'}">${txt}</div>`;
+  $('#tiles11').innerHTML=`
+   <div class="tile"><div class="k">相对抑制率落差</div>
+     <div class="v" style="color:${bad?'var(--crit)':'var(--good)'}">${fmt(r.gap_pp,1)} pp</div>
+     <div class="n">判据 ${d11.criterion_pp} 个百分点</div></div>
+   <div class="tile"><div class="k">整细胞药量（可测）</div>
+     <div class="v">${fmt(r.sa.cell_accum,1)} / ${fmt(r.sb.cell_accum,1)}</div>
+     <div class="n">倍：细胞系 / 组织，差 ${fmt(fold,1)} 倍</div></div>
+   <div class="tile"><div class="k">核内结合药量（真正杀细胞的）</div>
+     <div class="v">${fmt(r.sa.B_n,1)} / ${fmt(r.sb.B_n,1)}</div>
+     <div class="n">µM，差 ${fmt(r.sa.B_n/Math.max(r.sb.B_n,1e-9),1)} 倍</div></div>
+   <div class="tile"><div class="k">药在溶酶体里的占比</div>
+     <div class="v" style="color:${lysoShare(1)>0.5?'var(--s2)':'var(--ink)'}">${fmt(100*lysoShare(1),0)}% / ${fmt(100*lysoShare(2),0)}%</div>
+     <div class="n">这部分不杀细胞，却算进整细胞药量</div></div>`;
+  $('#comp11').innerHTML=comp11SVG(r);
+  $('#dose11').innerHTML=dose11SVG();
+}
+
+function mark12SVG(r){
+  const W=520,H=235,ml=48,mr=12,mt=16,mb=38,iw=W-ml-mr,ih=H-mt-mb;
+  const n=r.ta.n, T=r.T;
+  const lx=i=>ml+i/n*iw, ly=v=>mt+ih-v*ih;
+  const path=(tr,col,dash)=>{let d='';
+    const st=Math.max(1,Math.floor(tr.n/260));
+    for(let i=0;i<=tr.n;i+=st) d+=(i?'L':'M')+lx(i).toFixed(1)+' '+ly(tr.M[i]/tr.M0).toFixed(1)+' ';
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6"${dash?' stroke-dasharray="6 4"':''}/>`;};
+  let g='';
+  for(let v=0;v<=1.001;v+=0.25){
+    g+=`<line x1="${ml}" y1="${ly(v)}" x2="${ml+iw}" y2="${ly(v)}" stroke="${css('--grid')}"/>`;
+    g+=`<text x="${ml-7}" y="${ly(v)+4}" text-anchor="end" font-size="11" fill="${css('--ink2')}">${fmt(v,2)}</text>`;}
+  const mstar=P12.M_star/r.ta.M0;
+  if(mstar<=1.05){
+    g+=`<line x1="${ml}" y1="${ly(mstar)}" x2="${ml+iw}" y2="${ly(mstar)}" stroke="${css('--crit')}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+    g+=`<text x="${ml+iw-4}" y="${ly(mstar)-5}" text-anchor="end" font-size="10.5" fill="${css('--crit')}">增殖阈值 M*</text>`;}
+  g+=path(r.ta,S1C(),false)+path(r.tb,css('--s2'),true);
+  for(let k=0;k<=4;k++){const h=T*k/4;
+    g+=`<text x="${lx(n*k/4)}" y="${mt+ih+18}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${fmt(h,0)}</text>`;}
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">时间 [h] · 纵轴 H3K27me3（相对未处理）</text>`;
+  g+=`<text x="${ml+6}" y="${mt+12}" font-size="10.5" fill="${css('--ink2')}">实线＝细胞系 · 虚线＝组织</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function split12SVG(){
+  const W=520,H=195,ml=48,mr=12,mt=14,mb=36,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=18,hi=400,pts=[];
+  for(let i=0;i<=18;i++){const td=lo*Math.pow(hi/lo,i/18);
+    pts.push([td,gap12({T_div_tissue:td}).gap_pp]);}
+  const ymax=Math.max(...pts.map(p=>p[1]),25)*1.15;
+  const lx=v=>ml+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*iw;
+  const ly=v=>mt+ih-Math.max(v,0)/ymax*ih;
+  let g=`<line x1="${ml}" y1="${ly(d12.criterion_pp)}" x2="${ml+iw}" y2="${ly(d12.criterion_pp)}" stroke="${css('--crit')}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  g+=`<path d="${pts.map((v,i)=>(i?'L':'M')+lx(v[0]).toFixed(1)+' '+ly(v[1]).toFixed(1)).join(' ')}" fill="none" stroke="${S1C()}" stroke-width="2.6"/>`;
+  const tl=d12.nominal.T_div_line;
+  g+=`<line x1="${lx(tl)}" y1="${mt}" x2="${lx(tl)}" y2="${mt+ih}" stroke="${css('--s3')}" stroke-width="1.6"/>`;
+  g+=`<text x="${lx(tl)+5}" y="${mt+12}" font-size="10.5" fill="${css('--s3')}">细胞系 ${fmt(tl,0)} h</text>`;
+  g+=`<line x1="${lx(P12.T_div_tissue)}" y1="${mt}" x2="${lx(P12.T_div_tissue)}" y2="${mt+ih}" stroke="${css('--s2')}" stroke-width="1.6" stroke-dasharray="3 3"/>`;
+  [18,50,150,400].forEach(v=>g+=`<text x="${lx(v)}" y="${mt+ih+18}" text-anchor="middle" font-size="11" fill="${css('--ink2')}">${v}</text>`);
+  g+=`<text x="${ml+iw/2}" y="${H-4}" text-anchor="middle" font-size="11.5" fill="${css('--ink2')}">组织倍增时间 [h] · 纵轴 落差 pp</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">${g}</svg>`;
+}
+function update12(){
+  const r=gap12();
+  const bad=Math.abs(r.gap_pp)>d12.criterion_pp;
+  const ac=arms12('cellline'), at=arms12('tissue');
+  const matched=gap12({T_div_tissue:d12.nominal.T_div_line}).gap_pp;
+  let txt;
+  if(bad){txt=`<b>判为失配：</b>相对抑制率 ${fmt(r.E_cellline,3)}（细胞系）vs
+    ${fmt(r.E_tissue,3)}（组织），差 <b>${fmt(r.gap_pp,1)} 个百分点</b>。
+    H3K27me3 剩余 ${fmt(r.mark_a,2)} vs ${fmt(r.mark_b,2)} ——
+    <b>药对 EZH2 的抑制两边完全一样</b>，差别全在标记掉不掉得下来。
+    把组织分裂调到和细胞系一样，也只掉到 ${fmt(matched,1)} pp。`;}
+  else{txt=`<b>判为不失配：</b>落差 ${fmt(r.gap_pp,1)} pp < ${d12.criterion_pp}。
+    标记剩余 ${fmt(r.mark_a,2)} vs ${fmt(r.mark_b,2)}，两个情境都把标记压到了阈值附近。`;}
+  $('#verdict12').innerHTML=`<div class="verdict ${bad?'bad':'ok'}">${txt}</div>`;
+  $('#tiles12').innerHTML=`
+   <div class="tile"><div class="k">相对抑制率落差</div>
+     <div class="v" style="color:${bad?'var(--crit)':'var(--good)'}">${fmt(r.gap_pp,1)} pp</div>
+     <div class="n">判据 ${d12.criterion_pp} 个百分点</div></div>
+   <div class="tile"><div class="k">H3K27me3 剩余</div>
+     <div class="v">${fmt(r.mark_a,2)} / ${fmt(r.mark_b,2)}</div>
+     <div class="n">细胞系 / 组织（相对未处理）</div></div>
+   <div class="tile"><div class="k">分裂速度调成一样后</div>
+     <div class="v" style="color:${matched>d12.criterion_pp?'var(--crit)':'var(--good)'}">${fmt(matched,1)} pp</div>
+     <div class="n">${matched<r.gap_pp?`还剩原来的 ${fmt(100*matched/Math.max(r.gap_pp,1e-9),0)}% ⇒ 只修一个修不好`:'你已经把分裂调快了，剩下的是旁系同源酶那一份'}</div></div>
+   <div class="tile"><div class="k">联合臂的加分</div>
+     <div class="v">${fmt(ac.combo_benefit_pp,1)} / ${fmt(at.combo_benefit_pp,1)}</div>
+     <div class="n">pp：细胞系 / 组织。超出 Bliss ${fmt(ac.excess_over_bliss_pp,1)} / ${fmt(at.excess_over_bliss_pp,1)} ⇒ 协同本身也失配</div></div>`;
+  $('#mark12').innerHTML=mark12SVG(r);
+  $('#split12').innerHTML=split12SVG();
+}
+
 function hys9SVG(r){
   const W=520,H=255,ml=46,mr=12,mt=14,mb=40,iw=W-ml-mr,ih=H-mt-mb;
   const lo=r.Ss[0],hi=r.Ss[r.Ss.length-1];
