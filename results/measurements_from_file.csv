@@ -1,0 +1,5 @@
+﻿demo,quantity,value,n,kind,sd,gsd,unit,assay,why,note
+D13,E_tissue,8.010333642557839,,lognormal,,1.0847,kPa,,,5 个重复；噪声来自重复
+D13,inhibition_tissue,0.25785608482766886,,lognormal,,1.1948,nan,,,6 个重复；噪声来自重复
+D13,pFAK_tissue,0.4304268750232804,,lognormal,,1.2339,nan,,,3 个重复；噪声来自重复
+D13,traction_ratio_tissue_over_plastic,0.7213155358380496,,lognormal,,1.1082,倍,,,4 个重复；噪声来自重复
