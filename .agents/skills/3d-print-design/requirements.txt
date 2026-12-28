@@ -1,0 +1,9 @@
+cadquery==2.7.0
+scikit-fem==13.0.0
+triangle==20250106
+shapely==2.2.0
+trimesh==5.2.6
+matplotlib
+pyyaml
+networkx
+lxml

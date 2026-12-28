@@ -1,0 +1,47 @@
+partdown 3
+part "Desk clip headphone hook" {
+  material "PLA"
+  color "#d9714a"
+  made by print(walls: 4, infill: 30, supports: false)
+  or made by print(walls: 4, infill: 30, supports: false), material "PETG"
+
+  param desk = 25 mm in 18..40 mm "Desk thickness"
+  param width = 32 mm in 24..45 mm "Width of the hook"
+  param squeeze = 1.4 mm in 0.8..2 mm "How far the spring is pushed in"
+  param leaf_t = 2 mm in 1.6..2.6 mm "Thickness of the spring"
+  param reach = 54 mm in 45..70 mm "Reach over the desk top"
+  // why: 7.5 mm sagged 2.2 mm in the 3-year test, over its 2 mm limit
+  param t = 8 mm in 6..10 mm "Thickness of the band"
+  param room = 44 mm in 34..60 mm "Height for the headband"
+
+  let beam = -4.6 mm - t / 2
+  let saddle = beam - t - room
+
+  // One side view makes the whole hook, so it prints lying down with every layer running along the load
+  // why: the headphones hang below the top jaw, so their weight presses the clip onto the desk instead of tipping it
+  sketch side_view on yz {
+    ribbon = stroke([-t / 2, desk], line([-t / 2, beam + 6 mm]), arc([6 mm - t / 2, beam], radius: 6 mm, way: ccw), line([31 mm + t / 2, beam]), arc([47 mm + t / 2, beam - 16 mm], radius: 16 mm, way: cw), line([47 mm + t / 2, saddle + 16 mm]), arc([31 mm + t / 2, saddle], radius: 16 mm, way: cw), line([10 mm - t / 2, saddle]), arc([-t / 2, saddle + 10 mm], radius: 10 mm, way: cw), line([-t / 2, saddle + 12 mm]), width: t)
+    top_jaw = path([0, desk], line([reach - 5 mm, desk]), line([reach, desk + 1.6 mm]), arc([reach - 0.6 mm, desk + 3.6 mm], through: [reach + 0.8 mm, desk + 2.8 mm]), line([0, desk + t]), arc([-t, desk], radius: t, way: ccw))
+    lip = circle(d: t + 2 mm, center: [1 mm - t / 2, saddle + 12 mm])
+    root = path([40 mm, beam - 4 mm], line([40 mm, -1.2 mm]), line([39 mm + t, -1.2 mm]), arc([47 mm + t, -9.2 mm], radius: 8 mm, way: cw), line([47 mm + t, beam - 16 mm]))
+    // why: the leaf stands above the desk's underside when free, and has room to sink flush
+    // why: 2.4 mm thick pushed so hard that the hook sagged past its limit in the 3-year test
+    leaf = stroke([[44 mm, -1.2 mm - leaf_t / 2], [10 mm, squeeze - leaf_t / 2]], width: leaf_t)
+    leaf_tip = circle(d: 3 mm, center: [9.5 mm, squeeze - 1.5 mm])
+    // why: lets a square desk corner seat fully
+    corner_relief = circle(d: 2.4 mm, center: [0, desk])
+    outline = ribbon + top_jaw + lip + root + leaf + leaf_tip - corner_relief
+  }
+  hook = extrude(side_view, width, both: true)
+
+  // Bevels both sides of the saddle, so the headband never sits on a sharp edge
+  let saddle_top = saddle + t / 2
+  let bevel = 2.5 mm
+  let bend = 16 mm - t / 2 + bevel
+  sketch bevel_right_plan on yz(width / 2) { bevel_right = path([8 mm, saddle_top - bevel], line([47 mm + bevel - bend, saddle_top - bevel]), arc([47 mm + bevel, saddle_top - bevel + bend], radius: bend, way: ccw), line([47 mm + bevel, -24 mm]), line([8 mm, -24 mm])) }
+  bevel_right = cut(bevel_right_plan, depth: bevel, draft: 45 deg)
+  bevel_left = mirror(bevel_right, across: yz)
+
+  frame print_bed = place(hook.start, at: [20 mm, -12 mm])
+  check min_wall >= 1.6 mm
+}
