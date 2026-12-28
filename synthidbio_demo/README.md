@@ -475,6 +475,12 @@ print(r["verdict"])
 
 96 条非水印对照 + 每组 64 条水印序列，160 残基，`repetition_penalty=1.2`。
 
+![ZymCTRL 实测](figures/fig5_zymctrl.png)
+
+图中 (d) 是机制解释：`top_k=9` 把单位置熵的中位数从 2.19 bit 压到 1.26 bit，
+"熵低于 0.1 bit、几乎没有可操作空间"的位置从 16% 升到 25% —— 水印能偏移的量
+正比于每步剩下的熵，所以 10.6σ 掉到 5.4σ。
+
 | 条件 | g 值 | 零分布 | 间距 | AUC | TPR@1%FPR | 氨基酸组成 TVD |
 |---|---|---|---|---|---|---|
 | 非扭曲 top_k=0 | 0.5829 | 0.5000±0.0079 | 10.6σ | 0.957 | 0.859 | 0.0241 |
@@ -531,7 +537,10 @@ token 流打分 vs 裸序列重编码打分，最大偏差 0.00e+00
 | `demo4_zymctrl.py` | 接到真实开源蛋白模型 ZymCTRL 的完整实测。 |
 | `results/raw_scores.csv` | 1521 条序列的逐条检测分数（绘图数据源）。 |
 | `figures/*.png` | 四张结果图。 |
+| `export_zym_scores.py` | 从缓存序列导出逐条分数与逐位置熵（绘图数据源）。 |
 | `results/demo4_zymctrl.json` | ZymCTRL 实测的全部数值。 |
+| `results/zym_scores.csv` | 477 条 ZymCTRL 序列的逐条检测分数。 |
+| `results/zym_entropy.json` | 真实序列上的逐位置熵（两档 top_k）。 |
 
 ## 许可与来源
 

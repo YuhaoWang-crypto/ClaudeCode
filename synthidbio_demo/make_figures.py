@@ -7,6 +7,7 @@
   fig2_tradeoff.png    可检测性 vs 质量代价；g 值过滤的候选代价
   fig3_robustness.png  点突变与截断下的鲁棒性
   fig4_mechanism.png   算法机制解剖（逐层衰减、密钥设计、深度、扭曲代价）
+  fig5_zymctrl.png     真实模型 ZymCTRL 上的实测（需先跑 export_zym_scores.py）
 
 用法：
     python make_figures.py --mpnn-work <demo2 的 --work 目录> \
@@ -538,7 +539,158 @@ def main():
     fig2(d2); print("  figures/fig2_tradeoff.png")
     fig3(d2); print("  figures/fig3_robustness.png")
     fig4(d1); print("  figures/fig4_mechanism.png")
+    if (RESULTS / "zym_scores.csv").exists():
+        d4 = json.loads((RESULTS / "demo4_zymctrl.json").read_text())
+        fig5(d4); print("  figures/fig5_zymctrl.png")
 
+
+
+# ============================================================================
+# 图 5：真实模型 ZymCTRL
+# ============================================================================
+# 这张图里颜色按"条件身份"分配，不按扭曲/非扭曲分组，因为 (d) 要把两档
+# top_k 单独对上：蓝 = 非扭曲 top_k=0，青 = 非扭曲 top_k=9，橙 = 扭曲。
+ZC = {"wm_full_N2": BLUE, "wm_topk9_N2": AQUA, "wm_topk9_N25": ORANGE}
+ZNAME = {"wm_full_N2": "非扭曲\ntop_k=0",
+         "wm_topk9_N2": "非扭曲\ntop_k=9",
+         "wm_topk9_N25": "扭曲 N=25\ntop_k=9"}
+
+
+def fig5(d4json):
+    import csv as _csv
+
+    with (RESULTS / "zym_scores.csv").open() as f:
+        rows = list(_csv.DictReader(f))
+    for r in rows:
+        r["score"] = float(r["score"])
+    ent = json.loads((RESULTS / "zym_entropy.json").read_text())
+    # demo4 的 JSON 用 full_N2 这类短名，CSV 用 wm_ 前缀，这里统一
+    J = {"wm_full_N2": "full_N2", "wm_topk9_N2": "topk9_N2",
+         "wm_topk9_N25": "topk9_N25"}
+    det = {k: r for r in d4json["detection"]
+           for k, v in J.items() if v == r["condition"]}
+    qual = {k: r for r in d4json["quality"]
+            for k, v in J.items() if v == r["condition"]}
+
+    def grp(g):
+        return np.array([r["score"] for r in rows if r["group"] == g])
+
+    fig, axes = plt.subplots(2, 2, figsize=(11.8, 8.2))
+
+    # --- (a) 检测分数分布 ---------------------------------------------------
+    ax = axes[0, 0]
+    pairs = [("null_topk0", "wm_full_N2"),
+             ("null_topk9", "wm_topk9_N2"),
+             ("null_topk9_repeatkey", "wm_topk9_N25")]
+    rng = np.random.default_rng(3)
+    xt, xl = [], []
+    for i, (nk, wk) in enumerate(pairs):
+        base = i * 2.6
+        strip(ax, base, grp(nk), NULLC, rng=rng, alpha=0.4, size=8)
+        strip(ax, base + 1, grp(wk), ZC[wk], rng=rng, alpha=0.5, size=9)
+        thr = det[wk]["thr_1pct"]
+        ax.plot([base - 0.5, base + 1.5], [thr] * 2, color=ZC[wk], lw=1.4,
+                ls=(0, (5, 3)), zorder=2)
+        tag(ax, base + 1, grp(wk).max(), f"{det[wk]['sigma']:.1f}σ",
+            ZC[wk], dy=5, weight="bold")
+        xt += [base, base + 1]
+        xl += ["非水印\n对照", ZNAME[wk]]
+    ax.axhline(0.5, color=INK2, lw=1.0, ls=":", zorder=1)
+    ax.set_xticks(xt)
+    ax.set_xticklabels(xl, fontsize=7.5)
+    ax.set_ylabel("检测分数（只用氨基酸序列算）")
+    ax.set_title("a  ZymCTRL 上的检测分离度（虚线为各自 1% FPR 阈值）",
+                 loc="left", fontsize=10.5, weight="bold", pad=10)
+    ax.set_ylim(0.40, 1.10)
+    ax.grid(axis="x", visible=False)
+    ax.text(3.6, 0.42, "重复密钥把零分布也撑宽了（±0.040 vs ±0.008）",
+            ha="center", fontsize=8, color=INK2)
+
+    # --- (b) 可检测性 vs 分布代价 -------------------------------------------
+    ax = axes[0, 1]
+    for ck in ZC:
+        x = qual[ck]["aa_composition_tvd"]
+        y = det[ck]["tpr_at_fpr1pct"]
+        ax.scatter([x], [y], s=150, color=ZC[ck], zorder=5,
+                   edgecolors=SURFACE, linewidths=2)
+        ax.annotate(ZNAME[ck].replace("\n", " "), (x, y),
+                    textcoords="offset points", xytext=(0, 14),
+                    ha="center", fontsize=8.5, color=INK)
+    ax.set_xlabel("氨基酸组成 TVD（相对非水印对照）")
+    ax.set_ylabel("TPR @ 1% FPR")
+    ax.set_title("b  拉满检测力的代价是分布被改变", loc="left",
+                 fontsize=10.5, weight="bold", pad=10)
+    ax.set_xlim(0.012, 0.094)
+    ax.set_ylim(0.70, 1.10)
+    ax.annotate("官方推荐的 top_k=9\n把 TPR 从 0.86 压到 0.80",
+                xy=(qual["wm_topk9_N2"]["aa_composition_tvd"], 0.797),
+                xytext=(0.050, 0.845), fontsize=8, color=INK, ha="left",
+                arrowprops=dict(arrowstyle="->", color=INK, lw=1.2))
+    ax.annotate("换扭曲型可以拉满\n但 TVD 翻一倍以上",
+                xy=(qual["wm_topk9_N25"]["aa_composition_tvd"], 1.0),
+                xytext=(0.040, 1.055), fontsize=8, color=INK, ha="left",
+                arrowprops=dict(arrowstyle="->", color=INK, lw=1.2))
+
+    # --- (c) 点突变鲁棒性 ---------------------------------------------------
+    ax = axes[1, 0]
+    rb = d4json["robustness_mutation"]
+    x = np.array([r["mutation_rate"] for r in rb]) * 100
+    g = np.array([r["mean_g"] for r in rb])
+    thr = det["wm_topk9_N25"]["thr_1pct"]
+    ax.plot(x, g, color=ORANGE, lw=2.0, marker="o", ms=6,
+            markeredgecolor=SURFACE, markeredgewidth=1.5, zorder=4)
+    ax.axhline(thr, color=INK2, lw=1.4, ls=(0, (5, 3)), zorder=3)
+    ax.text(54, thr + 0.008, f"1% FPR 阈值 {thr:.3f}", ha="right", va="bottom",
+            fontsize=8, color=INK2)
+    ax.axhline(0.5, color=GRID, lw=1.0, zorder=1)
+    # TPR 标在点上：分数跌破阈值之前它一直是 1.00，之后断崖
+    for xi, gi, r in zip(x, g, rb):
+        last = xi >= x[-1]
+        ax.annotate(f"TPR {r['tpr']:.2f}", (xi, gi),
+                    textcoords="offset points",
+                    xytext=(-10 if last else 10, 9),
+                    fontsize=7.5, ha="right" if last else "left",
+                    color=INK if r["tpr"] > 0.9 else ORANGE,
+                    weight="normal" if r["tpr"] > 0.9 else "bold")
+    ax.set_xlabel("随机点突变比例 (%)")
+    ax.set_ylabel("检测分数 g")
+    ax.set_title("c  点突变鲁棒性：分数线性衰减，跌破阈值前 TPR 一直是 1.00",
+                 loc="left", fontsize=10.5, weight="bold", pad=10)
+    ax.set_xlim(-3, 55)
+    ax.set_ylim(0.47, 1.06)
+
+    # --- (d) 为什么 top_k=9 会削弱水印 --------------------------------------
+    # 熵的分布在 0 处有个大尖峰，画密度会被压爆；用累积分布更好读，
+    # 而且"低于 0.1 bit 的位置占多少"可以直接从左端读出来。
+    ax = axes[1, 1]
+    for gk, col, name in [("null_topk0", BLUE, "top_k=0"),
+                          ("null_topk9", AQUA, "top_k=9（官方推荐）")]:
+        e = np.sort(np.array(ent[gk]["entropy_bits"]))
+        y = np.arange(1, len(e) + 1) / len(e)
+        ax.plot(e, y, color=col, lw=2.2, zorder=4)
+        f0 = ent[gk]["frac_below_0.1bit"]
+        ax.scatter([0.1], [f0], s=60, color=col, zorder=6,
+                   edgecolors=SURFACE, linewidths=1.8)
+        ax.annotate(f"{name}\n平均 {e.mean():.2f} bit\n"
+                    f"{f0:.0%} 的位置 < 0.1 bit",
+                    xy=(0.1, f0), textcoords="offset points",
+                    xytext=(58, -34 if col is BLUE else 30),
+                    fontsize=8.5, color=col, ha="left", va="center")
+    ax.axvline(0.1, color=AXIS, lw=1.0, ls=":", zorder=2)
+    ax.text(0.16, 0.97, "熵 < 0.1 bit\n几乎没有可操作空间", fontsize=7.5,
+            color=INK2, ha="left", va="top")
+    ax.set_xlabel("单个位置上模型分布的熵 (bit)")
+    ax.set_ylabel("累积比例（真实生成序列的全部位置）")
+    ax.set_title("d  机制：top_k=9 砍掉了可供水印操作的熵", loc="left",
+                 fontsize=10.5, weight="bold", pad=10)
+    ax.set_ylim(-0.11, 1.03)
+    ax.set_xlim(-0.05, 3.6)
+
+    fig.suptitle("接到真实蛋白语言模型 ZymCTRL (710M) 上的实测",
+                 x=0.005, ha="left", fontsize=12.5, weight="bold", y=1.0)
+    fig.tight_layout(rect=(0, 0, 1, 0.955))
+    fig.savefig(FIGS / "fig5_zymctrl.png", dpi=200, bbox_inches="tight")
+    plt.close(fig)
 
 if __name__ == "__main__":
     main()
