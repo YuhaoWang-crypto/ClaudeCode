@@ -388,6 +388,80 @@ python make_figures.py --mpnn-work ./demo2_out --cif-dir /path/to/synthidbio/syn
 5 个失败都是与 golden 文件在第 4 位小数上的浮点差异（例如 `score=0.7090` vs 期望 `0.7091`），
 属平台/版本差异，**全部 watermark 相关测试通过**。
 
+---
+
+## 七、接到你自己的模型上
+
+`watermark_adapter.py` 提供三条接入路径，核心算法仍是 `synthid_bio_min.py`。
+
+### HuggingFace `generate()`
+
+```python
+from synthid_bio_min import SynthIDBio
+from watermark_adapter import WatermarkLogitsProcessor, Calibrator, entropy_preflight
+
+wm   = SynthIDBio(ngram_len=4, keys=tuple(range(25)), vocab_size=model.config.vocab_size)
+proc = WatermarkLogitsProcessor(wm, temperature=0.9, top_k=50)   # 采样参数写在这里
+
+out = model.generate(
+    input_ids, do_sample=True,
+    temperature=1.0, top_k=0, top_p=1.0,      # 必须中性，见下
+    logits_processor=[proc], max_new_tokens=200,
+)
+```
+
+### 自己的采样循环
+
+```python
+from watermark_adapter import watermark_step
+
+hist = []                                      # 每条序列一份
+for t in range(L):
+    logits = model(prefix)[-1]
+    probs, _ = watermark_step(wm, logits, prefix, hist, temperature=0.9, top_k=50)
+    prefix.append(int(rng.choice(len(probs), p=probs)))
+```
+
+### 接入时实际会咬人的三件事
+
+**1. HF 的 warper 跑在自定义 processor 之后。** 实测 transformers 4.46 的顺序是
+`自定义 processor → Temperature → TopK → TopP`。所以 `generate(temperature=0.5,
+logits_processor=[wm])` 会让温度作用在已加水印的分布上。
+
+这里有个反直觉的点，值得单独说：**顺序错了不会让水印变弱**。实测检测力反而略升
+（31.5σ → 34.5σ），因为事后拉尖会放大水印已造成的偏置。损失在分布保真度上 ——
+生成序列在原模型下的 ΔNLL：
+
+| | 检测间距 | ΔNLL（相对非水印基线） |
+|---|---|---|
+| 正确（水印最后） | 28~32σ | **−0.0016 ± 0.0046**（跨零，非扭曲成立） |
+| 错误（温度在后） | 31~35σ | **+0.0281 ± 0.0033**（3/3 种子均为正） |
+
+也就是说顺序错了会把非扭曲水印**悄悄变成扭曲水印**：看起来更强，但你当初选
+非扭曲的理由没了。`WatermarkLogitsProcessor` 因此自己承担 temperature/top_k/top_p，
+并在 `strict=True`（默认）时检查到非中性 warper 就直接报错。它同时会拦下
+beam search 和 `do_sample=False` —— 这两种情况水印根本无法嵌入。
+
+**2. 必须严格左到右、逐条解码。** 第 t 步的 g 值依赖 x_<t。`batch > 1` 可以
+（每行独立维护状态），但 beam search、乱序/并行解码、推测解码都会破坏它。
+
+**3. 先做事前体检，别等生成完才发现嵌不进去。**
+
+```python
+r = entropy_preflight(lambda prefix: model_logits(prefix), V, temperature=0.9, top_k=50)
+print(r["verdict"])
+```
+
+它同时测两件事：每步可操作的熵，以及**重复上下文跳过率**。后者才是低熵真正的
+杀手 —— 玩具模型在 T=0.05 下 90% 的步因上下文重复被完全跳过，估计间距只有 0.4σ。
+光看熵会高估水印强度，因为被跳过的步对水印零贡献。
+
+**阈值一定要用经验零分布**（`Calibrator`），别用解析 z 检验：相邻位置的 g 值
+不独立，低复杂度序列会把零分布推歪。`Calibrator` 在样本量不足以支撑目标 FPR 时
+会主动警告（论文用了约 350 万条非水印序列做校准）。
+
+验证见 `test_adapter.py`（9 项，含上面那张表的定量复现）。
+
 ## 文件
 
 | 文件 | 说明 |
@@ -399,6 +473,8 @@ python make_figures.py --mpnn-work ./demo2_out --cif-dir /path/to/synthidbio/syn
 | `demo3_paper_data.py` | 论文 801 个真实设计 CIF 的检测复现。 |
 | `make_figures.py` | 从结果 JSON 生成四张图，并导出逐条分数。 |
 | `results/*.json` | 全部实验的原始数值。 |
+| `watermark_adapter.py` | 接到任意自回归模型：HF processor / 采样循环 / 校准 / 体检。 |
+| `test_adapter.py` | 接入层的 9 项端到端验证。 |
 | `results/raw_scores.csv` | 1521 条序列的逐条检测分数（绘图数据源）。 |
 | `figures/*.png` | 四张结果图。 |
 
