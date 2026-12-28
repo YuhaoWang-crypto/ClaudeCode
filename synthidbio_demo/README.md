@@ -197,7 +197,52 @@ g 值在位置之间并非严格独立（共享上下文、重复 n-gram），�
 
 ---
 
-## 三、复现结果
+## 三、结果图
+
+四张图全部由 `make_figures.py` 从 `results/*.json` 和逐条序列的原始分数
+（`results/raw_scores.csv`，1521 条）重新生成，没有手工数字。
+
+### 图 1 · 检测分离度
+
+![检测分离度](figures/fig1_detection.png)
+
+左：论文自带的 801 个体外验证设计，三个靶点一致 —— 扭曲型（橙，T=0.1）打到 0.77~0.81，
+非扭曲型（蓝，T=0.5）紧贴论文阈值 0.545 之上，非水印与 parent 对照（灰）压在 0.5。
+注意蓝色那簇的下沿几乎就是阈值线：**这批数据是过了阈值才被挑出来的**，不是自然分布。
+
+右：本地 720 条。多出来的信息是论文没有展示的那一格 —— **非扭曲 + T=0.1（AUC 0.703）
+落在零分布里，基本测不出**。这正是论文为什么要么升温到 T=0.5、要么换扭曲型。
+
+### 图 2 · 三方权衡
+
+![权衡](figures/fig2_tradeoff.png)
+
+左：扭曲 T=0.5 和非扭曲 T=0.5 的 TPR 一样（1.00 / 0.97），质量代价却差两个数量级
+（−0.156 vs −0.0006）。扭曲型不是免费的。
+
+右：g 值过滤要多生成多少候选才能补回通过率。非扭曲 T=0.1 在 1% FPR 下要 **6.67 倍**，
+这就是「近乎完美检测」在算力上的真实价格。
+
+### 图 3 · 鲁棒性
+
+![鲁棒性](figures/fig3_robustness.png)
+
+点突变 10% 以内几乎无损，30% 时 TPR 掉到 0.392。截断则几乎不伤：保留 25% 仍 100% 检出，
+因为分数是逐位置均值，截短不移动均值、只让它更不稳（σ 从 6.5 降到 3.6）。
+
+### 图 4 · 机制解剖
+
+![机制](figures/fig4_mechanism.png)
+
+a：`0.5+0.25(1−1/V)=0.7381` 只对第 1 层成立，之后逐层衰减到 0.587，全层均值 0.657。
+b：重复密钥把分数从 0.600 推到 0.973 看着更强，但零分布方差同步膨胀 25.4×，
+按 σ 算反而更差（10.9σ vs 14.2σ）—— **高分数 ≠ 强证据**。
+c：深度增大时每层变弱、观测数 ×D，净效果是升到 D≈16 后饱和。
+d：高熵下增大 num_leaves 只增加对 token 边缘分布的扭曲（TVD 0.022→0.092），不增加检测力。
+
+---
+
+## 四、复现结果
 
 ### 实验 0：从零实现 vs 官方实现（`test_equivalence.py`）
 
@@ -262,7 +307,7 @@ g 值在位置之间并非严格独立（共享上下文、重复 n-gram），�
 
 ---
 
-## 四、批判性评价
+## 五、批判性评价
 
 **成立的部分**：函数保持的主张有体外证据支撑（SPR 测定的 k_on/k_off/K_D，三个靶点，
 亲和力分布与命中率与非水印对照无显著差异），这是此前工作没有的。检测端不需要模型、
@@ -286,7 +331,7 @@ g 值在位置之间并非严格独立（共享上下文、重复 n-gram），�
 
 ---
 
-## 五、运行方式
+## 六、运行方式
 
 ```bash
 uv venv .venv --python 3.11
@@ -326,6 +371,18 @@ python demo2_protein.py --mpnn-dir /path/to/synthidbio/synthidbio_sequence/third
 python demo3_paper_data.py --cif-dir /path/to/synthidbio/synthidbio_sequence/data/cifs
 ```
 
+画图（需要 matplotlib；`results/raw_scores.csv` 已随仓库提交，不带参数即可直接重画）：
+
+```bash
+python make_figures.py
+```
+
+重新计算逐条分数时才需要两个目录（`--mpnn-work` 指向 `demo2_protein.py` 的 `--work` 输出）：
+
+```bash
+python make_figures.py --mpnn-work ./demo2_out --cif-dir /path/to/synthidbio/synthidbio_sequence/data/cifs
+```
+
 官方自带的测试（`cd synthidbio_sequence/third_party/ProteinMPNN && pytest`）在本环境
 （Linux / Python 3.11 / torch 2.4.0 CPU，官方建议 3.9）下 **16/21 通过**；
 5 个失败都是与 golden 文件在第 4 位小数上的浮点差异（例如 `score=0.7090` vs 期望 `0.7091`），
@@ -340,7 +397,10 @@ python demo3_paper_data.py --cif-dir /path/to/synthidbio/synthidbio_sequence/dat
 | `demo1_toy.py` | 玩具模型上的 5 组解剖实验。 |
 | `demo2_protein.py` | 真实 ProteinMPNN 的 6 组实验。 |
 | `demo3_paper_data.py` | 论文 801 个真实设计 CIF 的检测复现。 |
+| `make_figures.py` | 从结果 JSON 生成四张图，并导出逐条分数。 |
 | `results/*.json` | 全部实验的原始数值。 |
+| `results/raw_scores.csv` | 1521 条序列的逐条检测分数（绘图数据源）。 |
+| `figures/*.png` | 四张结果图。 |
 
 ## 许可与来源
 
