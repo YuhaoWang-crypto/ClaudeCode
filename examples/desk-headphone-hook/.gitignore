@@ -1,0 +1,7 @@
+.cache/
+node_modules/
+*.npy
+*.npz
+*.png
+!preview.png
+__pycache__/

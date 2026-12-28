@@ -1,0 +1,72 @@
+{
+ "title": "Simulate fit",
+ "about": "How hard the clip grips your desk",
+ "show": "model",
+ "format": "4.160",
+ "headline": "Pulls off at about {off as force}",
+ "note": "Simulated with a new print, on desks 24.3, 25 and 26 mm thick. The grip fades by about half as PLA relaxes.",
+ "look": "right",
+ "inputs": [
+  "main.desk = 25 mm",
+  "main.squeeze = 1.4 mm",
+  "main.leaf_t = 2 mm",
+  "main.width = 32 mm",
+  "main.t = 8 mm",
+  "main.material = PLA"
+ ],
+ "let": {
+  "on": "if(thick < 25 mm, 4.5 N + (8.7 N - 4.5 N) * (thick - 24.3 mm) / 0.7 mm, 8.7 N + (34 N - 8.7 N) * (thick - 25 mm) / 1 mm)",
+  "off": "if(thick < 25 mm, 4.2 N + (8 N - 4.2 N) * (thick - 24.3 mm) / 0.7 mm, 8 N + (32 N - 8 N) * (thick - 25 mm) / 1 mm)",
+  "loose": "if(thick < 25 mm, 2.3 N + (5.1 N - 2.3 N) * (thick - 24.3 mm) / 0.7 mm, 5.1 N + (19 N - 5.1 N) * (thick - 25 mm) / 1 mm)",
+  "tight": "if(thick < 25 mm, 5.4 N + (9.8 N - 5.4 N) * (thick - 24.3 mm) / 0.7 mm, 9.8 N + (40 N - 9.8 N) * (thick - 25 mm) / 1 mm)",
+  "stretch": "if(thick < 25 mm, 0.3 + 0.3 * (thick - 24.3 mm) / 0.7 mm, 0.6 + 0.5 * (thick - 25 mm) / 1 mm)"
+ },
+ "rows": [
+  {
+   "name": "Desk",
+   "slider": "thick",
+   "range": [
+    "24.3 mm",
+    "26 mm"
+   ],
+   "start": "25 mm",
+   "step": "0.1 mm",
+   "shownAs": "length (mm)"
+  },
+  {
+   "name": "Push on",
+   "value": "{on as force}",
+   "color": "orange",
+   "parts": [
+    "all"
+   ]
+  },
+  {
+   "name": "Loose printer",
+   "value": "{loose as force} to pull off"
+  },
+  {
+   "name": "Tight printer",
+   "value": "{tight as force} to pull off"
+  },
+  {
+   "name": "Spring stretch",
+   "value": "{stretch:1}% of 1.5% limit"
+  }
+ ],
+ "marks": [
+  {
+   "from": [
+    0,
+    "30 mm",
+    0
+   ],
+   "to": [
+    0,
+    "30 mm",
+    "main.desk"
+   ],
+   "text": "Desk goes here"
+  }
+ ]
+}

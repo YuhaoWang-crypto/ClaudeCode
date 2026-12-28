@@ -1,0 +1,57 @@
+{
+ "title": "Hanging headphones",
+ "format": "5.160",
+ "target": 2,
+ "maxDeflection": "2 mm",
+ "inputs": [
+  "0.5 kg * gravity",
+  "main.squeeze * main.width * main.leaf_t^3",
+  "main.reach",
+  "main.room",
+  "main.desk",
+  "main.t"
+ ],
+ "partMaterial": "PLA",
+ "madeFor": {
+  "loads": "source=d12als652166136261;axis=z;parts=;0.5 kg * gravity @  @ ((500*9806.65)/1000000)=4.903325;main.squeeze * main.width * main.leaf_t^3 @ main.squeeze:mm1:1.4 main.width:mm1:32 main.leaf_t:mm1:2 @ main.squeeze*main.width*main.leaf_t^3=358.4;main.reach @ main.reach:mm1:54 @ main.reach=54;main.room @ main.room:mm1:44 @ main.room=44;main.desk @ main.desk:mm1:25 @ main.desk=25;main.t @ main.t:mm1:8 @ main.t=8;#=eenwfc",
+  "strength": "formed=",
+  "answer": "source=d12als652166136261;axis=z;solid=2767485995;strength=333492280;up=[0,0,1];asked=1679145837;seconds=19",
+  "edges": "1qzz2yj=x 0~0 -16~16 middle min0:13.5 max1:-13.5,y 22~22 6~35 near max:35 min:6,z -56.6~-56.6 -56.6~-56.6 near min:-56.6 min:-56.6|bevel_right flat [0.71,0,0.71] from [13.5,8,-59.1] to [16,35,-56.6] 0t7z-lpm3-135-@c3qf|bevel_left flat [-0.71,0,0.71] from [-16,8,-59.1] to [-13.5,35,-56.6] 0t7z-lpm3-135-@9gkr;1s6hkq2=x 0~0 -16~16 middle min:-16 max:16,y 10~10 2~35 near min:2 max:35,z -4.6~-4.6 -4.6~-4.6 near min:-4.6 min:-4.6"
+ },
+ "partBox": [
+  [-16,-8,-64.6],
+  [16,55,33]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": "94672800 s",
+ "clamps": [
+  {
+   "name": "Desk top",
+   "faces": [
+    "hook flat [0,0,-1] from [-16,1.2,25] to [16,49,25] 0t7z-ag7t-100-ps63-m5sd-@r4a7"
+   ],
+   "rests": true
+  }
+ ],
+ "forces": [
+  {
+   "name": "Headphones",
+   "faces": [
+    "hook flat [0,0,1] from [-16,6,-56.6] to [16,35,-56.6] 0t7z-mxic-86-ukz3-37l5-@cgv2"
+   ],
+   "spot": [0,"22 mm","-56.6 mm"],
+   "force": [0,0,"-4.903325 N"],
+   "supports": false
+  },
+  {
+   "name": "Spring push",
+   "faces": [
+    "hook flat [0,0,1] from [-16,2,-4.6] to [16,35,-4.6] 0t7z-am7g-100-37l5-4qsk-@n9hj"
+   ],
+   "spot": [0,"10 mm","-4.6 mm"],
+   "force": [0,0,"-8.5 N"],
+   "supports": false
+  }
+ ]
+}

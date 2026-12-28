@@ -1,0 +1,424 @@
+{
+ "title": "Try it",
+ "about": "Clip the hook on your desk and hang headphones",
+ "show": "world",
+ "format": "4.160",
+ "physics": 8,
+ "result": "simulated",
+ "floor": {
+  "material": "floorboards",
+  "z": "main.desk - 750 mm"
+ },
+ "place": {
+  "sky": "daylight",
+  "walls": {
+   "x": [
+    "-1.6 m",
+    "1.8 m"
+   ],
+   "y": [
+    "-2.5 m",
+    "900 mm"
+   ],
+   "high": "2.6 m",
+   "material": "plaster",
+   "color": "#dfe5da"
+  }
+ },
+ "design": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "hollow": [
+   "main"
+  ],
+  "bends": [
+   {
+    "part": "main",
+    "from": [
+     "-40 mm",
+     "6.5 mm",
+     "-4.5 mm"
+    ],
+    "to": [
+     "40 mm",
+     "42 mm",
+     "4 mm"
+    ]
+   }
+  ]
+ },
+ "props": {
+  "table": {
+   "fixed": true,
+   "material": "oak",
+   "at": [
+    "200 mm",
+    "350 mm",
+    "main.desk / 2"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "1400 mm",
+      "700 mm",
+      "main.desk"
+     ],
+     "round": "2 mm"
+    },
+    {
+     "box": [
+      "50 mm",
+      "50 mm",
+      "725 mm"
+     ],
+     "at": [
+      "-650 mm",
+      "-290 mm",
+      "-362.5 mm - main.desk / 2"
+     ]
+    },
+    {
+     "box": [
+      "50 mm",
+      "50 mm",
+      "725 mm"
+     ],
+     "at": [
+      "-650 mm",
+      "300 mm",
+      "-362.5 mm - main.desk / 2"
+     ]
+    },
+    {
+     "box": [
+      "50 mm",
+      "50 mm",
+      "725 mm"
+     ],
+     "at": [
+      "650 mm",
+      "-290 mm",
+      "-362.5 mm - main.desk / 2"
+     ]
+    },
+    {
+     "box": [
+      "50 mm",
+      "50 mm",
+      "725 mm"
+     ],
+     "at": [
+      "650 mm",
+      "300 mm",
+      "-362.5 mm - main.desk / 2"
+     ]
+    },
+    {
+     "box": [
+      "1250 mm",
+      "22 mm",
+      "70 mm"
+     ],
+     "at": [
+      0,
+      "300 mm",
+      "-35 mm - main.desk / 2"
+     ]
+    }
+   ]
+  },
+  "headphones": {
+   "model": "headphones",
+   "at": [
+    0,
+    "62 mm",
+    "main.zmin + main.t - 88 mm + 4.5 mm"
+   ],
+   "turn": [
+    "90 deg",
+    0,
+    0
+   ]
+  },
+  "laptop": {
+   "model": "laptop",
+   "at": [
+    "330 mm",
+    "330 mm",
+    "main.desk"
+   ]
+  },
+  "mug": {
+   "model": "mug",
+   "at": [
+    "-130 mm",
+    "260 mm",
+    "main.desk"
+   ],
+   "color": "#5f7f8c"
+  },
+  "window": {
+   "model": "window",
+   "at": [
+    "300 mm",
+    "900 mm",
+    "300 mm"
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "-48 deg",
+   "6 deg"
+  ],
+  "at": [
+   0,
+   "30 mm",
+   "-85 mm"
+  ],
+  "span": "560 mm"
+ },
+ "scenes": [
+  {
+   "title": "Hang headphones",
+   "duration": "12 s",
+   "expect": [
+    "headphones on design",
+    "design on table"
+   ],
+   "inputs": [
+    "main.desk = 25 mm",
+    "40 mm <= main.room <= 60 mm"
+   ],
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "0.7 s",
+     "carry": "headphones",
+     "to": [
+      0,
+      "62 mm",
+      "main.zmin + main.t - 88 mm + 18.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "lift": 0,
+     "button": "Take them off"
+    },
+    {
+     "t": "1.2 s",
+     "for": "0.9 s",
+     "carry": "headphones",
+     "to": [
+      0,
+      "-88 mm",
+      "main.zmin + main.t - 88 mm + 18.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "lift": 0
+    },
+    {
+     "t": "2.1 s",
+     "for": "1.4 s",
+     "carry": "headphones",
+     "to": [
+      "230 mm",
+      "130 mm",
+      "main.desk + 2 mm"
+     ],
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "lift": "60 mm"
+    },
+    {
+     "t": "4.5 s",
+     "for": "1.5 s",
+     "carry": "headphones",
+     "to": [
+      0,
+      "-88 mm",
+      "main.zmin + main.t - 88 mm + 18.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "lift": "60 mm",
+     "button": "Hang them up"
+    },
+    {
+     "t": "6 s",
+     "for": "0.9 s",
+     "carry": "headphones",
+     "to": [
+      0,
+      "62 mm",
+      "main.zmin + main.t - 88 mm + 18.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "lift": 0
+    },
+    {
+     "t": "6.9 s",
+     "for": "0.6 s",
+     "carry": "headphones",
+     "to": [
+      0,
+      "62 mm",
+      "main.zmin + main.t - 88 mm + 2.0 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "lift": 0
+    },
+    {
+     "t": "9.5 s",
+     "for": "0.8 s",
+     "push": [
+      "headphones",
+      0,
+      "88 mm",
+      "40 mm"
+     ],
+     "force": [
+      0,
+      0,
+      "-20 N"
+     ],
+     "hand": false,
+     "button": "Tug them down"
+    }
+   ]
+  },
+  {
+   "title": "Clip it on",
+   "duration": "7 s",
+   "expect": [
+    "design on table"
+   ],
+   "inputs": [
+    "main.desk = 25 mm"
+   ],
+   "props": {
+    "headphones": {
+     "at": [
+      "230 mm",
+      "130 mm",
+      "main.desk"
+     ],
+     "turn": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "design": {
+    "at": [
+     "-60 mm",
+     "90 mm",
+     "main.desk + main.width / 2"
+    ],
+    "hollow": [
+     "main"
+    ],
+    "bends": [
+     {
+      "part": "main",
+      "from": [
+       "-40 mm",
+       "6.5 mm",
+       "-4.5 mm"
+      ],
+      "to": [
+       "40 mm",
+       "42 mm",
+       "4 mm"
+      ]
+     }
+    ],
+    "turn": [
+     0,
+     "90 deg",
+     0
+    ]
+   },
+   "steps": [
+    {
+     "t": "0.5 s",
+     "for": "1.6 s",
+     "carry": "design",
+     "to": [
+      0,
+      "-75 mm",
+      "0.2 mm"
+     ],
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "lift": "60 mm",
+     "button": "Clip it on"
+    },
+    {
+     "t": "2.1 s",
+     "for": "1.6 s",
+     "carry": "design",
+     "to": [
+      0,
+      "-0.5 mm",
+      "0.2 mm"
+     ],
+     "turn": [
+      0,
+      0,
+      0
+     ],
+     "lift": 0
+    }
+   ]
+  }
+ ],
+ "grips": {
+  "design": {
+   "kind": "pinch",
+   "at": [
+    0,
+    "-main.t / 2",
+    "main.desk / 2"
+   ],
+   "from": [
+    0,
+    -1,
+    0
+   ],
+   "thumb": [
+    -1,
+    0,
+    0
+   ]
+  }
+ }
+}
