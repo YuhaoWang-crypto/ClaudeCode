@@ -1,0 +1,106 @@
+partdown 3
+assembly "Low window bookshelf" {
+  param width = 48 inch in 40..54 inch "Width"
+  param height = 28 inch in 26..32 inch "Height"
+  param depth = 11.25 inch in 11.25..11.25 inch "Width of a 1×12 board"
+  param thick = 0.75 inch in 0.7..0.8 inch "Board thickness"
+  param toe = 3.5 inch in 3.5..3.5 inch "Width of a 1×4 board"
+  param overhang = 1 inch in 0.5..1.5 inch "Top overhang at each end"
+  param lower = 12 inch in 10..13 inch "Height of the lower openings"
+
+  let inner = width - 2 * overhang - 2 * thick
+  let side_h = height - thick
+  let upper = side_h - toe - 2 * thick - lower
+  let side_x = inner / 2 + thick / 2
+  let divider_x = (inner - 2 * thick) / 6 + thick / 2
+  // why: near the upper dividers, so weight on the top goes almost straight down
+  let lower_x = divider_x + 2.25 inch
+
+  use top = part("top.part", length: width, depth: depth, thick: thick, side_x: side_x, divider_x: divider_x)
+  use left_side = part("side.part", height: side_h, depth: depth, thick: thick, toe: toe, lower: lower)
+  use right_side = part("side.part", height: side_h, depth: depth, thick: thick, toe: toe, lower: lower, mirror: yz)
+  use bottom_shelf = part("bottom_shelf.part", length: inner, depth: depth, thick: thick, lower_x: lower_x)
+  use middle_shelf = part("middle_shelf.part", length: inner, depth: depth, thick: thick, divider_x: divider_x, lower_x: lower_x)
+  use lower_left = part("lower_divider.part", height: lower, depth: depth, thick: thick)
+  use lower_right = part("lower_divider.part", height: lower, depth: depth, thick: thick)
+  use upper_left = part("upper_divider.part", height: upper, depth: depth, thick: thick)
+  use upper_right = part("upper_divider.part", height: upper, depth: depth, thick: thick)
+  use front_toe = part("toe_rail.part", length: inner, toe: toe, thick: thick)
+  use back_toe = part("toe_rail.part", length: inner, toe: toe, thick: thick)
+  use back_rail = part("back_rail.part", length: width, rail_w: toe, thick: thick, side_x: side_x, divider_x: divider_x)
+
+  use top_screws = part("wood_screw.part", copies: 12)
+  use left_screws = part("wood_screw.part", copies: 10)
+  use right_screws = part("wood_screw.part", copies: 10)
+  use shelf_screws = part("wood_screw.part", copies: 8)
+  use divider_screws = part("wood_screw.part", copies: 6)
+  use middle_screws = part("wood_screw.part", copies: 6)
+  use upper_screws = part("wood_screw.part", copies: 6)
+  use rail_screws = part("wood_screw.part", copies: 11)
+  use top_plugs = part("plug.part", copies: 12)
+  use left_plugs = part("plug.part", copies: 10)
+  use right_plugs = part("plug.part", copies: 10)
+
+  frame bottom_shelf_at = place(origin: [0, 0, toe], z: [0, 0, 1], x: [1, 0, 0])
+  joint bottom_shelf_joint = fixed(bottom_shelf_at, bottom_shelf.home, same_way: true)
+  frame front_toe_at = place(origin: [0, 1.875 inch, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint front_toe_joint = fixed(front_toe_at, front_toe.home, same_way: true)
+  frame back_toe_at = place(origin: [0, 10.125 inch, 0], z: [0, 0, 1], x: [1, 0, 0])
+  joint back_toe_joint = fixed(back_toe_at, back_toe.home, same_way: true)
+  frame left_side_at = place(origin: [-side_x, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  joint left_side_joint = fixed(left_side_at, left_side.home, same_way: true)
+  frame right_side_at = place(origin: [side_x, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+  joint right_side_joint = fixed(right_side_at, right_side.home, same_way: true)
+  frame middle_shelf_at = place(origin: [0, 0, toe + thick + lower], z: [0, 0, 1], x: [1, 0, 0])
+  joint middle_shelf_joint = fixed(middle_shelf_at, middle_shelf.home, same_way: true)
+  frame lower_left_at = place(origin: [-lower_x, 0, toe + thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame lower_right_at = place(origin: [lower_x, 0, toe + thick], z: [0, 0, 1], x: [1, 0, 0])
+  joint lower_left_joint = fixed(lower_left_at, lower_left.home, same_way: true)
+  joint lower_right_joint = fixed(lower_right_at, lower_right.home, same_way: true)
+  frame upper_left_at = place(origin: [-divider_x, 0, side_h - upper], z: [0, 0, 1], x: [1, 0, 0])
+  joint upper_left_joint = fixed(upper_left_at, upper_left.home, same_way: true)
+  frame upper_right_at = place(origin: [divider_x, 0, side_h - upper], z: [0, 0, 1], x: [1, 0, 0])
+  joint upper_right_joint = fixed(upper_right_at, upper_right.home, same_way: true)
+  frame top_at = place(origin: [0, 0, side_h], z: [0, 0, 1], x: [1, 0, 0])
+  joint top_joint = fixed(top_at, top.home, same_way: true)
+  frame back_rail_at = place(origin: [0, depth, height - toe], z: [0, 0, 1], x: [1, 0, 0])
+  joint back_rail_joint = fixed(back_rail_at, back_rail.home, same_way: true)
+
+  joint top_screws_joint = fixed(top.seats, top_screws.sunk, same_way: true)
+  joint left_screws_joint = fixed(left_side.seats, left_screws.sunk, same_way: true)
+  joint right_screws_joint = fixed(right_side.seats, right_screws.sunk, same_way: true)
+  joint shelf_screws_joint = fixed(bottom_shelf.rail_seats, shelf_screws.flush, same_way: true)
+  joint divider_screws_joint = fixed(bottom_shelf.divider_seats, divider_screws.flush, same_way: true)
+  joint middle_screws_joint = fixed(middle_shelf.lower_seats, middle_screws.flush, same_way: true)
+  joint upper_screws_joint = fixed(middle_shelf.upper_seats, upper_screws.flush, same_way: true)
+  joint rail_screws_joint = fixed(back_rail.seats, rail_screws.flush, same_way: true)
+  joint top_plugs_joint = fixed(top.seats, top_plugs.face, same_way: true)
+  joint left_plugs_joint = fixed(left_side.seats, left_plugs.face, same_way: true)
+  joint right_plugs_joint = fixed(right_side.seats, right_plugs.face, same_way: true)
+
+  fit bite_1 = threaded(top_screws, left_side, pitch: 0.1 inch)
+  fit bite_2 = threaded(top_screws, right_side, pitch: 0.1 inch)
+  fit bite_3 = threaded(top_screws, upper_left, pitch: 0.1 inch)
+  fit bite_4 = threaded(top_screws, upper_right, pitch: 0.1 inch)
+  fit bite_5 = threaded(left_screws, bottom_shelf, pitch: 0.1 inch)
+  fit bite_6 = threaded(left_screws, middle_shelf, pitch: 0.1 inch)
+  fit bite_7 = threaded(left_screws, front_toe, pitch: 0.1 inch)
+  fit bite_8 = threaded(left_screws, back_toe, pitch: 0.1 inch)
+  fit bite_9 = threaded(right_screws, bottom_shelf, pitch: 0.1 inch)
+  fit bite_10 = threaded(right_screws, middle_shelf, pitch: 0.1 inch)
+  fit bite_11 = threaded(right_screws, front_toe, pitch: 0.1 inch)
+  fit bite_12 = threaded(right_screws, back_toe, pitch: 0.1 inch)
+  fit bite_13 = threaded(shelf_screws, front_toe, pitch: 0.1 inch)
+  fit bite_14 = threaded(shelf_screws, back_toe, pitch: 0.1 inch)
+  fit bite_15 = threaded(divider_screws, lower_left, pitch: 0.1 inch)
+  fit bite_r15 = threaded(divider_screws, lower_right, pitch: 0.1 inch)
+  fit bite_16 = threaded(middle_screws, lower_left, pitch: 0.1 inch)
+  fit bite_r16 = threaded(middle_screws, lower_right, pitch: 0.1 inch)
+  fit bite_17 = threaded(upper_screws, upper_left, pitch: 0.1 inch)
+  fit bite_18 = threaded(upper_screws, upper_right, pitch: 0.1 inch)
+  fit bite_19 = threaded(rail_screws, left_side, pitch: 0.1 inch)
+  fit bite_20 = threaded(rail_screws, right_side, pitch: 0.1 inch)
+  fit bite_21 = threaded(rail_screws, upper_left, pitch: 0.1 inch)
+  fit bite_22 = threaded(rail_screws, upper_right, pitch: 0.1 inch)
+  fit bite_23 = threaded(rail_screws, top, pitch: 0.1 inch)
+}

@@ -1,0 +1,489 @@
+{
+ "title": "Build it",
+ "about": "Shopping list, cuts and assembly",
+ "show": "build",
+ "format": "4.160",
+ "inputs": [
+  "46 in <= main.width <= 48 in",
+  "27 in <= main.height <= 29 in",
+  "11.5 in <= main.lower <= 12.5 in",
+  "main.thick = 0.75 in",
+  "main.overhang = 1 in"
+ ],
+ "buy": [
+  {
+   "name": "{material} 1×12 board, 8 ft",
+   "size": [
+    "8 ft",
+    "11.25 in",
+    "0.75 in"
+   ],
+   "color": "#dfc08a",
+   "holdable": [
+    "8 in",
+    "3 in"
+   ],
+   "note": "Pick flat, straight boards with few knots. The last one is only partly used.",
+   "pieces": [
+    "top.part",
+    "bottom_shelf.part",
+    "middle_shelf.part",
+    "side.part",
+    "lower_divider.part",
+    "upper_divider.part"
+   ],
+   "step": {
+    "mark": {
+     "title": "Measure and mark the 1×12 boards",
+     "note": "Trim a rough or split end first.\nMeasure each piece from the last cut, not all at once.\nDraw each line with a square.",
+     "do": [
+      "tape_measure",
+      "square"
+     ]
+    },
+    "title": "Cut the 1×12 boards",
+    "note": "Clamp the board down and wear eye protection.\nCut on the waste side of the line.\nCheck that the two shelves are the same length, and the two sides too.",
+    "do": {
+     "tool": "handsaw",
+     "in": "clamps"
+    }
+   }
+  },
+  {
+   "name": "{material} 1×4 board, 8 ft",
+   "size": [
+    "8 ft",
+    "3.5 in",
+    "0.75 in"
+   ],
+   "color": "#dfc08a",
+   "holdable": [
+    "8 in",
+    "2 in"
+   ],
+   "pieces": [
+    "toe_rail.part",
+    "back_rail.part"
+   ],
+   "step": {
+    "mark": {
+     "title": "Measure and mark the 1×4 boards",
+     "note": "Lay a cut shelf on the toe rails and mark straight from it.\nThey must match exactly.",
+     "do": [
+      "tape_measure",
+      "square"
+     ]
+    },
+    "title": "Cut the 1×4 boards",
+    "note": "Clamp, then cut on the waste side of the line.",
+    "do": {
+     "tool": "handsaw",
+     "in": "clamps"
+    }
+   }
+  },
+  {
+   "name": "Wood glue, 8 oz",
+   "count": 1
+  },
+  {
+   "name": "#10 × 3 in pan-head or cabinet screws",
+   "note": "To hold the shelf to two wall studs",
+   "count": 2
+  },
+  {
+   "name": "Sandpaper, 120 and 220 grit",
+   "note": "A few sheets of each",
+   "count": 1
+  },
+  {
+   "name": "Clear water-based polyurethane, 1 quart",
+   "note": "Choose one with UV protection, since it sits by a window",
+   "count": 1
+  },
+  {
+   "name": "2 in synthetic brush",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "Saw",
+  "Drill and driver bits",
+  "1/8 in, 11/64 in, 3/16 in and 3/8 in drill bits",
+  "Countersink bit",
+  "Tape measure, square and pencil",
+  "Two clamps",
+  "Sanding block and hammer",
+  "Stud finder and level",
+  "Eye protection and dust mask"
+ ],
+ "before": [
+  {
+   "title": "Check the space under the window",
+   "note": "You need more than {main.width as length} of width and {main.height as length} of height, below any sill trim.\nIf the space is exactly that, resize the design about 1/4 in smaller each way before you cut.\nKeep heaters, vents and outlets clear.",
+   "do": {
+    "tool": "tape_measure",
+    "does": "nothing",
+    "on": "wall"
+   }
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "top.part",
+    "side.part",
+    "bottom_shelf.part",
+    "middle_shelf.part",
+    "back_rail.part",
+    "lower_divider.part",
+    "upper_divider.part",
+    "toe_rail.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Mark the screw holes",
+     "note": "Do this on the top, both sides, both shelves and the back rail.\nMark the sides as a left and a right pair.\nLeave the back rail's two wall holes for later.",
+     "do": [
+      {
+       "tool": "ruler",
+       "on": "top.part.screw_holes"
+      },
+      {
+       "tool": "ruler",
+       "on": "side.part.screw_holes"
+      },
+      {
+       "tool": "ruler",
+       "on": "bottom_shelf.part.rail_screws + bottom_shelf.part.divider_screws"
+      },
+      {
+       "tool": "ruler",
+       "on": "middle_shelf.part.lower_screws + middle_shelf.part.upper_screws"
+      },
+      {
+       "tool": "ruler",
+       "on": "back_rail.part.screw_holes"
+      }
+     ]
+    },
+    {
+     "title": "Drill the top and sides for plugs",
+     "note": "Clamp each board over scrap.\nDrill 3/8 in holes only 3/8 in deep. Tape on the bit marks the depth.\nThen go through each center with the 11/64 in bit.",
+     "do": [
+      {
+       "tool": "drill",
+       "on": "top.part.screw_holes",
+       "in": "clamps"
+      },
+      {
+       "tool": "drill",
+       "on": "side.part.screw_holes",
+       "in": "clamps"
+      }
+     ]
+    },
+    {
+     "title": "Drill and countersink the rest",
+     "note": "Drill 11/64 in holes through both shelves and the back rail.\nCountersink until a screw head sits flush.\nIn each shelf, some go in from above and some from below.",
+     "do": [
+      {
+       "tool": "drill",
+       "on": "bottom_shelf.part.rail_screws + bottom_shelf.part.divider_screws",
+       "in": "clamps"
+      },
+      {
+       "tool": "drill",
+       "on": "middle_shelf.part.lower_screws + middle_shelf.part.upper_screws",
+       "in": "clamps"
+      },
+      {
+       "tool": "drill",
+       "on": "back_rail.part.screw_holes",
+       "in": "clamps"
+      },
+      {
+       "tool": "countersink",
+       "on": "bottom_shelf.part.rail_screws.countersink + middle_shelf.part.lower_screws.countersink + back_rail.part.screw_holes.countersink",
+       "in": "clamps"
+      }
+     ]
+    },
+    {
+     "title": "Sand every board",
+     "note": "Use 120 grit, then 220, along the grain.\nRound the top's front and side edges slightly.\nWear a dust mask.",
+     "do": {
+      "tool": "sanding_block",
+      "on": "all"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Screw the bottom shelf to the toe rails",
+   "note": "Set the front rail back 1 1/2 in from the shelf's front edge.\nSet the back rail 3/4 in in from its back edge.\nGlue, line up the ends, and drill 1/8 in pilots through the shelf's holes, 1 1/4 in into the rails.\nDrive 8 screws.",
+   "moves": [
+    {
+     "add": [
+      "front_toe",
+      "back_toe"
+     ],
+     "on": "bottom_shelf",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "shelf_screws"
+    },
+    {
+     "add": "shelf_screws",
+     "on": "bottom_shelf",
+     "from": "+z",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Fix the upper dividers to the middle shelf",
+   "note": "Center each divider on its row of holes, front edges flush.\nGlue, drill 1/8 in pilots, and drive 3 screws up into each.",
+   "moves": [
+    {
+     "add": [
+      "upper_left",
+      "upper_right"
+     ],
+     "on": "middle_shelf",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "upper_screws"
+    },
+    {
+     "add": "upper_screws",
+     "on": "middle_shelf",
+     "from": "-z",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Fix the lower dividers under the middle shelf",
+   "note": "They go on the outer rows of holes, front edges flush.\nGlue, drill pilots, and drive 3 screws into each from above.",
+   "moves": [
+    {
+     "add": [
+      "lower_left",
+      "lower_right"
+     ],
+     "on": "middle_shelf",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "middle_screws"
+    },
+    {
+     "add": "middle_screws",
+     "on": "middle_shelf",
+     "from": "+z",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Join the bottom shelf to the dividers",
+   "note": "Stand the middle shelf upside down on its upper dividers.\nSet the bottom shelf on top, rails up, front edges flush.\nGlue, drill pilots, and drive 3 screws into each from below, between the rails.",
+   "moves": [
+    {
+     "add": "middle_shelf",
+     "on": "bottom_shelf",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "divider_screws"
+    },
+    {
+     "add": "divider_screws",
+     "on": "bottom_shelf",
+     "from": "-z",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Add the left side",
+   "note": "The middle shelf's top face sits {main.toe + 2 * main.thick + main.lower as length} above the floor end.\nGlue the ends, line up the front edges, and clamp.\nDrill pilots through the side's holes, then drive 10 screws.",
+   "moves": [
+    {
+     "add": "left_side",
+     "on": "bottom_shelf",
+     "from": "-x",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "left_screws"
+    },
+    {
+     "add": "left_screws",
+     "on": "left_side",
+     "from": "-x",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Add the right side",
+   "note": "Same again on the other end.\nWipe off any glue that squeezes out.",
+   "moves": [
+    {
+     "add": "right_side",
+     "on": "bottom_shelf",
+     "from": "+x",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "right_screws"
+    },
+    {
+     "add": "right_screws",
+     "on": "right_side",
+     "from": "+x",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Fit the top",
+   "note": "Stand the case up. The top hangs over 1 in at each end, and is flush front and back.\nGlue, drill pilots, and drive 12 screws.",
+   "moves": [
+    {
+     "add": "top",
+     "on": "left_side",
+     "from": "+z",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "top_screws"
+    },
+    {
+     "add": "top_screws",
+     "on": "top",
+     "from": "+z",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Square it up and add the back rail",
+   "note": "Measure both diagonals across the back. Push the longer one in until they match.\nGlue the rail on, level with the top.\nDrill pilots and drive 11 screws. This is meant to stop the case leaning sideways.",
+   "moves": [
+    {
+     "add": "back_rail",
+     "on": "top",
+     "from": "+y",
+     "glue": true
+    },
+    {
+     "tool": "drill",
+     "on": "rail_screws"
+    },
+    {
+     "add": "rail_screws",
+     "on": "back_rail",
+     "from": "+y",
+     "by": "screw",
+     "with": "cordless"
+    }
+   ]
+  },
+  {
+   "title": "Plug the screw holes",
+   "note": "Put a dab of glue in each hole and tap in a plug, grain in line with the board.\nLet it dry for an hour, then sand flush.",
+   "moves": [
+    {
+     "add": [
+      "top_plugs"
+     ],
+     "on": "top",
+     "from": "+z",
+     "by": "press",
+     "with": "hammer",
+     "glue": true
+    },
+    {
+     "add": [
+      "left_plugs"
+     ],
+     "on": "left_side",
+     "from": "-x",
+     "by": "press",
+     "with": "hammer",
+     "glue": true
+    },
+    {
+     "add": [
+      "right_plugs"
+     ],
+     "on": "right_side",
+     "from": "+x",
+     "by": "press",
+     "with": "hammer",
+     "glue": true
+    }
+   ],
+   "do": {
+    "tool": "sanding_block",
+    "on": "top_plugs + left_plugs + right_plugs"
+   }
+  },
+  {
+   "title": "Brush on the finish",
+   "note": "Wipe off all dust.\nBrush on 3 thin coats, sanding lightly with 220 grit between them.\nFollow the can's drying times, and keep the room aired.",
+   "do": {
+    "tool": "brush",
+    "on": "all"
+   }
+  },
+  {
+   "title": "Screw it to the wall",
+   "note": "Do this before you load it, so it's less likely to tip.\nFind two studs and mark them on the back rail. The holes shown are only an example.\nDrill 3/16 in through the rail and 1/8 in into the studs, away from outlets and pipes.\nDrive a 3 in screw into each.",
+   "do": [
+    {
+     "tool": "stud_finder",
+     "on": "wall"
+    },
+    {
+     "tool": "drill",
+     "on": "back_rail.wall_holes",
+     "from": "-y"
+    },
+    {
+     "tool": "cordless",
+     "on": "back_rail.wall_holes",
+     "from": "-y"
+    }
+   ]
+  }
+ ]
+}

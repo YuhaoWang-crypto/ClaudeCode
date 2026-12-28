@@ -1,0 +1,21 @@
+partdown 3
+part "Toe rail" {
+  material "Pine" (density: 430 kg/m3, modulus: 8 GPa, yield: 15 MPa, ultimate: 30 MPa)
+  color "#ddb981"
+  made by saw then drill then grind then coat
+  or made by saw then drill then grind then coat, material "Poplar" (density: 455 kg/m3, modulus: 10.9 GPa, yield: 22 MPa, ultimate: 45 MPa)
+  param length = 44.5 inch in 32..57 inch "Length"
+  param toe = 3.5 inch in 2.5..5.5 inch "Height"
+  param thick = 0.75 inch in 0.7..1 inch "Thickness"
+
+  // Stands on the floor under the bottom shelf
+  sketch plan on xy { outline = rect(length, thick) }
+  board = extrude(plan, toe)
+  // Pilots for the screws down through the shelf
+  shelf_pilots = hole(board.top, at: [[-17 inch, 0], [-6 inch, 0], [6 inch, 0], [17 inch, 0]], d: 0.125 inch, depth: 1.3 inch)
+  // Pilots for the screws through the sides
+  left_pilots = hole(board.left, at: [[0, 0, 0.875 inch], [0, 0, 2.625 inch]], d: 0.125 inch, depth: 1.55 inch)
+  right_pilots = hole(board.right, at: [[0, 0, 0.875 inch], [0, 0, 2.625 inch]], d: 0.125 inch, depth: 1.55 inch)
+  // Where the part sits in the bookshelf
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

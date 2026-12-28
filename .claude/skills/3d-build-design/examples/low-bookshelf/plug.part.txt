@@ -1,0 +1,11 @@
+partdown 3
+part "Wood plug" {
+  material "Pine" (density: 430 kg/m3, modulus: 8 GPa, yield: 15 MPa, ultimate: 30 MPa)
+  color "#cfa468"
+  bought
+  designation "3/8 in flat pine wood plug, about 1/4 in long"
+  // Hides a screw head
+  sketch plan on xy { outline = circle(d: 0.375 inch) }
+  body = extrude(plan, 0.25 inch, down: true)
+  frame face = place(body.top, at: [0, 0])
+}

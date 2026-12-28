@@ -1,0 +1,116 @@
+{
+ "title": "Test a seat",
+ "format": "5.160",
+ "target": 1.5,
+ "maxDeflection": "5.08 mm",
+ "body": "middle_shelf",
+ "inputs": [
+  "main.width",
+  "main.thick",
+  "main.depth",
+  "main.overhang",
+  "middle_shelf.divider_x",
+  "middle_shelf.lower_x"
+ ],
+ "partMaterial": "Pine",
+ "madeFor": {
+  "loads": "source=d1uw2llm2166136261;axis=z;parts=06q9a,1,0 90d10,2,2 bk3u7,2,2 fa3af,2,0 mtia4,1,0 ptq6d,2,2 s5nhg,32,0 tc0am,69,18 td6vj,1,0;90d10:contact=-565.2,565.2,-201.1,182,-182,201.1 0,285.8,0,0,285.8,285.8 0,19,19,19,19,19;bk3u7:contact=-565.2,565.2,-258.2,239.2,-239.2,258.2 0,285.8,0,0,285.8,285.8 0,19,0,0,0,0;ptq6d:contact=-565.2,565.2,-565.2,565.2,-565.2,565.2 0,285.8,0,0,285.8,285.8 0,19,0,0,19,19;tc0am:contact=-565.2,565.2,-565.2,-9.1,9.1,565.2 0,285.8,33.9,129.2,137.5,232.8 0,19,0,1.8,17.3,19;bk3u7:material=Pine;ptq6d:material=Pine;main.width @ main.width:mm1:1219.2 @ main.width=1219.2;main.thick @ main.thick:mm1:19.05 @ main.thick=19.05;main.depth @ main.depth:mm1:285.75 @ main.depth=285.75;main.overhang @ main.overhang:mm1:25.4 @ main.overhang=25.4;middle_shelf.divider_x @ middle_shelf.divider_x:mm1:191.5583 @ middle_shelf.divider_x=191.5583;middle_shelf.lower_x @ middle_shelf.lower_x:mm1:248.7083 @ middle_shelf.lower_x=248.7083;90d10:layout=149000,191.6,0,142.9,149.2,1130.3,285.8,19;#=1esdgyh",
+  "touches": "0=1;0:bk3u7=1;1=1;1:bk3u7=1;2=0.94;2:ptq6d=0.92;3=0.94;3:ptq6d=0.92;4=1;4:90d10=1;5=1;5:90d10=1;6=1;6:90d10=1;7=1;7:90d10=1;8=0",
+  "strength": "formed=;settings=1o5yncp;layers=;figures=1403165400;yield=15",
+  "answer": "source=d1uw2llm2166136261;axis=z;solid=3695790184;strength=758691914;up=[0,0,1];asked=3448583655;seconds=18",
+  "edges": "1y81zoi=x -258.24~-239.19 -565.15~565.15 middle min0:-250.89 max0:-246.53|lower_screws hole [0,0,1] from [-250.89,35.92,0] to [-246.53,40.28,16.79] 0t7z-kip0-314-hwef-tw2q-@kvv2;c8y4ze=x 239.19~258.24 -565.15~565.15 middle max0:250.89 min0:246.53|lower_screws hole [0,0,1] from [246.53,35.92,0] to [250.89,40.28,16.79] 0t7z-vbsd-314-4wp4-maup-@0yvb;okc1st=x -565.15~-558.8 -565.15~565.15 near min:-565.15 min0:-250.89|lower_screws hole [0,0,1] from [-250.89,35.92,0] to [-246.53,40.28,16.79] 0t7z-kip0-314-hwef-tw2q-@kvv2;6o53jd=x 558.8~565.15 -565.15~565.15 near max:565.15 max0:250.89|lower_screws hole [0,0,1] from [246.53,35.92,0] to [250.89,40.28,16.79] 0t7z-vbsd-314-4wp4-maup-@0yvb;pm3iyg=x -191.52~-191.52 -565.15~565.15 middle max0:-189.38 min0:-193.74,y 63.5~63.5 0~285.75 near max0:40.28 min1:131.17,z 19.05~19.05 19.05~19.05 near min:19.05 min:19.05|upper_screws hole [0,0,-1] from [-193.74,35.92,2.26] to [-189.38,40.28,19.05] 0t7z-kip0-314-sqy8-53sp-@c0ph|upper_screws hole [0,0,-1] from [-193.74,131.17,2.26] to [-189.38,135.53,19.05] 0t7z-96x6-314-53sp-fts6-@06xq;om48ed=x -191.52~-191.52 -565.15~565.15 middle max0:-189.38 min0:-193.74,y 215.9~215.9 0~285.75 near min0:226.42 max1:135.53,z 19.05~19.05 19.05~19.05 near min:19.05 min:19.05|upper_screws hole [0,0,-1] from [-193.74,226.42,2.26] to [-189.38,230.78,19.05] 0t7z-qo1k-314-sqy8-fts6-@0mtz|upper_screws hole [0,0,-1] from [-193.74,131.17,2.26] to [-189.38,135.53,19.05] 0t7z-96x6-314-53sp-fts6-@06xq;1crji49=x 191.52~191.52 -565.15~565.15 middle min0:189.38 max0:193.74,y 63.5~63.5 0~285.75 near max0:40.28 min1:131.17,z 19.05~19.05 19.05~19.05 near min:19.05 min:19.05|upper_screws hole [0,0,-1] from [189.38,35.92,2.26] to [193.74,40.28,19.05] 0t7z-vbsd-314-u18r-ts46-@8k5c|upper_screws hole [0,0,-1] from [189.38,131.17,2.26] to [193.74,135.53,19.05] 0t7z-h147-314-ts46-z4tj-@3pl5;10t9um=x 191.52~191.52 -565.15~565.15 middle min0:189.38 max0:193.74,y 215.9~215.9 0~285.75 near min0:226.42 max1:135.53,z 19.05~19.05 19.05~19.05 near min:19.05 min:19.05|upper_screws hole [0,0,-1] from [189.38,226.42,2.26] to [193.74,230.78,19.05] 0t7z-kach-314-u18r-z4tj-@vtte|upper_screws hole [0,0,-1] from [189.38,131.17,2.26] to [193.74,135.53,19.05] 0t7z-h147-314-ts46-z4tj-@3pl5"
+ },
+ "partBox": [
+  [-565.15,0,0],
+  [565.15,285.75,19.05]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "clamps": [
+  {
+   "name": "Lower left divider",
+   "faces": [
+    "board flat [0,0,-1] from [-565.15,0,0] to [565.15,285.75,0] 0t7z-lpm3-100-@hj85"
+   ],
+   "between": {
+    "x": ["-258.24 mm","-239.19 mm"]
+   }
+  },
+  {
+   "name": "Lower right divider",
+   "faces": [
+    "board flat [0,0,-1] from [-565.15,0,0] to [565.15,285.75,0] 0t7z-lpm3-100-@hj85"
+   ],
+   "rests": true,
+   "between": {
+    "x": ["239.19 mm","258.24 mm"]
+   }
+  },
+  {
+   "name": "Left side",
+   "faces": [
+    "board flat [0,0,-1] from [-565.15,0,0] to [565.15,285.75,0] 0t7z-lpm3-100-@hj85"
+   ],
+   "rests": true,
+   "between": {
+    "x": ["-565.15 mm","-558.8 mm"]
+   }
+  },
+  {
+   "name": "Right side",
+   "faces": [
+    "board flat [0,0,-1] from [-565.15,0,0] to [565.15,285.75,0] 0t7z-lpm3-100-@hj85"
+   ],
+   "rests": true,
+   "between": {
+    "x": ["558.8 mm","565.15 mm"]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Adult, left front",
+   "faces": [
+    "board flat [0,0,1] from [-565.15,0,19.05] to [565.15,285.75,19.05] 0t7z-lpm3-100-@cn9o"
+   ],
+   "spot": ["-191.52 mm","63.5 mm","19.05 mm"],
+   "force": [0,0,"-622.751026 N"],
+   "supports": false
+  },
+  {
+   "name": "Adult, left back",
+   "faces": [
+    "board flat [0,0,1] from [-565.15,0,19.05] to [565.15,285.75,19.05] 0t7z-lpm3-100-@cn9o"
+   ],
+   "spot": ["-191.52 mm","215.9 mm","19.05 mm"],
+   "force": [0,0,"-622.751026 N"],
+   "supports": false
+  },
+  {
+   "name": "Adult, right front",
+   "faces": [
+    "board flat [0,0,1] from [-565.15,0,19.05] to [565.15,285.75,19.05] 0t7z-lpm3-100-@cn9o"
+   ],
+   "spot": ["191.52 mm","63.5 mm","19.05 mm"],
+   "force": [0,0,"-622.751026 N"],
+   "supports": false
+  },
+  {
+   "name": "Adult, right back",
+   "faces": [
+    "board flat [0,0,1] from [-565.15,0,19.05] to [565.15,285.75,19.05] 0t7z-lpm3-100-@cn9o"
+   ],
+   "spot": ["191.52 mm","215.9 mm","19.05 mm"],
+   "force": [0,0,"-622.751026 N"],
+   "supports": false
+  },
+  {
+   "name": "Books",
+   "faces": [
+    "board flat [0,0,1] from [-565.15,0,19.05] to [565.15,285.75,19.05] 0t7z-lpm3-100-@cn9o"
+   ],
+   "force": [0,0,"-400.339945 N"],
+   "supports": false
+  }
+ ]
+}

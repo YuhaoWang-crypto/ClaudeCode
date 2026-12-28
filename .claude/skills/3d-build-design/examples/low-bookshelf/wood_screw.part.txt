@@ -1,0 +1,17 @@
+partdown 3
+part "Wood screw" {
+  material "Zinc-plated steel" (density: 7850 kg/m3, modulus: 200 GPa, yield: 400 MPa)
+  color "#c9c6bd"
+  bought
+  designation "#8 × 2 in flat-head wood screw (sold in boxes of 100)"
+  param length = 2 inch in 1.5..2.5 inch "Length"
+
+  // rough: threads left out, and the drive recess is plain
+  sketch half on xz { shape = polygon([[0, 0], [0.165 inch, 0], [0.08 inch, -0.09 inch], [0.08 inch, 0.2 inch - length], [0, -length]]) }
+  body = revolve(half, axis: y)
+  sketch drive_plan on body.top { drive = rect(0.13 inch, 0.03 inch) + rect(0.03 inch, 0.13 inch) }
+  drive = cut(drive_plan, depth: 0.06 inch)
+  frame flush = place(origin: [0, 0, 0], z: [0, 0, 1])
+  // Sits a quarter inch down, under a plug
+  frame sunk = place(origin: [0, 0, 0.25 inch], z: [0, 0, 1])
+}

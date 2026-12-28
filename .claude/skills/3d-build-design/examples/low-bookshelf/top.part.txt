@@ -1,0 +1,25 @@
+partdown 3
+part "Top" {
+  material "Pine" (density: 430 kg/m3, modulus: 8 GPa, yield: 15 MPa, ultimate: 30 MPa)
+  color "#ddb981"
+  made by saw then drill then grind then coat
+  or made by saw then drill then grind then coat, material "Poplar" (density: 455 kg/m3, modulus: 10.9 GPa, yield: 22 MPa, ultimate: 45 MPa)
+  param length = 48 inch in 36..60 inch "Length"
+  param depth = 11.25 inch in 9..12 inch "Depth"
+  param thick = 0.75 inch in 0.7..1 inch "Thickness"
+  param side_x = 22.625 inch in 15..30 inch "Middle to a side"
+  param divider_x = 7.5417 inch in 4..12 inch "Middle to an upper divider"
+
+  // The board that everything hangs together under
+  sketch plan on xy { outline = rect(length, depth, center: [0, depth / 2]) }
+  board = extrude(plan, thick)
+  // Easy on the hands, and no splinters
+  soft_edge = fillet(edges(board.top, board.front + board.left + board.right), 0.125 inch)
+  // Each hole hides its screw head under a wooden plug
+  screw_holes = hole(board.top, at: [[-side_x, 1.5 inch], [-side_x, 5.25 inch], [-side_x, 9 inch], [-divider_x, 1.5 inch], [-divider_x, 5.25 inch], [-divider_x, 9 inch], [divider_x, 1.5 inch], [divider_x, 5.25 inch], [divider_x, 9 inch], [side_x, 1.5 inch], [side_x, 5.25 inch], [side_x, 9 inch]], d: 0.1719 inch, counterbore_d: 0.375 inch, counterbore_depth: 0.375 inch)
+  // The back rail's screws bite here
+  back_pilots = hole(board.back, at: [[-15 inch, depth, thick / 2], [0, depth, thick / 2], [15 inch, depth, thick / 2]], d: 0.125 inch, depth: 1.3 inch)
+  frame seats = axis(screw_holes, at: board.top)
+  // Where the part sits in the bookshelf
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
