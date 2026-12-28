@@ -1,0 +1,25 @@
+partdown 3
+part "Back rail" {
+  material "Pine" (density: 430 kg/m3, modulus: 8 GPa, yield: 15 MPa, ultimate: 30 MPa)
+  color "#ddb981"
+  made by saw then drill then grind then coat
+  or made by saw then drill then grind then coat, material "Poplar" (density: 455 kg/m3, modulus: 10.9 GPa, yield: 22 MPa, ultimate: 45 MPa)
+  param length = 48 inch in 36..60 inch "Length"
+  param rail_w = 3.5 inch in 2.5..5.5 inch "Width"
+  param thick = 0.75 inch in 0.7..1 inch "Thickness"
+  param side_x = 22.625 inch in 15..30 inch "Middle to a side"
+  param divider_x = 7.5417 inch in 4..12 inch "Middle to an upper divider"
+  let low = rail_w - thick - 2 inch
+  let high = rail_w - thick - 0.75 inch
+
+  // Stops the case leaning sideways, clears the baseboard and takes the wall screws
+  sketch plan on xy { outline = rect(length, thick, center: [0, thick / 2]) }
+  board = extrude(plan, rail_w)
+  // Two screws into each upright, and three into the top's back edge
+  screw_holes = hole(board.back, at: [[-side_x, 0, low], [-side_x, 0, high], [-divider_x, 0, low], [-divider_x, 0, high], [divider_x, 0, low], [divider_x, 0, high], [side_x, 0, low], [side_x, 0, high], [-15 inch, 0, rail_w - thick / 2], [0, 0, rail_w - thick / 2], [15 inch, 0, rail_w - thick / 2]], d: 0.1719 inch, countersink_d: 0.35 inch)
+  // Clearance for the two screws that hold the case to the wall studs
+  wall_holes = hole(board.front, at: [[-12 inch, 0, 1.375 inch], [4 inch, 0, 1.375 inch]], d: 0.1875 inch)
+  frame seats = axis(screw_holes, at: board.back)
+  // Where the part sits in the bookshelf
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

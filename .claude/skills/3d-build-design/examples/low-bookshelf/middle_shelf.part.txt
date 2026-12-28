@@ -1,0 +1,27 @@
+partdown 3
+part "Middle shelf" {
+  material "Pine" (density: 430 kg/m3, modulus: 8 GPa, yield: 15 MPa, ultimate: 30 MPa)
+  color "#ddb981"
+  made by saw then drill then grind then coat
+  or made by saw then drill then grind then coat, material "Poplar" (density: 455 kg/m3, modulus: 10.9 GPa, yield: 22 MPa, ultimate: 45 MPa)
+  param length = 44.5 inch in 32..57 inch "Length"
+  param depth = 11.25 inch in 9..12 inch "Depth"
+  param thick = 0.75 inch in 0.7..1 inch "Thickness"
+  param lower_x = 9.7917 inch in 4..14 inch "Middle to a lower divider"
+  param divider_x = 7.5417 inch in 4..12 inch "Middle to an upper divider"
+
+  // Ties the three upper openings to the lower ones
+  sketch plan on xy { outline = rect(length, depth, center: [0, depth / 2]) }
+  board = extrude(plan, thick)
+  // Down into the lower dividers
+  lower_screws = hole(board.top, at: [[-lower_x, 1.5 inch], [-lower_x, 5.25 inch], [-lower_x, 9 inch], [lower_x, 1.5 inch], [lower_x, 5.25 inch], [lower_x, 9 inch]], d: 0.1719 inch, countersink_d: 0.35 inch)
+  // Up into the two upper dividers
+  upper_screws = hole(board.bottom, at: [[-divider_x, 1.5 inch, 0], [-divider_x, 5.25 inch, 0], [-divider_x, 9 inch, 0], [divider_x, 1.5 inch, 0], [divider_x, 5.25 inch, 0], [divider_x, 9 inch, 0]], d: 0.1719 inch, countersink_d: 0.35 inch)
+  // Pilots for the screws through the sides
+  left_pilots = hole(board.left, at: [[-length / 2, 1.5 inch, thick / 2], [-length / 2, 5.25 inch, thick / 2], [-length / 2, 9 inch, thick / 2]], d: 0.125 inch, depth: 1.55 inch)
+  right_pilots = hole(board.right, at: [[length / 2, 1.5 inch, thick / 2], [length / 2, 5.25 inch, thick / 2], [length / 2, 9 inch, thick / 2]], d: 0.125 inch, depth: 1.55 inch)
+  frame lower_seats = axis(lower_screws, at: board.top)
+  frame upper_seats = axis(upper_screws, at: board.bottom)
+  // Where the part sits in the bookshelf
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

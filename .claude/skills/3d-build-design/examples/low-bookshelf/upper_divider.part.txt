@@ -1,0 +1,20 @@
+partdown 3
+part "Upper divider" {
+  material "Pine" (density: 430 kg/m3, modulus: 8 GPa, yield: 15 MPa, ultimate: 30 MPa)
+  color "#ddb981"
+  made by saw then drill then grind then coat
+  or made by saw then drill then grind then coat, material "Poplar" (density: 455 kg/m3, modulus: 10.9 GPa, yield: 22 MPa, ultimate: 45 MPa)
+  param height = 10.25 inch in 7..20 inch "Height"
+  param depth = 11.25 inch in 9..12 inch "Depth"
+  param thick = 0.75 inch in 0.7..1 inch "Thickness"
+
+  // Shortens the top's span to a third
+  sketch plan on xy { outline = rect(thick, depth, center: [0, depth / 2]) }
+  board = extrude(plan, height)
+  // Pilots for the screws from above, below and behind
+  top_pilots = hole(board.top, at: [[0, 1.5 inch], [0, 5.25 inch], [0, 9 inch]], d: 0.125 inch, depth: 1.55 inch)
+  bottom_pilots = hole(board.bottom, at: [[0, 1.5 inch, 0], [0, 5.25 inch, 0], [0, 9 inch, 0]], d: 0.125 inch, depth: 1.3 inch)
+  back_pilots = hole(board.back, at: [[0, depth, height - 2 inch], [0, depth, height - 0.75 inch]], d: 0.125 inch, depth: 1.3 inch)
+  // Where the part sits in the bookshelf
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

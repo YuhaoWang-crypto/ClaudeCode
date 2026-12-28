@@ -1,0 +1,27 @@
+partdown 3
+part "Side" {
+  material "Pine" (density: 430 kg/m3, modulus: 8 GPa, yield: 15 MPa, ultimate: 30 MPa)
+  color "#ddb981"
+  made by saw then drill then grind then coat
+  or made by saw then drill then grind then coat, material "Poplar" (density: 455 kg/m3, modulus: 10.9 GPa, yield: 22 MPa, ultimate: 45 MPa)
+  param height = 27.25 inch in 20..36 inch "Height"
+  param depth = 11.25 inch in 9..12 inch "Depth"
+  param thick = 0.75 inch in 0.7..1 inch "Thickness"
+  param toe = 3.5 inch in 2.5..5.5 inch "Height of the toe rails"
+  param lower = 12 inch in 9..15 inch "Lower opening"
+  let bottom_z = toe + thick / 2
+  let middle_z = toe + thick + lower + thick / 2
+
+  // Stands on the floor and carries both shelves
+  sketch plan on xy { outline = rect(thick, depth, center: [0, depth / 2]) }
+  board = extrude(plan, height)
+  // Three plugged screws into each shelf, and two into each toe rail
+  screw_holes = hole(board.left, at: [[0, 1.5 inch, bottom_z], [0, 5.25 inch, bottom_z], [0, 9 inch, bottom_z], [0, 1.5 inch, middle_z], [0, 5.25 inch, middle_z], [0, 9 inch, middle_z], [0, 1.875 inch, 0.875 inch], [0, 1.875 inch, 2.625 inch], [0, 10.125 inch, 0.875 inch], [0, 10.125 inch, 2.625 inch]], d: 0.1719 inch, counterbore_d: 0.375 inch, counterbore_depth: 0.375 inch)
+  // Pilots for the screws through the top
+  top_pilots = hole(board.top, at: [[0, 1.5 inch], [0, 5.25 inch], [0, 9 inch]], d: 0.125 inch, depth: 1.55 inch)
+  // Pilots for the back rail
+  back_pilots = hole(board.back, at: [[0, depth, height - 2 inch], [0, depth, height - 0.75 inch]], d: 0.125 inch, depth: 1.3 inch)
+  frame seats = axis(screw_holes, at: board.left)
+  // Where the part sits in the bookshelf
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1], x: [0, 1, 0])
+}

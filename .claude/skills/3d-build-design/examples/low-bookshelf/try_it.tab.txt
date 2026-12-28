@@ -1,0 +1,467 @@
+{
+ "title": "Try it",
+ "about": "Fill it with books under a window",
+ "show": "world",
+ "format": "4.160",
+ "physics": 8,
+ "result": "simulated",
+ "place": {
+  "like": "living_room",
+  "wall": "back_rail.ymax"
+ },
+ "design": {
+  "fixed": true,
+  "hollow": [
+   "all"
+  ]
+ },
+ "props": {
+  "window": {
+   "fixed": true,
+   "at": [
+    0,
+    "back_rail.ymax - 8 mm",
+    "all.zmax + 20 mm"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "1160 mm",
+      "6 mm",
+      "1000 mm"
+     ],
+     "at": [
+      0,
+      "4 mm",
+      "540 mm"
+     ],
+     "color": "#cfe6f2",
+     "finish": "glow"
+    },
+    {
+     "box": [
+      "1240 mm",
+      "24 mm",
+      "50 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "25 mm"
+     ],
+     "color": "#f7f5ef"
+    },
+    {
+     "box": [
+      "1240 mm",
+      "24 mm",
+      "50 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "1055 mm"
+     ],
+     "color": "#f7f5ef"
+    },
+    {
+     "box": [
+      "50 mm",
+      "24 mm",
+      "1080 mm"
+     ],
+     "at": [
+      "-595 mm",
+      0,
+      "540 mm"
+     ],
+     "color": "#f7f5ef"
+    },
+    {
+     "box": [
+      "50 mm",
+      "24 mm",
+      "1080 mm"
+     ],
+     "at": [
+      "595 mm",
+      0,
+      "540 mm"
+     ],
+     "color": "#f7f5ef"
+    },
+    {
+     "box": [
+      "26 mm",
+      "18 mm",
+      "1000 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "540 mm"
+     ],
+     "color": "#f7f5ef"
+    },
+    {
+     "box": [
+      "1160 mm",
+      "18 mm",
+      "26 mm"
+     ],
+     "at": [
+      0,
+      0,
+      "540 mm"
+     ],
+     "color": "#f7f5ef"
+    }
+   ]
+  },
+  "novels": {
+   "model": "book",
+   "copies": [
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 0.0 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#7d2e2a"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 29.5 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#47603f"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 59.0 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#a9552f"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 88.5 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#c78b3b"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 118.0 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#5b4a68"
+    },
+    {
+     "at": [
+      "upper_right.xmax + 4 mm + 0.0 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#c78b3b"
+    },
+    {
+     "at": [
+      "upper_right.xmax + 4 mm + 29.5 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#5b4a68"
+    },
+    {
+     "at": [
+      "upper_right.xmax + 4 mm + 59.0 mm",
+      "6 in",
+      "middle_shelf.zmax + 113.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#22485c"
+    }
+   ]
+  },
+  "albums": {
+   "model": "book",
+   "size": [
+    "210 mm",
+    "275 mm",
+    "34 mm"
+   ],
+   "mass": "1.4 kg",
+   "copies": [
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 0.0 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#22485c"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 35.5 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#e3d6bd"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 71.0 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#7d2e2a"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 106.5 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#47603f"
+    },
+    {
+     "at": [
+      "left_side.xmax + 4 mm + 142.0 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#a9552f"
+    },
+    {
+     "at": [
+      "lower_right.xmax + 4 mm + 0.0 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#47603f"
+    },
+    {
+     "at": [
+      "lower_right.xmax + 4 mm + 35.5 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#a9552f"
+    },
+    {
+     "at": [
+      "lower_right.xmax + 4 mm + 71.0 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#c78b3b"
+    },
+    {
+     "at": [
+      "lower_right.xmax + 4 mm + 106.5 mm",
+      "6 in",
+      "bottom_shelf.zmax + 138.5 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      "90 deg"
+     ],
+     "color": "#5b4a68"
+    }
+   ]
+  },
+  "stack": {
+   "model": "book",
+   "copies": [
+    {
+     "at": [
+      "60 mm",
+      "6 in",
+      "bottom_shelf.zmax + 1 mm"
+     ],
+     "color": "#47603f"
+    },
+    {
+     "at": [
+      "60 mm",
+      "6 in",
+      "bottom_shelf.zmax + 30 mm"
+     ],
+     "color": "#e3d6bd"
+    },
+    {
+     "at": [
+      "60 mm",
+      "6 in",
+      "bottom_shelf.zmax + 59 mm"
+     ],
+     "color": "#5b4a68"
+    }
+   ]
+  },
+  "plant": {
+   "model": "plant",
+   "mass": "2.5 kg",
+   "at": [
+    "-420 mm",
+    "6 in",
+    "all.zmax + 1 mm"
+   ]
+  },
+  "last_book": {
+   "model": "book",
+   "at": [
+    "250 mm",
+    "5 in",
+    "all.zmax + 1 mm"
+   ],
+   "color": "#c78b3b"
+  },
+  "mug": {
+   "model": "mug",
+   "at": [
+    "470 mm",
+    "6 in",
+    "all.zmax + 1 mm"
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "-18 deg",
+   "10 deg"
+  ],
+  "at": [
+   0,
+   "6 in",
+   "480 mm"
+  ],
+  "span": "1900 mm"
+ },
+ "scenes": [
+  {
+   "title": "Shelve a book",
+   "duration": "5 s",
+   "inputs": [
+    "28 in >= main.height",
+    "main.lower >= 11.5 in",
+    "main.width >= 44 in"
+   ],
+   "expect": [
+    "last_book on middle_shelf",
+    "plant on top", "novels on middle_shelf", "albums on bottom_shelf", "stack on bottom_shelf",
+    "mug on top"
+   ],
+   "steps": [
+    {
+     "t": "0.6 s",
+     "for": "1.2 s",
+     "carry": "last_book",
+     "to": [
+      0,
+      "-11 in",
+      "middle_shelf.zmax + 4 mm"
+     ],
+     "lift": "60 mm",
+     "button": "Shelve a book"
+    },
+    {
+     "t": "1.9 s",
+     "for": "1 s",
+     "carry": "last_book",
+     "to": [
+      0,
+      "5 in",
+      "middle_shelf.zmax + 3 mm"
+     ],
+     "lift": 0
+    }
+   ]
+  }
+ ]
+}
