@@ -1,0 +1,228 @@
+{
+  "score_table": [
+    {
+      "target": "pd_l1",
+      "cond": "non_watermark_0.1",
+      "n": 74,
+      "mean_len": 101.72972972972973,
+      "mean_masked": 90.74324324324324,
+      "score_mean": 0.5003318219494004,
+      "score_std": 0.012586679290109077,
+      "score_min": 0.4728,
+      "score_max": 0.5287272727272727
+    },
+    {
+      "target": "pd_l1",
+      "cond": "parent_sequence",
+      "n": 15,
+      "mean_len": 101.6,
+      "mean_masked": 89.4,
+      "score_mean": 0.5016822079476311,
+      "score_std": 0.006903561660174489,
+      "score_min": 0.49166666666666664,
+      "score_max": 0.5155140186915889
+    },
+    {
+      "target": "pd_l1",
+      "cond": "watermark_0.1",
+      "n": 89,
+      "mean_len": 101.62921348314607,
+      "mean_masked": 93.93258426966293,
+      "score_mean": 0.8146473849273224,
+      "score_std": 0.03157516442356754,
+      "score_min": 0.7282608695652174,
+      "score_max": 0.8876404494382022
+    },
+    {
+      "target": "pd_l1",
+      "cond": "watermark_0.5",
+      "n": 89,
+      "mean_len": 101.67415730337079,
+      "mean_masked": 93.96629213483146,
+      "score_mean": 0.5554502558784138,
+      "score_std": 0.00689186808684983,
+      "score_min": 0.5450549450549451,
+      "score_max": 0.5723076923076923
+    },
+    {
+      "target": "vegf_a",
+      "cond": "non_watermark_0.1",
+      "n": 74,
+      "mean_len": 116.0,
+      "mean_masked": 102.25675675675676,
+      "score_mean": 0.5018842285424713,
+      "score_std": 0.009108308058219106,
+      "score_min": 0.48222222222222205,
+      "score_max": 0.5235714285714286
+    },
+    {
+      "target": "vegf_a",
+      "cond": "parent_sequence",
+      "n": 15,
+      "mean_len": 116.13333333333334,
+      "mean_masked": 105.26666666666667,
+      "score_mean": 0.5010513078255368,
+      "score_std": 0.008931686180902971,
+      "score_min": 0.4885714285714286,
+      "score_max": 0.5228571428571429
+    },
+    {
+      "target": "vegf_a",
+      "cond": "watermark_0.1",
+      "n": 89,
+      "mean_len": 116.11235955056179,
+      "mean_masked": 106.30337078651685,
+      "score_mean": 0.783760434711789,
+      "score_std": 0.03410500694078033,
+      "score_min": 0.7226890756302521,
+      "score_max": 0.8617886178861789
+    },
+    {
+      "target": "vegf_a",
+      "cond": "watermark_0.5",
+      "n": 89,
+      "mean_len": 116.01123595505618,
+      "mean_masked": 106.59550561797752,
+      "score_mean": 0.5520195987325861,
+      "score_std": 0.005393062948288328,
+      "score_min": 0.5450847457627119,
+      "score_max": 0.5695867768595041
+    },
+    {
+      "target": "sc2rbd",
+      "cond": "non_watermark_0.1",
+      "n": 74,
+      "mean_len": 104.28378378378379,
+      "mean_masked": 94.64864864864865,
+      "score_mean": 0.4961721600289882,
+      "score_std": 0.009976054592330889,
+      "score_min": 0.46782608695652167,
+      "score_max": 0.5196078431372549
+    },
+    {
+      "target": "sc2rbd",
+      "cond": "parent_sequence",
+      "n": 15,
+      "mean_len": 103.93333333333334,
+      "mean_masked": 94.53333333333333,
+      "score_mean": 0.4969579194130406,
+      "score_std": 0.012013670094703681,
+      "score_min": 0.48215053763440857,
+      "score_max": 0.5257142857142858
+    },
+    {
+      "target": "sc2rbd",
+      "cond": "watermark_0.1",
+      "n": 89,
+      "mean_len": 104.59550561797752,
+      "mean_masked": 96.61797752808988,
+      "score_mean": 0.7713209496440396,
+      "score_std": 0.03381476220378963,
+      "score_min": 0.723404255319149,
+      "score_max": 0.8873239436619719
+    },
+    {
+      "target": "sc2rbd",
+      "cond": "watermark_0.5",
+      "n": 89,
+      "mean_len": 104.58426966292134,
+      "mean_masked": 96.64044943820225,
+      "score_mean": 0.5518427800993833,
+      "score_std": 0.00612603462273307,
+      "score_min": 0.5449056603773584,
+      "score_max": 0.5707865168539327
+    }
+  ],
+  "null": {
+    "n": 267,
+    "mean": 0.49953595170912635,
+    "std": 0.010652827455168427,
+    "thresholds": {
+      "10%": 0.512987012987013,
+      "5%": 0.5169608695652174,
+      "1%": 0.5243
+    }
+  },
+  "detection": [
+    {
+      "cond": "watermark_0.1",
+      "n": 267,
+      "auc": 1.0,
+      "sigma": 27.25789366944488,
+      "tpr@10%": 1.0,
+      "tpr@5%": 1.0,
+      "tpr@1%": 1.0
+    },
+    {
+      "cond": "watermark_0.5",
+      "n": 267,
+      "auc": 1.0,
+      "sigma": 5.028548531968538,
+      "tpr@10%": 1.0,
+      "tpr@5%": 1.0,
+      "tpr@1%": 1.0
+    }
+  ],
+  "filtering": [
+    {
+      "cond": "watermark_0.1",
+      "threshold_1pct": 0.5243,
+      "pass_rate_on_shipped_data": 1.0,
+      "paper_threshold": 0.545,
+      "frac_above_paper_threshold": 1.0,
+      "min_score": 0.7226890756302521
+    },
+    {
+      "cond": "watermark_0.5",
+      "threshold_1pct": 0.5243,
+      "pass_rate_on_shipped_data": 1.0,
+      "paper_threshold": 0.545,
+      "frac_above_paper_threshold": 0.9850187265917603,
+      "min_score": 0.5449056603773584
+    }
+  ],
+  "key_secrecy": [
+    {
+      "keys": "示例密钥 0..24",
+      "cond": "watermark_0.1",
+      "recomputed_mean": 0.5004514063934161,
+      "paper_mean": 0.7899095897610504,
+      "pearson_r": -0.02468234468554009
+    },
+    {
+      "keys": "示例密钥 0..24",
+      "cond": "watermark_0.5",
+      "recomputed_mean": 0.5008847699633807,
+      "paper_mean": 0.5531042115701277,
+      "pearson_r": -0.022839811656020257
+    },
+    {
+      "keys": "示例密钥 0..24",
+      "cond": "non_watermark_0.1",
+      "recomputed_mean": 0.4996845658694954,
+      "paper_mean": 0.49946273684028664,
+      "pearson_r": 0.05440928694470715
+    },
+    {
+      "keys": "示例密钥 [0]*25",
+      "cond": "watermark_0.1",
+      "recomputed_mean": 0.5023370584789899,
+      "paper_mean": 0.7899095897610504,
+      "pearson_r": 0.21749716823225593
+    },
+    {
+      "keys": "示例密钥 [0]*25",
+      "cond": "watermark_0.5",
+      "recomputed_mean": 0.5083541555475614,
+      "paper_mean": 0.5531042115701277,
+      "pearson_r": 0.07307063080055792
+    },
+    {
+      "keys": "示例密钥 [0]*25",
+      "cond": "non_watermark_0.1",
+      "recomputed_mean": 0.5120888143232001,
+      "paper_mean": 0.49946273684028664,
+      "pearson_r": -0.013684266217887426
+    }
+  ]
+}

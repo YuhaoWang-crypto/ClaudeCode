@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+
+# python
+__pycache__/
+.pytest_cache/
+.pytest_cache/
