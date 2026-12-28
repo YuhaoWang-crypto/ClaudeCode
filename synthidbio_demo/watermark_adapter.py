@@ -18,9 +18,14 @@
 ================================================================
 
 (1) **HF 的 warper 跑在自定义 processor 之后。**
-    实测 transformers 4.46 的执行顺序是：
+    实测 transformers 4.46 的完整执行顺序是：
 
-        自定义 processor -> TemperatureLogitsWarper -> TopK -> TopP
+        RepetitionPenalty -> NoRepeatNGram -> 自定义 processor
+                          -> Temperature -> TopK -> TopP
+
+    分界线很清楚：**processor 类（重复惩罚、no-repeat-ngram、bad-words）排在
+    水印之前，安全，可以照常用；warper 类（temperature / top_k / top_p）排在
+    水印之后，必须交给本文件来做。**
 
     也就是说，如果你照常写 `generate(temperature=0.5, top_k=10,
     logits_processor=[wm])`，温度会作用在**已经加过水印的分布**上，
@@ -184,6 +189,22 @@ class WatermarkLogitsProcessor:
 
     每行独立维护重复上下文缓冲区；检测到序列长度回退（新一轮 generate）会自动
     重置状态，也可以手动 .reset()。
+
+    **prompt_len：决定检测端需要知道多少。**
+    默认 None 时，上下文取 input_ids 的最后 L-1 个 token —— 包括 prompt。
+    这对纯文本续写没问题，但对"给一条 prompt、生成一段序列"的模型
+    （ZymCTRL 的 EC 号、ProGen2 的 tag）意味着：检测前几个残基时必须知道
+    当初的 prompt，而真实场景里你只会拿到一条裸序列。
+
+    传 prompt_len=<prompt 的 token 数> 后，上下文只取已生成的 token，前 L-1 步
+    不加水印。检测端于是可以直接对裸序列打分：
+
+        proc  = WatermarkLogitsProcessor(wm, prompt_len=ids.shape[1], ...)
+        out   = model.generate(ids, logits_processor=[proc], ...)
+        gen   = out[:, ids.shape[1]:]          # 只要生成的部分
+        score = wm.mean_score(gen[0].tolist()) # 不需要 prompt
+
+    批量生成时要求各行 prompt 等长（同一个 prompt 复制多份是最常见的情形）。
     """
 
     def __init__(
@@ -192,12 +213,14 @@ class WatermarkLogitsProcessor:
         temperature: float = 1.0,
         top_k: int = 0,
         top_p: float = 1.0,
+        prompt_len: int | None = None,
         strict: bool = True,
     ):
         self.wm = wm
         self.temperature = float(temperature)
         self.top_k = int(top_k)
         self.top_p = float(top_p)
+        self.prompt_len = prompt_len
         self.strict = strict
         self._checked = False
         self.reset()
@@ -266,10 +289,14 @@ class WatermarkLogitsProcessor:
         out = np.empty_like(logits)
 
         n_ctx = self.wm.ngram_len - 1
+        # prompt_len 给定时，上下文只取**已生成**的 token，prompt 不参与。
+        # 这样检测端拿到裸序列（例如一条 FASTA）就能验，不需要知道 prompt。
+        n_avail = seq_len - self.prompt_len if self.prompt_len is not None else seq_len
+
         for b in range(ids.shape[0]):
             probs = apply_warpers(logits[b], self.temperature, self.top_k, self.top_p)
             self.n_steps += 1
-            if seq_len >= n_ctx:
+            if n_avail >= n_ctx:
                 hist = self._hist.setdefault(b, [])
                 ctx = ids[b, -n_ctx:]
                 probs, applied = self.wm.watermark_probs(probs, ctx, hist)
@@ -352,6 +379,7 @@ def entropy_preflight(
     top_k: int = 0,
     top_p: float = 1.0,
     n_steps: int = 200,
+    n_traj: int = 8,
     seed: int = 0,
 ) -> dict:
     """在真正生成之前，先估一下这个模型 + 这组采样参数还剩多少水印余量。
@@ -366,38 +394,45 @@ def entropy_preflight(
         光看熵会高估水印强度，因为被跳过的步根本没有贡献。
 
     logits_fn(prefix) -> (V,) **未经**温度处理的原始 logits。
+
+    n_traj 必须 > 1。单条轨迹的估计方差极大：实测在 ZymCTRL (top_k=9) 上，
+    单轨迹可能落进一个低熵区给出 0.17 bit / 0.6σ，而真实序列的平均熵是
+    1.26 bit、实测间距 5.4σ —— 低估了近 10 倍。默认跑 8 条独立轨迹取平均。
     """
     from synthid_bio_min import accumulate_hash
 
-    rng = np.random.default_rng(seed)
-    prefix: list[int] = []
-    seen: set[int] = set()
     ent, gain, topp = [], [], []
-    n_skipped = 0
+    n_skipped = n_scored_steps = 0
     n_ctx = ngram_len - 1
 
-    for t in range(n_steps):
-        p = apply_warpers(np.asarray(logits_fn(prefix), dtype=np.float64),
-                          temperature, top_k, top_p)
-        nz = p[p > 0]
-        ent.append(float(-(nz * np.log2(nz)).sum()))
-        topp.append(float(p.max()))
+    for traj in range(max(1, n_traj)):
+        rng = np.random.default_rng(seed + 9973 * traj)
+        prefix: list[int] = []
+        seen: set[int] = set()
+        for t in range(n_steps):
+            p = apply_warpers(np.asarray(logits_fn(prefix), dtype=np.float64),
+                              temperature, top_k, top_p)
+            nz = p[p > 0]
+            ent.append(float(-(nz * np.log2(nz)).sum()))
+            topp.append(float(p.max()))
 
-        if len(prefix) >= n_ctx:
-            h = int(accumulate_hash(np.int64(0), np.asarray(prefix[-n_ctx:], dtype=np.int64)))
-            if h in seen:
-                n_skipped += 1
-                gain.append(0.0)        # 这一步被跳过，对水印零贡献
-            else:
-                seen.add(h)
-                g = rng.integers(0, 2, size=len(p)).astype(np.float64)
-                m = float((g * p).sum())
-                gain.append(m * (1.0 - m))
-        prefix.append(int(rng.choice(len(p), p=p)))
+            if len(prefix) >= n_ctx:
+                n_scored_steps += 1
+                h = int(accumulate_hash(np.int64(0),
+                                        np.asarray(prefix[-n_ctx:], dtype=np.int64)))
+                if h in seen:
+                    n_skipped += 1
+                    gain.append(0.0)    # 这一步被跳过，对水印零贡献
+                else:
+                    seen.add(h)
+                    g = rng.integers(0, 2, size=len(p)).astype(np.float64)
+                    m = float((g * p).sum())
+                    gain.append(m * (1.0 - m))
+            prefix.append(int(rng.choice(len(p), p=p)))
 
     ent = np.array(ent)
     gain = np.array(gain) if gain else np.zeros(1)
-    n_scored = max(len(gain), 1)
+    n_scored = max(n_scored_steps, 1)
     mean_gain = float(gain.mean())           # 已把被跳过的步按 0 计入
     # 非扭曲、单层下每步 g 值期望 ≈ 0.5 + E[m(1-m)]；D 层逐层衰减，
     # 实测全层均值约为单层的 0.85 倍（见 README 坑 1）。
@@ -411,6 +446,8 @@ def entropy_preflight(
         "median_entropy_bits": float(np.median(ent)),
         "mean_top1_prob": float(np.mean(topp)),
         "context_skip_rate": n_skipped / n_scored,
+        "n_trajectories": max(1, n_traj),
+        "entropy_bits_std_across_steps": float(ent.std(ddof=1)),
         "mean_single_layer_gain": mean_gain,
         "estimated_nondistortionary_score": est_score,
         "estimated_sigma_at_len200_D25": est_sigma,
@@ -435,7 +472,9 @@ def entropy_preflight(
             "序列重复性偏高，这部分长度对水印零贡献，实际会比估计更弱。"
         )
     out["note"] = (
-        "这是上界性质的粗估：只模拟单层 g 值、假设序列长 200、深度 25。"
-        "真要拿数就按 Calibrator 跑一批真实序列。"
+        "这是上界性质的粗估：只模拟单层 g 值、假设序列长 200、深度 25，"
+        "且用的是模型自采样的轨迹（prompt 条件下）。实测在 ZymCTRL 上它给出 "
+        "7.5σ 而实际是 5.4σ —— 当上界看，别当点估计。真要拿数就按 "
+        "Calibrator 跑一批真实序列。"
     )
     return out

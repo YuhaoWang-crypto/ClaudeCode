@@ -1,0 +1,186 @@
+{
+  "model": "AI4PD/ZymCTRL",
+  "vocab_size": 458,
+  "seq_len": 160,
+  "ec": "4.2.1.1",
+  "n_null": 96,
+  "n_wm": 64,
+  "preflight": {
+    "full (top_k=0)": {
+      "mean_entropy_bits": 1.571418327563765,
+      "median_entropy_bits": 0.8532876650586776,
+      "mean_top1_prob": 0.6679031198456478,
+      "context_skip_rate": 0.018162393162393164,
+      "n_trajectories": 8,
+      "entropy_bits_std_across_steps": 1.6401727601909506,
+      "mean_single_layer_gain": 0.09619985195288662,
+      "estimated_nondistortionary_score": 0.5817698741599536,
+      "estimated_sigma_at_len200_D25": 7.4336249236321486,
+      "verdict": "水印偏弱但可用。务必用经验零分布校准阈值（Calibrator），别信解析 z 检验。",
+      "note": "这是上界性质的粗估：只模拟单层 g 值、假设序列长 200、深度 25，且用的是模型自采样的轨迹（prompt 条件下）。实测在 ZymCTRL 上它给出 7.5σ 而实际是 5.4σ —— 当上界看，别当点估计。真要拿数就按 Calibrator 跑一批真实序列。"
+    },
+    "官方推荐 (top_k=9)": {
+      "mean_entropy_bits": 1.1679909579144703,
+      "median_entropy_bits": 0.7931435013040262,
+      "mean_top1_prob": 0.7231565842184253,
+      "context_skip_rate": 0.029914529914529916,
+      "n_trajectories": 8,
+      "entropy_bits_std_across_steps": 1.1816771000804713,
+      "mean_single_layer_gain": 0.08218369558074315,
+      "estimated_nondistortionary_score": 0.5698561412436317,
+      "estimated_sigma_at_len200_D25": 6.3505582948756105,
+      "verdict": "水印偏弱但可用。务必用经验零分布校准阈值（Calibrator），别信解析 z 检验。",
+      "note": "这是上界性质的粗估：只模拟单层 g 值、假设序列长 200、深度 25，且用的是模型自采样的轨迹（prompt 条件下）。实测在 ZymCTRL 上它给出 7.5σ 而实际是 5.4σ —— 当上界看，别当点估计。真要拿数就按 Calibrator 跑一批真实序列。"
+    }
+  },
+  "detection": [
+    {
+      "condition": "full_N2",
+      "mean_g": 0.5829442279686923,
+      "std": 0.04633205627636383,
+      "sigma": 10.551551695669213,
+      "auc": 0.9569078947368421,
+      "tpr_at_fpr1pct": 0.859375,
+      "n": 64,
+      "null_mean": 0.4999680011024342,
+      "null_std": 0.007863888578616819,
+      "thr_1pct": 0.5180205342713186,
+      "top_k": 0,
+      "num_leaves": 2
+    },
+    {
+      "condition": "topk9_N2",
+      "mean_g": 0.5441162420382166,
+      "std": 0.029724623027218275,
+      "sigma": 5.432779649574695,
+      "auc": 0.9208881578947369,
+      "tpr_at_fpr1pct": 0.796875,
+      "n": 64,
+      "null_mean": 0.5020797854508884,
+      "null_std": 0.0077375596469514574,
+      "thr_1pct": 0.5177222929936306,
+      "top_k": 9,
+      "num_leaves": 2
+    },
+    {
+      "condition": "topk9_N25",
+      "mean_g": 0.9783777651913688,
+      "std": 0.02084990505576272,
+      "sigma": 11.96817217168025,
+      "auc": 1.0,
+      "tpr_at_fpr1pct": 1.0,
+      "n": 64,
+      "null_mean": 0.5017767348307073,
+      "null_std": 0.039822374170754425,
+      "thr_1pct": 0.5859872611464968,
+      "top_k": 9,
+      "num_leaves": 25
+    }
+  ],
+  "sequence_counts": {
+    "null_topk0": {
+      "n": 95,
+      "len_median": 160,
+      "len_min": 86
+    },
+    "null_topk9": {
+      "n": 95,
+      "len_median": 160,
+      "len_min": 160
+    },
+    "wm_full_N2": {
+      "n": 64,
+      "len_median": 160,
+      "len_min": 125
+    },
+    "wm_topk9_N2": {
+      "n": 64,
+      "len_median": 160,
+      "len_min": 160
+    },
+    "wm_topk9_N25": {
+      "n": 64,
+      "len_median": 160,
+      "len_min": 142
+    }
+  },
+  "token_stream_vs_reencoded_maxdiff": 0.0,
+  "quality": [
+    {
+      "condition": "full_N2",
+      "nll_null": 1.6865663059492633,
+      "nll_wm": 1.607596000600327,
+      "d_nll": -0.07897030534893634,
+      "nll_null_sem": 0.09506131332691987,
+      "nll_wm_sem": 0.11253048807566257,
+      "aa_composition_tvd": 0.024088527189367305
+    },
+    {
+      "condition": "topk9_N2",
+      "nll_null": 1.0423441261841788,
+      "nll_wm": 0.8222679032203808,
+      "d_nll": -0.22007622296379803,
+      "nll_null_sem": 0.06129952515909763,
+      "nll_wm_sem": 0.07334693210219691,
+      "aa_composition_tvd": 0.038079769736842115
+    },
+    {
+      "condition": "topk9_N25",
+      "nll_null": 1.0423441261841788,
+      "nll_wm": 2.347439081515823,
+      "d_nll": 1.3050949553316442,
+      "nll_null_sem": 0.06129952515909763,
+      "nll_wm_sem": 0.014852863276827881,
+      "aa_composition_tvd": 0.0818222627661987
+    }
+  ],
+  "wrong_key": [
+    {
+      "condition": "full_N2",
+      "right_key": 0.5829442279686923,
+      "wrong_key": 0.5008102768008169
+    },
+    {
+      "condition": "topk9_N2",
+      "right_key": 0.5441162420382166,
+      "wrong_key": 0.5004777070063695
+    },
+    {
+      "condition": "topk9_N25",
+      "right_key": 0.9783777651913688,
+      "wrong_key": 0.5007695961533508
+    }
+  ],
+  "robustness_mutation": [
+    {
+      "mutation_rate": 0.0,
+      "mean_g": 0.9783777651913688,
+      "tpr": 1.0
+    },
+    {
+      "mutation_rate": 0.05,
+      "mean_g": 0.8977776648504237,
+      "tpr": 1.0
+    },
+    {
+      "mutation_rate": 0.1,
+      "mean_g": 0.818458451870518,
+      "tpr": 1.0
+    },
+    {
+      "mutation_rate": 0.2,
+      "mean_g": 0.6962456900095106,
+      "tpr": 1.0
+    },
+    {
+      "mutation_rate": 0.3,
+      "mean_g": 0.6121455915145106,
+      "tpr": 0.734375
+    },
+    {
+      "mutation_rate": 0.5,
+      "mean_g": 0.5231221783244355,
+      "tpr": 0.046875
+    }
+  ]
+}
